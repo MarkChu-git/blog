@@ -4,40 +4,40 @@ import {
 	getTermsForEntries,
 	getSiteSettings,
 } from "emdash";
+import { Image } from "emdash/ui";
 import Base from "../layouts/Base.astro";
+import { getReadingTime } from "../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
-// The home page is a typographic index (OpenAI-style): a quiet masthead
-// plus hairline-separated rows. The DB does the slicing instead of
-// fetching every post and discarding the tail in JS.
-const ROWS_PER_PAGE = 8;
-
-const [{ entries: posts, cacheHint }, settings] = await Promise.all([
-	getEmDashCollection("posts", {
-		orderBy: { published_at: "desc" },
-		limit: ROWS_PER_PAGE + 1, // +1 to detect "view all" need
-	}),
-	getSiteSettings(),
-]);
+// Home page: a journal cover. Masthead, one cover story, recent entries
+// as an index, and the latest notes as sticky-note cards.
+const [{ entries: posts, cacheHint }, { entries: notes }, settings] =
+	await Promise.all([
+		getEmDashCollection("posts", {
+			orderBy: { published_at: "desc" },
+			limit: 6, // 1 cover + 4 index rows + 1 lookahead
+		}),
+		getEmDashCollection("notes", {
+			orderBy: { published_at: "desc" },
+			limit: 2,
+		}),
+		getSiteSettings(),
+	]);
 const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
-// Trim the lookahead post used to detect overflow
-const visiblePosts = posts.slice(0, ROWS_PER_PAGE);
-const hasMorePosts = posts.length > ROWS_PER_PAGE;
+const coverPost = posts[0] ?? null;
+const recentPosts = posts.slice(1, 5);
+const hasMorePosts = posts.length > 5;
 
-// Single batched query for categories across all rows (avoids N+1).
+// Single batched query for categories (avoids N+1).
 const categoriesByEntry = await getTermsForEntries(
 	"posts",
-	visiblePosts.map((p) => p.data.id),
+	posts.slice(0, 5).map((p) => p.data.id),
 	"category"
 );
-
-const rows = visiblePosts.map((post) => ({
-	post,
-	category: categoriesByEntry.get(post.data.id)?.[0] ?? null,
-}));
+const categoryOf = (id: string) => categoriesByEntry.get(id)?.[0] ?? null;
 
 function formatDate(date: Date | null | undefined) {
 	if (!date) return null;
@@ -47,11 +47,33 @@ function formatDate(date: Date | null | undefined) {
 		day: "numeric",
 	});
 }
+
+// Pull the first paragraph of plain text out of a note's Portable Text
+function noteSnippet(content: unknown, max = 160): string {
+	if (!Array.isArray(content)) return "";
+	for (const block of content) {
+		if (
+			block &&
+			typeof block === "object" &&
+			(block as { _type?: string })._type === "block" &&
+			Array.isArray((block as { children?: unknown[] }).children)
+		) {
+			const text = (block as { children: { text?: string }[] }).children
+				.map((c) => c.text ?? "")
+				.join("")
+				.trim();
+			if (text) {
+				return text.length > max ? text.slice(0, max).trimEnd() + "…" : text;
+			}
+		}
+	}
+	return "";
+}
 ---
 
 <Base title={siteTitle} description={siteTagline}>
 	{
-		posts.length === 0 ? (
+		!coverPost ? (
 			<section class="empty-state">
 				<h2>No posts yet</h2>
 				<p>Create your first post in the admin panel.</p>
@@ -66,41 +88,99 @@ function formatDate(date: Date | null | undefined) {
 					{siteTagline && <p class="masthead-tagline">{siteTagline}</p>}
 				</header>
 
-				<section class="index-section">
-					<h2 class="index-label">Latest writing</h2>
-					<div class="index-list">
-						{rows.map(({ post, category }, i) => (
-							<a
-								href={`/posts/${post.id}`}
-								class:list={["index-row", "reveal", { lead: i === 0 }]}
-								style={`--i: ${i}`}
-							>
-								<div class="row-meta">
-									{formatDate(post.data.publishedAt) && (
-										<time>{formatDate(post.data.publishedAt)}</time>
-									)}
-									{category && (
-										<span class="row-category">{category.label}</span>
-									)}
-								</div>
-								<div class="row-body">
-									<h3 class="row-title">{post.data.title ?? "Untitled"}</h3>
-									{i === 0 && post.data.excerpt && (
-										<p class="row-excerpt">{post.data.excerpt}</p>
-									)}
-								</div>
-								<span class="row-arrow" aria-hidden="true">
-									&rarr;
-								</span>
-							</a>
-						))}
-					</div>
-					{hasMorePosts && (
-						<a href="/posts" class="view-all">
-							View all posts <span aria-hidden="true">&rarr;</span>
-						</a>
-					)}
+				{/* Cover story: the latest post, framed like a journal cover */}
+				<section class="cover reveal" style="--i: 1">
+					<a href={`/posts/${coverPost.id}`} class="cover-link">
+						{coverPost.data.featured_image && (
+							<div class="cover-frame">
+								<Image image={coverPost.data.featured_image} />
+							</div>
+						)}
+						<div class="cover-body">
+							<div class="cover-meta">
+								{formatDate(coverPost.data.publishedAt) && (
+									<time>{formatDate(coverPost.data.publishedAt)}</time>
+								)}
+								{categoryOf(coverPost.data.id) && (
+									<span class="stamp">
+										{categoryOf(coverPost.data.id)!.label}
+									</span>
+								)}
+								<span>{getReadingTime(coverPost.data.content)} min read</span>
+							</div>
+							<h2 class="cover-title">{coverPost.data.title}</h2>
+							{coverPost.data.excerpt && (
+								<p class="cover-excerpt">{coverPost.data.excerpt}</p>
+							)}
+							<span class="cover-cta">
+								Read the story <span aria-hidden="true">&rarr;</span>
+							</span>
+						</div>
+					</a>
 				</section>
+
+				{/* Recent entries: hairline index rows */}
+				{recentPosts.length > 0 && (
+					<section class="recent">
+						<h2 class="section-label">Recent entries</h2>
+						<div class="index-list">
+							{recentPosts.map((post, i) => (
+								<a
+									href={`/posts/${post.id}`}
+									class="index-row reveal"
+									style={`--i: ${i + 2}`}
+								>
+									<div class="row-meta">
+										{formatDate(post.data.publishedAt) && (
+											<time>{formatDate(post.data.publishedAt)}</time>
+										)}
+									</div>
+									<h3 class="row-title">{post.data.title ?? "Untitled"}</h3>
+									{categoryOf(post.data.id) && (
+										<span class="stamp row-stamp">
+											{categoryOf(post.data.id)!.label}
+										</span>
+									)}
+									<span class="row-arrow" aria-hidden="true">
+										&rarr;
+									</span>
+								</a>
+							))}
+						</div>
+						{hasMorePosts && (
+							<a href="/posts" class="view-all">
+								View all posts <span aria-hidden="true">&rarr;</span>
+							</a>
+						)}
+					</section>
+				)}
+
+				{/* From the notebook: latest notes as sticky notes */}
+				{notes.length > 0 && (
+					<section class="notebook">
+						<h2 class="section-label">From the notebook</h2>
+						<div class="notes-grid">
+							{notes.map((note, i) => (
+								<a
+									href="/notes"
+									class="sticky-note reveal"
+									style={`--i: ${i + 6}`}
+								>
+									{formatDate(note.data.publishedAt) && (
+										<time class="sticky-date">
+											{formatDate(note.data.publishedAt)}
+										</time>
+									)}
+									<p class="sticky-text">
+										{noteSnippet(note.data.content) ||
+											note.data.title ||
+											"Untitled note"}
+									</p>
+								</a>
+							))}
+						</div>
+					</section>
+				)}
 			</div>
 		)
 	}
@@ -114,10 +194,10 @@ function formatDate(date: Date | null | undefined) {
 	}
 
 	/* ------------------------------------------------------------------
-	   Masthead: oversized display title + italic tagline, lots of air.
+	   Masthead
 	------------------------------------------------------------------ */
 	.masthead {
-		padding: var(--spacing-20) 0 var(--spacing-16);
+		padding: var(--spacing-16) 0 var(--spacing-12);
 	}
 
 	.masthead-title {
@@ -137,9 +217,111 @@ function formatDate(date: Date | null | undefined) {
 	}
 
 	/* ------------------------------------------------------------------
-	   Article index: hairline rows, meta left, title center, arrow right.
+	   Cover story
 	------------------------------------------------------------------ */
-	.index-label {
+	.cover {
+		margin-bottom: var(--spacing-16);
+	}
+
+	.cover-link {
+		display: grid;
+		grid-template-columns: 3fr 2fr;
+		gap: var(--spacing-10);
+		align-items: center;
+		text-decoration: none;
+		color: inherit;
+	}
+
+	/* Paper-framed photo with a slight hand-placed tilt */
+	.cover-frame {
+		border: 1px solid var(--color-border);
+		padding: 8px;
+		background: var(--color-bg);
+		box-shadow: var(--shadow-lg);
+		transform: rotate(-0.6deg);
+		transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+		overflow: hidden;
+		border-radius: var(--radius);
+	}
+
+	.cover-frame img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		display: block;
+		transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.cover-link:hover .cover-frame {
+		transform: rotate(0deg);
+	}
+
+	.cover-link:hover .cover-frame img {
+		transform: scale(1.03);
+	}
+
+	.cover-body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-4);
+	}
+
+	.cover-meta {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--spacing-3);
+		font-family: var(--font-mono);
+		font-size: var(--font-size-xs);
+		color: var(--color-muted);
+	}
+
+	.cover-title {
+		font-size: clamp(var(--font-size-2xl), 3.5vw, var(--font-size-4xl));
+		font-weight: var(--font-weight-display);
+		line-height: var(--leading-tight);
+		letter-spacing: var(--tracking-tight);
+		transition: color var(--transition-fast);
+	}
+
+	.cover-link:hover .cover-title {
+		color: var(--color-brand);
+	}
+
+	.cover-excerpt {
+		font-style: italic;
+		font-size: var(--font-size-lg);
+		line-height: var(--leading-relaxed);
+		color: var(--color-text-secondary);
+	}
+
+	.cover-cta {
+		font-size: var(--font-size-sm);
+		font-weight: 500;
+		color: var(--color-brand);
+	}
+
+	/* ------------------------------------------------------------------
+	   Shared bits: stamps, section labels, index rows
+	------------------------------------------------------------------ */
+	.stamp {
+		display: inline-block;
+		border: 1px solid var(--color-border);
+		border-radius: 2px;
+		padding: 2px var(--spacing-2);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: var(--tracking-wide);
+		color: var(--color-text-secondary);
+		transition:
+			border-color var(--transition-fast),
+			color var(--transition-fast);
+	}
+
+	.section-label {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
 		font-weight: 500;
@@ -149,32 +331,30 @@ function formatDate(date: Date | null | undefined) {
 		margin-bottom: var(--spacing-6);
 	}
 
+	.recent {
+		margin-bottom: var(--spacing-16);
+	}
+
 	.index-list {
 		border-bottom: 1px solid var(--color-border-subtle);
 	}
 
 	.index-row {
 		display: grid;
-		grid-template-columns: 160px 1fr var(--spacing-8);
-		gap: var(--spacing-8);
+		grid-template-columns: 120px 1fr auto var(--spacing-8);
+		gap: var(--spacing-6);
 		align-items: baseline;
-		padding: var(--spacing-6) 0;
+		padding: var(--spacing-5) 0;
 		border-top: 1px solid var(--color-border-subtle);
 		text-decoration: none;
 		color: inherit;
 	}
 
 	.row-meta {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-1);
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
 		color: var(--color-muted);
-	}
-
-	.row-category {
-		color: var(--color-text-secondary);
+		white-space: nowrap;
 	}
 
 	.row-title {
@@ -183,22 +363,6 @@ function formatDate(date: Date | null | undefined) {
 		line-height: var(--leading-snug);
 		letter-spacing: var(--tracking-snug);
 		transition: color var(--transition-fast);
-	}
-
-	/* The latest post leads the index: bigger title, visible excerpt */
-	.index-row.lead .row-title {
-		font-size: clamp(var(--font-size-2xl), 3.5vw, var(--font-size-3xl));
-		font-weight: var(--font-weight-display);
-		letter-spacing: var(--tracking-tight);
-	}
-
-	.row-excerpt {
-		margin-top: var(--spacing-3);
-		font-style: italic;
-		font-size: var(--font-size-lg);
-		line-height: var(--leading-relaxed);
-		color: var(--color-text-secondary);
-		max-width: 56ch;
 	}
 
 	.row-arrow {
@@ -221,6 +385,11 @@ function formatDate(date: Date | null | undefined) {
 		transform: translateX(0);
 	}
 
+	.index-row:hover .row-stamp {
+		border-color: var(--color-brand);
+		color: var(--color-brand);
+	}
+
 	.view-all {
 		display: inline-block;
 		margin-top: var(--spacing-8);
@@ -233,6 +402,57 @@ function formatDate(date: Date | null | undefined) {
 
 	.view-all:hover {
 		color: var(--color-brand-hover);
+	}
+
+	/* ------------------------------------------------------------------
+	   Sticky notes
+	------------------------------------------------------------------ */
+	.notes-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: var(--spacing-6);
+	}
+
+	.sticky-note {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-3);
+		padding: var(--spacing-6);
+		background: var(--color-bg-subtle);
+		border: 1px dashed var(--color-border);
+		border-radius: var(--radius);
+		text-decoration: none;
+		color: inherit;
+		transition:
+			transform var(--transition-base),
+			border-color var(--transition-base),
+			box-shadow var(--transition-base);
+	}
+
+	.sticky-note:nth-child(odd) {
+		transform: rotate(-0.4deg);
+	}
+
+	.sticky-note:nth-child(even) {
+		transform: rotate(0.4deg);
+	}
+
+	.sticky-note:hover {
+		transform: rotate(0deg) translateY(-2px);
+		border-color: var(--color-brand);
+		box-shadow: var(--shadow-lg);
+	}
+
+	.sticky-date {
+		font-family: var(--font-mono);
+		font-size: var(--font-size-xs);
+		color: var(--color-muted);
+	}
+
+	.sticky-text {
+		font-size: var(--font-size-base);
+		line-height: var(--leading-relaxed);
+		color: var(--color-text);
 	}
 
 	/* Empty State */
@@ -273,26 +493,40 @@ function formatDate(date: Date | null | undefined) {
 		background: var(--color-brand-hover);
 	}
 
-	/* Responsive: meta stacks above the title on narrow screens */
+	/* Responsive */
+	@media (max-width: 900px) {
+		.cover-link {
+			grid-template-columns: 1fr;
+			gap: var(--spacing-6);
+		}
+	}
+
 	@media (max-width: 700px) {
 		.home-content {
 			padding: var(--spacing-4) var(--spacing-4) var(--spacing-12);
 		}
 
 		.masthead {
-			padding: var(--spacing-12) 0 var(--spacing-10);
+			padding: var(--spacing-10) 0 var(--spacing-8);
 		}
 
 		.index-row {
 			grid-template-columns: 1fr var(--spacing-8);
 			gap: var(--spacing-2) var(--spacing-4);
-			padding: var(--spacing-5) 0;
 		}
 
-		.row-meta {
+		.row-meta,
+		.row-stamp {
 			grid-column: 1 / -1;
-			flex-direction: row;
-			gap: var(--spacing-3);
+		}
+
+		.row-stamp {
+			justify-self: start;
+			order: -1;
+		}
+
+		.notes-grid {
+			grid-template-columns: 1fr;
 		}
 	}
 </style>
