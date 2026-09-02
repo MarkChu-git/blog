@@ -50,7 +50,6 @@ function formatDate(date: Date | null | undefined) {
 		) : (
 			<div class="home-content">
 				<header class="masthead reveal-hero">
-					<p class="nameplate">{siteTitle}</p>
 					{siteTagline && <h1 class="statement">{siteTagline}</h1>}
 				</header>
 
@@ -93,37 +92,20 @@ function formatDate(date: Date | null | undefined) {
 	}
 
 	/* ------------------------------------------------------------------
-	   Masthead: small nameplate, then the statement. The statement uses
-	   a quiet text-to-secondary gradient, the only flourish on the page.
+	   Masthead: one sentence, like rauno.me. Not a display headline --
+	   body-adjacent size, medium weight, generous whitespace above.
 	------------------------------------------------------------------ */
 	.masthead {
-		padding: var(--spacing-16) 0 var(--spacing-12);
-	}
-
-	.nameplate {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-wider);
-		color: var(--color-muted);
-		margin-bottom: var(--spacing-6);
+		padding: clamp(var(--spacing-20), 18vh, 8rem) 0 var(--spacing-16);
 	}
 
 	.statement {
-		font-size: clamp(var(--font-size-2xl), 4.5vw, var(--font-size-4xl));
-		font-weight: var(--font-weight-display);
-		line-height: 1.15;
-		letter-spacing: var(--tracking-tight);
-		max-width: 20ch;
-		background: linear-gradient(
-			115deg,
-			var(--color-text) 30%,
-			var(--color-text-secondary)
-		);
-		-webkit-background-clip: text;
-		background-clip: text;
-		color: transparent;
+		font-size: clamp(var(--font-size-xl), 2.5vw, var(--font-size-2xl));
+		font-weight: 500;
+		line-height: 1.45;
+		letter-spacing: normal;
+		max-width: 26ch;
+		text-wrap: pretty;
 	}
 
 	/* ------------------------------------------------------------------
@@ -240,7 +222,7 @@ function formatDate(date: Date | null | undefined) {
 		}
 
 		.masthead {
-			padding: var(--spacing-10) 0 var(--spacing-8);
+			padding: var(--spacing-16) 0 var(--spacing-10);
 		}
 
 		.year-group {
