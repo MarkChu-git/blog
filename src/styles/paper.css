@@ -1,0 +1,126 @@
+/*
+  paper.css -- the journal identity layer.
+
+  Three devices give the site its "paper notebook" character:
+  1. A fixed grain overlay (SVG fractal noise) so surfaces feel like
+     paper instead of flat digital color.
+  2. Stamp chips: taxonomy labels become small bordered mono stamps,
+     like date stamps in a notebook margin.
+  3. Photo frames: images sit inside a thin paper frame with a soft
+     shadow, like prints tucked into a journal.
+
+  Everything reads from tokens.css, so both light (warm paper) and
+  dark (warm ink) modes stay consistent.
+*/
+
+/* ------------------------------------------------------------------
+   1. Paper grain. Fixed, pointer-events-none, GPU-cheap.
+------------------------------------------------------------------ */
+body::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	pointer-events: none;
+	opacity: 0.035;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-size: 300px 300px;
+}
+
+@media (prefers-color-scheme: dark) {
+	body::after {
+		opacity: 0.06;
+	}
+}
+
+:root.dark body::after {
+	opacity: 0.06;
+}
+
+/* ------------------------------------------------------------------
+   2. Stamp chips. Override the filled-pill tag styles with an
+   outlined mono stamp. !important beats component-scoped styles.
+------------------------------------------------------------------ */
+.card-tag,
+.post-tag,
+.featured-tag,
+.meta-tag {
+	font-family: var(--font-mono) !important;
+	font-size: 0.6875rem !important;
+	font-weight: 500 !important;
+	text-transform: uppercase;
+	letter-spacing: var(--tracking-wide);
+	background: transparent !important;
+	border: 1px solid var(--color-border);
+	border-radius: 2px !important;
+	padding: 3px var(--spacing-2) !important;
+}
+
+.card-tag:hover,
+.post-tag:hover,
+.featured-tag:hover,
+.meta-tag:hover {
+	background: transparent !important;
+	border-color: var(--color-brand);
+	color: var(--color-brand) !important;
+}
+
+/* Home index: the category label is a stamp too */
+.row-category {
+	display: inline-block;
+	align-self: flex-start;
+	border: 1px solid var(--color-border);
+	border-radius: 2px;
+	padding: 2px var(--spacing-2);
+	text-transform: uppercase;
+	letter-spacing: var(--tracking-wide);
+	transition:
+		border-color var(--transition-fast),
+		color var(--transition-fast);
+}
+
+.index-row:hover .row-category {
+	border-color: var(--color-brand);
+	color: var(--color-brand);
+}
+
+/* ------------------------------------------------------------------
+   3. Photo frames: a paper mat around images.
+------------------------------------------------------------------ */
+.card-image,
+.article-hero {
+	border: 1px solid var(--color-border);
+	padding: 6px;
+	background: var(--color-bg);
+	box-shadow: var(--shadow-sm);
+}
+
+.card-image img,
+.article-hero img {
+	border-radius: calc(var(--radius-lg) - 4px);
+}
+
+/* The placeholder (monogram) card keeps the frame but no inner mat */
+.card-placeholder {
+	border: 1px solid var(--color-border);
+	background: var(--color-bg-subtle);
+}
+
+/* ------------------------------------------------------------------
+   Journal details
+------------------------------------------------------------------ */
+
+/* Blockquotes: a margin-note feel with a hand-rule on the left */
+.prose blockquote,
+.article-content blockquote {
+	border-left: 2px solid var(--color-brand) !important;
+	background: var(--color-bg-subtle);
+	border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* Horizontal rules become dashed, like a cut line in a notebook */
+.prose hr,
+.article-content hr {
+	border-style: dashed !important;
+	border-color: var(--color-border) !important;
+}

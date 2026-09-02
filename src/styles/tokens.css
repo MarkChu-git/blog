@@ -20,15 +20,16 @@
 	:root {
 		color-scheme: light dark;
 
-		/* Colors */
-		--color-bg: light-dark(#ffffff, #0d0d0d);
-		--color-bg-subtle: light-dark(#fafafa, #141414);
-		--color-text: light-dark(#1a1a1a, #ededed);
-		--color-text-secondary: light-dark(#525252, #a0a0a0);
-		--color-muted: light-dark(#8b8b8b, #6b6b6b);
-		--color-border: light-dark(#e5e5e5, #2a2a2a);
-		--color-border-subtle: light-dark(#f0f0f0, #1f1f1f);
-		--color-surface: light-dark(#f7f7f7, #181818);
+		/* Colors -- warm paper (light) and warm ink (dark). The brand
+		   blue reads as blue ink on paper; keep it the only accent. */
+		--color-bg: light-dark(#f7f3ea, #171410);
+		--color-bg-subtle: light-dark(#f1ecdf, #1e1a15);
+		--color-text: light-dark(#29251d, #ece5d3);
+		--color-text-secondary: light-dark(#57503f, #b0a68e);
+		--color-muted: light-dark(#8b8171, #7f7663);
+		--color-border: light-dark(#ddd3bf, #383126);
+		--color-border-subtle: light-dark(#e8e1d0, #2a251d);
+		--color-surface: light-dark(#ece5d5, #241f19);
 		--color-brand: light-dark(#0066cc, #4d9fff);
 		--color-brand-hover: light-dark(#0052a3, #6eb0ff);
 		--color-on-brand: white;
@@ -134,14 +135,14 @@
 	@supports not (color: light-dark(#000, #fff)) {
 		:root {
 			color-scheme: light;
-			--color-bg: #ffffff;
-			--color-bg-subtle: #fafafa;
-			--color-text: #1a1a1a;
-			--color-text-secondary: #525252;
-			--color-muted: #8b8b8b;
-			--color-border: #e5e5e5;
-			--color-border-subtle: #f0f0f0;
-			--color-surface: #f7f7f7;
+			--color-bg: #f7f3ea;
+			--color-bg-subtle: #f1ecdf;
+			--color-text: #29251d;
+			--color-text-secondary: #57503f;
+			--color-muted: #8b8171;
+			--color-border: #ddd3bf;
+			--color-border-subtle: #e8e1d0;
+			--color-surface: #ece5d5;
 			--color-brand: #0066cc;
 			--color-brand-hover: #0052a3;
 		}

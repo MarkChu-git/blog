@@ -4,20 +4,18 @@ import {
 	getTermsForEntries,
 	getSiteSettings,
 } from "emdash";
-import { Image } from "emdash/ui";
 import Base from "../layouts/Base.astro";
-import PostCard from "../components/PostCard.astro";
-import { getReadingTime } from "../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
-// Limit to what we render (1 featured + 6 grid). The DB does the slicing
-// instead of fetching every post and discarding the tail in JS.
-const POSTS_PER_PAGE = 7;
+// The home page is a typographic index (OpenAI-style): a quiet masthead
+// plus hairline-separated rows. The DB does the slicing instead of
+// fetching every post and discarding the tail in JS.
+const ROWS_PER_PAGE = 8;
 
 const [{ entries: posts, cacheHint }, settings] = await Promise.all([
 	getEmDashCollection("posts", {
 		orderBy: { published_at: "desc" },
-		limit: POSTS_PER_PAGE + 1, // +1 to detect "view all" need
+		limit: ROWS_PER_PAGE + 1, // +1 to detect "view all" need
 	}),
 	getSiteSettings(),
 ]);
@@ -26,48 +24,26 @@ const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
 // Trim the lookahead post used to detect overflow
-const visiblePosts = posts.slice(0, POSTS_PER_PAGE);
-const hasMorePosts = posts.length > POSTS_PER_PAGE;
+const visiblePosts = posts.slice(0, ROWS_PER_PAGE);
+const hasMorePosts = posts.length > ROWS_PER_PAGE;
 
-// Find the first post with a featured image for the hero
-const featuredPost = visiblePosts.find((p) => p.data.featured_image);
-const featuredIndex = featuredPost ? visiblePosts.indexOf(featuredPost) : -1;
+// Single batched query for categories across all rows (avoids N+1).
+const categoriesByEntry = await getTermsForEntries(
+	"posts",
+	visiblePosts.map((p) => p.data.id),
+	"category"
+);
 
-// Get remaining posts (exclude featured if found, limit to 6 for grid)
-const gridPosts = visiblePosts.filter((_, i) => i !== featuredIndex).slice(0, 6);
-
-// Single batched query for tags across the featured post + grid posts.
-// Avoids the N+1 pattern of calling getEntryTerms() per entry.
-// Bylines are already hydrated on entry.data.bylines by getEmDashCollection.
-const tagEntryIds = [
-	...(featuredPost ? [featuredPost.data.id] : []),
-	...gridPosts.map((p) => p.data.id),
-];
-const tagsByEntry = await getTermsForEntries("posts", tagEntryIds, "tag");
-
-const featuredTags = featuredPost
-	? (tagsByEntry.get(featuredPost.data.id) ?? []).map((t) => ({
-			slug: t.slug,
-			label: t.label,
-		}))
-	: [];
-const featuredBylines = featuredPost?.data.bylines ?? [];
-
-const gridPostsWithTags = gridPosts.map((post) => ({
+const rows = visiblePosts.map((post) => ({
 	post,
-	tags: (tagsByEntry.get(post.data.id) ?? []).map((t) => ({
-		slug: t.slug,
-		label: t.label,
-	})),
-	bylines: post.data.bylines ?? [],
+	category: categoriesByEntry.get(post.data.id)?.[0] ?? null,
 }));
 
-// Format date helper
 function formatDate(date: Date | null | undefined) {
 	if (!date) return null;
 	return date.toLocaleDateString("en-US", {
 		year: "numeric",
-		month: "long",
+		month: "short",
 		day: "numeric",
 	});
 }
@@ -85,106 +61,46 @@ function formatDate(date: Date | null | undefined) {
 			</section>
 		) : (
 			<div class="home-content">
-				{/* Featured Post - Side by side */}
-				{featuredPost && (
-					<section class="featured-section reveal-hero">
-						<div class="featured-grid">
-							<a href={`/posts/${featuredPost.id}`} class="featured-image-link">
-								<div class="featured-image">
-									<Image image={featuredPost.data.featured_image} />
-								</div>
-							</a>
-							<div class="featured-content">
-								<div class="featured-meta">
-									{featuredBylines.length > 0 && (
-										<>
-											<div class="featured-bylines">
-												{featuredBylines.slice(0, 2).map((credit, index) => (
-													<>
-														{index > 0 && <span class="byline-sep">,</span>}
-														<span class="featured-byline">
-															{credit.byline.avatarMediaId && (
-																<img
-																	src={`/_emdash/api/media/file/${credit.byline.avatarMediaId}`}
-																	alt={credit.byline.displayName}
-																	class="featured-byline-avatar"
-																/>
-															)}
-															<span class="featured-byline-name">
-																{credit.byline.displayName}
-															</span>
-														</span>
-													</>
-												))}
-												{featuredBylines.length > 2 && (
-													<span class="byline-more">
-														+{featuredBylines.length - 2}
-													</span>
-												)}
-											</div>
-											<span class="meta-dot" />
-										</>
-									)}
-									{formatDate(featuredPost.data.publishedAt) && (
-										<time>{formatDate(featuredPost.data.publishedAt)}</time>
-									)}
-									<span class="meta-dot" />
-									<span>
-										{getReadingTime(featuredPost.data.content)} min read
-									</span>
-								</div>
-								<a
-									href={`/posts/${featuredPost.id}`}
-									class="featured-title-link"
-								>
-									<h1 class="featured-title">{featuredPost.data.title}</h1>
-								</a>
-								{featuredPost.data.excerpt && (
-									<p class="featured-excerpt">{featuredPost.data.excerpt}</p>
-								)}
-								{featuredTags.length > 0 && (
-									<div class="featured-tags">
-										{featuredTags.map((tag) => (
-											<a href={`/tag/${tag.slug}`} class="featured-tag">
-												{tag.label}
-											</a>
-										))}
-									</div>
-								)}
-							</div>
-						</div>
-					</section>
-				)}
+				<header class="masthead reveal-hero">
+					<h1 class="masthead-title">{siteTitle}</h1>
+					{siteTagline && <p class="masthead-tagline">{siteTagline}</p>}
+				</header>
 
-				{/* Latest Posts */}
-				{gridPostsWithTags.length > 0 && (
-					<section class="posts-section">
-						<header class="section-header">
-							<h2 class="section-title">Latest</h2>
-							{hasMorePosts && (
-								<a href="/posts" class="section-link">
-									View all
-								</a>
-							)}
-						</header>
-						<div class="posts-grid">
-							{gridPostsWithTags.map(({ post, tags, bylines }, i) => (
-								<div class="reveal" style={`--i: ${i}`}>
-								<PostCard
-									title={post.data.title ?? "Untitled"}
-									excerpt={post.data.excerpt}
-									featuredImage={post.data.featured_image}
-									href={`/posts/${post.id}`}
-									date={post.data.publishedAt ?? undefined}
-									readingTime={getReadingTime(post.data.content)}
-									tags={tags}
-									bylines={bylines}
-								/>
+				<section class="index-section">
+					<h2 class="index-label">Latest writing</h2>
+					<div class="index-list">
+						{rows.map(({ post, category }, i) => (
+							<a
+								href={`/posts/${post.id}`}
+								class:list={["index-row", "reveal", { lead: i === 0 }]}
+								style={`--i: ${i}`}
+							>
+								<div class="row-meta">
+									{formatDate(post.data.publishedAt) && (
+										<time>{formatDate(post.data.publishedAt)}</time>
+									)}
+									{category && (
+										<span class="row-category">{category.label}</span>
+									)}
 								</div>
-							))}
-						</div>
-					</section>
-				)}
+								<div class="row-body">
+									<h3 class="row-title">{post.data.title ?? "Untitled"}</h3>
+									{i === 0 && post.data.excerpt && (
+										<p class="row-excerpt">{post.data.excerpt}</p>
+									)}
+								</div>
+								<span class="row-arrow" aria-hidden="true">
+									&rarr;
+								</span>
+							</a>
+						))}
+					</div>
+					{hasMorePosts && (
+						<a href="/posts" class="view-all">
+							View all posts <span aria-hidden="true">&rarr;</span>
+						</a>
+					)}
+				</section>
 			</div>
 		)
 	}
@@ -194,196 +110,129 @@ function formatDate(date: Date | null | undefined) {
 	.home-content {
 		max-width: var(--wide-width);
 		margin: 0 auto;
-		padding: var(--spacing-16) var(--spacing-6);
+		padding: var(--spacing-6) var(--spacing-6) var(--spacing-16);
 	}
 
-	/* Featured Section - Side by side */
-	.featured-section {
-		margin-bottom: var(--spacing-16);
+	/* ------------------------------------------------------------------
+	   Masthead: oversized display title + italic tagline, lots of air.
+	------------------------------------------------------------------ */
+	.masthead {
+		padding: var(--spacing-20) 0 var(--spacing-16);
 	}
 
-	.featured-grid {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: var(--spacing-8);
-		align-items: center;
-	}
-
-	.featured-image-link {
-		grid-column: 1 / 3;
-		display: block;
-		/* Extend to viewport edge, but cap at -6rem minimum extension */
-		margin-left: min(
-			-6rem,
-			calc(-1 * (var(--spacing-6) + (100vw - var(--wide-width)) / 2))
-		);
-	}
-
-	.featured-image {
-		overflow: hidden;
-		border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
-		background: var(--color-surface);
-	}
-
-	.featured-image img {
-		width: 100%;
-		height: auto;
-		aspect-ratio: 4 / 3;
-		object-fit: cover;
-		transition: transform 0.4s ease;
-	}
-
-	.featured-image-link:hover .featured-image img,
-	.featured-grid:has(.featured-title-link:hover) .featured-image img {
-		transform: scale(1.02);
-	}
-
-	.featured-content {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-4);
-	}
-
-	.featured-meta {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		column-gap: var(--spacing-3);
-		row-gap: var(--spacing-1);
-		font-size: var(--font-size-sm);
-		color: var(--color-muted);
-	}
-
-	.meta-dot {
-		width: 3px;
-		height: 3px;
-		border-radius: 50%;
-		background: var(--color-muted);
-	}
-
-	/* Featured bylines */
-	.featured-bylines {
-		display: flex;
-		align-items: center;
-		gap: 2px;
-	}
-
-	.featured-byline {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--spacing-2);
-	}
-
-	.featured-byline-avatar {
-		width: var(--avatar-size-md);
-		height: var(--avatar-size-md);
-		border-radius: 50%;
-		object-fit: cover;
-	}
-
-	.featured-byline-name {
-		font-weight: 500;
-		color: var(--color-text-secondary);
-	}
-
-	.byline-sep {
-		color: var(--color-muted);
-		margin-right: 2px;
-	}
-
-	.byline-more {
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-		margin-left: 2px;
-	}
-
-	.featured-title-link {
-		text-decoration: none;
-		color: inherit;
-	}
-
-	.featured-title {
-		font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-4xl));
+	.masthead-title {
+		font-size: clamp(var(--font-size-4xl), 8vw, 5.5rem);
 		font-weight: var(--font-weight-display);
-		line-height: var(--leading-tight);
+		line-height: 1.05;
 		letter-spacing: var(--tracking-tight);
-		transition: color var(--transition-fast);
+		margin-bottom: var(--spacing-5);
 	}
 
-	.featured-title-link:hover .featured-title,
-	.featured-grid:has(.featured-image-link:hover) .featured-title {
-		color: var(--color-brand);
-	}
-
-	.featured-excerpt {
+	.masthead-tagline {
 		font-style: italic;
-		font-size: var(--font-size-lg);
-		line-height: var(--leading-relaxed);
+		font-size: var(--font-size-xl);
+		line-height: var(--leading-normal);
 		color: var(--color-text-secondary);
+		max-width: 34ch;
 	}
 
-	.featured-tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-2);
-		margin-top: var(--spacing-2);
-	}
-
-	.featured-tag {
-		display: inline-block;
-		padding: var(--tag-padding-y) var(--spacing-2);
+	/* ------------------------------------------------------------------
+	   Article index: hairline rows, meta left, title center, arrow right.
+	------------------------------------------------------------------ */
+	.index-label {
+		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
-		color: var(--color-text-secondary);
-		background: var(--color-surface);
-		border-radius: var(--radius);
-		text-decoration: none;
-		transition:
-			color var(--transition-fast),
-			background var(--transition-fast);
-	}
-
-	.featured-tag:hover {
-		color: var(--color-text);
-		background: var(--color-border);
-	}
-
-	/* Section header */
-	.section-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: baseline;
-		margin-bottom: var(--spacing-8);
-		padding-bottom: var(--spacing-4);
-		border-bottom: 1px solid var(--color-border-subtle);
-	}
-
-	.section-title {
-		font-size: var(--font-size-sm);
 		font-weight: 500;
 		text-transform: uppercase;
 		letter-spacing: var(--tracking-wider);
 		color: var(--color-muted);
+		margin-bottom: var(--spacing-6);
 	}
 
-	.section-link {
+	.index-list {
+		border-bottom: 1px solid var(--color-border-subtle);
+	}
+
+	.index-row {
+		display: grid;
+		grid-template-columns: 160px 1fr var(--spacing-8);
+		gap: var(--spacing-8);
+		align-items: baseline;
+		padding: var(--spacing-6) 0;
+		border-top: 1px solid var(--color-border-subtle);
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.row-meta {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-1);
+		font-family: var(--font-mono);
+		font-size: var(--font-size-xs);
+		color: var(--color-muted);
+	}
+
+	.row-category {
+		color: var(--color-text-secondary);
+	}
+
+	.row-title {
+		font-size: var(--font-size-xl);
+		font-weight: var(--font-weight-heading);
+		line-height: var(--leading-snug);
+		letter-spacing: var(--tracking-snug);
+		transition: color var(--transition-fast);
+	}
+
+	/* The latest post leads the index: bigger title, visible excerpt */
+	.index-row.lead .row-title {
+		font-size: clamp(var(--font-size-2xl), 3.5vw, var(--font-size-3xl));
+		font-weight: var(--font-weight-display);
+		letter-spacing: var(--tracking-tight);
+	}
+
+	.row-excerpt {
+		margin-top: var(--spacing-3);
+		font-style: italic;
+		font-size: var(--font-size-lg);
+		line-height: var(--leading-relaxed);
+		color: var(--color-text-secondary);
+		max-width: 56ch;
+	}
+
+	.row-arrow {
+		justify-self: end;
+		font-size: var(--font-size-lg);
+		color: var(--color-brand);
+		opacity: 0;
+		transform: translateX(-6px);
+		transition:
+			opacity var(--transition-base),
+			transform var(--transition-base);
+	}
+
+	.index-row:hover .row-title {
+		color: var(--color-brand);
+	}
+
+	.index-row:hover .row-arrow {
+		opacity: 1;
+		transform: translateX(0);
+	}
+
+	.view-all {
+		display: inline-block;
+		margin-top: var(--spacing-8);
 		font-size: var(--font-size-sm);
+		font-weight: 500;
 		color: var(--color-brand);
 		text-decoration: none;
 		transition: color var(--transition-fast);
 	}
 
-	.section-link:hover {
+	.view-all:hover {
 		color: var(--color-brand-hover);
-	}
-
-	/* Posts Grid */
-	.posts-section {
-	}
-
-	.posts-grid {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: var(--spacing-12) var(--spacing-8);
 	}
 
 	/* Empty State */
@@ -424,43 +273,26 @@ function formatDate(date: Date | null | undefined) {
 		background: var(--color-brand-hover);
 	}
 
-	/* Responsive */
-	@media (max-width: 900px) {
+	/* Responsive: meta stacks above the title on narrow screens */
+	@media (max-width: 700px) {
 		.home-content {
-			padding: var(--spacing-6) var(--spacing-4) var(--spacing-12);
+			padding: var(--spacing-4) var(--spacing-4) var(--spacing-12);
 		}
 
-		.featured-image-link {
-			margin-left: 0;
+		.masthead {
+			padding: var(--spacing-12) 0 var(--spacing-10);
 		}
 
-		.featured-grid {
-			grid-template-columns: 1fr;
-			gap: var(--spacing-6);
+		.index-row {
+			grid-template-columns: 1fr var(--spacing-8);
+			gap: var(--spacing-2) var(--spacing-4);
+			padding: var(--spacing-5) 0;
 		}
 
-		.featured-image {
-			border-radius: var(--radius-lg);
-		}
-
-		.featured-image img {
-			aspect-ratio: 16 / 9;
-		}
-
-		.posts-grid {
-			grid-template-columns: repeat(2, 1fr);
-			gap: var(--spacing-8) var(--spacing-6);
-		}
-	}
-
-	@media (max-width: 600px) {
-		.featured-title {
-			font-size: var(--font-size-2xl);
-		}
-
-		.posts-grid {
-			grid-template-columns: 1fr;
-			gap: var(--spacing-8);
+		.row-meta {
+			grid-column: 1 / -1;
+			flex-direction: row;
+			gap: var(--spacing-3);
 		}
 	}
 </style>
