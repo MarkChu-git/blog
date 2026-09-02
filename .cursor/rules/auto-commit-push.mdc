@@ -1,0 +1,13 @@
+---
+description: Always commit and push completed work without waiting to be asked
+alwaysApply: true
+---
+
+# Auto commit and push
+
+After finishing a unit of work, commit and push immediately. Do not wait for the user to ask.
+
+- Use Conventional Commits (`feat`, `fix`, `chore`, `docs`, `refactor`, `style`, `test`, `ci`)
+- Never commit secrets (`.env`, `.dev.vars`, keys, tokens)
+- Push the current branch to `origin` with upstream tracking if needed
+- Do not update git config, skip hooks, or force-push `main`

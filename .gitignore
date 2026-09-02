@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-vendor/
 
 # Build outputs
 dist/
@@ -8,20 +7,22 @@ build/
 .astro/
 .wrangler/
 .output/
-*.o
-*.exe
 
-# Environment and secrets
+# EmDash local
+.emdash/migrations.json
+uploads
+data.db
+
+# Environment / Wrangler secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
 
 # IDE
 .idea/
-.vscode/
 *.swp
 *.swo
 
@@ -39,3 +40,6 @@ coverage/
 # Cache
 .cache/
 *.tsbuildinfo
+
+# Local clone scratch
+.tmp-emdash-templates/
