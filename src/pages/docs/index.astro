@@ -1,0 +1,175 @@
+---
+import { getEmDashCollection, getTaxonomyTerms, getTermsForEntries } from "emdash";
+import Base from "../../layouts/Base.astro";
+
+const [{ entries: docs, cacheHint }, sections] = await Promise.all([
+	getEmDashCollection("docs", {}),
+	getTaxonomyTerms("section"),
+]);
+
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+// One batched query for every doc's section, instead of N getEntryTerms calls.
+const termsByEntry = await getTermsForEntries(
+	"docs",
+	docs.map((d) => d.data.id),
+	"section",
+);
+
+const sortDocs = (list: typeof docs) =>
+	list.toSorted(
+		(a, b) => (a.data.order ?? 999) - (b.data.order ?? 999) || a.id.localeCompare(b.id),
+	);
+
+const docsBySection = sections.map((section) => ({
+	section,
+	docs: sortDocs(
+		docs.filter((d) =>
+			(termsByEntry.get(d.data.id) ?? []).some((t) => t.slug === section.slug),
+		),
+	),
+}));
+const uncategorized = sortDocs(
+	docs.filter((d) => (termsByEntry.get(d.data.id) ?? []).length === 0),
+);
+---
+
+<Base title="Docs" description="Guides and reference documentation">
+	<div class="docs-page">
+		<header class="page-header">
+			<h1 class="page-title">Docs</h1>
+			<p class="page-description">
+				Guides and reference material. Longer-lived than posts, kept up to
+				date as things change.
+			</p>
+		</header>
+
+		{
+			docs.length === 0 ? (
+				<p class="empty">No docs yet.</p>
+			) : (
+				<div class="docs-sections">
+					{docsBySection.map(
+						({ section, docs: sectionDocs }) =>
+							sectionDocs.length > 0 && (
+								<section class="docs-section">
+									<h2 class="section-title">{section.label}</h2>
+									<ul class="docs-list">
+										{sectionDocs.map((doc) => (
+											<li>
+												<a href={`/docs/${doc.id}`} class="docs-link">
+													<span class="docs-link-title">{doc.data.title}</span>
+													{doc.data.summary && (
+														<span class="docs-link-summary">
+															{doc.data.summary}
+														</span>
+													)}
+												</a>
+											</li>
+										))}
+									</ul>
+								</section>
+							),
+					)}
+					{uncategorized.length > 0 && (
+						<section class="docs-section">
+							<h2 class="section-title">Other</h2>
+							<ul class="docs-list">
+								{uncategorized.map((doc) => (
+									<li>
+										<a href={`/docs/${doc.id}`} class="docs-link">
+											<span class="docs-link-title">{doc.data.title}</span>
+											{doc.data.summary && (
+												<span class="docs-link-summary">{doc.data.summary}</span>
+											)}
+										</a>
+									</li>
+								))}
+							</ul>
+						</section>
+					)}
+				</div>
+			)
+		}
+	</div>
+</Base>
+
+<style>
+	.docs-page {
+		max-width: var(--content-width);
+		margin: 0 auto;
+		padding: var(--spacing-8) var(--spacing-6) var(--spacing-16);
+	}
+
+	.page-header {
+		margin-bottom: var(--spacing-12);
+	}
+
+	.page-title {
+		font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-4xl));
+		font-weight: var(--font-weight-display);
+		letter-spacing: var(--tracking-tight);
+		margin-bottom: var(--spacing-3);
+	}
+
+	.page-description {
+		color: var(--color-text-secondary);
+		line-height: var(--leading-relaxed);
+	}
+
+	.empty {
+		color: var(--color-muted);
+	}
+
+	.docs-sections {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-10);
+	}
+
+	.section-title {
+		font-size: var(--font-size-sm);
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: var(--tracking-wider);
+		color: var(--color-muted);
+		margin-bottom: var(--spacing-4);
+		padding-bottom: var(--spacing-2);
+		border-bottom: 1px solid var(--color-border-subtle);
+	}
+
+	.docs-list {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-2);
+	}
+
+	.docs-link {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-1);
+		padding: var(--spacing-3) var(--spacing-4);
+		border-radius: var(--radius);
+		text-decoration: none;
+		transition: background var(--transition-fast);
+	}
+
+	.docs-link:hover {
+		background: var(--color-surface);
+	}
+
+	.docs-link-title {
+		font-weight: 500;
+		color: var(--color-text);
+	}
+
+	.docs-link:hover .docs-link-title {
+		color: var(--color-brand);
+	}
+
+	.docs-link-summary {
+		font-size: var(--font-size-sm);
+		color: var(--color-muted);
+	}
+</style>

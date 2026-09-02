@@ -1,0 +1,171 @@
+---
+import { getEmDashCollection } from "emdash";
+import Base from "../../layouts/Base.astro";
+
+const { entries: projects, cacheHint } = await getEmDashCollection("projects", {
+	orderBy: { published_at: "desc" },
+});
+
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const statusLabels: Record<string, string> = {
+	active: "Active",
+	maintained: "Maintained",
+	archived: "Archived",
+	idea: "Idea",
+};
+---
+
+<Base title="Projects" description="Things I've built or am building">
+	<div class="projects-page">
+		<header class="page-header">
+			<h1 class="page-title">Projects</h1>
+			<p class="page-description">
+				Things I've built or am building. Some are useful, all taught me
+				something.
+			</p>
+		</header>
+
+		{
+			projects.length === 0 ? (
+				<p class="empty">No projects yet.</p>
+			) : (
+				<div class="projects-grid">
+					{projects.map((project) => (
+						<article class="project-card">
+							<header class="project-header">
+								<a href={`/projects/${project.id}`} class="project-title-link">
+									<h2 class="project-title">{project.data.title}</h2>
+								</a>
+								{project.data.stage && (
+									<span class={`project-status project-status--${project.data.stage}`}>
+										{statusLabels[project.data.stage] ?? project.data.stage}
+									</span>
+								)}
+							</header>
+							{project.data.summary && (
+								<p class="project-summary">{project.data.summary}</p>
+							)}
+							<div class="project-links">
+								{project.data.url && (
+									<a href={project.data.url} target="_blank" rel="noopener noreferrer">
+										Visit
+									</a>
+								)}
+								{project.data.repo && (
+									<a href={project.data.repo} target="_blank" rel="noopener noreferrer">
+										Source
+									</a>
+								)}
+								<a href={`/projects/${project.id}`}>Details</a>
+							</div>
+						</article>
+					))}
+				</div>
+			)
+		}
+	</div>
+</Base>
+
+<style>
+	.projects-page {
+		max-width: var(--wide-width);
+		margin: 0 auto;
+		padding: var(--spacing-8) var(--spacing-6) var(--spacing-16);
+	}
+
+	.page-header {
+		max-width: var(--content-width);
+		margin-bottom: var(--spacing-12);
+	}
+
+	.page-title {
+		font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-4xl));
+		font-weight: var(--font-weight-display);
+		letter-spacing: var(--tracking-tight);
+		margin-bottom: var(--spacing-3);
+	}
+
+	.page-description {
+		color: var(--color-text-secondary);
+		line-height: var(--leading-relaxed);
+	}
+
+	.empty {
+		color: var(--color-muted);
+	}
+
+	.projects-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: var(--spacing-8);
+	}
+
+	.project-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-3);
+		padding: var(--spacing-6);
+		border: 1px solid var(--color-border-subtle);
+		border-radius: var(--radius-lg);
+		transition: border-color var(--transition-fast);
+	}
+
+	.project-card:hover {
+		border-color: var(--color-border);
+	}
+
+	.project-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: var(--spacing-3);
+	}
+
+	.project-title-link {
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.project-title {
+		font-size: var(--font-size-xl);
+		font-weight: var(--font-weight-heading);
+		letter-spacing: var(--tracking-snug);
+		transition: color var(--transition-fast);
+	}
+
+	.project-title-link:hover .project-title {
+		color: var(--color-brand);
+	}
+
+	.project-status {
+		font-size: var(--font-size-xs);
+		padding: var(--tag-padding-y) var(--spacing-2);
+		border-radius: var(--radius);
+		background: var(--color-surface);
+		color: var(--color-text-secondary);
+		white-space: nowrap;
+	}
+
+	.project-status--active {
+		color: var(--color-brand);
+	}
+
+	.project-summary {
+		color: var(--color-text-secondary);
+		line-height: var(--leading-relaxed);
+		flex: 1;
+	}
+
+	.project-links {
+		display: flex;
+		gap: var(--spacing-4);
+		font-size: var(--font-size-sm);
+	}
+
+	@media (max-width: 700px) {
+		.projects-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

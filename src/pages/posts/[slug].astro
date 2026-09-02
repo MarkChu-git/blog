@@ -15,6 +15,7 @@ import {
 import { Comments, CommentForm } from "emdash/ui/comments";
 import Base from "../../layouts/Base.astro";
 import PostCard from "../../components/PostCard.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
 import { getReadingTime } from "../../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 
@@ -73,6 +74,45 @@ const readingTime = getReadingTime(post.data.content);
 // This post's tags are already hydrated onto the entry by getEmDashEntry —
 // no extra query needed.
 const tags = post.data.terms?.tag ?? [];
+
+// Series: if this post belongs to one, load all parts (oldest first) so we
+// can render "Part X of N" navigation.
+const seriesTerm = post.data.terms?.series?.[0] ?? null;
+let seriesPosts: typeof otherPosts = [];
+if (seriesTerm) {
+	const { entries } = await getEmDashCollection("posts", {
+		where: { series: seriesTerm.slug },
+	});
+	seriesPosts = entries.toSorted((a, b) => {
+		const time =
+			(a.data.publishedAt?.getTime() ?? 0) -
+			(b.data.publishedAt?.getTime() ?? 0);
+		return time !== 0 ? time : a.id.localeCompare(b.id);
+	});
+}
+const seriesIndex = seriesPosts.findIndex((p) => p.id === post.id);
+
+// Previous / next post in chronological order.
+const { entries: allPosts } = await getEmDashCollection("posts", {
+	orderBy: { published_at: "asc" },
+});
+const chronological = allPosts.toSorted((a, b) => {
+	const time =
+		(a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
+	return time !== 0 ? time : a.id.localeCompare(b.id);
+});
+const postIndex = chronological.findIndex((p) => p.id === post.id);
+const prevPost = postIndex > 0 ? chronological[postIndex - 1] : null;
+const nextPost =
+	postIndex >= 0 && postIndex < chronological.length - 1
+		? chronological[postIndex + 1]
+		: null;
+
+const updatedDate = post.data.updatedAt.toLocaleDateString("en-US", {
+	year: "numeric",
+	month: "long",
+	day: "numeric",
+});
 
 // Fetch a few extra recent posts in case the current post is among them.
 const { entries: recentPosts } = await getEmDashCollection("posts", {
@@ -168,6 +208,23 @@ const publishDate =
 						)
 					}
 					<div class="meta-block">
+						<span class="meta-label">Updated</span>
+						<time class="meta-value">{updatedDate}</time>
+					</div>
+					{
+						seriesTerm && seriesIndex >= 0 && (
+							<div class="meta-block">
+								<span class="meta-label">Series</span>
+								<a href={`/series/${seriesTerm.slug}`} class="meta-series">
+									{seriesTerm.label}
+								</a>
+								<span class="meta-series-part">
+									Part {seriesIndex + 1} of {seriesPosts.length}
+								</span>
+							</div>
+						)
+					}
+					<div class="meta-block">
 						<span class="meta-label">Reading time</span>
 						<span class="meta-value">{readingTime} min</span>
 					</div>
@@ -226,8 +283,60 @@ const publishDate =
 				</header>
 
 				<div class="article-content">
-					<PortableText value={post.data.content} />
+					<PortableText
+						value={post.data.content}
+						components={{ type: { code: CodeBlock } }}
+					/>
 				</div>
+
+				{
+					seriesTerm && seriesPosts.length > 1 && (
+						<nav class="series-nav" aria-label="Series navigation">
+							<a href={`/series/${seriesTerm.slug}`} class="series-nav-title">
+								{seriesTerm.label}
+							</a>
+							<ol class="series-nav-list">
+								{seriesPosts.map((p, i) => (
+									<li>
+										{p.id === post.id ? (
+											<span class="series-nav-current" aria-current="page">
+												{i + 1}. {p.data.title}
+											</span>
+										) : (
+											<a href={`/posts/${p.id}`}>
+												{i + 1}. {p.data.title}
+											</a>
+										)}
+									</li>
+								))}
+							</ol>
+						</nav>
+					)
+				}
+
+				{
+					(prevPost || nextPost) && (
+						<nav class="post-prevnext" aria-label="More posts">
+							{prevPost ? (
+								<a href={`/posts/${prevPost.id}`} class="post-prevnext-link">
+									<span class="post-prevnext-label">Previous</span>
+									<span class="post-prevnext-title">{prevPost.data.title}</span>
+								</a>
+							) : (
+								<span />
+							)}
+							{nextPost && (
+								<a
+									href={`/posts/${nextPost.id}`}
+									class="post-prevnext-link post-prevnext-link--next"
+								>
+									<span class="post-prevnext-label">Next</span>
+									<span class="post-prevnext-title">{nextPost.data.title}</span>
+								</a>
+							)}
+						</nav>
+					)
+				}
 
 				<div class="article-comments">
 					<Comments collection="posts" contentId={post.data.id} threaded />
@@ -847,6 +956,108 @@ const publishDate =
 		background: var(--color-surface);
 		padding: var(--tag-padding-y) var(--spacing-2);
 		border-radius: var(--radius);
+	}
+
+	/* Series navigation */
+	.series-nav {
+		margin-top: var(--spacing-12);
+		padding: var(--spacing-5) var(--spacing-6);
+		background: var(--color-bg-subtle);
+		border: 1px solid var(--color-border-subtle);
+		border-radius: var(--radius-lg);
+	}
+
+	.series-nav-title {
+		display: block;
+		font-size: var(--font-size-xs);
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: var(--tracking-wider);
+		color: var(--color-muted);
+		text-decoration: none;
+		margin-bottom: var(--spacing-3);
+	}
+
+	.series-nav-title:hover {
+		color: var(--color-brand);
+	}
+
+	.series-nav-list {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-2);
+	}
+
+	.series-nav-list a {
+		color: var(--color-text-secondary);
+		text-decoration: none;
+		transition: color var(--transition-fast);
+	}
+
+	.series-nav-list a:hover {
+		color: var(--color-brand);
+	}
+
+	.series-nav-current {
+		color: var(--color-text);
+		font-weight: 500;
+	}
+
+	/* Previous / next post */
+	.post-prevnext {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--spacing-4);
+		margin-top: var(--spacing-10);
+		border-top: 1px solid var(--color-border-subtle);
+		padding-top: var(--spacing-6);
+	}
+
+	.post-prevnext-link {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-1);
+		text-decoration: none;
+	}
+
+	.post-prevnext-link--next {
+		text-align: right;
+	}
+
+	.post-prevnext-label {
+		font-size: var(--font-size-xs);
+		text-transform: uppercase;
+		letter-spacing: var(--tracking-wide);
+		color: var(--color-muted);
+	}
+
+	.post-prevnext-title {
+		font-weight: 500;
+		color: var(--color-text);
+		transition: color var(--transition-fast);
+	}
+
+	.post-prevnext-link:hover .post-prevnext-title {
+		color: var(--color-brand);
+	}
+
+	.meta-series {
+		display: block;
+		font-size: var(--font-size-sm);
+		color: var(--color-text-secondary);
+		text-decoration: none;
+	}
+
+	.meta-series:hover {
+		color: var(--color-brand);
+	}
+
+	.meta-series-part {
+		display: block;
+		font-size: var(--font-size-xs);
+		color: var(--color-muted);
+		margin-top: var(--spacing-1);
 	}
 
 	/* Comments section */

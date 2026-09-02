@@ -1,0 +1,54 @@
+---
+/**
+ * YouTube embed block. Accepts a full URL or a bare video ID.
+ */
+export interface Props {
+	node: {
+		_type: "youtube";
+		id?: string;
+		title?: string;
+	};
+}
+
+const { node } = Astro.props;
+const videoId =
+	node.id?.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{6,})/)?.[1] ??
+	node.id;
+---
+
+{
+	videoId && (
+		<figure class="youtube-embed">
+			<iframe
+				src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+				title={node.title || "YouTube video"}
+				loading="lazy"
+				allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+				allowfullscreen
+			/>
+			{node.title && <figcaption>{node.title}</figcaption>}
+		</figure>
+	)
+}
+
+<style>
+	.youtube-embed {
+		margin: 2em 0;
+	}
+
+	.youtube-embed iframe {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		border: none;
+		border-radius: var(--radius-lg, 10px);
+		background: var(--color-surface, #f0f0f0);
+	}
+
+	.youtube-embed figcaption {
+		margin-top: var(--spacing-2, 0.5rem);
+		font-size: var(--font-size-sm, 0.875rem);
+		color: var(--color-muted, #888);
+		text-align: center;
+	}
+</style>

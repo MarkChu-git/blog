@@ -1,0 +1,175 @@
+---
+import { getTerm, getEmDashCollection, decodeSlug } from "emdash";
+import Base from "../../layouts/Base.astro";
+import { getReadingTime } from "../../utils/reading-time";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.redirect("/404");
+
+const term = await getTerm("series", slug);
+if (!term) return Astro.redirect("/404");
+
+const { entries, cacheHint } = await getEmDashCollection("posts", {
+	where: { series: term.slug },
+});
+
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+// Read in order: oldest first. Tie-break on slug so seeded content
+// (which shares a publish timestamp) still orders deterministically.
+const posts = entries.toSorted((a, b) => {
+	const time =
+		(a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
+	return time !== 0 ? time : a.id.localeCompare(b.id);
+});
+
+const formatDate = (date: Date) =>
+	date.toLocaleDateString("en-US", {
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+	});
+---
+
+<Base
+	title={`${term.label} — Series`}
+	description={`All ${posts.length} parts of the ${term.label} series`}
+>
+	<div class="series-page">
+		<header class="page-header">
+			<span class="page-kicker">Series</span>
+			<h1 class="page-title">{term.label}</h1>
+			<p class="page-description">
+				{posts.length}
+				{posts.length === 1 ? "part" : "parts"} — best read in order.
+			</p>
+		</header>
+
+		{
+			posts.length === 0 ? (
+				<p class="empty">No posts in this series yet.</p>
+			) : (
+				<ol class="series-list">
+					{posts.map((post, i) => (
+						<li class="series-item">
+							<span class="series-number">{i + 1}</span>
+							<div class="series-body">
+								<div class="series-meta">
+									{post.data.publishedAt && (
+										<time>{formatDate(post.data.publishedAt)}</time>
+									)}
+									<span class="meta-dot" />
+									<span>{getReadingTime(post.data.content)} min read</span>
+								</div>
+								<a href={`/posts/${post.id}`} class="series-link">
+									<h2 class="series-post-title">{post.data.title}</h2>
+								</a>
+								{post.data.excerpt && (
+									<p class="series-excerpt">{post.data.excerpt}</p>
+								)}
+							</div>
+						</li>
+					))}
+				</ol>
+			)
+		}
+	</div>
+</Base>
+
+<style>
+	.series-page {
+		max-width: var(--content-width);
+		margin: 0 auto;
+		padding: var(--spacing-8) var(--spacing-6) var(--spacing-16);
+	}
+
+	.page-header {
+		margin-bottom: var(--spacing-12);
+	}
+
+	.page-kicker {
+		display: block;
+		font-size: var(--font-size-xs);
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: var(--tracking-wider);
+		color: var(--color-brand);
+		margin-bottom: var(--spacing-2);
+	}
+
+	.page-title {
+		font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-4xl));
+		font-weight: var(--font-weight-display);
+		letter-spacing: var(--tracking-tight);
+		margin-bottom: var(--spacing-3);
+	}
+
+	.page-description {
+		color: var(--color-text-secondary);
+	}
+
+	.empty {
+		color: var(--color-muted);
+	}
+
+	.series-list {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-10);
+	}
+
+	.series-item {
+		display: grid;
+		grid-template-columns: 3rem 1fr;
+		gap: var(--spacing-4);
+		align-items: start;
+	}
+
+	.series-number {
+		font-family: var(--font-mono);
+		font-size: var(--font-size-2xl);
+		font-weight: 500;
+		color: var(--color-muted);
+		line-height: var(--leading-tight);
+		text-align: right;
+	}
+
+	.series-meta {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-3);
+		font-size: var(--font-size-sm);
+		color: var(--color-muted);
+		margin-bottom: var(--spacing-2);
+	}
+
+	.meta-dot {
+		width: 3px;
+		height: 3px;
+		border-radius: 50%;
+		background: var(--color-muted);
+	}
+
+	.series-link {
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.series-post-title {
+		font-size: var(--font-size-2xl);
+		font-weight: var(--font-weight-heading);
+		letter-spacing: var(--tracking-snug);
+		transition: color var(--transition-fast);
+	}
+
+	.series-link:hover .series-post-title {
+		color: var(--color-brand);
+	}
+
+	.series-excerpt {
+		margin-top: var(--spacing-2);
+		color: var(--color-text-secondary);
+		line-height: var(--leading-relaxed);
+	}
+</style>

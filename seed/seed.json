@@ -63,6 +63,116 @@
 					"searchable": true
 				}
 			]
+		},
+		{
+			"slug": "notes",
+			"label": "Notes",
+			"labelSingular": "Note",
+			"supports": ["drafts", "search"],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"searchable": true
+				},
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "portableText",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "growth",
+					"label": "Growth Stage",
+					"type": "select",
+					"validation": {
+						"options": ["seedling", "budding", "evergreen"]
+					}
+				}
+			]
+		},
+		{
+			"slug": "docs",
+			"label": "Docs",
+			"labelSingular": "Doc",
+			"supports": ["drafts", "revisions", "search", "seo"],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "summary",
+					"label": "Summary",
+					"type": "text"
+				},
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "portableText",
+					"searchable": true
+				},
+				{
+					"slug": "order",
+					"label": "Sort Order",
+					"type": "integer"
+				}
+			]
+		},
+		{
+			"slug": "projects",
+			"label": "Projects",
+			"labelSingular": "Project",
+			"supports": ["drafts", "search", "seo"],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "summary",
+					"label": "Summary",
+					"type": "text",
+					"searchable": true
+				},
+				{
+					"slug": "url",
+					"label": "Project URL",
+					"type": "string"
+				},
+				{
+					"slug": "repo",
+					"label": "Repository",
+					"type": "string"
+				},
+				{
+					"slug": "stage",
+					"label": "Stage",
+					"type": "select",
+					"validation": {
+						"options": ["active", "maintained", "archived", "idea"]
+					}
+				},
+				{
+					"slug": "featured_image",
+					"label": "Featured Image",
+					"type": "image"
+				},
+				{
+					"slug": "content",
+					"label": "Content",
+					"type": "portableText",
+					"searchable": true
+				}
+			]
 		}
 	],
 	"taxonomies": [
@@ -111,6 +221,36 @@
 					"label": "Creativity"
 				}
 			]
+		},
+		{
+			"name": "series",
+			"label": "Series",
+			"labelSingular": "Series",
+			"hierarchical": false,
+			"collections": ["posts"],
+			"terms": [
+				{
+					"slug": "emdash-from-scratch",
+					"label": "EmDash from Scratch"
+				}
+			]
+		},
+		{
+			"name": "section",
+			"label": "Sections",
+			"labelSingular": "Section",
+			"hierarchical": true,
+			"collections": ["docs"],
+			"terms": [
+				{
+					"slug": "getting-started",
+					"label": "Getting Started"
+				},
+				{
+					"slug": "guides",
+					"label": "Guides"
+				}
+			]
 		}
 	],
 	"bylines": [
@@ -138,13 +278,28 @@
 				},
 				{
 					"type": "custom",
-					"label": "About",
-					"url": "/pages/about"
+					"label": "Posts",
+					"url": "/posts"
 				},
 				{
 					"type": "custom",
-					"label": "Posts",
-					"url": "/posts"
+					"label": "Notes",
+					"url": "/notes"
+				},
+				{
+					"type": "custom",
+					"label": "Docs",
+					"url": "/docs"
+				},
+				{
+					"type": "custom",
+					"label": "Projects",
+					"url": "/projects"
+				},
+				{
+					"type": "custom",
+					"label": "About",
+					"url": "/pages/about"
 				}
 			]
 		}
@@ -925,6 +1080,502 @@
 								{
 									"_type": "span",
 									"text": "This is a draft post that won't appear in the public listing.",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						}
+					]
+				}
+			},
+			{
+				"id": "post-s1",
+				"slug": "emdash-from-scratch-part-1",
+				"status": "published",
+				"data": {
+					"title": "EmDash from Scratch, Part 1: Content Models",
+					"excerpt": "Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "This is the first part of a three-part series on building a site with EmDash. We'll go from an empty seed file to a deployed site, and I'll try to be honest about the parts that took me longer than they should have.",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						},
+						{
+							"_type": "block",
+							"style": "h2",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Start with the schema",
+									"_key": "k3"
+								}
+							],
+							"_key": "k2"
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "A collection is a content type: posts, pages, notes, whatever you need. Each field has a type, and the type determines both the database column and the editing UI. Here's the posts collection from this very site:",
+									"_key": "k5"
+								}
+							],
+							"_key": "k4"
+						},
+						{
+							"_type": "code",
+							"language": "json",
+							"filename": "seed/seed.json",
+							"code": "{\n  \"slug\": \"posts\",\n  \"label\": \"Posts\",\n  \"supports\": [\"drafts\", \"revisions\", \"search\", \"seo\"],\n  \"fields\": [\n    { \"slug\": \"title\", \"label\": \"Title\", \"type\": \"string\", \"required\": true },\n    { \"slug\": \"featured_image\", \"label\": \"Featured Image\", \"type\": \"image\" },\n    { \"slug\": \"content\", \"label\": \"Content\", \"type\": \"portableText\" },\n    { \"slug\": \"excerpt\", \"label\": \"Excerpt\", \"type\": \"text\" }\n  ]\n}",
+							"_key": "k6"
+						},
+						{
+							"_type": "callout",
+							"variant": "tip",
+							"title": "Name taxonomies carefully",
+							"body": "The taxonomy \"name\" is what you query in code. If the seed says \"category\", you query getTerm(\"category\", slug) — not \"categories\". Wrong name, empty results, no error.",
+							"_key": "k7"
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "In part 2 we'll render this content with Portable Text, including custom block types like the callout above.",
+									"_key": "k9"
+								}
+							],
+							"_key": "k8"
+						}
+					]
+				},
+				"bylines": [
+					{
+						"byline": "byline-editorial"
+					}
+				],
+				"taxonomies": {
+					"category": ["development"],
+					"series": ["emdash-from-scratch"],
+					"tag": ["webdev"]
+				}
+			},
+			{
+				"id": "post-s2",
+				"slug": "emdash-from-scratch-part-2",
+				"status": "published",
+				"data": {
+					"title": "EmDash from Scratch, Part 2: Rendering Portable Text",
+					"excerpt": "Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "In part 1 we designed the schema. Now the fun part: turning content into pages. EmDash stores rich text as Portable Text, an array of typed blocks, and ships a component that renders the standard ones.",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						},
+						{
+							"_type": "block",
+							"style": "h2",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Overriding a block type",
+									"_key": "k3"
+								}
+							],
+							"_key": "k2"
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "The default code block renders plain preformatted text. This site overrides it with a Shiki-highlighted component — the code samples in this series are rendered by exactly this mechanism:",
+									"_key": "k5"
+								}
+							],
+							"_key": "k4"
+						},
+						{
+							"_type": "code",
+							"language": "ts",
+							"filename": "src/pages/posts/[slug].astro",
+							"code": "import { PortableText } from \"emdash/ui\";\nimport CodeBlock from \"../../components/CodeBlock.astro\";\n\n// User components take precedence over EmDash defaults\n<PortableText\n  value={post.data.content}\n  components={{ type: { code: CodeBlock } }}\n/>",
+							"_key": "k6"
+						},
+						{
+							"_type": "callout",
+							"variant": "note",
+							"body": "Plugin block types (like callouts) are merged automatically — no components prop needed. The components prop is only for overriding built-in types or one-off custom types.",
+							"_key": "k7"
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Part 3 covers deployment: D1 for the database, R2 for media, and why the JavaScript regex engine matters for syntax highlighting on Workers.",
+									"_key": "k9"
+								}
+							],
+							"_key": "k8"
+						}
+					]
+				},
+				"bylines": [
+					{
+						"byline": "byline-editorial"
+					}
+				],
+				"taxonomies": {
+					"category": ["development"],
+					"series": ["emdash-from-scratch"],
+					"tag": ["webdev"]
+				}
+			},
+			{
+				"id": "post-s3",
+				"slug": "emdash-from-scratch-part-3",
+				"status": "published",
+				"data": {
+					"title": "EmDash from Scratch, Part 3: Deploying to the Edge",
+					"excerpt": "D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "The final part of the series. We have a schema and pages that render it. Time to put it on the internet — specifically on Cloudflare, where the database and the site run in the same data center.",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						},
+						{
+							"_type": "block",
+							"style": "h2",
+							"children": [
+								{
+									"_type": "span",
+									"text": "The deploy",
+									"_key": "k3"
+								}
+							],
+							"_key": "k2"
+						},
+						{
+							"_type": "code",
+							"language": "bash",
+							"code": "# Build the Astro site and deploy the Worker\nbun run deploy\n\n# Then seed the production database from the CLI\nbunx emdash login --url https://your-site.pages.dev",
+							"_key": "k4"
+						},
+						{
+							"_type": "callout",
+							"variant": "warning",
+							"title": "WASM and Workers",
+							"body": "If you add syntax highlighting, use Shiki's JavaScript regex engine. The default Oniguruma engine loads a WASM binary, which needs extra setup on Workers. The JS engine is slightly slower and works everywhere.",
+							"_key": "k5"
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "That's the series. If you followed along, you have a CMS-backed site with versioned content, full-text search, and an admin UI — deployed to the edge. The rest is writing.",
+									"_key": "k7"
+								}
+							],
+							"_key": "k6"
+						}
+					]
+				},
+				"bylines": [
+					{
+						"byline": "byline-editorial"
+					}
+				],
+				"taxonomies": {
+					"category": ["development"],
+					"series": ["emdash-from-scratch"],
+					"tag": ["webdev", "tools"]
+				}
+			}
+		],
+		"notes": [
+			{
+				"id": "note-1",
+				"slug": "note-ship-small",
+				"status": "published",
+				"data": {
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Reminder to self: the version you ship embarrasses you slightly, and that's the correct amount of embarrassment. The version you never ship embarrasses you forever.",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						}
+					],
+					"growth": "evergreen"
+				}
+			},
+			{
+				"id": "note-2",
+				"slug": "note-til-css-light-dark",
+				"status": "published",
+				"data": {
+					"title": "TIL: light-dark() removes most dark-mode CSS",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "This site's colors are all light-dark(#light, #dark) pairs. One token, both modes. Override with a plain color and you change both at once; override with light-dark() to keep them distinct. No separate dark palette to maintain.",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						},
+						{
+							"_type": "code",
+							"language": "css",
+							"code": ":root {\n  --color-brand: light-dark(#0066cc, #4d9fff);\n}",
+							"_key": "k2"
+						}
+					],
+					"growth": "budding"
+				}
+			},
+			{
+				"id": "note-3",
+				"slug": "note-reading-more-than-writing",
+				"status": "published",
+				"data": {
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Weeks where I read more than I write feel unproductive but rarely are. The notes stream is for exactly this: thoughts that haven't earned a full post yet.",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						}
+					],
+					"growth": "seedling"
+				}
+			}
+		],
+		"docs": [
+			{
+				"id": "doc-1",
+				"slug": "installation",
+				"status": "published",
+				"data": {
+					"title": "Installation",
+					"summary": "Get the site running locally in under five minutes.",
+					"order": 1,
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "You need Bun (or Node 20+) installed. Clone the template, install dependencies, and start the dev server:",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						},
+						{
+							"_type": "code",
+							"language": "bash",
+							"code": "git clone <your-fork> my-site\ncd my-site\nbun install\nbun run dev",
+							"_key": "k2"
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "On the first request, EmDash runs migrations and applies the bundled seed. The admin UI is at /_emdash/admin — create your account there before anyone else does.",
+									"_key": "k4"
+								}
+							],
+							"_key": "k3"
+						}
+					]
+				},
+				"taxonomies": {
+					"section": ["getting-started"]
+				}
+			},
+			{
+				"id": "doc-2",
+				"slug": "configuration",
+				"status": "published",
+				"data": {
+					"title": "Configuration",
+					"summary": "The three files that control everything: astro.config.mjs, seed.json, and theme.css.",
+					"order": 2,
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Most customization touches one of three files. The Astro config wires the database, storage, and plugins. The seed defines the schema. The theme file overrides design tokens.",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						},
+						{
+							"_type": "code",
+							"language": "css",
+							"filename": "src/styles/theme.css",
+							"code": "/* Unlayered declarations always beat the @layer base defaults */\n:root {\n  --color-brand: light-dark(#0f766e, #2dd4bf);\n  --font-heading: Georgia, serif;\n}",
+							"_key": "k2"
+						},
+						{
+							"_type": "callout",
+							"variant": "warning",
+							"title": "Don't edit tokens.css",
+							"body": "Design tokens live in tokens.css with their defaults. Override them in theme.css instead — unlayered styles always win, and upgrades stay painless.",
+							"_key": "k3"
+						}
+					]
+				},
+				"taxonomies": {
+					"section": ["getting-started"]
+				}
+			},
+			{
+				"id": "doc-3",
+				"slug": "deploying-to-cloudflare",
+				"status": "published",
+				"data": {
+					"title": "Deploying to Cloudflare",
+					"summary": "D1 for the database, R2 for media, one command to deploy.",
+					"order": 1,
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Create the D1 database and R2 bucket, put their IDs in wrangler.jsonc, then deploy:",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						},
+						{
+							"_type": "code",
+							"language": "bash",
+							"code": "bunx wrangler d1 create my-site-db\nbunx wrangler r2 bucket create my-site-media\nbun run deploy",
+							"_key": "k2"
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "The seed applies automatically on the first request to an empty database. After that, manage content through the admin UI or the CLI.",
+									"_key": "k4"
+								}
+							],
+							"_key": "k3"
+						}
+					]
+				},
+				"taxonomies": {
+					"section": ["guides"]
+				}
+			}
+		],
+		"projects": [
+			{
+				"id": "proj-1",
+				"slug": "emdash-blog-template",
+				"status": "published",
+				"data": {
+					"title": "EmDash Blog Template",
+					"summary": "The template this site is built from — posts, notes, docs, series, and projects on Astro + Cloudflare.",
+					"url": "https://emdashcms.com",
+					"repo": "https://github.com/emdash-cms/emdash",
+					"stage": "active",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "A blog template that treats writing as the product: server-rendered pages, a real admin UI, full-text search, and a three-column reading layout with a table of contents gutter.",
+									"_key": "k1"
+								}
+							],
+							"_key": "k0"
+						}
+					]
+				}
+			},
+			{
+				"id": "proj-2",
+				"slug": "dotfiles",
+				"status": "published",
+				"data": {
+					"title": "Dotfiles",
+					"summary": "Ten years of shell configuration, slowly converging on boring.",
+					"repo": "https://github.com/example/dotfiles",
+					"stage": "maintained",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "Every year the config gets shorter. The endgame is a setup script and fifty lines of zshrc.",
 									"_key": "k1"
 								}
 							],

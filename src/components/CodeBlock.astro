@@ -1,0 +1,98 @@
+---
+/**
+ * Code block override for <PortableText>.
+ *
+ * Replaces EmDash's default (unhighlighted) code renderer with a
+ * Shiki-highlighted version. Passed explicitly via the `components` prop:
+ *
+ *   <PortableText value={content} components={{ type: { code: CodeBlock } }} />
+ */
+import { getHighlighter, resolveLanguage } from "../utils/highlighter";
+
+export interface Props {
+	node: {
+		_type: "code";
+		_key: string;
+		code: string;
+		language?: string;
+		filename?: string;
+	};
+}
+
+const { node } = Astro.props;
+
+const highlighter = await getHighlighter();
+const lang = resolveLanguage(highlighter, node.language);
+const html = highlighter.codeToHtml(node.code ?? "", {
+	lang,
+	themes: { light: "github-light", dark: "github-dark" },
+});
+---
+
+<div class="code-block">
+	{
+		(node.filename || node.language) && (
+			<div class="code-header">
+				{node.filename && <span class="code-filename">{node.filename}</span>}
+				{node.language && <span class="code-lang">{node.language}</span>}
+			</div>
+		)
+	}
+	<Fragment set:html={html} />
+</div>
+
+<style>
+	.code-block {
+		margin: 2em 0;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+	}
+
+	.code-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--spacing-3);
+		padding: var(--spacing-2) var(--spacing-4);
+		background: var(--color-surface);
+		border-bottom: 1px solid var(--color-border);
+		font-family: var(--font-mono);
+		font-size: var(--font-size-xs);
+		color: var(--color-muted);
+	}
+
+	.code-lang {
+		text-transform: uppercase;
+		letter-spacing: var(--tracking-wide);
+	}
+
+	.code-block :global(pre.shiki) {
+		margin: 0;
+		padding: var(--spacing-4) var(--spacing-5);
+		overflow-x: auto;
+		font-family: var(--font-mono);
+		font-size: var(--font-size-sm);
+		line-height: 1.7;
+		/* Inline style sets the light bg; switch both via CSS vars */
+		background-color: light-dark(
+			var(--shiki-light-bg),
+			var(--shiki-dark-bg)
+		) !important;
+	}
+
+	.code-header + :global(pre.shiki) {
+		border-radius: 0;
+	}
+
+	.code-block :global(pre.shiki code) {
+		background: none;
+		padding: 0;
+		font-family: inherit;
+		font-size: inherit;
+	}
+
+	.code-block :global(pre.shiki span) {
+		color: light-dark(var(--shiki-light), var(--shiki-dark));
+	}
+</style>

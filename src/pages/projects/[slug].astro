@@ -1,0 +1,142 @@
+---
+import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { Image } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import Prose from "../../components/Prose.astro";
+import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.redirect("/404");
+
+const { entry: project, cacheHint } = await getEmDashEntry("projects", slug);
+if (!project) return Astro.redirect("/404");
+
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
+const seo = getSeoMeta(project, {
+	siteTitle,
+	siteUrl: Astro.url.origin,
+	path: `/projects/${slug}`,
+});
+
+const statusLabels: Record<string, string> = {
+	active: "Active",
+	maintained: "Maintained",
+	archived: "Archived",
+	idea: "Idea",
+};
+---
+
+<Base
+	title={seo.title}
+	description={seo.description}
+	canonical={seo.canonical}
+	content={{ collection: "projects", id: project.data.id, slug }}
+>
+	<article class="project-article">
+		<header class="project-header">
+			<div class="project-title-row">
+				<h1 class="project-title" {...project.edit.title}>
+					{project.data.title}
+				</h1>
+				{
+					project.data.stage && (
+						<span class={`project-status project-status--${project.data.stage}`}>
+							{statusLabels[project.data.stage] ?? project.data.stage}
+						</span>
+					)
+				}
+			</div>
+			{project.data.summary && (
+				<p class="project-summary" {...project.edit.summary}>
+					{project.data.summary}
+				</p>
+			)}
+			<div class="project-links">
+				{
+					project.data.url && (
+						<a href={project.data.url} target="_blank" rel="noopener noreferrer">
+							Visit site
+						</a>
+					)
+				}
+				{
+					project.data.repo && (
+						<a href={project.data.repo} target="_blank" rel="noopener noreferrer">
+							Source code
+						</a>
+					)
+				}
+			</div>
+		</header>
+
+		{
+			project.data.featured_image && (
+				<div class="project-hero" {...project.edit.featured_image}>
+					<Image image={project.data.featured_image} />
+				</div>
+			)
+		}
+
+		<Prose value={project.data.content} />
+	</article>
+</Base>
+
+<style>
+	.project-article {
+		max-width: var(--content-width);
+		margin: 0 auto;
+		padding: var(--spacing-16) var(--spacing-6);
+	}
+
+	.project-header {
+		margin-bottom: var(--spacing-10);
+	}
+
+	.project-title-row {
+		display: flex;
+		align-items: baseline;
+		gap: var(--spacing-4);
+		margin-bottom: var(--spacing-4);
+	}
+
+	.project-title {
+		font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-4xl));
+		font-weight: var(--font-weight-display);
+		letter-spacing: var(--tracking-tight);
+	}
+
+	.project-status {
+		font-size: var(--font-size-xs);
+		padding: var(--tag-padding-y) var(--spacing-2);
+		border-radius: var(--radius);
+		background: var(--color-surface);
+		color: var(--color-text-secondary);
+		white-space: nowrap;
+	}
+
+	.project-status--active {
+		color: var(--color-brand);
+	}
+
+	.project-summary {
+		font-size: var(--font-size-xl);
+		line-height: var(--leading-relaxed);
+		color: var(--color-text-secondary);
+		margin-bottom: var(--spacing-4);
+	}
+
+	.project-links {
+		display: flex;
+		gap: var(--spacing-5);
+		font-size: var(--font-size-sm);
+	}
+
+	.project-hero {
+		margin-bottom: var(--spacing-10);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		background: var(--color-surface);
+	}
+</style>
