@@ -92,7 +92,10 @@ const day = (date: Date | null) =>
 	}
 
 	.page-description {
+		font-style: italic;
+		font-size: var(--font-size-lg);
 		color: var(--color-text-secondary);
+		line-height: var(--leading-relaxed);
 	}
 
 	.empty {
@@ -104,10 +107,11 @@ const day = (date: Date | null) =>
 	}
 
 	.year-title {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xl);
-		font-weight: 500;
-		color: var(--color-muted);
+		font-family: var(--font-heading);
+		font-size: var(--font-size-2xl);
+		font-weight: var(--font-weight-display);
+		letter-spacing: var(--tracking-tight);
+		color: var(--color-text);
 		margin-bottom: var(--spacing-6);
 		padding-bottom: var(--spacing-2);
 		border-bottom: 1px solid var(--color-border-subtle);

@@ -488,8 +488,9 @@ const isLoggedIn = !!Astro.locals.user;
 			}
 
 			.site-title {
-				font-size: var(--font-size-lg);
-				font-weight: 600;
+				font-family: var(--font-heading);
+				font-size: var(--font-size-xl);
+				font-weight: var(--font-weight-display);
 				color: var(--color-text);
 				text-decoration: none;
 				letter-spacing: var(--tracking-snug);
@@ -685,7 +686,8 @@ const isLoggedIn = !!Astro.locals.user;
 
 			.footer-tagline {
 				margin-top: var(--spacing-3);
-				font-size: var(--font-size-sm);
+				font-style: italic;
+				font-size: var(--font-size-base);
 				color: var(--color-muted);
 				line-height: var(--leading-relaxed);
 			}

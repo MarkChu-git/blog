@@ -43,9 +43,12 @@
 		--emdash-search-highlight: var(--color-text);
 
 		/* Typography */
-		--font-heading: var(--font-body);
-		--font-weight-heading: 600; /* h2-h6, card and list titles */
-		--font-weight-display: 700; /* h1 and large page titles */
+		/* Headings use the display face (Space Grotesk, loaded in
+		   astro.config.mjs) -- a grotesk with enough character to carry
+		   the site's identity, while Inter stays for body and UI text. */
+		--font-heading: var(--font-display, var(--font-body));
+		--font-weight-heading: 500; /* h2-h6, card and list titles */
+		--font-weight-display: 600; /* h1 and large page titles */
 
 		/* Type scale */
 		--font-size-xs: 0.8125rem;
@@ -65,8 +68,8 @@
 		--leading-relaxed: 1.7;
 
 		/* Letter spacing */
-		--tracking-tight: -0.03em; /* h1 and large titles */
-		--tracking-snug: -0.02em; /* h2-h6, site/card titles */
+		--tracking-tight: -0.02em; /* h1 and large titles */
+		--tracking-snug: -0.01em; /* h2-h6, site/card titles */
 		--tracking-wide: 0.06em; /* meta labels, TOC/widget titles */
 		--tracking-wider: 0.08em; /* footer headings, section labels */
 

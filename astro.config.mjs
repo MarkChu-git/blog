@@ -35,6 +35,13 @@ export default defineConfig({
 		},
 		{
 			provider: fontProviders.google(),
+			name: "Space Grotesk",
+			cssVariable: "--font-display",
+			weights: [400, 500, 600, 700],
+			fallbacks: ["sans-serif"],
+		},
+		{
+			provider: fontProviders.google(),
 			name: "JetBrains Mono",
 			cssVariable: "--font-mono",
 			weights: [400, 500],
