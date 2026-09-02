@@ -49,4 +49,10 @@ export default defineConfig({
 		},
 	],
 	devToolbar: { enabled: false },
+	server: {
+		// Bind dual-stack (IPv4 + IPv6). Without this the dev server can
+		// end up on [::1] only, and browsers that resolve localhost to
+		// 127.0.0.1 get ERR_CONNECTION_REFUSED.
+		host: true,
+	},
 });
