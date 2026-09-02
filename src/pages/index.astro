@@ -9,25 +9,20 @@ import Base from "../layouts/Base.astro";
 import { getReadingTime } from "../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
-// Home page: a journal cover. Masthead, one cover story, recent entries
-// as an index, and the latest notes as sticky-note cards.
-const [{ entries: posts, cacheHint }, { entries: notes }, settings] =
-	await Promise.all([
-		getEmDashCollection("posts", {
-			orderBy: { published_at: "desc" },
-			limit: 6, // 1 cover + 4 index rows + 1 lookahead
-		}),
-		getEmDashCollection("notes", {
-			orderBy: { published_at: "desc" },
-			limit: 2,
-		}),
-		getSiteSettings(),
-	]);
+// Home page: quiet editorial. Small nameplate, the tagline as the big
+// statement, one clean hero story, then a hairline index of recent posts.
+const [{ entries: posts, cacheHint }, settings] = await Promise.all([
+	getEmDashCollection("posts", {
+		orderBy: { published_at: "desc" },
+		limit: 6, // 1 hero + 4 index rows + 1 lookahead
+	}),
+	getSiteSettings(),
+]);
 const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
-const coverPost = posts[0] ?? null;
+const heroPost = posts[0] ?? null;
 const recentPosts = posts.slice(1, 5);
 const hasMorePosts = posts.length > 5;
 
@@ -47,33 +42,11 @@ function formatDate(date: Date | null | undefined) {
 		day: "numeric",
 	});
 }
-
-// Pull the first paragraph of plain text out of a note's Portable Text
-function noteSnippet(content: unknown, max = 160): string {
-	if (!Array.isArray(content)) return "";
-	for (const block of content) {
-		if (
-			block &&
-			typeof block === "object" &&
-			(block as { _type?: string })._type === "block" &&
-			Array.isArray((block as { children?: unknown[] }).children)
-		) {
-			const text = (block as { children: { text?: string }[] }).children
-				.map((c) => c.text ?? "")
-				.join("")
-				.trim();
-			if (text) {
-				return text.length > max ? text.slice(0, max).trimEnd() + "…" : text;
-			}
-		}
-	}
-	return "";
-}
 ---
 
 <Base title={siteTitle} description={siteTagline}>
 	{
-		!coverPost ? (
+		!heroPost ? (
 			<section class="empty-state">
 				<h2>No posts yet</h2>
 				<p>Create your first post in the admin panel.</p>
@@ -84,37 +57,36 @@ function noteSnippet(content: unknown, max = 160): string {
 		) : (
 			<div class="home-content">
 				<header class="masthead reveal-hero">
-					<h1 class="masthead-title">{siteTitle}</h1>
-					{siteTagline && <p class="masthead-tagline">{siteTagline}</p>}
+					<p class="nameplate">{siteTitle}</p>
+					{siteTagline && <h1 class="statement">{siteTagline}</h1>}
 				</header>
 
-				{/* Cover story: the latest post, framed like a journal cover */}
-				<section class="cover reveal" style="--i: 1">
-					<a href={`/posts/${coverPost.id}`} class="cover-link">
-						{coverPost.data.featured_image && (
-							<div class="cover-frame">
-								<Image image={coverPost.data.featured_image} />
+				{/* Hero story: the latest post */}
+				<section class="hero reveal" style="--i: 1">
+					<a href={`/posts/${heroPost.id}`} class="hero-link">
+						{heroPost.data.featured_image && (
+							<div class="hero-image">
+								<Image image={heroPost.data.featured_image} />
 							</div>
 						)}
-						<div class="cover-body">
-							<div class="cover-meta">
-								{formatDate(coverPost.data.publishedAt) && (
-									<time>{formatDate(coverPost.data.publishedAt)}</time>
+						<div class="hero-body">
+							<div class="hero-meta">
+								{formatDate(heroPost.data.publishedAt) && (
+									<time>{formatDate(heroPost.data.publishedAt)}</time>
 								)}
-								{categoryOf(coverPost.data.id) && (
-									<span class="stamp">
-										{categoryOf(coverPost.data.id)!.label}
-									</span>
+								{categoryOf(heroPost.data.id) && (
+									<>
+										<span class="meta-sep" aria-hidden="true" />
+										<span>{categoryOf(heroPost.data.id)!.label}</span>
+									</>
 								)}
-								<span>{getReadingTime(coverPost.data.content)} min read</span>
+								<span class="meta-sep" aria-hidden="true" />
+								<span>{getReadingTime(heroPost.data.content)} min read</span>
 							</div>
-							<h2 class="cover-title">{coverPost.data.title}</h2>
-							{coverPost.data.excerpt && (
-								<p class="cover-excerpt">{coverPost.data.excerpt}</p>
+							<h2 class="hero-title">{heroPost.data.title}</h2>
+							{heroPost.data.excerpt && (
+								<p class="hero-excerpt">{heroPost.data.excerpt}</p>
 							)}
-							<span class="cover-cta">
-								Read the story <span aria-hidden="true">&rarr;</span>
-							</span>
 						</div>
 					</a>
 				</section>
@@ -122,7 +94,6 @@ function noteSnippet(content: unknown, max = 160): string {
 				{/* Recent entries: hairline index rows */}
 				{recentPosts.length > 0 && (
 					<section class="recent">
-						<h2 class="section-label">Recent entries</h2>
 						<div class="index-list">
 							{recentPosts.map((post, i) => (
 								<a
@@ -130,17 +101,10 @@ function noteSnippet(content: unknown, max = 160): string {
 									class="index-row reveal"
 									style={`--i: ${i + 2}`}
 								>
-									<div class="row-meta">
-										{formatDate(post.data.publishedAt) && (
-											<time>{formatDate(post.data.publishedAt)}</time>
-										)}
-									</div>
+									<time class="row-date">
+										{formatDate(post.data.publishedAt)}
+									</time>
 									<h3 class="row-title">{post.data.title ?? "Untitled"}</h3>
-									{categoryOf(post.data.id) && (
-										<span class="stamp row-stamp">
-											{categoryOf(post.data.id)!.label}
-										</span>
-									)}
 									<span class="row-arrow" aria-hidden="true">
 										&rarr;
 									</span>
@@ -152,33 +116,6 @@ function noteSnippet(content: unknown, max = 160): string {
 								View all posts <span aria-hidden="true">&rarr;</span>
 							</a>
 						)}
-					</section>
-				)}
-
-				{/* From the notebook: latest notes as sticky notes */}
-				{notes.length > 0 && (
-					<section class="notebook">
-						<h2 class="section-label">From the notebook</h2>
-						<div class="notes-grid">
-							{notes.map((note, i) => (
-								<a
-									href="/notes"
-									class="sticky-note reveal"
-									style={`--i: ${i + 6}`}
-								>
-									{formatDate(note.data.publishedAt) && (
-										<time class="sticky-date">
-											{formatDate(note.data.publishedAt)}
-										</time>
-									)}
-									<p class="sticky-text">
-										{noteSnippet(note.data.content) ||
-											note.data.title ||
-											"Untitled note"}
-									</p>
-								</a>
-							))}
-						</div>
 					</section>
 				)}
 			</div>
@@ -194,134 +131,14 @@ function noteSnippet(content: unknown, max = 160): string {
 	}
 
 	/* ------------------------------------------------------------------
-	   Masthead
+	   Masthead: small nameplate, the tagline carries the page.
 	------------------------------------------------------------------ */
 	.masthead {
 		padding: var(--spacing-16) 0 var(--spacing-12);
+		border-bottom: 1px solid var(--color-border-subtle);
 	}
 
-	.masthead-title {
-		font-size: clamp(var(--font-size-4xl), 8vw, 5.5rem);
-		font-weight: var(--font-weight-display);
-		line-height: 1.05;
-		letter-spacing: var(--tracking-tight);
-		margin-bottom: var(--spacing-5);
-	}
-
-	.masthead-tagline {
-		font-style: italic;
-		font-size: var(--font-size-xl);
-		line-height: var(--leading-normal);
-		color: var(--color-text-secondary);
-		max-width: 34ch;
-	}
-
-	/* ------------------------------------------------------------------
-	   Cover story
-	------------------------------------------------------------------ */
-	.cover {
-		margin-bottom: var(--spacing-16);
-	}
-
-	.cover-link {
-		display: grid;
-		grid-template-columns: 3fr 2fr;
-		gap: var(--spacing-10);
-		align-items: center;
-		text-decoration: none;
-		color: inherit;
-	}
-
-	/* Paper-framed photo with a slight hand-placed tilt */
-	.cover-frame {
-		border: 1px solid var(--color-border);
-		padding: 8px;
-		background: var(--color-bg);
-		box-shadow: var(--shadow-lg);
-		transform: rotate(-0.6deg);
-		transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-		overflow: hidden;
-		border-radius: var(--radius);
-	}
-
-	.cover-frame img {
-		width: 100%;
-		height: auto;
-		aspect-ratio: 4 / 3;
-		object-fit: cover;
-		display: block;
-		transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
-	.cover-link:hover .cover-frame {
-		transform: rotate(0deg);
-	}
-
-	.cover-link:hover .cover-frame img {
-		transform: scale(1.03);
-	}
-
-	.cover-body {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-4);
-	}
-
-	.cover-meta {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: var(--spacing-3);
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-	}
-
-	.cover-title {
-		font-size: clamp(var(--font-size-2xl), 3.5vw, var(--font-size-4xl));
-		font-weight: var(--font-weight-display);
-		line-height: var(--leading-tight);
-		letter-spacing: var(--tracking-tight);
-		transition: color var(--transition-fast);
-	}
-
-	.cover-link:hover .cover-title {
-		color: var(--color-brand);
-	}
-
-	.cover-excerpt {
-		font-style: italic;
-		font-size: var(--font-size-lg);
-		line-height: var(--leading-relaxed);
-		color: var(--color-text-secondary);
-	}
-
-	.cover-cta {
-		font-size: var(--font-size-sm);
-		font-weight: 500;
-		color: var(--color-brand);
-	}
-
-	/* ------------------------------------------------------------------
-	   Shared bits: stamps, section labels, index rows
-	------------------------------------------------------------------ */
-	.stamp {
-		display: inline-block;
-		border: 1px solid var(--color-border);
-		border-radius: 2px;
-		padding: 2px var(--spacing-2);
-		font-family: var(--font-mono);
-		font-size: 0.6875rem;
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-wide);
-		color: var(--color-text-secondary);
-		transition:
-			border-color var(--transition-fast),
-			color var(--transition-fast);
-	}
-
-	.section-label {
+	.nameplate {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
 		font-weight: 500;
@@ -331,17 +148,98 @@ function noteSnippet(content: unknown, max = 160): string {
 		margin-bottom: var(--spacing-6);
 	}
 
-	.recent {
-		margin-bottom: var(--spacing-16);
+	.statement {
+		font-size: clamp(var(--font-size-3xl), 5.5vw, var(--font-size-5xl));
+		font-weight: var(--font-weight-display);
+		line-height: 1.12;
+		letter-spacing: var(--tracking-tight);
+		max-width: 18ch;
 	}
 
+	/* ------------------------------------------------------------------
+	   Hero story
+	------------------------------------------------------------------ */
+	.hero {
+		padding: var(--spacing-12) 0 var(--spacing-16);
+	}
+
+	.hero-link {
+		display: block;
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.hero-image {
+		overflow: hidden;
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+		margin-bottom: var(--spacing-8);
+	}
+
+	.hero-image img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 21 / 9;
+		object-fit: cover;
+		display: block;
+		transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.hero-link:hover .hero-image img {
+		transform: scale(1.02);
+	}
+
+	.hero-body {
+		max-width: var(--content-width);
+	}
+
+	.hero-meta {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: var(--spacing-3);
+		font-family: var(--font-mono);
+		font-size: var(--font-size-xs);
+		color: var(--color-muted);
+		margin-bottom: var(--spacing-4);
+	}
+
+	.meta-sep {
+		width: 12px;
+		height: 1px;
+		background: var(--color-border);
+	}
+
+	.hero-title {
+		font-size: clamp(var(--font-size-2xl), 3.5vw, var(--font-size-3xl));
+		font-weight: var(--font-weight-display);
+		line-height: var(--leading-tight);
+		letter-spacing: var(--tracking-tight);
+		margin-bottom: var(--spacing-4);
+		transition: color var(--transition-fast);
+	}
+
+	.hero-link:hover .hero-title {
+		color: var(--color-brand);
+	}
+
+	.hero-excerpt {
+		font-style: italic;
+		font-size: var(--font-size-lg);
+		line-height: var(--leading-relaxed);
+		color: var(--color-text-secondary);
+	}
+
+	/* ------------------------------------------------------------------
+	   Recent entries
+	------------------------------------------------------------------ */
 	.index-list {
 		border-bottom: 1px solid var(--color-border-subtle);
 	}
 
 	.index-row {
 		display: grid;
-		grid-template-columns: 120px 1fr auto var(--spacing-8);
+		grid-template-columns: 110px 1fr var(--spacing-8);
 		gap: var(--spacing-6);
 		align-items: baseline;
 		padding: var(--spacing-5) 0;
@@ -350,7 +248,7 @@ function noteSnippet(content: unknown, max = 160): string {
 		color: inherit;
 	}
 
-	.row-meta {
+	.row-date {
 		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
 		color: var(--color-muted);
@@ -385,11 +283,6 @@ function noteSnippet(content: unknown, max = 160): string {
 		transform: translateX(0);
 	}
 
-	.index-row:hover .row-stamp {
-		border-color: var(--color-brand);
-		color: var(--color-brand);
-	}
-
 	.view-all {
 		display: inline-block;
 		margin-top: var(--spacing-8);
@@ -402,57 +295,6 @@ function noteSnippet(content: unknown, max = 160): string {
 
 	.view-all:hover {
 		color: var(--color-brand-hover);
-	}
-
-	/* ------------------------------------------------------------------
-	   Sticky notes
-	------------------------------------------------------------------ */
-	.notes-grid {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: var(--spacing-6);
-	}
-
-	.sticky-note {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-3);
-		padding: var(--spacing-6);
-		background: var(--color-bg-subtle);
-		border: 1px dashed var(--color-border);
-		border-radius: var(--radius);
-		text-decoration: none;
-		color: inherit;
-		transition:
-			transform var(--transition-base),
-			border-color var(--transition-base),
-			box-shadow var(--transition-base);
-	}
-
-	.sticky-note:nth-child(odd) {
-		transform: rotate(-0.4deg);
-	}
-
-	.sticky-note:nth-child(even) {
-		transform: rotate(0.4deg);
-	}
-
-	.sticky-note:hover {
-		transform: rotate(0deg) translateY(-2px);
-		border-color: var(--color-brand);
-		box-shadow: var(--shadow-lg);
-	}
-
-	.sticky-date {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-	}
-
-	.sticky-text {
-		font-size: var(--font-size-base);
-		line-height: var(--leading-relaxed);
-		color: var(--color-text);
 	}
 
 	/* Empty State */
@@ -494,13 +336,6 @@ function noteSnippet(content: unknown, max = 160): string {
 	}
 
 	/* Responsive */
-	@media (max-width: 900px) {
-		.cover-link {
-			grid-template-columns: 1fr;
-			gap: var(--spacing-6);
-		}
-	}
-
 	@media (max-width: 700px) {
 		.home-content {
 			padding: var(--spacing-4) var(--spacing-4) var(--spacing-12);
@@ -510,23 +345,21 @@ function noteSnippet(content: unknown, max = 160): string {
 			padding: var(--spacing-10) 0 var(--spacing-8);
 		}
 
+		.hero {
+			padding: var(--spacing-8) 0 var(--spacing-12);
+		}
+
+		.hero-image img {
+			aspect-ratio: 16 / 9;
+		}
+
 		.index-row {
 			grid-template-columns: 1fr var(--spacing-8);
-			gap: var(--spacing-2) var(--spacing-4);
+			gap: var(--spacing-1) var(--spacing-4);
 		}
 
-		.row-meta,
-		.row-stamp {
+		.row-date {
 			grid-column: 1 / -1;
-		}
-
-		.row-stamp {
-			justify-self: start;
-			order: -1;
-		}
-
-		.notes-grid {
-			grid-template-columns: 1fr;
 		}
 	}
 </style>
