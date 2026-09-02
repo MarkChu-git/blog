@@ -78,6 +78,7 @@ const updatedDate = doc.data.updatedAt.toLocaleDateString("en-US", {
 	description={seo.description}
 	canonical={seo.canonical}
 	type="article"
+	progress
 	modifiedTime={doc.data.updatedAt.toISOString()}
 	content={{ collection: "docs", id: doc.data.id, slug }}
 >

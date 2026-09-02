@@ -49,8 +49,8 @@ const formatDate = (date: Date) =>
 				<p class="empty">No posts yet.</p>
 			) : (
 				<div class="posts-list">
-					{postsWithTags.map(({ post, tags, bylines }) => (
-						<article class="post-item">
+					{postsWithTags.map(({ post, tags, bylines }, i) => (
+						<article class="post-item reveal" style={`--i: ${Math.min(i, 8)}`}>
 							<a href={`/posts/${post.id}`} class="post-link">
 								<div class="post-meta">
 									{bylines.length > 0 && (

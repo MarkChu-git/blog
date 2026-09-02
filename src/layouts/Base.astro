@@ -12,6 +12,7 @@ import { Font } from "astro:assets";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import "../styles/tokens.css";
 import "../styles/theme.css";
+import "../styles/motion.css";
 
 interface Props {
 	title: string;
@@ -24,6 +25,8 @@ interface Props {
 	publishedTime?: string | null;
 	modifiedTime?: string | null;
 	author?: string | null;
+	/** Show the reading progress bar (article-style pages) */
+	progress?: boolean;
 	/** Pass content reference for plugin page contributions on content pages */
 	content?: { collection: string; id: string; slug?: string | null };
 }
@@ -39,6 +42,7 @@ const {
 	publishedTime,
 	modifiedTime,
 	author,
+	progress = false,
 	content,
 } = Astro.props;
 const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(await getSiteSettings());
@@ -89,7 +93,10 @@ const isLoggedIn = !!Astro.locals.user;
 		<script is:inline>
 			// Apply an explicit theme choice immediately to prevent flash.
 			// With no cookie, color-scheme: light dark follows the OS.
+			// The "js" class gates hidden-until-revealed motion states so
+			// no-JS browsers always see the full page.
 			(function () {
+				document.documentElement.classList.add("js");
 				var c = document.cookie;
 				var i = c.indexOf("theme=");
 				var theme = i >= 0 ? c.slice(i + 6).split(";")[0] : null;
@@ -101,6 +108,8 @@ const isLoggedIn = !!Astro.locals.user;
 	</head>
 	<body>
 		<EmDashBodyStart page={pageCtx} />
+		{progress && <div class="reading-progress" aria-hidden="true" />}
+		<div class="scroll-sentinel" aria-hidden="true"></div>
 		<header class="site-header">
 			<nav class="nav">
 				<a href="/" class="site-title">
@@ -449,6 +458,15 @@ const isLoggedIn = !!Astro.locals.user;
 		</style>
 
 		<style>
+			.scroll-sentinel {
+				position: absolute;
+				top: 0;
+				left: 0;
+				width: 1px;
+				height: 1px;
+				pointer-events: none;
+			}
+
 			.site-header {
 				position: sticky;
 				top: 0;
@@ -888,6 +906,41 @@ const isLoggedIn = !!Astro.locals.user;
 					}
 				}
 			});
+		</script>
+
+		<script>
+			// Scroll reveal: elements with .reveal fade/rise in when they
+			// enter the viewport. Runs once per element, then disconnects.
+			const revealEls = document.querySelectorAll(".reveal, .reveal-hero");
+			if (revealEls.length > 0) {
+				const revealObserver = new IntersectionObserver(
+					(entries) => {
+						for (const entry of entries) {
+							if (entry.isIntersecting) {
+								entry.target.classList.add("in");
+								revealObserver.unobserve(entry.target);
+							}
+						}
+					},
+					{ rootMargin: "0px 0px -6% 0px", threshold: 0.05 }
+				);
+				revealEls.forEach((el) => revealObserver.observe(el));
+			}
+
+			// Header elevation: a 1px sentinel at the top of the page; when
+			// it leaves the viewport the header gets its scrolled shadow.
+			// IntersectionObserver instead of scroll listeners.
+			const sentinel = document.querySelector(".scroll-sentinel");
+			const header = document.querySelector(".site-header");
+			if (sentinel && header) {
+				const headerObserver = new IntersectionObserver(
+					([entry]) => {
+						header.classList.toggle("scrolled", !entry.isIntersecting);
+					},
+					{ threshold: 0 }
+				);
+				headerObserver.observe(sentinel);
+			}
 		</script>
 		<EmDashBodyEnd page={pageCtx} />
 	</body>

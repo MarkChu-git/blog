@@ -150,6 +150,7 @@ const publishDate =
 	canonical={seo.canonical}
 	robots={seo.robots}
 	type="article"
+	progress
 	publishedTime={post.data.publishedAt?.toISOString() ?? null}
 	modifiedTime={post.data.updatedAt.toISOString()}
 	content={{ collection: "posts", id: post.data.id, slug }}

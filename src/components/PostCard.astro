@@ -41,7 +41,9 @@ const formattedDate = date
 					<Image image={featuredImage} />
 				</div>
 			) : (
-				<div class="card-placeholder" />
+				<div class="card-placeholder" aria-hidden="true">
+					<span class="card-placeholder-letter">{title.charAt(0)}</span>
+				</div>
 			)
 		}
 		<div class="card-body">
@@ -142,6 +144,23 @@ const formattedDate = date
 		border-radius: var(--radius-lg);
 		background: var(--color-surface);
 		margin-bottom: var(--spacing-4);
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+	}
+
+	.card-placeholder-letter {
+		font-size: var(--font-size-5xl);
+		font-weight: var(--font-weight-display);
+		letter-spacing: var(--tracking-tight);
+		line-height: 1;
+		color: color-mix(in srgb, var(--color-brand) 24%, var(--color-surface));
+		transition: color var(--transition-base);
+		user-select: none;
+	}
+
+	.card-link:hover .card-placeholder-letter {
+		color: color-mix(in srgb, var(--color-brand) 45%, var(--color-surface));
 	}
 
 	.card-body {

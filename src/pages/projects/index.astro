@@ -31,8 +31,8 @@ const statusLabels: Record<string, string> = {
 				<p class="empty">No projects yet.</p>
 			) : (
 				<div class="projects-grid">
-					{projects.map((project) => (
-						<article class="project-card">
+					{projects.map((project, i) => (
+						<article class="project-card reveal" style={`--i: ${i}`}>
 							<header class="project-header">
 								<a href={`/projects/${project.id}`} class="project-title-link">
 									<h2 class="project-title">{project.data.title}</h2>

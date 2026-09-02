@@ -1,0 +1,236 @@
+/*
+  motion.css -- the site's motion and micro-interaction layer.
+
+  Everything here is progressive enhancement:
+  - Hidden-then-reveal states only apply when JS is running (html.js),
+    so no-JS browsers see the full page immediately.
+  - All motion is disabled under prefers-reduced-motion.
+  - Only transform and opacity are animated (GPU-friendly).
+*/
+
+/* ------------------------------------------------------------------
+   Scroll reveal. Add class="reveal" to any element; stagger siblings
+   with style="--i: 0" / "--i: 1" / ... (70ms per step).
+------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+	.js .reveal {
+		opacity: 0;
+		transform: translateY(18px);
+		transition:
+			opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+			transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+		transition-delay: calc(var(--i, 0) * 70ms);
+	}
+
+	.js .reveal.in {
+		opacity: 1;
+		transform: none;
+	}
+
+	/* Larger, softer entrance for hero-level elements */
+	.js .reveal-hero {
+		opacity: 0;
+		transform: translateY(28px) scale(0.985);
+		transition:
+			opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+			transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+		transition-delay: calc(var(--i, 0) * 110ms);
+	}
+
+	.js .reveal-hero.in {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* ------------------------------------------------------------------
+   Reading progress bar (article pages). Pure CSS scroll-driven
+   animation where supported; simply absent otherwise.
+------------------------------------------------------------------ */
+.reading-progress {
+	display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.reading-progress {
+			display: block;
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 2px;
+			background: var(--color-brand);
+			transform-origin: 0 50%;
+			animation: reading-progress linear both;
+			animation-timeline: scroll(root);
+			z-index: 200;
+			pointer-events: none;
+		}
+
+		@keyframes reading-progress {
+			from {
+				transform: scaleX(0);
+			}
+			to {
+				transform: scaleX(1);
+			}
+		}
+	}
+}
+
+/* ------------------------------------------------------------------
+   Header: gains a shadow once the page is scrolled (toggled by the
+   sentinel observer in Base.astro, no scroll listeners).
+------------------------------------------------------------------ */
+.site-header {
+	transition:
+		box-shadow var(--transition-base),
+		border-color var(--transition-base),
+		background-color var(--transition-base);
+}
+
+.site-header.scrolled {
+	border-bottom-color: transparent;
+	box-shadow: 0 1px 0 var(--color-border-subtle),
+		0 8px 24px -12px color-mix(in srgb, var(--color-text) 18%, transparent);
+}
+
+/* ------------------------------------------------------------------
+   Nav links: underline grows in from the left on hover.
+------------------------------------------------------------------ */
+.nav-links a {
+	position: relative;
+}
+
+.nav-links a::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -4px;
+	height: 1.5px;
+	background: currentColor;
+	transform: scaleX(0);
+	transform-origin: 0 50%;
+	transition: transform var(--transition-base);
+}
+
+.nav-links a:hover::after {
+	transform: scaleX(1);
+}
+
+/* ------------------------------------------------------------------
+   Hover physics. Tactile lift only on elements that have a visible
+   surface (bordered cards); borderless cards get image zoom + color
+   shifts instead, which they already own.
+------------------------------------------------------------------ */
+.project-card {
+	transition:
+		transform var(--transition-base),
+		border-color var(--transition-base),
+		box-shadow var(--transition-base);
+}
+
+.project-card:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 12px 32px -16px
+		color-mix(in srgb, var(--color-text) 22%, transparent);
+}
+
+/* Slower, smoother image zooms everywhere */
+.card-image img,
+.featured-image img {
+	transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* Tag chips: gentle rise on hover */
+.card-tag,
+.post-tag,
+.featured-tag,
+.meta-tag {
+	transition:
+		color var(--transition-fast),
+		background var(--transition-fast),
+		transform var(--transition-fast) !important;
+}
+
+.card-tag:hover,
+.post-tag:hover,
+.featured-tag:hover,
+.meta-tag:hover {
+	transform: translateY(-1px);
+}
+
+/* Docs sidebar: current page gets a sliding marker */
+.docs-nav-link {
+	position: relative;
+	transition:
+		color var(--transition-fast),
+		padding-left var(--transition-base);
+}
+
+.docs-nav-link[aria-current="page"]::before {
+	content: "";
+	position: absolute;
+	left: -10px;
+	top: 50%;
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: var(--color-brand);
+	transform: translateY(-50%);
+}
+
+/* Series list numbers tick up in brand color on row hover */
+.series-item .series-number {
+	transition: color var(--transition-base);
+}
+
+.series-item:hover .series-number {
+	color: var(--color-brand);
+}
+
+/* Archive rows: date brightens with the link */
+.archive-item time {
+	transition: color var(--transition-fast);
+}
+
+.archive-item:hover time {
+	color: var(--color-text-secondary);
+}
+
+/* ------------------------------------------------------------------
+   Typography refinement
+------------------------------------------------------------------ */
+h1,
+h2,
+h3 {
+	text-wrap: balance;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+/* ------------------------------------------------------------------
+   Keyboard focus: consistent brand ring.
+------------------------------------------------------------------ */
+:focus-visible {
+	outline: 2px solid var(--color-brand);
+	outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------
+   Global reduced-motion floor: nothing may animate, ever.
+------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

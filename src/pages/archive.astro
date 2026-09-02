@@ -44,8 +44,8 @@ const day = (date: Date | null) =>
 			years.length === 0 ? (
 				<p class="empty">No posts yet.</p>
 			) : (
-				years.map(([year, months]) => (
-					<section class="archive-year">
+				years.map(([year, months], i) => (
+					<section class="archive-year reveal" style={`--i: ${i}`}>
 						<h2 class="year-title">{year}</h2>
 						{[...months.entries()]
 							.sort((a, b) => b[0] - a[0])

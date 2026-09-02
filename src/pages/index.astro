@@ -87,7 +87,7 @@ function formatDate(date: Date | null | undefined) {
 			<div class="home-content">
 				{/* Featured Post - Side by side */}
 				{featuredPost && (
-					<section class="featured-section">
+					<section class="featured-section reveal-hero">
 						<div class="featured-grid">
 							<a href={`/posts/${featuredPost.id}`} class="featured-image-link">
 								<div class="featured-image">
@@ -168,7 +168,8 @@ function formatDate(date: Date | null | undefined) {
 							)}
 						</header>
 						<div class="posts-grid">
-							{gridPostsWithTags.map(({ post, tags, bylines }) => (
+							{gridPostsWithTags.map(({ post, tags, bylines }, i) => (
+								<div class="reveal" style={`--i: ${i}`}>
 								<PostCard
 									title={post.data.title ?? "Untitled"}
 									excerpt={post.data.excerpt}
@@ -179,6 +180,7 @@ function formatDate(date: Date | null | undefined) {
 									tags={tags}
 									bylines={bylines}
 								/>
+								</div>
 							))}
 						</div>
 					</section>
