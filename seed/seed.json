@@ -1,1589 +1,2916 @@
 {
-	"$schema": "https://emdashcms.com/seed.schema.json",
-	"version": "1",
-	"meta": {
-		"name": "Blog Starter",
-		"description": "A blog with posts and pages",
-		"author": "EmDash"
-	},
-	"settings": {
-		"title": "My Blog",
-		"tagline": "Thoughts on building for the web"
-	},
-	"collections": [
-		{
-			"slug": "posts",
-			"label": "Posts",
-			"labelSingular": "Post",
-			"supports": ["drafts", "revisions", "search", "seo"],
-			"commentsEnabled": true,
-			"fields": [
-				{
-					"slug": "title",
-					"label": "Title",
-					"type": "string",
-					"required": true,
-					"searchable": true
-				},
-				{
-					"slug": "featured_image",
-					"label": "Featured Image",
-					"type": "image"
-				},
-				{
-					"slug": "content",
-					"label": "Content",
-					"type": "portableText",
-					"searchable": true
-				},
-				{
-					"slug": "excerpt",
-					"label": "Excerpt",
-					"type": "text"
-				}
-			]
-		},
-		{
-			"slug": "pages",
-			"label": "Pages",
-			"labelSingular": "Page",
-			"supports": ["drafts", "revisions", "search"],
-			"fields": [
-				{
-					"slug": "title",
-					"label": "Title",
-					"type": "string",
-					"required": true,
-					"searchable": true
-				},
-				{
-					"slug": "content",
-					"label": "Content",
-					"type": "portableText",
-					"searchable": true
-				}
-			]
-		},
-		{
-			"slug": "notes",
-			"label": "Notes",
-			"labelSingular": "Note",
-			"supports": ["drafts", "search"],
-			"fields": [
-				{
-					"slug": "title",
-					"label": "Title",
-					"type": "string",
-					"searchable": true
-				},
-				{
-					"slug": "content",
-					"label": "Content",
-					"type": "portableText",
-					"required": true,
-					"searchable": true
-				},
-				{
-					"slug": "growth",
-					"label": "Growth Stage",
-					"type": "select",
-					"validation": {
-						"options": ["seedling", "budding", "evergreen"]
-					}
-				}
-			]
-		},
-		{
-			"slug": "docs",
-			"label": "Docs",
-			"labelSingular": "Doc",
-			"supports": ["drafts", "revisions", "search", "seo"],
-			"fields": [
-				{
-					"slug": "title",
-					"label": "Title",
-					"type": "string",
-					"required": true,
-					"searchable": true
-				},
-				{
-					"slug": "summary",
-					"label": "Summary",
-					"type": "text"
-				},
-				{
-					"slug": "content",
-					"label": "Content",
-					"type": "portableText",
-					"searchable": true
-				},
-				{
-					"slug": "order",
-					"label": "Sort Order",
-					"type": "integer"
-				}
-			]
-		},
-		{
-			"slug": "projects",
-			"label": "Projects",
-			"labelSingular": "Project",
-			"supports": ["drafts", "search", "seo"],
-			"fields": [
-				{
-					"slug": "title",
-					"label": "Title",
-					"type": "string",
-					"required": true,
-					"searchable": true
-				},
-				{
-					"slug": "summary",
-					"label": "Summary",
-					"type": "text",
-					"searchable": true
-				},
-				{
-					"slug": "url",
-					"label": "Project URL",
-					"type": "string"
-				},
-				{
-					"slug": "repo",
-					"label": "Repository",
-					"type": "string"
-				},
-				{
-					"slug": "stage",
-					"label": "Stage",
-					"type": "select",
-					"validation": {
-						"options": ["active", "maintained", "archived", "idea"]
-					}
-				},
-				{
-					"slug": "featured_image",
-					"label": "Featured Image",
-					"type": "image"
-				},
-				{
-					"slug": "content",
-					"label": "Content",
-					"type": "portableText",
-					"searchable": true
-				}
-			]
-		}
-	],
-	"taxonomies": [
-		{
-			"name": "category",
-			"label": "Categories",
-			"labelSingular": "Category",
-			"hierarchical": true,
-			"collections": ["posts"],
-			"terms": [
-				{
-					"slug": "development",
-					"label": "Development"
-				},
-				{
-					"slug": "design",
-					"label": "Design"
-				},
-				{
-					"slug": "notes",
-					"label": "Notes"
-				}
-			]
-		},
-		{
-			"name": "tag",
-			"label": "Tags",
-			"labelSingular": "Tag",
-			"hierarchical": false,
-			"collections": ["posts"],
-			"terms": [
-				{
-					"slug": "webdev",
-					"label": "Web Development"
-				},
-				{
-					"slug": "opinion",
-					"label": "Opinion"
-				},
-				{
-					"slug": "tools",
-					"label": "Tools"
-				},
-				{
-					"slug": "creativity",
-					"label": "Creativity"
-				}
-			]
-		},
-		{
-			"name": "series",
-			"label": "Series",
-			"labelSingular": "Series",
-			"hierarchical": false,
-			"collections": ["posts"],
-			"terms": [
-				{
-					"slug": "emdash-from-scratch",
-					"label": "EmDash from Scratch"
-				}
-			]
-		},
-		{
-			"name": "section",
-			"label": "Sections",
-			"labelSingular": "Section",
-			"hierarchical": true,
-			"collections": ["docs"],
-			"terms": [
-				{
-					"slug": "getting-started",
-					"label": "Getting Started"
-				},
-				{
-					"slug": "guides",
-					"label": "Guides"
-				}
-			]
-		}
-	],
-	"bylines": [
-		{
-			"id": "byline-editorial",
-			"slug": "emdash-editorial",
-			"displayName": "EmDash Editorial"
-		},
-		{
-			"id": "byline-guest",
-			"slug": "guest-contributor",
-			"displayName": "Guest Contributor",
-			"isGuest": true
-		}
-	],
-	"menus": [
-		{
-			"name": "primary",
-			"label": "Primary Navigation",
-			"items": [
-				{
-					"type": "custom",
-					"label": "Home",
-					"url": "/"
-				},
-				{
-					"type": "custom",
-					"label": "Posts",
-					"url": "/posts"
-				},
-				{
-					"type": "custom",
-					"label": "Notes",
-					"url": "/notes"
-				},
-				{
-					"type": "custom",
-					"label": "Docs",
-					"url": "/docs"
-				},
-				{
-					"type": "custom",
-					"label": "Projects",
-					"url": "/projects"
-				},
-				{
-					"type": "custom",
-					"label": "About",
-					"url": "/pages/about"
-				}
-			]
-		}
-	],
-	"widgetAreas": [
-		{
-			"name": "sidebar",
-			"label": "Sidebar",
-			"description": "Widget area displayed on single post pages",
-			"widgets": [
-				{
-					"type": "component",
-					"componentId": "core:search",
-					"title": "Search"
-				},
-				{
-					"type": "component",
-					"componentId": "core:categories",
-					"title": "Categories"
-				},
-				{
-					"type": "component",
-					"componentId": "core:tags",
-					"title": "Tags"
-				},
-				{
-					"type": "component",
-					"componentId": "core:recent-posts",
-					"title": "Recent Posts",
-					"settings": {
-						"count": 5,
-						"showDate": true
-					}
-				},
-				{
-					"type": "component",
-					"componentId": "core:archives",
-					"title": "Archives",
-					"settings": {
-						"type": "monthly",
-						"limit": 6
-					}
-				}
-			]
-		},
-		{
-			"name": "footer",
-			"label": "Footer",
-			"description": "Widget area displayed in the site footer",
-			"widgets": [
-				{
-					"type": "content",
-					"title": "About",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "A blog about software, design, and the occasional stray thought.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						}
-					]
-				}
-			]
-		}
-	],
-	"sections": [
-		{
-			"slug": "newsletter-signup",
-			"title": "Newsletter Signup",
-			"description": "A call-to-action block for newsletter subscriptions",
-			"keywords": ["newsletter", "subscribe", "email", "cta"],
-			"source": "theme",
-			"content": [
-				{
-					"_type": "block",
-					"style": "h3",
-					"children": [
-						{
-							"_type": "span",
-							"text": "Stay in the loop",
-							"_key": "k1"
-						}
-					],
-					"_key": "k0"
-				},
-				{
-					"_type": "block",
-					"style": "normal",
-					"children": [
-						{
-							"_type": "span",
-							"text": "Get notified when new posts are published. No spam, unsubscribe anytime.",
-							"_key": "k3"
-						}
-					],
-					"_key": "k2"
-				}
-			]
-		},
-		{
-			"slug": "about-author",
-			"title": "About the Author",
-			"description": "Brief author bio for use in posts or pages",
-			"keywords": ["author", "bio", "about"],
-			"source": "theme",
-			"content": [
-				{
-					"_type": "block",
-					"style": "normal",
-					"children": [
-						{
-							"_type": "span",
-							"text": "A software developer who writes about building things on the web. Based somewhere with good coffee and reliable internet.",
-							"_key": "k1"
-						}
-					],
-					"_key": "k0"
-				}
-			]
-		}
-	],
-	"content": {
-		"pages": [
-			{
-				"id": "about",
-				"slug": "about",
-				"status": "published",
-				"data": {
-					"title": "About",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "A place for writing about software, design, and the occasional stray thought. No posting schedule, no newsletter funnel. Just things I wanted to write down.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Built with Astro and EmDash. The source is open if you want to see how it works.",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						}
-					]
-				}
-			}
-		],
-		"posts": [
-			{
-				"id": "post-1",
-				"slug": "building-for-the-long-term",
-				"status": "published",
-				"data": {
-					"title": "Building for the Long Term",
-					"excerpt": "The frameworks will change. The databases will change. What survives is the clarity of your thinking.",
-					"featured_image": {
-						"$media": {
-							"url": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1200&h=800&fit=crop",
-							"alt": "Code on a monitor in a dark room",
-							"filename": "building-long-term.jpg"
-						}
-					},
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Every few years the industry collectively decides that everything we've been doing is wrong and there's a better way. New frameworks, new paradigms, new build tools. The churn is relentless, and if you're not careful, you spend more time migrating than building.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "I've been writing software long enough to have seen several of these cycles. jQuery to Backbone to Angular to React to whatever comes next. Each transition felt urgent at the time. Looking back, the things that actually mattered were rarely about the framework.",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "What survives",
-									"_key": "k5"
-								}
-							],
-							"_key": "k4"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Clean data models survive. Clear boundaries between systems survive. Good naming survives. The decision to keep things simple when you could have made them clever - that definitely survives.",
-									"_key": "k7"
-								}
-							],
-							"_key": "k6"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "What doesn't survive is code that was written to impress, abstractions built for problems that never materialized, and architectures designed around a framework's opinions rather than the domain's reality.",
-									"_key": "k9"
-								}
-							],
-							"_key": "k8"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The best code I've written is boring. It reads like prose, does one thing well, and doesn't require a PhD in category theory to understand. The worst code I've written was technically impressive at the time.",
-									"_key": "k11"
-								}
-							],
-							"_key": "k10"
-						}
-					]
-				},
-				"bylines": [
-					{
-						"byline": "byline-editorial"
-					},
-					{
-						"byline": "byline-guest",
-						"roleLabel": "Guest essay"
-					}
-				],
-				"taxonomies": {
-					"category": ["development"],
-					"tag": ["opinion"]
-				}
-			},
-			{
-				"id": "post-2",
-				"slug": "the-case-for-static",
-				"status": "published",
-				"data": {
-					"title": "The Case for Static",
-					"excerpt": "Static sites aren't a step backwards. They're what you get when you take performance and simplicity seriously.",
-					"featured_image": {
-						"$media": {
-							"url": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=1200&h=800&fit=crop",
-							"alt": "Laptop and coffee on a wooden table",
-							"filename": "case-for-static.jpg"
-						}
-					},
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "There's a certain irony in the fact that the web started static, went dynamic, and is now swinging back toward static again. But the static sites of today aren't the hand-coded HTML pages of 1998. They're generated, optimized, and deployed to edge networks that serve them in milliseconds.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The pitch for server-rendered everything was compelling: dynamic content, personalization, real-time data. But most sites don't need most of that most of the time. A blog post doesn't need to be rendered on every request. A product page doesn't change every second.",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The performance argument",
-									"_key": "k5"
-								}
-							],
-							"_key": "k4"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "A static file served from a CDN is as fast as the web gets. No cold starts, no database queries, no server-side rendering overhead. The Time to First Byte is essentially the network latency to your nearest edge node. You can't beat physics.",
-									"_key": "k7"
-								}
-							],
-							"_key": "k6"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "And when you do need dynamic behavior, you can add it surgically. An island of interactivity in a sea of static HTML. The best of both worlds, without paying the cost of either at all times.",
-									"_key": "k9"
-								}
-							],
-							"_key": "k8"
-						}
-					]
-				},
-				"bylines": [
-					{
-						"byline": "byline-editorial"
-					}
-				],
-				"taxonomies": {
-					"category": ["development"],
-					"tag": ["webdev", "opinion"]
-				}
-			},
-			{
-				"id": "post-3",
-				"slug": "learning-in-public",
-				"status": "published",
-				"data": {
-					"title": "Learning in Public",
-					"excerpt": "Writing about what you're learning is the fastest way to find out what you don't actually understand.",
-					"featured_image": {
-						"$media": {
-							"url": "https://images.unsplash.com/photo-1432821596592-e2c18b78144f?w=1200&h=800&fit=crop",
-							"alt": "Notebook and pen on a desk",
-							"filename": "learning-in-public.jpg"
-						}
-					},
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "I started writing about things I was learning not because I had anything original to say, but because I kept forgetting what I'd figured out. The blog posts were notes to my future self, published publicly more out of laziness than courage.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "What I didn't expect was how much the writing itself would accelerate the learning. There's a particular kind of clarity that comes from trying to explain something to someone else. The gaps in your understanding, which you can happily ignore when the knowledge lives only in your head, become painfully obvious when you try to put it into sentences.",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The fear of being wrong",
-									"_key": "k5"
-								}
-							],
-							"_key": "k4"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The biggest barrier isn't time or writing skill. It's the fear of publishing something that turns out to be wrong. But here's the thing: being wrong publicly is one of the most efficient ways to learn. Someone will correct you, often kindly, and you'll remember that correction forever.",
-									"_key": "k7"
-								}
-							],
-							"_key": "k6"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The posts that helped me most weren't written by experts. They were written by people one step ahead of me on the same path, in language that hadn't yet been polished into abstraction. There's a place for that kind of writing, and it's more valuable than most people realize.",
-									"_key": "k9"
-								}
-							],
-							"_key": "k8"
-						}
-					]
-				},
-				"taxonomies": {
-					"category": ["notes"],
-					"tag": ["opinion"]
-				}
-			},
-			{
-				"id": "post-4",
-				"slug": "small-tools-big-impact",
-				"status": "published",
-				"data": {
-					"title": "Small Tools, Big Impact",
-					"excerpt": "The best developer tools do one thing well and get out of your way. A love letter to focused software.",
-					"featured_image": {
-						"$media": {
-							"url": "https://images.unsplash.com/photo-1575026615908-666710ae5e47?w=1200&h=800&fit=crop",
-							"alt": "Wrenches and hand tools hanging on a workshop wall",
-							"filename": "small-tools.jpg"
-						}
-					},
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "There's a class of software that doesn't get enough appreciation. Not the frameworks or the platforms or the IDEs, but the small, sharp tools that solve one problem so well you stop thinking about them. They become invisible, which is the highest compliment you can pay a tool.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "I'm talking about things like ripgrep, which searches code so fast it changed how I think about searching. Or jq, which makes JSON feel like a first-class data format in the terminal. Or curl, which has been quietly powering the internet's plumbing for decades.",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The Unix philosophy, revisited",
-									"_key": "k5"
-								}
-							],
-							"_key": "k4"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Do one thing well. The advice is old enough to be a cliche, but the best modern tools still follow it. They don't try to be platforms. They don't have plugin ecosystems or configuration languages or startup wizards. They do their job and they compose with other tools that do theirs.",
-									"_key": "k7"
-								}
-							],
-							"_key": "k6"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The temptation is always to add more. One more feature, one more option, one more integration. But every addition is a decision someone has to make, a path through the code that has to be maintained, a thing that can break. The best tools resist this. They stay small, and in staying small, they stay reliable.",
-									"_key": "k9"
-								}
-							],
-							"_key": "k8"
-						}
-					]
-				},
-				"taxonomies": {
-					"category": ["development"],
-					"tag": ["tools"]
-				}
-			},
-			{
-				"id": "post-5",
-				"slug": "designing-with-constraints",
-				"status": "published",
-				"data": {
-					"title": "Designing with Constraints",
-					"excerpt": "Limitations aren't obstacles to creativity. They're the structure that makes creativity possible.",
-					"featured_image": {
-						"$media": {
-							"url": "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=1200&h=800&fit=crop",
-							"alt": "Pencils and design tools on a desk",
-							"filename": "designing-with-constraints.jpg"
-						}
-					},
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Give a designer a blank canvas and unlimited time, and they'll often produce something mediocre. Give them a tight brief, a small screen, and a deadline, and they'll surprise you. This isn't a paradox - it's how creativity actually works.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Constraints force decisions. When you can't use more than two typefaces, you have to choose carefully. When the page has to load in under a second, every element earns its place. When the interface has to work on a 320px screen, you discover what's truly essential.",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Embracing the box",
-									"_key": "k5"
-								}
-							],
-							"_key": "k4"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The web itself is a constraint. HTML flows in one direction. CSS has a box model. Browsers have viewport sizes and font rendering quirks. You can fight these constraints or you can work with them, and the results are dramatically different.",
-									"_key": "k7"
-								}
-							],
-							"_key": "k6"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The designs I admire most don't look like they were forced through a framework. They look like they grew naturally from the medium, respecting its grain rather than working against it. That only happens when you treat constraints as creative partners rather than enemies.",
-									"_key": "k9"
-								}
-							],
-							"_key": "k8"
-						}
-					]
-				},
-				"taxonomies": {
-					"category": ["design"],
-					"tag": ["creativity"]
-				}
-			},
-			{
-				"id": "post-6",
-				"slug": "a-weekend-with-a-side-project",
-				"status": "published",
-				"data": {
-					"title": "A Weekend with a Side Project",
-					"excerpt": "No stakeholders, no deadlines, no Jira tickets. Just you and a dumb idea that might turn into something.",
-					"featured_image": {
-						"$media": {
-							"url": "https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=1200&h=800&fit=crop",
-							"alt": "Code on a screen with a dark theme",
-							"filename": "weekend-side-project.jpg"
-						}
-					},
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Saturday morning. Coffee's made, the house is quiet, and I've got an idea that's been nagging at me all week. Not a good idea, necessarily - just a persistent one. A small tool that does a thing I keep doing manually. How hard could it be?",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "This is the best kind of programming. No requirements document, no sprint planning, no pull request reviews. Just a text editor and a problem. The freedom to make terrible architectural decisions, rewrite everything twice, and follow tangents that turn out to be dead ends.",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Why side projects matter",
-									"_key": "k5"
-								}
-							],
-							"_key": "k4"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Side projects are where you learn things your day job would never teach you. Not because the problems are harder, but because you're free to take risks. Try a language you've never used. Build something without a framework. Deploy to a platform you've only read about. The stakes are zero, which makes the learning maximum.",
-									"_key": "k7"
-								}
-							],
-							"_key": "k6"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "By Sunday evening, the thing sort of works. It's rough, the error handling is nonexistent, and the README is a single sentence. But it solves the problem I set out to solve, and I learned three things I didn't know on Friday. Not a bad weekend.",
-									"_key": "k9"
-								}
-							],
-							"_key": "k8"
-						}
-					]
-				},
-				"taxonomies": {
-					"category": ["development"],
-					"tag": ["creativity"]
-				}
-			},
-			{
-				"id": "post-7",
-				"slug": "notes-on-simplicity",
-				"status": "published",
-				"data": {
-					"title": "Notes on Simplicity",
-					"excerpt": "Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.",
-					"featured_image": {
-						"$media": {
-							"url": "https://images.unsplash.com/photo-1559051668-e1fa58f25786?w=1200&h=800&fit=crop",
-							"alt": "Geometric pattern carved into white paper",
-							"filename": "notes-on-simplicity.jpg"
-						}
-					},
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Every piece of software starts simple. A few files, a clear purpose, a small surface area. Then features get added, edge cases get handled, and before long you're looking at something that requires a diagram to understand. This isn't inevitable, but it takes discipline to prevent.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The hard part of simplicity isn't the initial design. It's the ongoing resistance to complication. Every feature request, every bug fix, every refactor is an opportunity to add complexity. Saying no is the most important design skill, and the least celebrated.",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Removing as a feature",
-									"_key": "k5"
-								}
-							],
-							"_key": "k4"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The best version of a product often has fewer features than the previous one. Not because features were missing, but because someone had the courage to remove things that weren't earning their keep. Every feature has a cost - in maintenance, in cognitive load, in the weight of the interface.",
-									"_key": "k7"
-								}
-							],
-							"_key": "k6"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Simplicity is a practice, not a destination. You never arrive at simple. You just keep asking: is this necessary? Could this be clearer? Is there a way to solve this problem by removing something instead of adding something? The answer is yes more often than you'd expect.",
-									"_key": "k9"
-								}
-							],
-							"_key": "k8"
-						}
-					]
-				},
-				"taxonomies": {
-					"category": ["notes"],
-					"tag": ["opinion"]
-				}
-			},
-			{
-				"id": "post-draft",
-				"slug": "work-in-progress",
-				"status": "draft",
-				"data": {
-					"title": "Work in Progress",
-					"excerpt": "This post is still being written.",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "This is a draft post that won't appear in the public listing.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						}
-					]
-				}
-			},
-			{
-				"id": "post-s1",
-				"slug": "emdash-from-scratch-part-1",
-				"status": "published",
-				"data": {
-					"title": "EmDash from Scratch, Part 1: Content Models",
-					"excerpt": "Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "This is the first part of a three-part series on building a site with EmDash. We'll go from an empty seed file to a deployed site, and I'll try to be honest about the parts that took me longer than they should have.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Start with the schema",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "A collection is a content type: posts, pages, notes, whatever you need. Each field has a type, and the type determines both the database column and the editing UI. Here's the posts collection from this very site:",
-									"_key": "k5"
-								}
-							],
-							"_key": "k4"
-						},
-						{
-							"_type": "code",
-							"language": "json",
-							"filename": "seed/seed.json",
-							"code": "{\n  \"slug\": \"posts\",\n  \"label\": \"Posts\",\n  \"supports\": [\"drafts\", \"revisions\", \"search\", \"seo\"],\n  \"fields\": [\n    { \"slug\": \"title\", \"label\": \"Title\", \"type\": \"string\", \"required\": true },\n    { \"slug\": \"featured_image\", \"label\": \"Featured Image\", \"type\": \"image\" },\n    { \"slug\": \"content\", \"label\": \"Content\", \"type\": \"portableText\" },\n    { \"slug\": \"excerpt\", \"label\": \"Excerpt\", \"type\": \"text\" }\n  ]\n}",
-							"_key": "k6"
-						},
-						{
-							"_type": "callout",
-							"variant": "tip",
-							"title": "Name taxonomies carefully",
-							"body": "The taxonomy \"name\" is what you query in code. If the seed says \"category\", you query getTerm(\"category\", slug) — not \"categories\". Wrong name, empty results, no error.",
-							"_key": "k7"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "In part 2 we'll render this content with Portable Text, including custom block types like the callout above.",
-									"_key": "k9"
-								}
-							],
-							"_key": "k8"
-						}
-					]
-				},
-				"bylines": [
-					{
-						"byline": "byline-editorial"
-					}
-				],
-				"taxonomies": {
-					"category": ["development"],
-					"series": ["emdash-from-scratch"],
-					"tag": ["webdev"]
-				}
-			},
-			{
-				"id": "post-s2",
-				"slug": "emdash-from-scratch-part-2",
-				"status": "published",
-				"data": {
-					"title": "EmDash from Scratch, Part 2: Rendering Portable Text",
-					"excerpt": "Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "In part 1 we designed the schema. Now the fun part: turning content into pages. EmDash stores rich text as Portable Text, an array of typed blocks, and ships a component that renders the standard ones.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Overriding a block type",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The default code block renders plain preformatted text. This site overrides it with a Shiki-highlighted component — the code samples in this series are rendered by exactly this mechanism:",
-									"_key": "k5"
-								}
-							],
-							"_key": "k4"
-						},
-						{
-							"_type": "code",
-							"language": "ts",
-							"filename": "src/pages/posts/[slug].astro",
-							"code": "import { PortableText } from \"emdash/ui\";\nimport CodeBlock from \"../../components/CodeBlock.astro\";\n\n// User components take precedence over EmDash defaults\n<PortableText\n  value={post.data.content}\n  components={{ type: { code: CodeBlock } }}\n/>",
-							"_key": "k6"
-						},
-						{
-							"_type": "callout",
-							"variant": "note",
-							"body": "Plugin block types (like callouts) are merged automatically — no components prop needed. The components prop is only for overriding built-in types or one-off custom types.",
-							"_key": "k7"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Part 3 covers deployment: D1 for the database, R2 for media, and why the JavaScript regex engine matters for syntax highlighting on Workers.",
-									"_key": "k9"
-								}
-							],
-							"_key": "k8"
-						}
-					]
-				},
-				"bylines": [
-					{
-						"byline": "byline-editorial"
-					}
-				],
-				"taxonomies": {
-					"category": ["development"],
-					"series": ["emdash-from-scratch"],
-					"tag": ["webdev"]
-				}
-			},
-			{
-				"id": "post-s3",
-				"slug": "emdash-from-scratch-part-3",
-				"status": "published",
-				"data": {
-					"title": "EmDash from Scratch, Part 3: Deploying to the Edge",
-					"excerpt": "D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The final part of the series. We have a schema and pages that render it. Time to put it on the internet — specifically on Cloudflare, where the database and the site run in the same data center.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "block",
-							"style": "h2",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The deploy",
-									"_key": "k3"
-								}
-							],
-							"_key": "k2"
-						},
-						{
-							"_type": "code",
-							"language": "bash",
-							"code": "# Build the Astro site and deploy the Worker\nbun run deploy\n\n# Then seed the production database from the CLI\nbunx emdash login --url https://your-site.pages.dev",
-							"_key": "k4"
-						},
-						{
-							"_type": "callout",
-							"variant": "warning",
-							"title": "WASM and Workers",
-							"body": "If you add syntax highlighting, use Shiki's JavaScript regex engine. The default Oniguruma engine loads a WASM binary, which needs extra setup on Workers. The JS engine is slightly slower and works everywhere.",
-							"_key": "k5"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "That's the series. If you followed along, you have a CMS-backed site with versioned content, full-text search, and an admin UI — deployed to the edge. The rest is writing.",
-									"_key": "k7"
-								}
-							],
-							"_key": "k6"
-						}
-					]
-				},
-				"bylines": [
-					{
-						"byline": "byline-editorial"
-					}
-				],
-				"taxonomies": {
-					"category": ["development"],
-					"series": ["emdash-from-scratch"],
-					"tag": ["webdev", "tools"]
-				}
-			}
-		],
-		"notes": [
-			{
-				"id": "note-1",
-				"slug": "note-ship-small",
-				"status": "published",
-				"data": {
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Reminder to self: the version you ship embarrasses you slightly, and that's the correct amount of embarrassment. The version you never ship embarrasses you forever.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						}
-					],
-					"growth": "evergreen"
-				}
-			},
-			{
-				"id": "note-2",
-				"slug": "note-til-css-light-dark",
-				"status": "published",
-				"data": {
-					"title": "TIL: light-dark() removes most dark-mode CSS",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "This site's colors are all light-dark(#light, #dark) pairs. One token, both modes. Override with a plain color and you change both at once; override with light-dark() to keep them distinct. No separate dark palette to maintain.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "code",
-							"language": "css",
-							"code": ":root {\n  --color-brand: light-dark(#0066cc, #4d9fff);\n}",
-							"_key": "k2"
-						}
-					],
-					"growth": "budding"
-				}
-			},
-			{
-				"id": "note-3",
-				"slug": "note-reading-more-than-writing",
-				"status": "published",
-				"data": {
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Weeks where I read more than I write feel unproductive but rarely are. The notes stream is for exactly this: thoughts that haven't earned a full post yet.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						}
-					],
-					"growth": "seedling"
-				}
-			}
-		],
-		"docs": [
-			{
-				"id": "doc-1",
-				"slug": "installation",
-				"status": "published",
-				"data": {
-					"title": "Installation",
-					"summary": "Get the site running locally in under five minutes.",
-					"order": 1,
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "You need Bun (or Node 20+) installed. Clone the template, install dependencies, and start the dev server:",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "code",
-							"language": "bash",
-							"code": "git clone <your-fork> my-site\ncd my-site\nbun install\nbun run dev",
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "On the first request, EmDash runs migrations and applies the bundled seed. The admin UI is at /_emdash/admin — create your account there before anyone else does.",
-									"_key": "k4"
-								}
-							],
-							"_key": "k3"
-						}
-					]
-				},
-				"taxonomies": {
-					"section": ["getting-started"]
-				}
-			},
-			{
-				"id": "doc-2",
-				"slug": "configuration",
-				"status": "published",
-				"data": {
-					"title": "Configuration",
-					"summary": "The three files that control everything: astro.config.mjs, seed.json, and theme.css.",
-					"order": 2,
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Most customization touches one of three files. The Astro config wires the database, storage, and plugins. The seed defines the schema. The theme file overrides design tokens.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "code",
-							"language": "css",
-							"filename": "src/styles/theme.css",
-							"code": "/* Unlayered declarations always beat the @layer base defaults */\n:root {\n  --color-brand: light-dark(#0f766e, #2dd4bf);\n  --font-heading: Georgia, serif;\n}",
-							"_key": "k2"
-						},
-						{
-							"_type": "callout",
-							"variant": "warning",
-							"title": "Don't edit tokens.css",
-							"body": "Design tokens live in tokens.css with their defaults. Override them in theme.css instead — unlayered styles always win, and upgrades stay painless.",
-							"_key": "k3"
-						}
-					]
-				},
-				"taxonomies": {
-					"section": ["getting-started"]
-				}
-			},
-			{
-				"id": "doc-3",
-				"slug": "deploying-to-cloudflare",
-				"status": "published",
-				"data": {
-					"title": "Deploying to Cloudflare",
-					"summary": "D1 for the database, R2 for media, one command to deploy.",
-					"order": 1,
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Create the D1 database and R2 bucket, put their IDs in wrangler.jsonc, then deploy:",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						},
-						{
-							"_type": "code",
-							"language": "bash",
-							"code": "bunx wrangler d1 create my-site-db\nbunx wrangler r2 bucket create my-site-media\nbun run deploy",
-							"_key": "k2"
-						},
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "The seed applies automatically on the first request to an empty database. After that, manage content through the admin UI or the CLI.",
-									"_key": "k4"
-								}
-							],
-							"_key": "k3"
-						}
-					]
-				},
-				"taxonomies": {
-					"section": ["guides"]
-				}
-			}
-		],
-		"projects": [
-			{
-				"id": "proj-1",
-				"slug": "emdash-blog-template",
-				"status": "published",
-				"data": {
-					"title": "EmDash Blog Template",
-					"summary": "The template this site is built from — posts, notes, docs, series, and projects on Astro + Cloudflare.",
-					"url": "https://emdashcms.com",
-					"repo": "https://github.com/emdash-cms/emdash",
-					"stage": "active",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "A blog template that treats writing as the product: server-rendered pages, a real admin UI, full-text search, and a three-column reading layout with a table of contents gutter.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						}
-					]
-				}
-			},
-			{
-				"id": "proj-2",
-				"slug": "dotfiles",
-				"status": "published",
-				"data": {
-					"title": "Dotfiles",
-					"summary": "Ten years of shell configuration, slowly converging on boring.",
-					"repo": "https://github.com/example/dotfiles",
-					"stage": "maintained",
-					"content": [
-						{
-							"_type": "block",
-							"style": "normal",
-							"children": [
-								{
-									"_type": "span",
-									"text": "Every year the config gets shorter. The endgame is a setup script and fifty lines of zshrc.",
-									"_key": "k1"
-								}
-							],
-							"_key": "k0"
-						}
-					]
-				}
-			}
-		]
-	}
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "meta": {
+    "name": "Blog Starter",
+    "description": "A blog with posts and pages",
+    "author": "EmDash"
+  },
+  "settings": {
+    "title": "My Blog",
+    "tagline": "Thoughts on building for the web"
+  },
+  "collections": [
+    {
+      "slug": "posts",
+      "label": "Posts",
+      "labelSingular": "Post",
+      "supports": [
+        "drafts",
+        "revisions",
+        "search",
+        "seo"
+      ],
+      "commentsEnabled": true,
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "featured_image",
+          "label": "Featured Image",
+          "type": "image"
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "searchable": true
+        },
+        {
+          "slug": "excerpt",
+          "label": "Excerpt",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "slug": "pages",
+      "label": "Pages",
+      "labelSingular": "Page",
+      "supports": [
+        "drafts",
+        "revisions",
+        "search"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "searchable": true
+        }
+      ]
+    },
+    {
+      "slug": "notes",
+      "label": "Notes",
+      "labelSingular": "Note",
+      "supports": [
+        "drafts",
+        "search"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "searchable": true
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "growth",
+          "label": "Growth Stage",
+          "type": "select",
+          "validation": {
+            "options": [
+              "seedling",
+              "budding",
+              "evergreen"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "docs",
+      "label": "Docs",
+      "labelSingular": "Doc",
+      "supports": [
+        "drafts",
+        "revisions",
+        "search",
+        "seo"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "summary",
+          "label": "Summary",
+          "type": "text"
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "searchable": true
+        },
+        {
+          "slug": "order",
+          "label": "Sort Order",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "slug": "projects",
+      "label": "Projects",
+      "labelSingular": "Project",
+      "supports": [
+        "drafts",
+        "search",
+        "seo"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "summary",
+          "label": "Summary",
+          "type": "text",
+          "searchable": true
+        },
+        {
+          "slug": "url",
+          "label": "Project URL",
+          "type": "string"
+        },
+        {
+          "slug": "repo",
+          "label": "Repository",
+          "type": "string"
+        },
+        {
+          "slug": "stage",
+          "label": "Stage",
+          "type": "select",
+          "validation": {
+            "options": [
+              "active",
+              "maintained",
+              "archived",
+              "idea"
+            ]
+          }
+        },
+        {
+          "slug": "featured_image",
+          "label": "Featured Image",
+          "type": "image"
+        },
+        {
+          "slug": "content",
+          "label": "Content",
+          "type": "portableText",
+          "searchable": true
+        }
+      ]
+    }
+  ],
+  "taxonomies": [
+    {
+      "name": "category",
+      "label": "Categories",
+      "labelSingular": "Category",
+      "hierarchical": true,
+      "collections": [
+        "posts"
+      ],
+      "terms": [
+        {
+          "slug": "development",
+          "label": "Development"
+        },
+        {
+          "slug": "design",
+          "label": "Design"
+        },
+        {
+          "slug": "notes",
+          "label": "Notes"
+        }
+      ]
+    },
+    {
+      "name": "tag",
+      "label": "Tags",
+      "labelSingular": "Tag",
+      "hierarchical": false,
+      "collections": [
+        "posts"
+      ],
+      "terms": [
+        {
+          "slug": "webdev",
+          "label": "Web Development"
+        },
+        {
+          "slug": "opinion",
+          "label": "Opinion"
+        },
+        {
+          "slug": "tools",
+          "label": "Tools"
+        },
+        {
+          "slug": "creativity",
+          "label": "Creativity"
+        }
+      ]
+    },
+    {
+      "name": "series",
+      "label": "Series",
+      "labelSingular": "Series",
+      "hierarchical": false,
+      "collections": [
+        "posts"
+      ],
+      "terms": [
+        {
+          "slug": "emdash-from-scratch",
+          "label": "EmDash from Scratch"
+        }
+      ]
+    },
+    {
+      "name": "section",
+      "label": "Sections",
+      "labelSingular": "Section",
+      "hierarchical": true,
+      "collections": [
+        "docs"
+      ],
+      "terms": [
+        {
+          "slug": "getting-started",
+          "label": "Getting Started"
+        },
+        {
+          "slug": "guides",
+          "label": "Guides"
+        }
+      ]
+    }
+  ],
+  "bylines": [
+    {
+      "id": "byline-editorial",
+      "slug": "emdash-editorial",
+      "displayName": "EmDash Editorial"
+    },
+    {
+      "id": "byline-guest",
+      "slug": "guest-contributor",
+      "displayName": "Guest Contributor",
+      "isGuest": true
+    }
+  ],
+  "menus": [
+    {
+      "name": "primary",
+      "label": "Primary Navigation",
+      "items": [
+        {
+          "type": "custom",
+          "label": "Home",
+          "url": "/"
+        },
+        {
+          "type": "custom",
+          "label": "Posts",
+          "url": "/posts"
+        },
+        {
+          "type": "custom",
+          "label": "Notes",
+          "url": "/notes"
+        },
+        {
+          "type": "custom",
+          "label": "Docs",
+          "url": "/docs"
+        },
+        {
+          "type": "custom",
+          "label": "Projects",
+          "url": "/projects"
+        },
+        {
+          "type": "custom",
+          "label": "About",
+          "url": "/pages/about"
+        }
+      ]
+    }
+  ],
+  "widgetAreas": [
+    {
+      "name": "sidebar",
+      "label": "Sidebar",
+      "description": "Widget area displayed on single post pages",
+      "widgets": [
+        {
+          "type": "component",
+          "componentId": "core:search",
+          "title": "Search"
+        },
+        {
+          "type": "component",
+          "componentId": "core:categories",
+          "title": "Categories"
+        },
+        {
+          "type": "component",
+          "componentId": "core:tags",
+          "title": "Tags"
+        },
+        {
+          "type": "component",
+          "componentId": "core:recent-posts",
+          "title": "Recent Posts",
+          "settings": {
+            "count": 5,
+            "showDate": true
+          }
+        },
+        {
+          "type": "component",
+          "componentId": "core:archives",
+          "title": "Archives",
+          "settings": {
+            "type": "monthly",
+            "limit": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "footer",
+      "label": "Footer",
+      "description": "Widget area displayed in the site footer",
+      "widgets": [
+        {
+          "type": "content",
+          "title": "About",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "A blog about software, design, and the occasional stray thought.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "slug": "newsletter-signup",
+      "title": "Newsletter Signup",
+      "description": "A call-to-action block for newsletter subscriptions",
+      "keywords": [
+        "newsletter",
+        "subscribe",
+        "email",
+        "cta"
+      ],
+      "source": "theme",
+      "content": [
+        {
+          "_type": "block",
+          "style": "h3",
+          "children": [
+            {
+              "_type": "span",
+              "text": "Stay in the loop",
+              "_key": "k1"
+            }
+          ],
+          "_key": "k0"
+        },
+        {
+          "_type": "block",
+          "style": "normal",
+          "children": [
+            {
+              "_type": "span",
+              "text": "Get notified when new posts are published. No spam, unsubscribe anytime.",
+              "_key": "k3"
+            }
+          ],
+          "_key": "k2"
+        }
+      ]
+    },
+    {
+      "slug": "about-author",
+      "title": "About the Author",
+      "description": "Brief author bio for use in posts or pages",
+      "keywords": [
+        "author",
+        "bio",
+        "about"
+      ],
+      "source": "theme",
+      "content": [
+        {
+          "_type": "block",
+          "style": "normal",
+          "children": [
+            {
+              "_type": "span",
+              "text": "A software developer who writes about building things on the web. Based somewhere with good coffee and reliable internet.",
+              "_key": "k1"
+            }
+          ],
+          "_key": "k0"
+        }
+      ]
+    }
+  ],
+  "content": {
+    "pages": [
+      {
+        "id": "about",
+        "slug": "about",
+        "status": "published",
+        "data": {
+          "title": "About",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "A place for writing about software, design, and the occasional stray thought. No posting schedule, no newsletter funnel. Just things I wanted to write down.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Built with Astro and EmDash. The source is open if you want to see how it works.",
+                  "_key": "k3"
+                }
+              ],
+              "_key": "k2"
+            }
+          ]
+        }
+      }
+    ],
+    "posts": [
+      {
+        "id": "post-1",
+        "slug": "building-for-the-long-term",
+        "status": "published",
+        "data": {
+          "title": "Building for the Long Term",
+          "excerpt": "The frameworks will change. The databases will change. What survives is the clarity of your thinking.",
+          "featured_image": {
+            "$media": {
+              "url": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1200&h=800&fit=crop",
+              "alt": "Code on a monitor in a dark room",
+              "filename": "building-long-term.jpg"
+            }
+          },
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k0",
+                  "text": "Every few years the industry collectively decides that everything we've been doing is wrong and there's a better way. New frameworks, new paradigms, new build tools. The churn is relentless, and if you're not careful, you spend more time migrating than building.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k3",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k2",
+                  "text": "I've been writing software long enough to have seen several of these cycles. jQuery to Backbone to Angular to React to whatever comes next. Each transition felt urgent at the time. Looking back, the things that actually mattered were rarely about the framework.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k5",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k4",
+                  "text": "What survives",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k7",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k6",
+                  "text": "Clean data models survive. Clear boundaries between systems survive. Good naming survives. The decision to keep things simple when you could have made them clever - that definitely survives.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k9",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k8",
+                  "text": "What doesn't survive is code that was written to impress, abstractions built for problems that never materialized, and architectures designed around a framework's opinions rather than the domain's reality.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kb",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ka",
+                  "text": "Notice the pattern: the durable things are all about the problem, and the disposable things are all about the tools. The tools change on a schedule. The problem sits there, patient, waiting to be understood properly.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kd",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kc",
+                  "text": "The migration treadmill",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kf",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ke",
+                  "text": "The tell that you're on the treadmill: your roadmap has more \"upgrade X to Y\" items than features. Some upgrades are hygiene and worth doing. But a migration undertaken because the old thing fell out of fashion, rather than because it stopped working, is time traded for novelty. The bill comes due in bugs reintroduced, edge cases rediscovered, and documentation that no longer matches anything.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kh",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kg",
+                  "text": "A useful question before any migration: what will this let us do that we can't do now? If the answer is a feeling rather than a capability, wait a year. The new thing will still be there, and by then someone else will have found the sharp edges.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kj",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ki",
+                  "text": "Boring on purpose",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kl",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kk",
+                  "text": "The best code I've written is boring. It reads like prose, does one thing well, and doesn't require a PhD in category theory to understand. The worst code I've written was technically impressive at the time.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kn",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "km",
+                  "text": "Boring is a strategy, not a failure of imagination. Boring technology has known failure modes, findable answers, and a hiring pool. Save your innovation tokens for the parts of the system that are actually your product.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kp",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ko",
+                  "text": "The long view",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kr",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kq",
+                  "text": "Building for the long term isn't about predicting the future. It's about not needing to. Keep the data clean, the boundaries honest, and the cleverness on a short leash, and whatever comes next is just a new way to render what you already have.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "byline-editorial"
+          },
+          {
+            "byline": "byline-guest",
+            "roleLabel": "Guest essay"
+          }
+        ],
+        "taxonomies": {
+          "category": [
+            "development"
+          ],
+          "tag": [
+            "opinion"
+          ]
+        }
+      },
+      {
+        "id": "post-2",
+        "slug": "the-case-for-static",
+        "status": "published",
+        "data": {
+          "title": "The Case for Static",
+          "excerpt": "Static sites aren't a step backwards. They're what you get when you take performance and simplicity seriously.",
+          "featured_image": {
+            "$media": {
+              "url": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=1200&h=800&fit=crop",
+              "alt": "Laptop and coffee on a wooden table",
+              "filename": "case-for-static.jpg"
+            }
+          },
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k0",
+                  "text": "There's a certain irony in the fact that the web started static, went dynamic, and is now swinging back toward static again. But the static sites of today aren't the hand-coded HTML pages of 1998. They're generated, optimized, and deployed to edge networks that serve them in milliseconds.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k3",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k2",
+                  "text": "The pitch for server-rendered everything was compelling: dynamic content, personalization, real-time data. But most sites don't need most of that most of the time. A blog post doesn't need to be rendered on every request. A product page doesn't change every second.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k5",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k4",
+                  "text": "What static actually buys you",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k9",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k6",
+                  "text": "The obvious win is speed, but the quieter wins compound. A static site has no database to breach, no server process to patch at 2am, no runtime to deprecate out from under you. The attack surface is a directory of files. The hosting bill rounds to zero. The backup strategy is ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k7",
+                  "text": "git clone",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k8",
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kb",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ka",
+                  "text": "There's also a durability argument. A static site from 2015 still works. A server-rendered app from 2015 needs its framework, its runtime version, its database, and the patience to resurrect all three. HTML files just sit there, being correct.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kd",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kc",
+                  "text": "The performance argument",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kf",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ke",
+                  "text": "A static file served from a CDN is as fast as the web gets. No cold starts, no database queries, no server-side rendering overhead. The Time to First Byte is essentially the network latency to your nearest edge node. You can't beat physics.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kh",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kg",
+                  "text": "And when you do need dynamic behavior, you can add it surgically. An island of interactivity in a sea of static HTML. The best of both worlds, without paying the cost of either at all times.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kj",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ki",
+                  "text": "Dynamic where it counts",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kl",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kk",
+                  "text": "The honest version of this argument admits the exceptions. Search, comments, personalization, auth — these want a server. The modern answer isn't to abandon static, it's to draw the boundary carefully: static by default, dynamic at the edges, and no apology for the mix. This site does exactly that; the pages are served fast, and the CMS behind them only wakes up when an editor does.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kn",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "km",
+                  "text": "The real reason",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kp",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ko",
+                  "text": "Strip away the benchmarks and the case for static is mostly about ownership. Files you can see, in a format that will outlive every framework, deployable anywhere that serves bytes. The web's oldest architecture turns out to be its most durable one.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "byline-editorial"
+          }
+        ],
+        "taxonomies": {
+          "category": [
+            "development"
+          ],
+          "tag": [
+            "webdev",
+            "opinion"
+          ]
+        }
+      },
+      {
+        "id": "post-3",
+        "slug": "learning-in-public",
+        "status": "published",
+        "data": {
+          "title": "Learning in Public",
+          "excerpt": "Writing about what you're learning is the fastest way to find out what you don't actually understand.",
+          "featured_image": {
+            "$media": {
+              "url": "https://images.unsplash.com/photo-1432821596592-e2c18b78144f?w=1200&h=800&fit=crop",
+              "alt": "Notebook and pen on a desk",
+              "filename": "learning-in-public.jpg"
+            }
+          },
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k0",
+                  "text": "I started writing about things I was learning not because I had anything original to say, but because I kept forgetting what I'd figured out. The blog posts were notes to my future self, published publicly more out of laziness than courage.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k3",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k2",
+                  "text": "What I didn't expect was how much the writing itself would accelerate the learning. There's a particular kind of clarity that comes from trying to explain something to someone else. The gaps in your understanding, which you can happily ignore when the knowledge lives only in your head, become painfully obvious when you try to put it into sentences.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k5",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k4",
+                  "text": "Writing as a checksum",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k7",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k6",
+                  "text": "You don't really understand a thing until you can explain it without hand-waving. I now treat the attempt to write about a topic as a test of whether I know it. If the sentences won't come, or they come out vague, that's the checksum failing — back to the docs, back to the REPL, until the explanation writes itself.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k9",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k8",
+                  "text": "This has a useful side effect: the posts get shorter over time. Early drafts are long because I'm circling an idea I haven't pinned down. Once the idea is actually understood, the explanation is usually a paragraph.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kb",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ka",
+                  "text": "The fear of being wrong",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kd",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kc",
+                  "text": "The biggest barrier isn't time or writing skill. It's the fear of publishing something that turns out to be wrong. But here's the thing: being wrong publicly is one of the most efficient ways to learn. Someone will correct you, often kindly, and you'll remember that correction forever.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kf",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ke",
+                  "text": "The trick is to write with appropriate confidence. \"Here's what worked for me\" ages much better than \"here's how it works.\" You're not publishing a specification; you're publishing a snapshot of your understanding, dated and honest.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kh",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kg",
+                  "text": "Corrections are the feature",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kj",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ki",
+                  "text": "Every correction I've received taught me something faster than any course would have. The person correcting you has context you don't, and they just spent it on you, for free. The only losing move is getting defensive. Edit the post, thank them, move on smarter.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kl",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kk",
+                  "text": "One step ahead",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kn",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "km",
+                  "text": "The posts that helped me most weren't written by experts. They were written by people one step ahead of me on the same path, in language that hadn't yet been polished into abstraction. There's a place for that kind of writing, and it's more valuable than most people realize.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "taxonomies": {
+          "category": [
+            "notes"
+          ],
+          "tag": [
+            "opinion"
+          ]
+        }
+      },
+      {
+        "id": "post-4",
+        "slug": "small-tools-big-impact",
+        "status": "published",
+        "data": {
+          "title": "Small Tools, Big Impact",
+          "excerpt": "The best developer tools do one thing well and get out of your way. A love letter to focused software.",
+          "featured_image": {
+            "$media": {
+              "url": "https://images.unsplash.com/photo-1575026615908-666710ae5e47?w=1200&h=800&fit=crop",
+              "alt": "Wrenches and hand tools hanging on a workshop wall",
+              "filename": "small-tools.jpg"
+            }
+          },
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k0",
+                  "text": "There's a class of software that doesn't get enough appreciation. Not the frameworks or the platforms or the IDEs, but the small, sharp tools that solve one problem so well you stop thinking about them. They become invisible, which is the highest compliment you can pay a tool.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k3",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k2",
+                  "text": "I'm talking about things like ripgrep, which searches code so fast it changed how I think about searching. Or jq, which makes JSON feel like a first-class data format in the terminal. Or curl, which has been quietly powering the internet's plumbing for decades.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k5",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k4",
+                  "text": "Speed changes behavior",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k7",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k6",
+                  "text": "The interesting thing about ripgrep isn't that it's fast. It's that fast enough becomes a different feature. When a search takes ten seconds, you think before you search. When it takes a hundred milliseconds, you search before you think — and the second workflow finds things the first one never would.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k9",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k8",
+                  "text": "This pattern repeats everywhere. Format-on-save doesn't just format; it ends arguments about formatting. A test suite that runs in two seconds gets run; one that takes ten minutes gets skipped. The tool's speed isn't a luxury spec. It's the difference between a habit and a chore.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kb",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ka",
+                  "text": "The Unix philosophy, revisited",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kd",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kc",
+                  "text": "Do one thing well. The advice is old enough to be a cliche, but the best modern tools still follow it. They don't try to be platforms. They don't have plugin ecosystems or configuration languages or startup wizards. They do their job and they compose with other tools that do theirs.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kf",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ke",
+                  "text": "The temptation is always to add more. One more feature, one more option, one more integration. But every addition is a decision someone has to make, a path through the code that has to be maintained, a thing that can break. The best tools resist this. They stay small, and in staying small, they stay reliable.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kh",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kg",
+                  "text": "Compose, don't integrate",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kj",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ki",
+                  "text": "A tool that reads stdin and writes stdout can be combined with anything, including tools that didn't exist when it was written. A tool with an integration marketplace can be combined with whatever the marketplace allows. One of these ages better than the other, and it's not the one with the marketplace.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kl",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kk",
+                  "text": "The quiet payoff",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kn",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "km",
+                  "text": "Nobody demos their dotfiles. There's no conference talk about a well-behaved CLI. But add up the seconds saved, the friction removed, the problems that never happen because the sharp tool was within reach — that's a meaningful fraction of a career. The big tools get the credit. The small ones do the work.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "taxonomies": {
+          "category": [
+            "development"
+          ],
+          "tag": [
+            "tools"
+          ]
+        }
+      },
+      {
+        "id": "post-5",
+        "slug": "designing-with-constraints",
+        "status": "published",
+        "data": {
+          "title": "Designing with Constraints",
+          "excerpt": "Limitations aren't obstacles to creativity. They're the structure that makes creativity possible.",
+          "featured_image": {
+            "$media": {
+              "url": "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=1200&h=800&fit=crop",
+              "alt": "Pencils and design tools on a desk",
+              "filename": "designing-with-constraints.jpg"
+            }
+          },
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k0",
+                  "text": "Give a designer a blank canvas and unlimited time, and they'll often produce something mediocre. Give them a tight brief, a small screen, and a deadline, and they'll surprise you. This isn't a paradox - it's how creativity actually works.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k3",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k2",
+                  "text": "Constraints force decisions. When you can't use more than two typefaces, you have to choose carefully. When the page has to load in under a second, every element earns its place. When the interface has to work on a 320px screen, you discover what's truly essential.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k5",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k4",
+                  "text": "Embracing the box",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k7",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k6",
+                  "text": "The web itself is a constraint. HTML flows in one direction. CSS has a box model. Browsers have viewport sizes and font rendering quirks. You can fight these constraints or you can work with them, and the results are dramatically different.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k9",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k8",
+                  "text": "The designs I admire most don't look like they were forced through a framework. They look like they grew naturally from the medium, respecting its grain rather than working against it. That only happens when you treat constraints as creative partners rather than enemies.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kb",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ka",
+                  "text": "The constraints you choose",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kd",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kc",
+                  "text": "The external constraints get all the attention, but the self-imposed ones do the real work. One accent color. One typeface, with weight carrying the hierarchy. A fixed measure for body text. These aren't limitations you suffer; they're decisions you make once so you don't have to remake them on every page.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kf",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ke",
+                  "text": "This site's design is basically a list of things I don't allow myself to do. No second accent. No card grids where a list would do. No hero image that exists only to be large. What's left after the \"no\"s is the style.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kh",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kg",
+                  "text": "The 320px test",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kj",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ki",
+                  "text": "When a layout feels finished, I narrow the browser until it breaks. Not to fix the breakpoint — to see what falls off first. Whatever survives at 320px is the design. Everything that collapsed was decoration, and now I know which parts to stop precious-ing over on the desktop version too.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kl",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kk",
+                  "text": "Constraints as taste",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kn",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "km",
+                  "text": "Unlimited options don't produce better work; they produce later work. The blank canvas is not freedom, it's a negotiation with infinite possibility, and the negotiation never ends. Constraints end it. They let you start.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "taxonomies": {
+          "category": [
+            "design"
+          ],
+          "tag": [
+            "creativity"
+          ]
+        }
+      },
+      {
+        "id": "post-6",
+        "slug": "a-weekend-with-a-side-project",
+        "status": "published",
+        "data": {
+          "title": "A Weekend with a Side Project",
+          "excerpt": "No stakeholders, no deadlines, no Jira tickets. Just you and a dumb idea that might turn into something.",
+          "featured_image": {
+            "$media": {
+              "url": "https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=1200&h=800&fit=crop",
+              "alt": "Code on a screen with a dark theme",
+              "filename": "weekend-side-project.jpg"
+            }
+          },
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k0",
+                  "text": "Saturday morning. Coffee's made, the house is quiet, and I've got an idea that's been nagging at me all week. Not a good idea, necessarily - just a persistent one. A small tool that does a thing I keep doing manually. How hard could it be?",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k3",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k2",
+                  "text": "This is the best kind of programming. No requirements document, no sprint planning, no pull request reviews. Just a text editor and a problem. The freedom to make terrible architectural decisions, rewrite everything twice, and follow tangents that turn out to be dead ends.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k5",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k4",
+                  "text": "The two-day constraint",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k7",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k6",
+                  "text": "A weekend is a forcing function. You can't build everything, so you build the one thing. The feature list writes itself by subtraction: whatever can't fit in two days doesn't make the cut, and what's left is usually the actual idea.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k9",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k8",
+                  "text": "I've started keeping a parking lot file for the tangents. Every \"while I'm in here I could also...\" goes in the file, not the code. Most of them look absurd by Sunday night, which is exactly the point of writing them down instead of building them.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kb",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ka",
+                  "text": "Why side projects matter",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kd",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kc",
+                  "text": "Side projects are where you learn things your day job would never teach you. Not because the problems are harder, but because you're free to take risks. Try a language you've never used. Build something without a framework. Deploy to a platform you've only read about. The stakes are zero, which makes the learning maximum.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kf",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ke",
+                  "text": "There's also something quietly important about finishing. Work projects rarely finish; they just reach maintenance. A weekend project can actually be done, and the feeling of done is fuel for the Monday kind of work.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kh",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kg",
+                  "text": "Permission to be bad",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kj",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ki",
+                  "text": "The code in my weekend projects is not good code. It has one test, written out of guilt. The variable names are whatever occurred to me at the time. And that's fine — the artifact isn't the point. Nobody's on-call for it. The repo can be a crime scene as long as the tool works.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kl",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kk",
+                  "text": "Sunday evening",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kn",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "km",
+                  "text": "By Sunday evening, the thing sort of works. It's rough, the error handling is nonexistent, and the README is a single sentence. But it solves the problem I set out to solve, and I learned three things I didn't know on Friday. Not a bad weekend.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "taxonomies": {
+          "category": [
+            "development"
+          ],
+          "tag": [
+            "creativity"
+          ]
+        }
+      },
+      {
+        "id": "post-7",
+        "slug": "notes-on-simplicity",
+        "status": "published",
+        "data": {
+          "title": "Notes on Simplicity",
+          "excerpt": "Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.",
+          "featured_image": {
+            "$media": {
+              "url": "https://images.unsplash.com/photo-1559051668-e1fa58f25786?w=1200&h=800&fit=crop",
+              "alt": "Geometric pattern carved into white paper",
+              "filename": "notes-on-simplicity.jpg"
+            }
+          },
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k0",
+                  "text": "Every piece of software starts simple. A few files, a clear purpose, a small surface area. Then features get added, edge cases get handled, and before long you're looking at something that requires a diagram to understand. This isn't inevitable, but it takes discipline to prevent.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k3",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k2",
+                  "text": "The hard part of simplicity isn't the initial design. It's the ongoing resistance to complication. Every feature request, every bug fix, every refactor is an opportunity to add complexity. Saying no is the most important design skill, and the least celebrated.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k5",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k4",
+                  "text": "The complexity budget",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k7",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k6",
+                  "text": "I find it useful to think of complexity as a budget rather than a sin. Every project gets one, and you spend it whether you track it or not. A clever abstraction here, a configuration option there, a special case for that one important user. None of these are wrong individually. The failure mode is never a single bad decision; it's a thousand reasonable ones.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k9",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k8",
+                  "text": "The question that keeps me honest: does this addition pay rent? Not \"is it useful\" — almost everything is useful to someone — but does it carry enough weight to justify the permanent cost of existing.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kb",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ka",
+                  "text": "Removing as a feature",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kd",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kc",
+                  "text": "The best version of a product often has fewer features than the previous one. Not because features were missing, but because someone had the courage to remove things that weren't earning their keep. Every feature has a cost - in maintenance, in cognitive load, in the weight of the interface.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kf",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ke",
+                  "text": "Removal is unglamorous and nobody writes release notes about it, but users feel it. The settings screen gets shorter. The docs get clearer. The thing you actually came to do is easier to find.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kh",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kg",
+                  "text": "The graveyard test",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kj",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ki",
+                  "text": "When I'm unsure whether something should be removed, I ask what would happen if it disappeared tomorrow. If the honest answer is \"most users wouldn't notice for a month\", it was never pulling its weight. The features that survive this test are the product. Everything else is inventory.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kl",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kk",
+                  "text": "A practice, not a destination",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kn",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "km",
+                  "text": "Simplicity is a practice, not a destination. You never arrive at simple. You just keep asking: is this necessary? Could this be clearer? Is there a way to solve this problem by removing something instead of adding something? The answer is yes more often than you'd expect.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "taxonomies": {
+          "category": [
+            "notes"
+          ],
+          "tag": [
+            "opinion"
+          ]
+        }
+      },
+      {
+        "id": "post-draft",
+        "slug": "work-in-progress",
+        "status": "draft",
+        "data": {
+          "title": "Work in Progress",
+          "excerpt": "This post is still being written.",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "This is a draft post that won't appear in the public listing.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "post-s1",
+        "slug": "emdash-from-scratch-part-1",
+        "status": "published",
+        "data": {
+          "title": "EmDash from Scratch, Part 1: Content Models",
+          "excerpt": "Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.",
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k0",
+                  "text": "This is the first part of a three-part series on building a site with EmDash. We'll go from an empty seed file to a deployed site, and I'll try to be honest about the parts that took me longer than they should have.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k3",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k2",
+                  "text": "Start with the schema",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k5",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k4",
+                  "text": "A collection is a content type: posts, pages, notes, whatever you need. Each field has a type, and the type determines both the database column and the editing UI. Here's the posts collection from this very site:",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "code",
+              "_key": "k6",
+              "language": "json",
+              "code": "{\n  \"slug\": \"posts\",\n  \"label\": \"Posts\",\n  \"supports\": [\"drafts\", \"revisions\", \"search\", \"seo\"],\n  \"fields\": [\n    { \"slug\": \"title\", \"label\": \"Title\", \"type\": \"string\", \"required\": true },\n    { \"slug\": \"featured_image\", \"label\": \"Featured Image\", \"type\": \"image\" },\n    { \"slug\": \"content\", \"label\": \"Content\", \"type\": \"portableText\" },\n    { \"slug\": \"excerpt\", \"label\": \"Excerpt\", \"type\": \"text\" }\n  ]\n}"
+            },
+            {
+              "_type": "block",
+              "_key": "kc",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k7",
+                  "text": "The ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k8",
+                  "text": "supports",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k9",
+                  "text": " array is easy to overlook and expensive to change your mind about later. Turning on ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "ka",
+                  "text": "revisions",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "kb",
+                  "text": " after six months of writing means six months of content with no history. Decide early, even if you don't need it yet.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "ke",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kd",
+                  "text": "Taxonomies are not fields",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kg",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kf",
+                  "text": "My first instinct was to model tags as a multi-select field on the post. That works until you want an archive page per tag, or a count of posts per category, or to rename a tag without touching every post that uses it.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "ki",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kh",
+                  "text": "Taxonomies in EmDash are first-class: terms get their own slugs, their own pages, their own queries. A field stores a value; a taxonomy expresses a relationship. If you'll ever want to list \"everything filed under X\", X is a taxonomy.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "callout",
+              "variant": "tip",
+              "title": "Name taxonomies carefully",
+              "body": "The taxonomy \"name\" is what you query in code. If the seed says \"category\", you query getTerm(\"category\", slug) — not \"categories\". Wrong name, empty results, no error.",
+              "_key": "k7"
+            },
+            {
+              "_type": "block",
+              "_key": "kk",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kj",
+                  "text": "The naming trap",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kq",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kl",
+                  "text": "That callout isn't hypothetical. I spent twenty minutes staring at an empty archive page before realizing I'd seeded ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "km",
+                  "text": "category",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "kn",
+                  "text": " and queried ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "ko",
+                  "text": "categories",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "kp",
+                  "text": ". The failure is silent because an unknown taxonomy name is just an empty result set. Now I keep the names short, singular, and identical everywhere.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "ks",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kr",
+                  "text": "What I'd do differently",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "ku",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kt",
+                  "text": "I'd write the seed file in one sitting instead of growing it field by field. Schema changes on an empty database are free; schema changes after you've entered real content are migrations. Sketch every collection you think you'll need, delete the ones that feel like resume padding, and only then start the server.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kw",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kv",
+                  "text": "In part 2 we'll render this content with Portable Text, including custom block types like the callout above.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "byline-editorial"
+          }
+        ],
+        "taxonomies": {
+          "category": [
+            "development"
+          ],
+          "series": [
+            "emdash-from-scratch"
+          ],
+          "tag": [
+            "webdev"
+          ]
+        }
+      },
+      {
+        "id": "post-s2",
+        "slug": "emdash-from-scratch-part-2",
+        "status": "published",
+        "data": {
+          "title": "EmDash from Scratch, Part 2: Rendering Portable Text",
+          "excerpt": "Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.",
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k0",
+                  "text": "In part 1 we designed the schema. Now the fun part: turning content into pages. EmDash stores rich text as Portable Text, an array of typed blocks, and ships a component that renders the standard ones.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k3",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k2",
+                  "text": "Why not just store HTML",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k7",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k4",
+                  "text": "Storing HTML in the database is the classic CMS move, and it paints you into a corner. The markup is frozen at publish time: change your code block styling and you're doing find-and-replace on a database column. Portable Text stores structure instead of presentation. A code block is ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "k5",
+                  "text": "{ _type: \"code\", language: \"ts\" }",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "k6",
+                  "text": ", not a pile of nested divs with classes you chose two years ago.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k9",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k8",
+                  "text": "The payoff shows up the first time you redesign. The content doesn't change; only the components that render it do.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kb",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ka",
+                  "text": "Overriding a block type",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kd",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kc",
+                  "text": "The default code block renders plain preformatted text. This site overrides it with a Shiki-highlighted component — the code samples in this series are rendered by exactly this mechanism:",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "code",
+              "_key": "ke",
+              "language": "ts",
+              "code": "import { PortableText } from \"emdash/ui\";\nimport CodeBlock from \"../../components/CodeBlock.astro\";\n\n// User components take precedence over EmDash defaults\n<PortableText\n  value={post.data.content}\n  components={{ type: { code: CodeBlock } }}\n/>"
+            },
+            {
+              "_type": "callout",
+              "variant": "note",
+              "body": "Plugin block types (like callouts) are merged automatically — no components prop needed. The components prop is only for overriding built-in types or one-off custom types.",
+              "_key": "k7"
+            },
+            {
+              "_type": "block",
+              "_key": "kg",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kf",
+                  "text": "Marks are the other half",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "ki",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kh",
+                  "text": "Block types are the paragraphs and headings; marks are the inline annotations like links, bold, and code spans. If you want external links to open in a new tab, that's a mark override, not a block override. It took me an embarrassing amount of reading to find the right key.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kk",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kj",
+                  "text": "The awkward bits",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "km",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kl",
+                  "text": "Nested lists render fine but are fiddly to author in any editor, and Portable Text's list model (level and list item type on the block itself) means deeply nested structures can surprise you. My rule: if a list needs three levels, it's not a list, it's an outline, and outlines belong in headings.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "ko",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kn",
+                  "text": "Tables don't exist in the base spec. If you need them, that's a custom block type, which means a plugin. Worth knowing before you promise one in a post.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kq",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kp",
+                  "text": "Part 3 covers deployment: D1 for the database, R2 for media, and why the JavaScript regex engine matters for syntax highlighting on Workers.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "byline-editorial"
+          }
+        ],
+        "taxonomies": {
+          "category": [
+            "development"
+          ],
+          "series": [
+            "emdash-from-scratch"
+          ],
+          "tag": [
+            "webdev"
+          ]
+        }
+      },
+      {
+        "id": "post-s3",
+        "slug": "emdash-from-scratch-part-3",
+        "status": "published",
+        "data": {
+          "title": "EmDash from Scratch, Part 3: Deploying to the Edge",
+          "excerpt": "D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.",
+          "content": [
+            {
+              "_type": "block",
+              "_key": "k1",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k0",
+                  "text": "The final part of the series. We have a schema and pages that render it. Time to put it on the internet — specifically on Cloudflare, where the database and the site run in the same data center.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k3",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k2",
+                  "text": "The moving pieces",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k5",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k4",
+                  "text": "Three services carry the whole site. D1 is the SQLite database that holds content and schema. R2 is object storage for uploaded media. The Worker is the site itself: Astro server-rendering pages at the edge, reading from D1 with essentially no network hop.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k7",
+              "style": "h3",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k6",
+                  "text": "Why colocation matters",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "k9",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "k8",
+                  "text": "A traditional CMS request crosses the internet twice: once to the app server, once to the database, and both trips might span continents. Here the query runs in the same facility that renders the page. The latency budget is basically the reader's distance to the nearest Cloudflare node, which is the same physics a static site enjoys.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kb",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "ka",
+                  "text": "The deploy",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "code",
+              "_key": "kc",
+              "language": "bash",
+              "code": "# Build the Astro site and deploy the Worker\nbun run deploy\n\n# Then seed the production database from the CLI\nbunx emdash login --url https://your-site.pages.dev"
+            },
+            {
+              "_type": "callout",
+              "variant": "warning",
+              "title": "WASM and Workers",
+              "body": "If you add syntax highlighting, use Shiki's JavaScript regex engine. The default Oniguruma engine loads a WASM binary, which needs extra setup on Workers. The JS engine is slightly slower and works everywhere.",
+              "_key": "k5"
+            },
+            {
+              "_type": "block",
+              "_key": "ke",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kd",
+                  "text": "Seeding production without regret",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kg",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kf",
+                  "text": "The bundled seed applies automatically when the database is empty, which is exactly what you want on first deploy and exactly what you don't want to re-run later. Treat the seed as a starting snapshot, not a sync mechanism. After the first boot, content flows one direction: you edit in the admin UI, and the CLI is for scripted changes and backups.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "kk",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kh",
+                  "text": "One habit worth forming early: export the database before any schema experiment. ",
+                  "marks": []
+                },
+                {
+                  "_type": "span",
+                  "_key": "ki",
+                  "text": "emdash export-seed --with-content",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "_type": "span",
+                  "_key": "kj",
+                  "text": " gives you a file you can actually diff, and diffing your content turns out to be a surprisingly good way to notice mistakes.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "km",
+              "style": "h2",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kl",
+                  "text": "Where this leaves us",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "_type": "block",
+              "_key": "ko",
+              "style": "normal",
+              "markDefs": [],
+              "children": [
+                {
+                  "_type": "span",
+                  "_key": "kn",
+                  "text": "That's the series. If you followed along, you have a CMS-backed site with versioned content, full-text search, and an admin UI — deployed to the edge. The rest is writing.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "byline-editorial"
+          }
+        ],
+        "taxonomies": {
+          "category": [
+            "development"
+          ],
+          "series": [
+            "emdash-from-scratch"
+          ],
+          "tag": [
+            "webdev",
+            "tools"
+          ]
+        }
+      }
+    ],
+    "notes": [
+      {
+        "id": "note-1",
+        "slug": "note-ship-small",
+        "status": "published",
+        "data": {
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Reminder to self: the version you ship embarrasses you slightly, and that's the correct amount of embarrassment. The version you never ship embarrasses you forever.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ],
+          "growth": "evergreen"
+        }
+      },
+      {
+        "id": "note-2",
+        "slug": "note-til-css-light-dark",
+        "status": "published",
+        "data": {
+          "title": "TIL: light-dark() removes most dark-mode CSS",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "This site's colors are all light-dark(#light, #dark) pairs. One token, both modes. Override with a plain color and you change both at once; override with light-dark() to keep them distinct. No separate dark palette to maintain.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            },
+            {
+              "_type": "code",
+              "language": "css",
+              "code": ":root {\n  --color-brand: light-dark(#0066cc, #4d9fff);\n}",
+              "_key": "k2"
+            }
+          ],
+          "growth": "budding"
+        }
+      },
+      {
+        "id": "note-3",
+        "slug": "note-reading-more-than-writing",
+        "status": "published",
+        "data": {
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Weeks where I read more than I write feel unproductive but rarely are. The notes stream is for exactly this: thoughts that haven't earned a full post yet.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ],
+          "growth": "seedling"
+        }
+      }
+    ],
+    "docs": [
+      {
+        "id": "doc-1",
+        "slug": "installation",
+        "status": "published",
+        "data": {
+          "title": "Installation",
+          "summary": "Get the site running locally in under five minutes.",
+          "order": 1,
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "You need Bun (or Node 20+) installed. Clone the template, install dependencies, and start the dev server:",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            },
+            {
+              "_type": "code",
+              "language": "bash",
+              "code": "git clone <your-fork> my-site\ncd my-site\nbun install\nbun run dev",
+              "_key": "k2"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "On the first request, EmDash runs migrations and applies the bundled seed. The admin UI is at /_emdash/admin — create your account there before anyone else does.",
+                  "_key": "k4"
+                }
+              ],
+              "_key": "k3"
+            }
+          ]
+        },
+        "taxonomies": {
+          "section": [
+            "getting-started"
+          ]
+        }
+      },
+      {
+        "id": "doc-2",
+        "slug": "configuration",
+        "status": "published",
+        "data": {
+          "title": "Configuration",
+          "summary": "The three files that control everything: astro.config.mjs, seed.json, and theme.css.",
+          "order": 2,
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Most customization touches one of three files. The Astro config wires the database, storage, and plugins. The seed defines the schema. The theme file overrides design tokens.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            },
+            {
+              "_type": "code",
+              "language": "css",
+              "filename": "src/styles/theme.css",
+              "code": "/* Unlayered declarations always beat the @layer base defaults */\n:root {\n  --color-brand: light-dark(#0f766e, #2dd4bf);\n  --font-heading: Georgia, serif;\n}",
+              "_key": "k2"
+            },
+            {
+              "_type": "callout",
+              "variant": "warning",
+              "title": "Don't edit tokens.css",
+              "body": "Design tokens live in tokens.css with their defaults. Override them in theme.css instead — unlayered styles always win, and upgrades stay painless.",
+              "_key": "k3"
+            }
+          ]
+        },
+        "taxonomies": {
+          "section": [
+            "getting-started"
+          ]
+        }
+      },
+      {
+        "id": "doc-3",
+        "slug": "deploying-to-cloudflare",
+        "status": "published",
+        "data": {
+          "title": "Deploying to Cloudflare",
+          "summary": "D1 for the database, R2 for media, one command to deploy.",
+          "order": 1,
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Create the D1 database and R2 bucket, put their IDs in wrangler.jsonc, then deploy:",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            },
+            {
+              "_type": "code",
+              "language": "bash",
+              "code": "bunx wrangler d1 create my-site-db\nbunx wrangler r2 bucket create my-site-media\nbun run deploy",
+              "_key": "k2"
+            },
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "The seed applies automatically on the first request to an empty database. After that, manage content through the admin UI or the CLI.",
+                  "_key": "k4"
+                }
+              ],
+              "_key": "k3"
+            }
+          ]
+        },
+        "taxonomies": {
+          "section": [
+            "guides"
+          ]
+        }
+      }
+    ],
+    "projects": [
+      {
+        "id": "proj-1",
+        "slug": "emdash-blog-template",
+        "status": "published",
+        "data": {
+          "title": "EmDash Blog Template",
+          "summary": "The template this site is built from — posts, notes, docs, series, and projects on Astro + Cloudflare.",
+          "url": "https://emdashcms.com",
+          "repo": "https://github.com/emdash-cms/emdash",
+          "stage": "active",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "A blog template that treats writing as the product: server-rendered pages, a real admin UI, full-text search, and a three-column reading layout with a table of contents gutter.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "proj-2",
+        "slug": "dotfiles",
+        "status": "published",
+        "data": {
+          "title": "Dotfiles",
+          "summary": "Ten years of shell configuration, slowly converging on boring.",
+          "repo": "https://github.com/example/dotfiles",
+          "stage": "maintained",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Every year the config gets shorter. The endgame is a setup script and fifty lines of zshrc.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      }
+    ]
+  }
 }
