@@ -80,23 +80,6 @@
 }
 
 /* ------------------------------------------------------------------
-   Header: gains a shadow once the page is scrolled (toggled by the
-   sentinel observer in Base.astro, no scroll listeners).
------------------------------------------------------------------- */
-.site-header {
-	transition:
-		box-shadow var(--transition-base),
-		border-color var(--transition-base),
-		background-color var(--transition-base);
-}
-
-.site-header.scrolled {
-	border-bottom-color: transparent;
-	box-shadow: 0 1px 0 var(--color-border-subtle),
-		0 8px 24px -12px color-mix(in srgb, var(--color-text) 18%, transparent);
-}
-
-/* ------------------------------------------------------------------
    Nav links: underline grows in from the left on hover.
 ------------------------------------------------------------------ */
 .nav-links a {

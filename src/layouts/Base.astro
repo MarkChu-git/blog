@@ -1,13 +1,11 @@
 ---
-import { getMenu, getEmDashCollection, getSiteSettings } from "emdash";
+import { getMenu, getSiteSettings } from "emdash";
 import {
-	WidgetArea,
 	EmDashHead,
 	EmDashBodyStart,
 	EmDashBodyEnd,
 } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
-import LiveSearch from "emdash/ui/search";
 import { Font } from "astro:assets";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import "../styles/tokens.css";
@@ -53,13 +51,7 @@ const fullTitle = title.includes(siteTitle) ? title : `${title} — ${siteTitle}
 // Fetch primary menu defined in seed
 const menu = await getMenu("primary");
 
-// Optional "social" menu. If a site defines a `social` menu in its seed,
-// it'll render in the footer's "Connect" column. Otherwise that column
-// just shows RSS, avoiding duplication with the "Navigate" column above.
-const socialMenu = await getMenu("social");
-
-// Fetch pages for footer
-const { entries: pages } = await getEmDashCollection("pages");
+const year = new Date().getFullYear();
 
 // Build public page context for plugin contributions
 // SEO data is passed here and rendered securely by EmDashHead
@@ -110,7 +102,6 @@ const isLoggedIn = !!Astro.locals.user;
 	<body>
 		<EmDashBodyStart page={pageCtx} />
 		{progress && <div class="reading-progress" aria-hidden="true" />}
-		<div class="scroll-sentinel" aria-hidden="true"></div>
 		<header class="site-header">
 			<nav class="nav">
 				<a href="/" class="site-title">
@@ -130,14 +121,6 @@ const isLoggedIn = !!Astro.locals.user;
 					<span class="nav-toggle-bar"></span>
 				</button>
 				<div class="nav-right" id="nav-right">
-					<LiveSearch
-						placeholder="Search..."
-						class="site-search"
-						inputClass="site-search-input"
-						resultsClass="site-search-results"
-						resultClass="site-search-result"
-						collections={["posts", "pages", "notes", "docs", "projects"]}
-					/>
 					<div class="nav-links">
 						{
 							menu?.items.map((item) => (
@@ -147,6 +130,24 @@ const isLoggedIn = !!Astro.locals.user;
 							))
 						}
 					</div>
+					<a href="/search" class="nav-search" aria-label="Search">
+						<svg
+							width="15"
+							height="15"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+							><circle cx="11" cy="11" r="8"></circle><line
+								x1="21"
+								y1="21"
+								x2="16.65"
+								y2="16.65"></line></svg
+						>
+					</a>
 				</div>
 				{
 					isLoggedIn && (
@@ -164,66 +165,20 @@ const isLoggedIn = !!Astro.locals.user;
 
 		<footer class="site-footer">
 			<div class="footer-inner">
-				<div class="footer-grid">
-					<div class="footer-brand">
-						<a href="/" class="footer-logo">
-							{siteLogo
-								? <img src={siteLogo.url} alt={siteLogo.alt || siteTitle} class="footer-logo-img" />
-								: siteTitle
-							}
-						</a>
-						<p class="footer-tagline">{siteTagline}</p>
-					</div>
-					<div class="footer-nav">
-						<h4 class="footer-heading">Navigate</h4>
-						<ul class="footer-links">
-							<li><a href="/">Home</a></li>
-							<li><a href="/posts">All Posts</a></li>
-							<li><a href="/notes">Notes</a></li>
-							<li><a href="/docs">Docs</a></li>
-							<li><a href="/projects">Projects</a></li>
-							<li><a href="/archive">Archive</a></li>
-							{
-								pages.slice(0, 3).map((page) => (
-									<li>
-										<a href={`/pages/${page.data.slug || page.id}`}>
-											{page.data.title}
-										</a>
-									</li>
-								))
-							}
-						</ul>
-					</div>
-					<div class="footer-nav">
-						<h4 class="footer-heading">Connect</h4>
-						<ul class="footer-links">
-							{
-								socialMenu?.items.map((item) => (
-									<li>
-										<a
-											href={item.url}
-											target={item.target}
-											rel={
-												item.target === "_blank"
-													? "noopener noreferrer"
-													: undefined
-											}
-										>
-											{item.label}
-										</a>
-									</li>
-								))
-							}
-							<li><a href="/rss.xml">RSS Feed</a></li>
-						</ul>
-					</div>
-					<div class="footer-widgets-section">
-						<WidgetArea name="footer" />
-					</div>
-				</div>
+				<nav class="footer-nav" aria-label="Footer">
+					{
+						menu?.items.map((item) => (
+							<a href={item.url} target={item.target}>
+								{item.label}
+							</a>
+						))
+					}
+					<a href="/archive">Archive</a>
+					<a href="/rss.xml">RSS</a>
+				</nav>
 				<div class="footer-bottom">
 					<p class="footer-copyright">
-						Powered by <a href="https://emdashcms.com">EmDash</a>
+						&copy; {year} {siteTitle} · Powered by <a href="https://emdashcms.com">EmDash</a>
 					</p>
 					<div class="theme-switcher">
 						<button
@@ -469,23 +424,8 @@ const isLoggedIn = !!Astro.locals.user;
 		</style>
 
 		<style>
-			.scroll-sentinel {
-				position: absolute;
-				top: 0;
-				left: 0;
-				width: 1px;
-				height: 1px;
-				pointer-events: none;
-			}
-
 			.site-header {
-				position: sticky;
-				top: 0;
-				z-index: 100;
-				background: color-mix(in srgb, var(--color-bg) 65%, transparent);
-				backdrop-filter: blur(12px);
-				-webkit-backdrop-filter: blur(12px);
-				border-bottom: 1px solid var(--color-border-subtle);
+				position: relative;
 			}
 
 			.nav {
@@ -552,106 +492,18 @@ const isLoggedIn = !!Astro.locals.user;
 				color: var(--color-text);
 			}
 
-			/* Search styling */
-			.site-search {
-				position: relative;
-				width: var(--search-input-width);
-				--emdash-search-border-focus: var(--color-brand);
-			}
-
-			:global(.site-search-input) {
-				width: var(--search-input-width);
-				padding: var(--spacing-2) var(--spacing-3);
-				font-family: var(--font-body);
-				font-size: var(--font-size-sm);
-				border: 1px solid var(--color-border);
+			.nav-search {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 30px;
+				height: 30px;
+				color: var(--color-muted);
 				border-radius: var(--radius);
-				background: var(--color-bg);
-				color: var(--color-text);
-				transition:
-					border-color var(--transition-fast),
-					box-shadow var(--transition-fast);
+				transition: color var(--transition-fast);
 			}
 
-			:global(.site-search-input)::placeholder {
-				color: var(--color-muted);
-			}
-
-			:global(.site-search-input):focus,
-			:global(.site-search-input):focus-visible {
-				outline: none;
-				border-color: var(--color-brand) !important;
-				box-shadow: 0 0 0 3px var(--color-brand-ring);
-			}
-
-			:global(.site-search-results) {
-				position: absolute;
-				top: 100%;
-				left: 0;
-				right: 0;
-				margin-top: var(--spacing-2);
-				background: var(--color-bg);
-				border: 1px solid var(--color-border);
-				border-radius: var(--radius-lg);
-				box-shadow: var(--shadow-lg);
-				max-height: 400px;
-				overflow-y: auto;
-				z-index: 1000;
-			}
-
-			:global(.site-search-results .emdash-live-search-loading),
-			:global(.site-search-results .emdash-live-search-no-results) {
-				padding: var(--spacing-4);
-				text-align: center;
-				color: var(--color-muted);
-				font-size: var(--font-size-sm);
-			}
-
-			:global(.site-search-result) {
-				display: block;
-				padding: var(--spacing-3) var(--spacing-4);
-				text-decoration: none;
-				color: var(--color-text);
-				border-bottom: 1px solid var(--color-border-subtle);
-				transition: background var(--transition-fast);
-			}
-
-			:global(.site-search-result):last-child {
-				border-bottom: none;
-			}
-
-			:global(.site-search-result):hover,
-			:global(.site-search-result):focus,
-			:global(.site-search-result.focused) {
-				background: var(--color-surface);
-				outline: none;
-			}
-
-			:global(.site-search-result .emdash-live-search-result-title) {
-				display: block;
-				font-weight: 500;
-				font-size: var(--font-size-sm);
-			}
-
-			:global(.site-search-result .emdash-live-search-result-collection) {
-				display: block;
-				font-size: var(--font-size-xs);
-				color: var(--color-muted);
-				text-transform: uppercase;
-				letter-spacing: var(--tracking-wide);
-				margin-top: 2px;
-			}
-
-			:global(.site-search-result .emdash-live-search-result-snippet) {
-				display: block;
-				font-size: var(--font-size-sm);
-				color: var(--color-muted);
-				margin-top: var(--spacing-1);
-				line-height: var(--leading-snug);
-			}
-
-			:global(.site-search-result .emdash-live-search-result-snippet mark) {
-				font-weight: 600;
+			.nav-search:hover {
 				color: var(--color-text);
 			}
 
@@ -659,111 +511,42 @@ const isLoggedIn = !!Astro.locals.user;
 				min-height: calc(100vh - var(--nav-height) - 300px);
 			}
 
-			/* Footer */
+			/* Footer: one quiet row, personal-site style */
 			.site-footer {
-				background: var(--color-bg-subtle);
 				border-top: 1px solid var(--color-border-subtle);
 			}
 
 			.footer-inner {
 				max-width: var(--wide-width);
 				margin: 0 auto;
-				padding: var(--spacing-16) var(--spacing-6) var(--spacing-8);
-			}
-
-			.footer-grid {
-				display: grid;
-				grid-template-columns: 2fr 1fr 1fr 1fr;
-				gap: var(--spacing-12);
-				margin-bottom: var(--spacing-12);
-			}
-
-			.footer-brand {
-				max-width: 280px;
-			}
-
-			.footer-logo {
-				font-size: var(--font-size-lg);
-				font-weight: 600;
-				color: var(--color-text);
-				text-decoration: none;
-				letter-spacing: var(--tracking-snug);
-			}
-
-			.footer-logo-img {
-				height: 24px;
-				width: auto;
-			}
-
-			.footer-tagline {
-				margin-top: var(--spacing-3);
-				font-style: italic;
-				font-size: var(--font-size-base);
-				color: var(--color-muted);
-				line-height: var(--leading-relaxed);
+				padding: var(--spacing-8) var(--spacing-6);
+				display: flex;
+				flex-direction: column;
+				gap: var(--spacing-5);
 			}
 
 			.footer-nav {
-				min-width: 0;
+				display: flex;
+				flex-wrap: wrap;
+				gap: var(--spacing-2) var(--spacing-5);
 			}
 
-			.footer-heading {
-				font-size: var(--font-size-xs);
-				font-weight: 500;
-				text-transform: uppercase;
-				letter-spacing: var(--tracking-wider);
+			.footer-nav a {
 				color: var(--color-muted);
-				margin-bottom: var(--spacing-4);
-			}
-
-			.footer-links {
-				list-style: none;
-			}
-
-			.footer-links li {
-				margin-bottom: var(--spacing-2);
-			}
-
-			.footer-links a {
-				color: var(--color-text-secondary);
 				text-decoration: none;
 				font-size: var(--font-size-sm);
 				transition: color var(--transition-fast);
 			}
 
-			.footer-links a:hover {
+			.footer-nav a:hover {
 				color: var(--color-text);
-			}
-
-			.footer-widgets-section :global(.widget-area) {
-				display: block;
-			}
-
-			.footer-widgets-section :global(.widget) {
-				color: var(--color-text-secondary);
-			}
-
-			.footer-widgets-section :global(.widget__title) {
-				font-size: var(--font-size-xs);
-				font-weight: 500;
-				text-transform: uppercase;
-				letter-spacing: var(--tracking-wider);
-				color: var(--color-muted);
-				margin-bottom: var(--spacing-4);
-			}
-
-			.footer-widgets-section :global(.widget__content) {
-				color: var(--color-text-secondary);
-				font-size: var(--font-size-sm);
-				line-height: var(--leading-relaxed);
 			}
 
 			.footer-bottom {
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				padding-top: var(--spacing-6);
-				border-top: 1px solid var(--color-border);
+				gap: var(--spacing-4);
 			}
 
 			.footer-copyright {
@@ -811,18 +594,6 @@ const isLoggedIn = !!Astro.locals.user;
 			.theme-btn svg {
 				width: 16px;
 				height: 16px;
-			}
-
-			@media (max-width: 900px) {
-				.footer-grid {
-					grid-template-columns: 1fr 1fr;
-					gap: var(--spacing-8);
-				}
-
-				.footer-brand {
-					grid-column: span 2;
-					max-width: none;
-				}
 			}
 
 			/* Mobile navigation: hamburger toggles a dropdown panel.
@@ -893,14 +664,6 @@ const isLoggedIn = !!Astro.locals.user;
 					display: flex;
 				}
 
-				.site-search {
-					width: 100%;
-				}
-
-				:global(.site-search-input) {
-					width: 100% !important;
-				}
-
 				.nav-links {
 					flex-direction: column;
 					gap: 0;
@@ -920,23 +683,10 @@ const isLoggedIn = !!Astro.locals.user;
 			}
 
 			@media (max-width: 640px) {
-				.footer-grid {
-					grid-template-columns: 1fr;
-				}
-
-				.footer-brand {
-					grid-column: span 1;
-				}
-
 				.footer-bottom {
 					flex-direction: column;
 					gap: var(--spacing-4);
 					text-align: center;
-				}
-
-				.footer-controls {
-					flex-wrap: wrap;
-					justify-content: center;
 				}
 			}
 		</style>
@@ -969,15 +719,12 @@ const isLoggedIn = !!Astro.locals.user;
 		</script>
 
 		<script>
-			// ⌘K / Ctrl+K to focus search
+			// ⌘K / Ctrl+K jumps to the search page
 			document.addEventListener("keydown", (e) => {
 				if ((e.metaKey || e.ctrlKey) && e.key === "k") {
 					e.preventDefault();
-					const searchInput = document.querySelector(
-						".site-search-input"
-					) as HTMLInputElement;
-					if (searchInput) {
-						searchInput.focus();
+					if (location.pathname !== "/search") {
+						location.href = "/search";
 					}
 				}
 			});
@@ -1000,21 +747,6 @@ const isLoggedIn = !!Astro.locals.user;
 					{ rootMargin: "0px 0px -6% 0px", threshold: 0.05 }
 				);
 				revealEls.forEach((el) => revealObserver.observe(el));
-			}
-
-			// Header elevation: a 1px sentinel at the top of the page; when
-			// it leaves the viewport the header gets its scrolled shadow.
-			// IntersectionObserver instead of scroll listeners.
-			const sentinel = document.querySelector(".scroll-sentinel");
-			const header = document.querySelector(".site-header");
-			if (sentinel && header) {
-				const headerObserver = new IntersectionObserver(
-					([entry]) => {
-						header.classList.toggle("scrolled", !entry.isIntersecting);
-					},
-					{ threshold: 0 }
-				);
-				headerObserver.observe(sentinel);
 			}
 		</script>
 		<EmDashBodyEnd page={pageCtx} />
