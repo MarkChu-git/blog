@@ -30,65 +30,65 @@ const statusLabels: Record<string, string> = {
 			projects.length === 0 ? (
 				<p class="empty">No projects yet.</p>
 			) : (
-				<div class="projects-grid">
-					{projects.map((project, i) => (
-						<article class="project-card reveal" style={`--i: ${i}`}>
-							<header class="project-header">
+				<ul class="projects-list">
+					{projects.map((project) => (
+						<li class="project">
+							<div class="project-head">
 								<a href={`/projects/${project.id}`} class="project-title-link">
 									<h2 class="project-title">{project.data.title}</h2>
 								</a>
 								{project.data.stage && (
-									<span class={`project-status project-status--${project.data.stage}`}>
+									<span class="project-status">
 										{statusLabels[project.data.stage] ?? project.data.stage}
 									</span>
 								)}
-							</header>
+							</div>
 							{project.data.summary && (
 								<p class="project-summary">{project.data.summary}</p>
 							)}
-							<div class="project-links">
-								{project.data.url && (
-									<a href={project.data.url} target="_blank" rel="noopener noreferrer">
-										Visit
-									</a>
-								)}
-								{project.data.repo && (
-									<a href={project.data.repo} target="_blank" rel="noopener noreferrer">
-										Source
-									</a>
-								)}
-								<a href={`/projects/${project.id}`}>Details</a>
-							</div>
-						</article>
+							{(project.data.url || project.data.repo) && (
+								<p class="project-links">
+									{project.data.url && (
+										<a href={project.data.url} target="_blank" rel="noopener noreferrer">
+											Visit
+										</a>
+									)}
+									{project.data.repo && (
+										<a href={project.data.repo} target="_blank" rel="noopener noreferrer">
+											Source
+										</a>
+									)}
+								</p>
+							)}
+						</li>
 					))}
-				</div>
+				</ul>
 			)
 		}
 	</div>
 </Base>
 
 <style>
+	/* Same narrow column as the home page and the writing index. A list
+	   of things, not a portfolio grid. */
 	.projects-page {
-		max-width: var(--wide-width);
+		max-width: var(--content-width);
 		margin: 0 auto;
 		padding: var(--spacing-8) var(--spacing-6) var(--spacing-16);
 	}
 
 	.page-header {
-		max-width: var(--content-width);
 		margin-bottom: var(--spacing-12);
 	}
 
 	.page-title {
-		font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-4xl));
-		font-weight: var(--font-weight-display);
-		letter-spacing: var(--tracking-tight);
+		font-size: var(--font-size-2xl);
+		font-weight: 500;
+		letter-spacing: normal;
 		margin-bottom: var(--spacing-3);
 	}
 
 	.page-description {
-		font-style: italic;
-		font-size: var(--font-size-lg);
 		color: var(--color-text-secondary);
 		line-height: var(--leading-relaxed);
 	}
@@ -97,31 +97,21 @@ const statusLabels: Record<string, string> = {
 		color: var(--color-muted);
 	}
 
-	.projects-grid {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: var(--spacing-8);
+	.projects-list {
+		list-style: none;
 	}
 
-	.project-card {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-3);
-		padding: var(--spacing-6);
-		border: 1px solid var(--color-border-subtle);
-		border-radius: var(--radius-lg);
-		transition: border-color var(--transition-fast);
+	.project {
+		padding: var(--spacing-8) 0;
+		border-top: 1px solid var(--color-border-subtle);
 	}
 
-	.project-card:hover {
-		border-color: var(--color-border);
-	}
-
-	.project-header {
+	.project-head {
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
-		gap: var(--spacing-3);
+		gap: var(--spacing-4);
+		margin-bottom: var(--spacing-2);
 	}
 
 	.project-title-link {
@@ -140,34 +130,31 @@ const statusLabels: Record<string, string> = {
 		color: var(--color-brand);
 	}
 
+	/* Status as a small mono word, matching the dates elsewhere */
 	.project-status {
+		font-family: var(--font-mono);
 		font-size: var(--font-size-xs);
-		padding: var(--tag-padding-y) var(--spacing-2);
-		border-radius: var(--radius);
-		background: var(--color-surface);
-		color: var(--color-text-secondary);
+		text-transform: uppercase;
+		letter-spacing: var(--tracking-wide);
+		color: var(--color-muted);
 		white-space: nowrap;
-	}
-
-	.project-status--active {
-		color: var(--color-brand);
 	}
 
 	.project-summary {
 		color: var(--color-text-secondary);
 		line-height: var(--leading-relaxed);
-		flex: 1;
 	}
 
 	.project-links {
 		display: flex;
 		gap: var(--spacing-4);
+		margin-top: var(--spacing-3);
 		font-size: var(--font-size-sm);
 	}
 
-	@media (max-width: 700px) {
-		.projects-grid {
-			grid-template-columns: 1fr;
+	@media (max-width: 600px) {
+		.projects-page {
+			padding: var(--spacing-6) var(--spacing-4) var(--spacing-12);
 		}
 	}
 </style>

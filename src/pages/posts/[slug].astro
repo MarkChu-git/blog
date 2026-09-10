@@ -2,7 +2,6 @@
 import {
 	getEmDashEntry,
 	getEmDashCollection,
-	getTermsForEntries,
 	getSeoMeta,
 	decodeSlug,
 	getSiteSettings,
@@ -13,9 +12,7 @@ import {
 } from "emdash/ui";
 import { Comments, CommentForm } from "emdash/ui/comments";
 import Base from "../../layouts/Base.astro";
-import PostCard from "../../components/PostCard.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
-import { getReadingTime } from "../../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -64,11 +61,11 @@ const seo = getSeoMeta(post, {
 	defaultOgImage: featuredImageUrl,
 });
 
-// Bylines are already hydrated by getEmDashEntry
+// Bylines are already hydrated by getEmDashEntry. This is a one-person
+// site, so a single byline is implied and not shown; the block only
+// appears for co-written or guest posts where credit actually matters.
 const bylines = post.data.bylines ?? [];
-
-// Get reading time
-const readingTime = getReadingTime(post.data.content);
+const showBylines = bylines.length > 1;
 
 // This post's tags are already hydrated onto the entry by getEmDashEntry —
 // no extra query needed.
@@ -77,7 +74,7 @@ const tags = post.data.terms?.tag ?? [];
 // Series: if this post belongs to one, load all parts (oldest first) so we
 // can render "Part X of N" navigation.
 const seriesTerm = post.data.terms?.series?.[0] ?? null;
-let seriesPosts: typeof otherPosts = [];
+let seriesPosts: (typeof post)[] = [];
 if (seriesTerm) {
 	const { entries } = await getEmDashCollection("posts", {
 		where: { series: seriesTerm.slug },
@@ -107,32 +104,6 @@ const nextPost =
 		? chronological[postIndex + 1]
 		: null;
 
-const updatedDate = post.data.updatedAt.toLocaleDateString("en-US", {
-	year: "numeric",
-	month: "long",
-	day: "numeric",
-});
-
-// Fetch a few extra recent posts in case the current post is among them.
-const { entries: recentPosts } = await getEmDashCollection("posts", {
-	orderBy: { published_at: "desc" },
-	limit: 4,
-});
-const otherPosts = recentPosts.filter((p) => p.id !== post.id).slice(0, 3);
-
-// Single batched query for related-posts tags, rather than one
-// getEntryTerms() call per related post.
-const otherTagsByEntry = await getTermsForEntries(
-	"posts",
-	otherPosts.map((p) => p.data.id),
-	"tag",
-);
-const otherPostsWithTags = otherPosts.map((p) => ({
-	post: p,
-	tags: otherTagsByEntry.get(p.data.id) ?? [],
-	bylines: p.data.bylines ?? [],
-}));
-
 const publishDate =
 	post.data.publishedAt?.toLocaleDateString("en-US", {
 		year: "numeric",
@@ -149,32 +120,20 @@ const publishDate =
 	canonical={seo.canonical}
 	robots={seo.robots}
 	type="article"
-	progress
 	publishedTime={post.data.publishedAt?.toISOString() ?? null}
 	modifiedTime={post.data.updatedAt.toISOString()}
 	content={{ collection: "posts", id: post.data.id, slug }}
 >
 	<article class="article">
-		{/* Hero: Full-width featured image */}
-		{
-			post.data.featured_image && (
-				<div class="article-hero" {...post.edit.featured_image}>
-					<Image image={post.data.featured_image} />
-				</div>
-			)
-		}
-
 		{/* Three-column layout */}
 		<div class="article-grid">
 			{/* Left gutter: Meta information */}
 			<aside class="article-meta-col">
 				<div class="meta-sticky">
 					{
-						bylines.length > 0 && (
+						showBylines && (
 							<div class="meta-block byline-block">
-								<span class="meta-label">
-									{bylines.length === 1 ? "Author" : "Authors"}
-								</span>
+								<span class="meta-label">Written with</span>
 								<div class="bylines">
 									{bylines.map((credit) => (
 										<div class="byline">
@@ -207,10 +166,6 @@ const publishDate =
 							</div>
 						)
 					}
-					<div class="meta-block">
-						<span class="meta-label">Updated</span>
-						<time class="meta-value">{updatedDate}</time>
-					</div>
 					{
 						seriesTerm && seriesIndex >= 0 && (
 							<div class="meta-block">
@@ -224,10 +179,6 @@ const publishDate =
 							</div>
 						)
 					}
-					<div class="meta-block">
-						<span class="meta-label">Reading time</span>
-						<span class="meta-value">{readingTime} min</span>
-					</div>
 					{
 						tags.length > 0 && (
 							<div class="meta-block">
@@ -248,32 +199,7 @@ const publishDate =
 			{/* Main content */}
 			<div class="article-main">
 				<header class="article-header">
-					<div class="article-meta">
-						{
-							bylines.length > 0 && (
-								<>
-									<span class="article-meta-byline">
-										{bylines.map((credit, i) => (
-											<>
-												{i > 0 && ", "}
-												{credit.byline.displayName}
-											</>
-										))}
-									</span>
-									<span class="meta-dot" />
-								</>
-							)
-						}
-						{
-							publishDate && (
-								<>
-									<time>{publishDate}</time>
-									<span class="meta-dot" />
-								</>
-							)
-						}
-						<span>{readingTime} min read</span>
-					</div>
+					{publishDate && <time class="article-date">{publishDate}</time>}
 					<h1 class="article-title" {...post.edit.title}>{post.data.title}</h1>
 					{
 						post.data.excerpt && (
@@ -281,6 +207,16 @@ const publishDate =
 						)
 					}
 				</header>
+
+				{/* Featured image sits inside the reading column, like a figure,
+				    rather than as a full-width banner above the article. */}
+				{
+					post.data.featured_image && (
+						<figure class="article-figure" {...post.edit.featured_image}>
+							<Image image={post.data.featured_image} />
+						</figure>
+					)
+				}
 
 				<div class="article-content">
 					<PortableText
@@ -358,32 +294,6 @@ const publishDate =
 		</div>
 	</article>
 
-	{
-		otherPostsWithTags.length > 0 && (
-			<section class="more-posts">
-				<div class="more-inner">
-					<h2 class="more-title">Continue reading</h2>
-					<div class="more-grid">
-						{otherPostsWithTags.map(
-							({ post: p, tags: postTags, bylines: postBylines }) => (
-								<PostCard
-									title={p.data.title}
-									excerpt={p.data.excerpt}
-									featuredImage={p.data.featured_image}
-									href={`/posts/${p.id}`}
-									date={p.data.publishedAt ?? undefined}
-									readingTime={getReadingTime(p.data.content)}
-									tags={postTags.map((t) => ({ slug: t.slug, label: t.label }))}
-									bylines={postBylines}
-								/>
-							)
-						)}
-					</div>
-				</div>
-			</section>
-		)
-	}
-
 	<script>
 		// Build table of contents from h2/h3 headings
 		function buildToc() {
@@ -456,19 +366,15 @@ const publishDate =
 		margin: 0 auto;
 	}
 
-	/* Hero image - full width within container */
-	.article-hero {
-		margin: var(--spacing-16) var(--spacing-6);
-		border-radius: var(--radius-lg);
-		overflow: hidden;
-		background: var(--color-surface);
+	/* Featured image as a figure inside the reading column */
+	.article-figure {
+		margin: 0 0 var(--spacing-10);
 	}
 
-	.article-hero img {
+	.article-figure img {
 		width: 100%;
 		height: auto;
-		max-height: 500px;
-		object-fit: cover;
+		border-radius: var(--radius);
 	}
 
 	/* Three-column grid */
@@ -582,24 +488,20 @@ const publishDate =
 		margin-bottom: var(--spacing-10);
 	}
 
-	.article-header .article-meta {
+	/* Date above the title; hidden on desktop where the meta column
+	   already shows it, visible once the columns collapse. */
+	.article-date {
 		display: none;
-		align-items: center;
-		flex-wrap: wrap;
-		column-gap: var(--spacing-3);
-		row-gap: var(--spacing-1);
-		font-size: var(--font-size-sm);
+		font-family: var(--font-mono);
+		font-size: var(--font-size-xs);
 		color: var(--color-muted);
 		margin-bottom: var(--spacing-4);
 	}
 
-	.article-meta-byline {
-		font-weight: 500;
-		color: var(--color-text-secondary);
-	}
-
+	/* A large-but-not-shouting title: an essay heading, not a landing
+	   page headline. */
 	.article-title {
-		font-size: clamp(2rem, 5vw, var(--font-size-5xl));
+		font-size: clamp(1.75rem, 3.5vw, var(--font-size-3xl));
 		font-weight: var(--font-weight-display);
 		line-height: var(--leading-tight);
 		letter-spacing: var(--tracking-tight);
@@ -607,8 +509,7 @@ const publishDate =
 	}
 
 	.article-excerpt {
-		font-style: italic;
-		font-size: var(--font-size-xl);
+		font-size: var(--font-size-lg);
 		line-height: var(--leading-relaxed);
 		color: var(--color-text-secondary);
 	}
@@ -761,10 +662,8 @@ const publishDate =
 	/* Series navigation */
 	.series-nav {
 		margin-top: var(--spacing-12);
-		padding: var(--spacing-5) var(--spacing-6);
-		background: var(--color-bg-subtle);
-		border: 1px solid var(--color-border-subtle);
-		border-radius: var(--radius-lg);
+		padding-top: var(--spacing-6);
+		border-top: 1px solid var(--color-border-subtle);
 	}
 
 	.series-nav-title {
@@ -864,7 +763,7 @@ const publishDate =
 	.article-comments {
 		margin-top: var(--spacing-16);
 		padding-top: var(--spacing-10);
-		border-top: 1px solid var(--color-border);
+		border-top: 1px solid var(--color-border-subtle);
 	}
 
 	.article-comments :global(.ec-comments) {
@@ -872,9 +771,9 @@ const publishDate =
 	}
 
 	.article-comments :global(.ec-comments-heading) {
-		font-size: var(--font-size-2xl);
+		font-size: var(--font-size-lg);
 		font-weight: var(--font-weight-heading);
-		margin-bottom: var(--spacing-8);
+		margin-bottom: var(--spacing-6);
 	}
 
 	.article-comments :global(.ec-comment-author) {
@@ -902,34 +801,17 @@ const publishDate =
 		border-color: var(--color-border) !important;
 	}
 
+	/* Submit as a quiet outlined button rather than a filled call to action */
 	.article-comments :global(.ec-comment-form-submit) {
-		background: var(--color-brand) !important;
-		color: var(--color-on-brand) !important;
+		background: transparent !important;
+		color: var(--color-text) !important;
+		border: 1px solid var(--color-border) !important;
+		border-radius: var(--radius) !important;
+		font-weight: 500 !important;
 	}
 
-	/* More posts section */
-	.more-posts {
-		background: var(--color-bg-subtle);
-		padding: var(--spacing-16) 0;
-		margin-top: var(--spacing-16);
-	}
-
-	.more-inner {
-		max-width: var(--wide-width);
-		margin: 0 auto;
-		padding: 0 var(--spacing-6);
-	}
-
-	.more-title {
-		font-size: var(--font-size-2xl);
-		font-weight: var(--font-weight-heading);
-		margin-bottom: var(--spacing-10);
-	}
-
-	.more-grid {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: var(--spacing-8);
+	.article-comments :global(.ec-comment-form-submit:hover) {
+		border-color: var(--color-text) !important;
 	}
 
 	/* Responsive */
@@ -944,33 +826,15 @@ const publishDate =
 			display: none;
 		}
 
-		.article-header .article-meta {
-			display: flex;
+		.article-date {
+			display: block;
 		}
 	}
 
 	@media (max-width: 900px) {
-		.article-hero {
-			margin: var(--spacing-4) var(--spacing-4) var(--spacing-8);
-			border-radius: var(--radius);
-		}
-
 		.article-grid {
 			padding: 0 var(--spacing-4);
-		}
-
-		.more-grid {
-			grid-template-columns: repeat(2, 1fr);
-		}
-	}
-
-	@media (max-width: 600px) {
-		.article-title {
-			font-size: var(--font-size-3xl);
-		}
-
-		.more-grid {
-			grid-template-columns: 1fr;
+			margin: var(--spacing-10) 0;
 		}
 	}
 </style>

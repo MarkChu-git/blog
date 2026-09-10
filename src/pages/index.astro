@@ -6,7 +6,7 @@ import { resolveBlogSiteIdentity } from "../utils/site-identity";
 // Home page: a quiet personal index in the spirit of rauno.me and
 // blog.maximeheckel.com. Narrow column, the tagline as a statement,
 // then every post grouped by year in hairline rows. No cards, no
-// images, no gimmicks.
+// images, no animations.
 const [{ entries: posts, cacheHint }, settings] = await Promise.all([
 	getEmDashCollection("posts", {
 		orderBy: { published_at: "desc" },
@@ -49,18 +49,12 @@ function formatDate(date: Date | null | undefined) {
 			</section>
 		) : (
 			<div class="home-content">
-				<header class="masthead reveal-hero">
+				<header class="masthead">
 					{siteTagline && <h1 class="statement">{siteTagline}</h1>}
-					<p class="now-line">
-						<span class="now-label">Now</span>
-						<span class="now-text"
-							>Rebuilding this site in public, and reading more than writing.</span
-						>
-					</p>
 				</header>
 
-				{years.map(([year, yearPosts], yi) => (
-					<section class="year-group reveal" style={`--i: ${yi + 1}`}>
+				{years.map(([year, yearPosts]) => (
+					<section class="year-group">
 						<h2 class="year-label">{year}</h2>
 						<ul class="post-rows">
 							{yearPosts.map((post) => (
@@ -112,27 +106,6 @@ function formatDate(date: Date | null | undefined) {
 		letter-spacing: normal;
 		max-width: 26ch;
 		text-wrap: pretty;
-	}
-
-	/* One-line "now" note under the statement. Quiet, mono label. */
-	.now-line {
-		display: flex;
-		align-items: baseline;
-		gap: var(--spacing-3);
-		margin-top: var(--spacing-8);
-		font-size: var(--font-size-sm);
-	}
-
-	.now-label {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-wider);
-		color: var(--color-brand);
-	}
-
-	.now-text {
-		color: var(--color-text-secondary);
 	}
 
 	/* ------------------------------------------------------------------

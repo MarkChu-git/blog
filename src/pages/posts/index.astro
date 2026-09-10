@@ -1,7 +1,6 @@
 ---
 import { getEmDashCollection, getTermsForEntries } from "emdash";
 import Base from "../../layouts/Base.astro";
-import { getReadingTime } from "../../utils/reading-time";
 
 // Sort in the database rather than in JS — lets the DB use its index on
 // published_at and avoids a full-table scan on the client.
@@ -13,7 +12,6 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
 // Single batched query for tags across all posts, instead of one
 // getEntryTerms() call per post (which would be N round-trips).
-// Bylines are already hydrated on entry.data.bylines.
 const tagsByEntry = await getTermsForEntries(
 	"posts",
 	posts.map((p) => p.data.id),
@@ -23,9 +21,10 @@ const tagsByEntry = await getTermsForEntries(
 const postsWithTags = posts.map((post) => ({
 	post,
 	tags: tagsByEntry.get(post.data.id) ?? [],
-	bylines: post.data.bylines ?? [],
 }));
 
+// One author, so no bylines here; no reading time either. Date, title,
+// a sentence, and the tags are enough for a personal archive.
 const formatDate = (date: Date) =>
 	date.toLocaleDateString("en-US", {
 		year: "numeric",
@@ -34,58 +33,23 @@ const formatDate = (date: Date) =>
 	});
 ---
 
-<Base title="All Posts" description="Browse all blog posts">
+<Base title="Writing" description="Everything I've written, newest first">
 	<div class="posts-page">
 		<header class="page-header">
-			<h1 class="page-title">All Posts</h1>
-			<p class="page-description">
-				{posts.length}{" "}
-				{posts.length === 1 ? "article" : "articles"}
-			</p>
+			<h1 class="page-title">Writing</h1>
 		</header>
 
 		{
 			posts.length === 0 ? (
-				<p class="empty">No posts yet.</p>
+				<p class="empty">Nothing here yet.</p>
 			) : (
 				<div class="posts-list">
-					{postsWithTags.map(({ post, tags, bylines }, i) => (
-						<article class="post-item reveal" style={`--i: ${Math.min(i, 8)}`}>
+					{postsWithTags.map(({ post, tags }) => (
+						<article class="post-item">
 							<a href={`/posts/${post.id}`} class="post-link">
-								<div class="post-meta">
-									{bylines.length > 0 && (
-										<>
-											<div class="post-bylines">
-												{bylines.slice(0, 2).map((credit, index) => (
-													<>
-														{index > 0 && <span class="byline-sep">,</span>}
-														<span class="post-byline">
-															{credit.byline.avatarMediaId && (
-																<img
-																	src={`/_emdash/api/media/file/${credit.byline.avatarMediaId}`}
-																	alt={credit.byline.displayName}
-																	class="post-byline-avatar"
-																/>
-															)}
-															<span class="post-byline-name">
-																{credit.byline.displayName}
-															</span>
-														</span>
-													</>
-												))}
-												{bylines.length > 2 && (
-													<span class="byline-more">+{bylines.length - 2}</span>
-												)}
-											</div>
-											<span class="meta-dot" />
-										</>
-									)}
-									{post.data.publishedAt && (
-										<time>{formatDate(post.data.publishedAt)}</time>
-									)}
-									{post.data.publishedAt && <span class="meta-dot" />}
-									<span>{getReadingTime(post.data.content)} min read</span>
-								</div>
+								{post.data.publishedAt && (
+									<time class="post-date">{formatDate(post.data.publishedAt)}</time>
+								)}
 								<h2 class="post-title">{post.data.title}</h2>
 								{post.data.excerpt && (
 									<p class="post-excerpt">{post.data.excerpt}</p>
@@ -119,18 +83,12 @@ const formatDate = (date: Date) =>
 		margin-bottom: var(--spacing-12);
 	}
 
+	/* Page title at the same scale as the home statement -- a label
+	   for the list, not a headline. */
 	.page-title {
-		font-size: var(--font-size-4xl);
-		font-weight: var(--font-weight-display);
-		letter-spacing: var(--tracking-tight);
-		margin-bottom: var(--spacing-2);
-	}
-
-	.page-description {
-		font-style: italic;
-		font-size: var(--font-size-lg);
-		color: var(--color-text-secondary);
-		line-height: var(--leading-relaxed);
+		font-size: var(--font-size-2xl);
+		font-weight: 500;
+		letter-spacing: normal;
 	}
 
 	.empty {
@@ -162,60 +120,16 @@ const formatDate = (date: Date) =>
 		color: inherit;
 	}
 
-	.post-meta {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-3);
-		font-size: var(--font-size-sm);
+	.post-date {
+		display: block;
+		font-family: var(--font-mono);
+		font-size: var(--font-size-xs);
 		color: var(--color-muted);
 		margin-bottom: var(--spacing-2);
 	}
 
-	.meta-dot {
-		width: 3px;
-		height: 3px;
-		border-radius: 50%;
-		background: var(--color-muted);
-	}
-
-	/* Post bylines */
-	.post-bylines {
-		display: flex;
-		align-items: center;
-		gap: 2px;
-	}
-
-	.post-byline {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--spacing-1);
-	}
-
-	.post-byline-avatar {
-		width: var(--avatar-size-sm);
-		height: var(--avatar-size-sm);
-		border-radius: 50%;
-		object-fit: cover;
-	}
-
-	.post-byline-name {
-		font-weight: 500;
-		color: var(--color-text-secondary);
-	}
-
-	.byline-sep {
-		color: var(--color-muted);
-		margin-right: 2px;
-	}
-
-	.byline-more {
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-		margin-left: 2px;
-	}
-
 	.post-title {
-		font-size: var(--font-size-2xl);
+		font-size: var(--font-size-xl);
 		font-weight: var(--font-weight-heading);
 		line-height: var(--leading-snug);
 		letter-spacing: var(--tracking-snug);
@@ -228,7 +142,7 @@ const formatDate = (date: Date) =>
 	}
 
 	.post-excerpt {
-		font-size: var(--font-size-lg);
+		font-size: var(--font-size-base);
 		line-height: var(--leading-relaxed);
 		color: var(--color-text-secondary);
 	}
@@ -263,12 +177,8 @@ const formatDate = (date: Date) =>
 			padding: var(--spacing-6) var(--spacing-4) var(--spacing-12);
 		}
 
-		.page-title {
-			font-size: var(--font-size-3xl);
-		}
-
 		.post-title {
-			font-size: var(--font-size-xl);
+			font-size: var(--font-size-lg);
 		}
 	}
 </style>

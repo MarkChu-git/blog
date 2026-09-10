@@ -311,23 +311,13 @@
       "items": [
         {
           "type": "custom",
-          "label": "Home",
-          "url": "/"
-        },
-        {
-          "type": "custom",
-          "label": "Posts",
+          "label": "Writing",
           "url": "/posts"
         },
         {
           "type": "custom",
           "label": "Notes",
           "url": "/notes"
-        },
-        {
-          "type": "custom",
-          "label": "Docs",
-          "url": "/docs"
         },
         {
           "type": "custom",

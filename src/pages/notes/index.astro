@@ -41,8 +41,8 @@ const formatDate = (date: Date) =>
 				<p class="empty">No notes yet.</p>
 			) : (
 				<div class="notes-list">
-					{notes.map((note, i) => (
-						<article class="note reveal" style={`--i: ${Math.min(i, 8)}`}>
+					{notes.map((note) => (
+						<article class="note">
 							<header class="note-meta">
 								{note.data.publishedAt && (
 									<time class="note-date">

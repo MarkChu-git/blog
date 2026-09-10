@@ -24,8 +24,6 @@ interface Props {
 	publishedTime?: string | null;
 	modifiedTime?: string | null;
 	author?: string | null;
-	/** Show the reading progress bar (article-style pages) */
-	progress?: boolean;
 	/** Pass content reference for plugin page contributions on content pages */
 	content?: { collection: string; id: string; slug?: string | null };
 }
@@ -41,7 +39,6 @@ const {
 	publishedTime,
 	modifiedTime,
 	author,
-	progress = false,
 	content,
 } = Astro.props;
 const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(await getSiteSettings());
@@ -86,10 +83,7 @@ const isLoggedIn = !!Astro.locals.user;
 		<script is:inline>
 			// Apply an explicit theme choice immediately to prevent flash.
 			// With no cookie, color-scheme: light dark follows the OS.
-			// The "js" class gates hidden-until-revealed motion states so
-			// no-JS browsers always see the full page.
 			(function () {
-				document.documentElement.classList.add("js");
 				var c = document.cookie;
 				var i = c.indexOf("theme=");
 				var theme = i >= 0 ? c.slice(i + 6).split(";")[0] : null;
@@ -101,7 +95,6 @@ const isLoggedIn = !!Astro.locals.user;
 	</head>
 	<body>
 		<EmDashBodyStart page={pageCtx} />
-		{progress && <div class="reading-progress" aria-hidden="true" />}
 		<header class="site-header">
 			<nav class="nav">
 				<a href="/" class="site-title">
@@ -165,97 +158,20 @@ const isLoggedIn = !!Astro.locals.user;
 
 		<footer class="site-footer">
 			<div class="footer-inner">
-				<nav class="footer-nav" aria-label="Footer">
-					{
-						menu?.items.map((item) => (
-							<a href={item.url} target={item.target}>
-								{item.label}
-							</a>
-						))
-					}
-					<a href="/archive">Archive</a>
+				<p class="footer-line">
+					&copy; {year} {siteTitle}
+					<span class="footer-sep" aria-hidden="true">·</span>
 					<a href="/rss.xml">RSS</a>
-				</nav>
-				<div class="footer-bottom">
-					<p class="footer-copyright">
-						&copy; {year} {siteTitle} · Powered by <a href="https://emdashcms.com">EmDash</a>
-					</p>
-					<div class="theme-switcher">
-						<button
-							type="button"
-							class="theme-btn"
-							data-theme="light"
-							aria-label="Light mode"
-						>
-							<svg
-								width="16"
-								height="16"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								><circle cx="12" cy="12" r="5"></circle><line
-									x1="12"
-									y1="1"
-									x2="12"
-									y2="3"></line><line x1="12" y1="21" x2="12" y2="23"
-								></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"
-								></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"
-								></line><line x1="1" y1="12" x2="3" y2="12"></line><line
-									x1="21"
-									y1="12"
-									x2="23"
-									y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"
-								></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"
-								></line></svg
-							>
-						</button>
-						<button
-							type="button"
-							class="theme-btn"
-							data-theme="dark"
-							aria-label="Dark mode"
-						>
-							<svg
-								width="16"
-								height="16"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
-								></path></svg
-							>
-						</button>
-						<button
-							type="button"
-							class="theme-btn"
-							data-theme="system"
-							aria-label="System theme"
-						>
-							<svg
-								width="16"
-								height="16"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								><rect x="2" y="3" width="20" height="14" rx="2" ry="2"
-								></rect><line x1="8" y1="21" x2="16" y2="21"></line><line
-									x1="12"
-									y1="17"
-									x2="12"
-									y2="21"></line></svg
-							>
-						</button>
-					</div>
-				</div>
+					<span class="footer-sep" aria-hidden="true">·</span>
+					<a href="/archive">Archive</a>
+					<span class="footer-sep" aria-hidden="true">·</span>
+					<a href="https://emdashcms.com" class="footer-credit">Built with EmDash</a>
+				</p>
+				<p class="theme-switcher" role="group" aria-label="Theme">
+					<button type="button" class="theme-btn" data-theme="light">Light</button>
+					<button type="button" class="theme-btn" data-theme="dark">Dark</button>
+					<button type="button" class="theme-btn" data-theme="system">Auto</button>
+				</p>
 			</div>
 		</footer>
 
@@ -438,13 +354,14 @@ const isLoggedIn = !!Astro.locals.user;
 				height: var(--nav-height);
 			}
 
+			/* The site title is a name, not a logo: body size, medium weight. */
 			.site-title {
-				font-family: var(--font-heading);
-				font-size: var(--font-size-xl);
-				font-weight: var(--font-weight-display);
+				font-family: var(--font-body);
+				font-size: var(--font-size-base);
+				font-weight: 500;
 				color: var(--color-text);
 				text-decoration: none;
-				letter-spacing: var(--tracking-snug);
+				letter-spacing: normal;
 			}
 
 			.site-title:hover {
@@ -473,12 +390,12 @@ const isLoggedIn = !!Astro.locals.user;
 
 			.nav-links a {
 				text-decoration: none;
-				color: var(--color-text);
+				color: var(--color-text-secondary);
 				transition: color var(--transition-fast);
 			}
 
 			.nav-links a:hover {
-				color: var(--color-brand);
+				color: var(--color-text);
 			}
 
 			.nav-admin {
@@ -511,7 +428,7 @@ const isLoggedIn = !!Astro.locals.user;
 				min-height: calc(100vh - var(--nav-height) - 300px);
 			}
 
-			/* Footer: one quiet row, personal-site style */
+			/* Footer: a single line of small text. No columns, no widgets. */
 			.site-footer {
 				border-top: 1px solid var(--color-border-subtle);
 			}
@@ -519,66 +436,44 @@ const isLoggedIn = !!Astro.locals.user;
 			.footer-inner {
 				max-width: var(--wide-width);
 				margin: 0 auto;
-				padding: var(--spacing-8) var(--spacing-6);
+				padding: var(--spacing-8) var(--spacing-6) var(--spacing-10);
 				display: flex;
-				flex-direction: column;
-				gap: var(--spacing-5);
-			}
-
-			.footer-nav {
-				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: var(--spacing-4) var(--spacing-6);
 				flex-wrap: wrap;
-				gap: var(--spacing-2) var(--spacing-5);
+				font-size: var(--font-size-sm);
+				color: var(--color-muted);
 			}
 
-			.footer-nav a {
+			.footer-line a {
 				color: var(--color-muted);
 				text-decoration: none;
-				font-size: var(--font-size-sm);
 				transition: color var(--transition-fast);
 			}
 
-			.footer-nav a:hover {
+			.footer-line a:hover {
 				color: var(--color-text);
 			}
 
-			.footer-bottom {
+			.footer-sep {
+				margin: 0 var(--spacing-2);
+			}
+
+			/* Theme switcher: three words, the active one darker. */
+			.theme-switcher {
 				display: flex;
-				justify-content: space-between;
-				align-items: center;
 				gap: var(--spacing-4);
 			}
 
-			.footer-copyright {
-				font-size: var(--font-size-sm);
-				color: var(--color-muted);
-			}
-
-			.footer-copyright a {
-				color: var(--color-text-secondary);
-			}
-
-			/* Theme switcher */
-			.theme-switcher {
-				display: flex;
-				gap: var(--spacing-1);
-				padding: var(--spacing-1);
-				background: var(--color-surface);
-				border-radius: var(--radius);
-			}
-
 			.theme-btn {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				width: 32px;
-				height: 28px;
+				padding: 0;
 				background: transparent;
 				border: none;
+				font: inherit;
 				color: var(--color-muted);
-				border-radius: var(--radius);
 				cursor: pointer;
-				transition: all var(--transition-fast);
+				transition: color var(--transition-fast);
 			}
 
 			.theme-btn:hover {
@@ -586,14 +481,7 @@ const isLoggedIn = !!Astro.locals.user;
 			}
 
 			.theme-btn.active {
-				background: var(--color-bg);
 				color: var(--color-text);
-				box-shadow: var(--shadow-sm);
-			}
-
-			.theme-btn svg {
-				width: 16px;
-				height: 16px;
 			}
 
 			/* Mobile navigation: hamburger toggles a dropdown panel.
@@ -683,10 +571,9 @@ const isLoggedIn = !!Astro.locals.user;
 			}
 
 			@media (max-width: 640px) {
-				.footer-bottom {
+				.footer-inner {
 					flex-direction: column;
-					gap: var(--spacing-4);
-					text-align: center;
+					align-items: flex-start;
 				}
 			}
 		</style>
@@ -728,26 +615,6 @@ const isLoggedIn = !!Astro.locals.user;
 					}
 				}
 			});
-		</script>
-
-		<script>
-			// Scroll reveal: elements with .reveal fade/rise in when they
-			// enter the viewport. Runs once per element, then disconnects.
-			const revealEls = document.querySelectorAll(".reveal, .reveal-hero");
-			if (revealEls.length > 0) {
-				const revealObserver = new IntersectionObserver(
-					(entries) => {
-						for (const entry of entries) {
-							if (entry.isIntersecting) {
-								entry.target.classList.add("in");
-								revealObserver.unobserve(entry.target);
-							}
-						}
-					},
-					{ rootMargin: "0px 0px -6% 0px", threshold: 0.05 }
-				);
-				revealEls.forEach((el) => revealObserver.observe(el));
-			}
 		</script>
 		<EmDashBodyEnd page={pageCtx} />
 	</body>

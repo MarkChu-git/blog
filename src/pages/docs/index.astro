@@ -50,9 +50,9 @@ const uncategorized = sortDocs(
 			) : (
 				<div class="docs-sections">
 					{docsBySection.map(
-						({ section, docs: sectionDocs }, i) =>
+						({ section, docs: sectionDocs }) =>
 							sectionDocs.length > 0 && (
-								<section class="docs-section reveal" style={`--i: ${i}`}>
+								<section class="docs-section">
 									<h2 class="section-title">{section.label}</h2>
 									<ul class="docs-list">
 										{sectionDocs.map((doc) => (
