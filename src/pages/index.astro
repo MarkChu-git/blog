@@ -1,6 +1,6 @@
 ---
 import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
-import { PortableText } from "emdash/ui";
+import { Image, PortableText } from "emdash/ui";
 import Base from "../layouts/Base.astro";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
@@ -76,16 +76,25 @@ function formatDate(date: Date | null | undefined) {
 						<h2 class="section-title">Writing</h2>
 						<a href="/posts" class="quiet-link">All writing &rarr;</a>
 					</div>
-					<ul class="entries">
+					<ul class="entries entries--posts">
 						{posts.map((post) => (
 							<li class="entry">
-								<a href={`/posts/${post.id}`} class="entry-title">
-									{post.data.title ?? "Untitled"}
+								<a href={`/posts/${post.id}`} class="entry-link">
+									<div class="entry-text">
+										<span class="entry-title">{post.data.title ?? "Untitled"}</span>
+										{post.data.excerpt && (
+											<p class="entry-summary">{post.data.excerpt}</p>
+										)}
+										{post.data.publishedAt && (
+											<time class="entry-date">{formatDate(post.data.publishedAt)}</time>
+										)}
+									</div>
+									{post.data.featured_image && (
+										<div class="entry-poster" aria-hidden="true">
+											<Image image={post.data.featured_image} />
+										</div>
+									)}
 								</a>
-								{post.data.excerpt && <p class="entry-summary">{post.data.excerpt}</p>}
-								{post.data.publishedAt && (
-									<time class="entry-date">{formatDate(post.data.publishedAt)}</time>
-								)}
 							</li>
 						))}
 					</ul>
@@ -226,21 +235,84 @@ function formatDate(date: Date | null | undefined) {
 		gap: var(--spacing-7, 1.75rem);
 	}
 
+	/* Post rows are tighter: the hover container supplies the breathing
+	   room, so the gap between rows can be small. */
+	.entries--posts {
+		gap: var(--spacing-1);
+	}
+
+	/* ------------------------------------------------------------------
+	   Post row. The whole row is the link. At rest it is plain text
+	   aligned to the column. On hover a soft grey container fades in
+	   behind it (bleeding past the column edge by its own padding, so
+	   the text does not move), and if the post has a featured image it
+	   slides in on the right at the full height of the container.
+	------------------------------------------------------------------ */
+	.entry-link {
+		--row-pad-x: var(--spacing-5);
+		--row-pad-y: var(--spacing-4);
+		--row-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+		--poster-width: 128px;
+
+		display: grid;
+		/* The poster column is always reserved so every row's text wraps
+		   at the same width, whether or not the post has an image. */
+		grid-template-columns: minmax(0, 1fr) var(--poster-width);
+		margin: 0 calc(-1 * var(--row-pad-x));
+		border-radius: var(--radius-lg);
+		color: inherit;
+		text-decoration: none;
+		background-color: transparent;
+		transition: background-color 360ms var(--row-ease);
+	}
+
+	.entry-link:hover,
+	.entry-link:focus-visible {
+		background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+	}
+
+	.entry-text {
+		min-width: 0;
+		padding: var(--row-pad-y) var(--row-pad-x);
+	}
+
+	/* Poster: a fixed-width column that stretches to the row height.
+	   Hidden at rest, eased in on hover with a small slide. */
+	.entry-poster {
+		position: relative;
+		grid-column: 2;
+		align-self: stretch;
+		overflow: hidden;
+		border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+		opacity: 0;
+		transform: translateX(8px);
+		transition:
+			opacity 360ms var(--row-ease),
+			transform 420ms var(--row-ease);
+	}
+
+	.entry-poster :global(img) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		margin: 0;
+	}
+
+	.entry-link:hover .entry-poster,
+	.entry-link:focus-visible .entry-poster {
+		opacity: 1;
+		transform: none;
+	}
+
 	.entry-title {
-		display: inline;
+		display: block;
 		font-size: var(--font-size-base);
 		font-weight: 500;
 		line-height: var(--leading-snug);
 		color: var(--color-text);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		text-decoration-thickness: 1px;
-		text-decoration-color: var(--color-border);
-		transition: text-decoration-color var(--transition-fast);
-	}
-
-	.entry-title:hover {
-		text-decoration-color: currentColor;
 	}
 
 	.entry-title--static {
@@ -285,6 +357,17 @@ function formatDate(date: Date | null | undefined) {
 
 		.home-section + .home-section {
 			margin-top: var(--spacing-12);
+		}
+
+		/* Match the page gutter so the container never overflows the
+		   viewport; on narrow screens the poster column is dropped. */
+		.entry-link {
+			--row-pad-x: var(--spacing-4);
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.entry-poster {
+			display: none;
 		}
 	}
 </style>
