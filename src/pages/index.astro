@@ -76,7 +76,9 @@ function formatDate(date: Date | null | undefined) {
 						<h2 class="section-title">Writing</h2>
 						<a href="/posts" class="quiet-link">All writing &rarr;</a>
 					</div>
-					<ul class="entries entries--posts">
+					<div class="entries-track" data-entries-track>
+						<div class="entries-highlight" aria-hidden="true" data-entries-highlight></div>
+						<ul class="entries entries--posts">
 						{posts.map((post) => (
 							<li class="entry">
 								<a href={`/posts/${post.id}`} class="entry-link">
@@ -97,7 +99,8 @@ function formatDate(date: Date | null | undefined) {
 								</a>
 							</li>
 						))}
-					</ul>
+						</ul>
+					</div>
 				</section>
 			)
 		}
@@ -242,19 +245,56 @@ function formatDate(date: Date | null | undefined) {
 	}
 
 	/* ------------------------------------------------------------------
-	   Post row. The whole row is the link. At rest it is plain text
-	   aligned to the column. On hover a soft grey container fades in
-	   behind it (bleeding past the column edge by its own padding, so
-	   the text does not move), and if the post has a featured image it
-	   slides in on the right at the full height of the container.
+	   Post rows. Each row is one link; at rest it is plain text aligned
+	   to the column. A single shared grey container sits under the list
+	   and glides from row to row on hover (bleeding past the column edge
+	   by its own padding, so the text does not move). Posts with a
+	   featured image reveal it on the right at the container's height.
 	------------------------------------------------------------------ */
-	.entry-link {
+	.entries-track {
 		--row-pad-x: var(--spacing-5);
 		--row-pad-y: var(--spacing-4);
 		--row-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-
 		--poster-width: 128px;
 
+		position: relative;
+	}
+
+	/* The shared highlight. Position and height come from JS; only the
+	   motion lives here. Moving between posts is one continuous glide
+	   rather than one container fading out and another fading in. */
+	.entries-highlight {
+		position: absolute;
+		top: 0;
+		left: calc(-1 * var(--row-pad-x));
+		right: calc(-1 * var(--row-pad-x));
+		height: 0;
+		border-radius: var(--radius-lg);
+		background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+		opacity: 0;
+		pointer-events: none;
+		will-change: transform, height;
+		transition:
+			transform 320ms var(--row-ease),
+			height 320ms var(--row-ease),
+			opacity 240ms var(--row-ease);
+	}
+
+	.entries-highlight.is-visible {
+		opacity: 1;
+	}
+
+	/* Entering the list from outside: nothing to glide from, so the
+	   highlight jumps into place and only fades in. */
+	.entries-highlight.is-instant {
+		transition: opacity 240ms var(--row-ease);
+	}
+
+	.entries--posts {
+		position: relative;
+	}
+
+	.entry-link {
 		display: grid;
 		/* The poster column is always reserved so every row's text wraps
 		   at the same width, whether or not the post has an image. */
@@ -263,12 +303,13 @@ function formatDate(date: Date | null | undefined) {
 		border-radius: var(--radius-lg);
 		color: inherit;
 		text-decoration: none;
-		background-color: transparent;
-		transition: background-color 360ms var(--row-ease);
+		transition: background-color 320ms var(--row-ease);
 	}
 
-	.entry-link:hover,
-	.entry-link:focus-visible {
+	/* No-JS / keyboard fallback: the row paints its own background.
+	   Once the script has run, the shared highlight takes over hover. */
+	.entry-link:focus-visible,
+	.entries-track:not([data-enhanced]) .entry-link:hover {
 		background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
 	}
 
@@ -288,8 +329,8 @@ function formatDate(date: Date | null | undefined) {
 		opacity: 0;
 		transform: translateX(8px);
 		transition:
-			opacity 360ms var(--row-ease),
-			transform 420ms var(--row-ease);
+			opacity 320ms var(--row-ease),
+			transform 360ms var(--row-ease);
 	}
 
 	.entry-poster :global(img) {
@@ -361,8 +402,11 @@ function formatDate(date: Date | null | undefined) {
 
 		/* Match the page gutter so the container never overflows the
 		   viewport; on narrow screens the poster column is dropped. */
-		.entry-link {
+		.entries-track {
 			--row-pad-x: var(--spacing-4);
+		}
+
+		.entry-link {
 			grid-template-columns: minmax(0, 1fr);
 		}
 
@@ -371,3 +415,76 @@ function formatDate(date: Date | null | undefined) {
 		}
 	}
 </style>
+
+<script>
+	// Shared hover highlight for the Writing list. One element glides
+	// between rows; the rows themselves never paint a background once
+	// this has run (see `[data-enhanced]` in the styles above).
+	const track = document.querySelector<HTMLElement>("[data-entries-track]");
+	const highlight = track?.querySelector<HTMLElement>("[data-entries-highlight]");
+
+	if (track && highlight) {
+		const rows = Array.from(track.querySelectorAll<HTMLElement>(".entry-link"));
+		let active: HTMLElement | null = null;
+		let visible = false;
+
+		const moveTo = (row: HTMLElement) => {
+			const trackRect = track.getBoundingClientRect();
+			const rowRect = row.getBoundingClientRect();
+			const y = rowRect.top - trackRect.top;
+
+			// Coming in from outside: no previous row to glide from, so
+			// snap into position and let only the opacity animate.
+			if (!visible) {
+				highlight.classList.add("is-instant");
+				highlight.style.transform = `translateY(${y}px)`;
+				highlight.style.height = `${rowRect.height}px`;
+				// Flush the snapped position before re-enabling motion.
+				void highlight.offsetHeight;
+				highlight.classList.remove("is-instant");
+				highlight.classList.add("is-visible");
+				visible = true;
+			} else if (row !== active) {
+				highlight.style.transform = `translateY(${y}px)`;
+				highlight.style.height = `${rowRect.height}px`;
+			}
+
+			active = row;
+		};
+
+		const hide = () => {
+			highlight.classList.remove("is-visible");
+			visible = false;
+			active = null;
+		};
+
+		for (const row of rows) {
+			row.addEventListener("pointerenter", () => moveTo(row));
+			row.addEventListener("focus", () => moveTo(row));
+			row.addEventListener("blur", () => {
+				// Only hide when focus leaves the list entirely.
+				requestAnimationFrame(() => {
+					if (!track.contains(document.activeElement)) hide();
+				});
+			});
+		}
+
+		track.addEventListener("pointerleave", hide);
+
+		// Keep the highlight glued to its row if the layout reflows
+		// (font swap, resize) while it is showing.
+		window.addEventListener("resize", () => {
+			if (active && visible) {
+				highlight.classList.add("is-instant");
+				const trackRect = track.getBoundingClientRect();
+				const rowRect = active.getBoundingClientRect();
+				highlight.style.transform = `translateY(${rowRect.top - trackRect.top}px)`;
+				highlight.style.height = `${rowRect.height}px`;
+				void highlight.offsetHeight;
+				highlight.classList.remove("is-instant");
+			}
+		});
+
+		track.dataset.enhanced = "";
+	}
+</script>
