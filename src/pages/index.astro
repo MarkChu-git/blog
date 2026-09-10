@@ -1,234 +1,290 @@
 ---
-import { getEmDashCollection, getSiteSettings } from "emdash";
+import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
+import { PortableText } from "emdash/ui";
 import Base from "../layouts/Base.astro";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
-// Home page: a quiet personal index in the spirit of rauno.me and
-// blog.maximeheckel.com. Narrow column, the tagline as a statement,
-// then every post grouped by year in hairline rows. No cards, no
-// images, no animations.
-const [{ entries: posts, cacheHint }, settings] = await Promise.all([
-	getEmDashCollection("posts", {
-		orderBy: { published_at: "desc" },
-		limit: 13, // 12 rows + 1 lookahead
-	}),
+// Home page: a short letter, not a landing page. It opens with a few
+// sentences about the person (pulled from the About page so it is
+// edited in one place), then recent writing and recent notes as plain
+// prose lists. Nothing is centred, nothing is a hero, and the dates
+// read as text rather than as a column.
+const [
+	{ entries: posts, cacheHint: postsHint },
+	{ entries: notes, cacheHint: notesHint },
+	{ entry: about, cacheHint: aboutHint },
+	settings,
+] = await Promise.all([
+	getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: 6 }),
+	getEmDashCollection("notes", { orderBy: { published_at: "desc" }, limit: 3 }),
+	getEmDashEntry("pages", "about"),
 	getSiteSettings(),
 ]);
 const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
-
-const visiblePosts = posts.slice(0, 12);
-const hasMorePosts = posts.length > 12;
-
-// Group by year, newest first
-const postsByYear = new Map<number, typeof visiblePosts>();
-for (const post of visiblePosts) {
-	const year = post.data.publishedAt?.getFullYear() ?? 0;
-	const group = postsByYear.get(year);
-	if (group) group.push(post);
-	else postsByYear.set(year, [post]);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(postsHint);
+	Astro.cache.set(notesHint);
+	Astro.cache.set(aboutHint);
 }
-const years = [...postsByYear.entries()].sort((a, b) => b[0] - a[0]);
+
+// The intro is the opening paragraphs of the About page. Only plain
+// paragraphs are taken (no headings, images, or embeds) and at most two,
+// so the home page stays short even if About grows.
+type Block = { _type?: string; style?: string; children?: { text?: string }[] };
+const aboutBlocks = (about?.data.content ?? []) as Block[];
+const introBlocks = aboutBlocks
+	.filter((b) => b._type === "block" && (b.style ?? "normal") === "normal")
+	.slice(0, 2);
+const hasIntro = introBlocks.length > 0;
+
+// Plain text of a note's first paragraph, for notes without a title.
+function firstText(content: unknown): string {
+	const blocks = (content ?? []) as Block[];
+	const block = blocks.find((b) => b._type === "block");
+	return block?.children?.map((c) => c.text ?? "").join("") ?? "";
+}
 
 function formatDate(date: Date | null | undefined) {
 	if (!date) return "";
-	return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+	return date.toLocaleDateString("en-US", {
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+	});
 }
 ---
 
 <Base title={siteTitle} description={siteTagline}>
-	{
-		posts.length === 0 ? (
-			<section class="empty-state">
-				<h2>No posts yet</h2>
-				<p>Create your first post in the admin panel.</p>
-				<a href="/_emdash/admin/content/posts/new" class="btn">
-					Create a post
-				</a>
-			</section>
-		) : (
-			<div class="home-content">
-				<header class="masthead">
-					{siteTagline && <h1 class="statement">{siteTagline}</h1>}
-				</header>
+	<div class="home">
+		<section class="intro">
+			<h1 class="intro-lead">{siteTagline}</h1>
+			{
+				hasIntro && (
+					<div class="intro-body">
+						<PortableText value={introBlocks} />
+					</div>
+				)
+			}
+			{about && <a href="/pages/about" class="quiet-link">More about me &rarr;</a>}
+		</section>
 
-				{years.map(([year, yearPosts]) => (
-					<section class="year-group">
-						<h2 class="year-label">{year}</h2>
-						<ul class="post-rows">
-							{yearPosts.map((post) => (
-								<li>
-									<a href={`/posts/${post.id}`} class="post-row">
-										<span class="row-title">
-											{post.data.title ?? "Untitled"}
-										</span>
-										<time class="row-date">
-											{formatDate(post.data.publishedAt)}
-										</time>
-									</a>
-								</li>
-							))}
-						</ul>
-					</section>
-				))}
+		{
+			posts.length > 0 && (
+				<section class="home-section">
+					<div class="section-head">
+						<h2 class="section-title">Writing</h2>
+						<a href="/posts" class="quiet-link">All writing &rarr;</a>
+					</div>
+					<ul class="entries">
+						{posts.map((post) => (
+							<li class="entry">
+								<a href={`/posts/${post.id}`} class="entry-title">
+									{post.data.title ?? "Untitled"}
+								</a>
+								{post.data.excerpt && <p class="entry-summary">{post.data.excerpt}</p>}
+								{post.data.publishedAt && (
+									<time class="entry-date">{formatDate(post.data.publishedAt)}</time>
+								)}
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
 
-				{hasMorePosts && (
-					<a href="/posts" class="view-all">
-						View all posts <span aria-hidden="true">&rarr;</span>
-					</a>
-				)}
-			</div>
-		)
-	}
+		{
+			notes.length > 0 && (
+				<section class="home-section">
+					<div class="section-head">
+						<h2 class="section-title">Notes</h2>
+						<a href="/notes" class="quiet-link">All notes &rarr;</a>
+					</div>
+					<ul class="entries">
+						{notes.map((note) => (
+							<li class="entry">
+								{note.data.title ? (
+									<>
+										<p class="entry-title entry-title--static">{note.data.title}</p>
+										<p class="entry-summary">{firstText(note.data.content)}</p>
+									</>
+								) : (
+									<p class="entry-summary entry-summary--only">
+										{firstText(note.data.content)}
+									</p>
+								)}
+								{note.data.publishedAt && (
+									<time class="entry-date">{formatDate(note.data.publishedAt)}</time>
+								)}
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+
+		{
+			posts.length === 0 && notes.length === 0 && (
+				<p class="empty">
+					Nothing published yet. <a href="/_emdash/admin">Write something.</a>
+				</p>
+			)
+		}
+	</div>
 </Base>
 
 <style>
-	/* Narrow reading column, like the reference personal blogs */
-	.home-content {
+	.home {
 		max-width: var(--content-width);
 		margin: 0 auto;
-		padding: var(--spacing-6) var(--spacing-6) var(--spacing-16);
+		padding: var(--spacing-12) var(--spacing-6) var(--spacing-20);
 	}
 
 	/* ------------------------------------------------------------------
-	   Masthead: one sentence, like rauno.me. Not a display headline --
-	   body-adjacent size, medium weight, generous whitespace above.
+	   Intro. The tagline is the first sentence; the About paragraphs
+	   follow at body size. Reads top-down like the start of a letter.
 	------------------------------------------------------------------ */
-	.masthead {
-		padding: clamp(var(--spacing-20), 18vh, 8rem) 0 var(--spacing-16);
+	.intro {
+		margin-bottom: var(--spacing-16);
 	}
 
-	.statement {
-		font-size: clamp(var(--font-size-xl), 2.5vw, var(--font-size-2xl));
+	.intro-lead {
+		font-family: var(--font-body);
+		font-size: var(--font-size-xl);
 		font-weight: 500;
-		line-height: 1.45;
+		line-height: var(--leading-snug);
 		letter-spacing: normal;
-		max-width: 26ch;
+		margin-bottom: var(--spacing-5);
 		text-wrap: pretty;
 	}
 
-	/* ------------------------------------------------------------------
-	   Year groups
-	------------------------------------------------------------------ */
-	.year-group {
-		display: grid;
-		grid-template-columns: 64px 1fr;
-		gap: var(--spacing-6);
-		padding: var(--spacing-8) 0;
-		border-top: 1px solid var(--color-border-subtle);
+	.intro-body {
+		color: var(--color-text-secondary);
+		line-height: var(--leading-relaxed);
 	}
 
-	.year-label {
-		font-family: var(--font-mono);
+	.intro-body :global(p) {
+		margin-bottom: 1em;
+	}
+
+	.intro-body :global(a) {
+		color: var(--color-text);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		text-decoration-color: var(--color-border);
+	}
+
+	.intro-body :global(a:hover) {
+		text-decoration-color: currentColor;
+	}
+
+	/* Small text links: "More about me", "All writing". Muted until hovered. */
+	.quiet-link {
+		display: inline-block;
 		font-size: var(--font-size-sm);
-		font-weight: 500;
 		color: var(--color-muted);
-		padding-top: 3px;
+		text-decoration: none;
+		transition: color var(--transition-fast);
 	}
 
-	.post-rows {
-		list-style: none;
-		margin: 0;
-		padding: 0;
+	.quiet-link:hover {
+		color: var(--color-text);
 	}
 
-	.post-row {
+	.intro > .quiet-link {
+		margin-top: var(--spacing-2);
+	}
+
+	/* ------------------------------------------------------------------
+	   Sections. A word on the left, a link on the right, then entries
+	   as short paragraphs. No dividers, no columns.
+	------------------------------------------------------------------ */
+	.home-section + .home-section {
+		margin-top: var(--spacing-16);
+	}
+
+	.section-head {
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
-		gap: var(--spacing-6);
-		padding: var(--spacing-3) 0;
-		text-decoration: none;
-		color: inherit;
+		gap: var(--spacing-4);
+		margin-bottom: var(--spacing-6);
 	}
 
-	.row-title {
-		font-size: var(--font-size-lg);
+	.section-title {
+		font-family: var(--font-body);
+		font-size: var(--font-size-base);
 		font-weight: 500;
-		line-height: var(--leading-snug);
-		letter-spacing: var(--tracking-snug);
-		color: var(--color-text-secondary);
-		transition: color var(--transition-fast);
+		letter-spacing: normal;
+		color: var(--color-text);
 	}
 
-	.post-row:hover .row-title {
-		color: var(--color-brand);
-	}
-
-	.row-date {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-		white-space: nowrap;
-	}
-
-	.view-all {
-		display: inline-block;
-		margin-top: var(--spacing-8);
-		font-size: var(--font-size-sm);
-		font-weight: 500;
-		color: var(--color-brand);
-		text-decoration: none;
-		transition: color var(--transition-fast);
-	}
-
-	.view-all:hover {
-		color: var(--color-brand-hover);
-	}
-
-	/* Empty State */
-	.empty-state {
+	.entries {
+		list-style: none;
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		gap: var(--spacing-3);
-		text-align: center;
-		padding: var(--spacing-20) var(--spacing-6);
-		max-width: 400px;
-		margin: 0 auto;
+		gap: var(--spacing-7, 1.75rem);
 	}
 
-	.empty-state h2 {
-		font-size: var(--font-size-2xl);
-		font-weight: var(--font-weight-heading);
+	.entry-title {
+		display: inline;
+		font-size: var(--font-size-base);
+		font-weight: 500;
+		line-height: var(--leading-snug);
+		color: var(--color-text);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		text-decoration-thickness: 1px;
+		text-decoration-color: var(--color-border);
+		transition: text-decoration-color var(--transition-fast);
 	}
 
-	.empty-state p {
+	.entry-title:hover {
+		text-decoration-color: currentColor;
+	}
+
+	.entry-title--static {
+		text-decoration: none;
+	}
+
+	.entry-summary {
+		margin-top: var(--spacing-1);
+		color: var(--color-text-secondary);
+		line-height: var(--leading-relaxed);
+		text-wrap: pretty;
+	}
+
+	.entry-summary--only {
+		margin-top: 0;
+		color: var(--color-text);
+	}
+
+	.entry-date {
+		display: block;
+		margin-top: var(--spacing-1);
+		font-size: var(--font-size-sm);
 		color: var(--color-muted);
 	}
 
-	.btn {
-		display: inline-block;
-		margin-top: var(--spacing-4);
-		padding: var(--spacing-3) var(--spacing-6);
-		background: var(--color-brand);
-		color: var(--color-on-brand);
-		text-decoration: none;
-		border-radius: var(--radius);
-		font-size: var(--font-size-sm);
-		font-weight: 500;
-		transition: background var(--transition-fast);
+	.empty {
+		color: var(--color-muted);
 	}
 
-	.btn:hover {
-		background: var(--color-brand-hover);
+	.empty a {
+		color: var(--color-text);
 	}
 
-	/* Responsive */
-	@media (max-width: 700px) {
-		.home-content {
-			padding: var(--spacing-4) var(--spacing-4) var(--spacing-12);
+	@media (max-width: 600px) {
+		.home {
+			padding: var(--spacing-8) var(--spacing-4) var(--spacing-16);
 		}
 
-		.masthead {
-			padding: var(--spacing-16) 0 var(--spacing-10);
+		.intro {
+			margin-bottom: var(--spacing-12);
 		}
 
-		.year-group {
-			grid-template-columns: 1fr;
-			gap: var(--spacing-3);
-			padding: var(--spacing-6) 0;
+		.home-section + .home-section {
+			margin-top: var(--spacing-12);
 		}
 	}
 </style>
