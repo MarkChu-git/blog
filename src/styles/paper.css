@@ -1,42 +1,17 @@
 /*
   paper.css -- quiet texture layer.
 
-  What remains of the "paper" direction after the redesign:
-  1. A fixed grain overlay (SVG fractal noise) so surfaces feel like
-     paper instead of flat digital color. Subtle, not a gimmick.
-  2. Plain-text taxonomy labels -- no pills, no borders, no stamps.
-  3. Editorial prose details (blockquote rule).
+  The paper surface itself (grain, vignette, palette) lives in
+  theme.css. This file keeps the editorial details that sit on it:
+  1. Plain-text taxonomy labels -- no pills, no borders, no stamps.
+  2. Editorial prose details (blockquote rule).
 
   Everything reads from tokens.css, so both light (warm paper) and
   dark (warm ink) modes stay consistent.
 */
 
 /* ------------------------------------------------------------------
-   1. Paper grain. Fixed, pointer-events-none, GPU-cheap.
------------------------------------------------------------------- */
-body::after {
-	content: "";
-	position: fixed;
-	inset: 0;
-	z-index: 9999;
-	pointer-events: none;
-	opacity: 0.035;
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-	background-size: 300px 300px;
-}
-
-@media (prefers-color-scheme: dark) {
-	body::after {
-		opacity: 0.06;
-	}
-}
-
-:root.dark body::after {
-	opacity: 0.06;
-}
-
-/* ------------------------------------------------------------------
-   2. Taxonomy labels as plain mono text. Quiet, like the home index.
+   1. Taxonomy labels as plain mono text. Quiet, like the home index.
    !important beats component-scoped styles.
 ------------------------------------------------------------------ */
 .card-tag,
@@ -71,7 +46,7 @@ body::after {
 }
 
 /* ------------------------------------------------------------------
-   3. Prose details
+   2. Prose details
 ------------------------------------------------------------------ */
 
 /* Blockquotes: a quiet rule on the left, no background fill */

@@ -56,7 +56,7 @@ function formatDate(date: Date | null | undefined) {
 ---
 
 <Base title={siteTitle} description={siteTagline}>
-	<div class="home">
+	<div class="home" data-stagger>
 		<section class="intro">
 			<h1 class="intro-lead">{siteTagline}</h1>
 			{
@@ -66,7 +66,7 @@ function formatDate(date: Date | null | undefined) {
 					</div>
 				)
 			}
-			{about && <a href="/pages/about" class="quiet-link">More about me &rarr;</a>}
+			{about && <a href="/pages/about" class="quiet-link">More about me <span class="arrow" aria-hidden="true">&rarr;</span></a>}
 		</section>
 
 		{
@@ -74,7 +74,7 @@ function formatDate(date: Date | null | undefined) {
 				<section class="home-section">
 					<div class="section-head">
 						<h2 class="section-title">Writing</h2>
-						<a href="/posts" class="quiet-link">All writing &rarr;</a>
+						<a href="/posts" class="quiet-link">All writing <span class="arrow" aria-hidden="true">&rarr;</span></a>
 					</div>
 					<div class="entries-track" data-entries-track>
 						<div class="entries-highlight" aria-hidden="true" data-entries-highlight></div>
@@ -110,7 +110,7 @@ function formatDate(date: Date | null | undefined) {
 				<section class="home-section">
 					<div class="section-head">
 						<h2 class="section-title">Notes</h2>
-						<a href="/notes" class="quiet-link">All notes &rarr;</a>
+						<a href="/notes" class="quiet-link">All notes <span class="arrow" aria-hidden="true">&rarr;</span></a>
 					</div>
 					<ul class="entries">
 						{notes.map((note) => (
@@ -160,14 +160,70 @@ function formatDate(date: Date | null | undefined) {
 		margin-bottom: var(--spacing-16);
 	}
 
+	/* The lead is the one large serif line on the page. */
 	.intro-lead {
-		font-family: var(--font-body);
-		font-size: var(--font-size-xl);
-		font-weight: 500;
-		line-height: var(--leading-snug);
-		letter-spacing: normal;
-		margin-bottom: var(--spacing-5);
-		text-wrap: pretty;
+		font-family: var(--font-heading);
+		font-size: var(--font-size-3xl);
+		font-weight: 400;
+		line-height: 1.2;
+		letter-spacing: var(--tracking-tight);
+		margin-bottom: var(--spacing-6);
+		text-wrap: balance;
+	}
+
+	/* ------------------------------------------------------------------
+	   Entrance. The page settles in from the top: lead, intro, then each
+	   section, then each row inside the Writing list. All CSS; the
+	   delays are short enough that nothing feels withheld.
+	------------------------------------------------------------------ */
+	.intro-lead,
+	.intro-body,
+	.intro > .quiet-link,
+	.home-section,
+	.empty {
+		animation: rise var(--dur-enter) var(--ease-settle) both;
+		animation-delay: calc(var(--i, 0) * 110ms);
+	}
+
+	.intro-lead {
+		--i: 0;
+	}
+	.intro-body {
+		--i: 1;
+	}
+	.intro > .quiet-link {
+		--i: 2;
+	}
+	/* .intro is also a <section>, so the first .home-section is type 2. */
+	.home-section:nth-of-type(2) {
+		--i: 3;
+	}
+	.home-section:nth-of-type(3) {
+		--i: 4;
+	}
+
+	.entries--posts .entry {
+		animation: rise var(--dur-enter) var(--ease-settle) both;
+		animation-delay: calc(420ms + var(--j, 0) * 70ms);
+	}
+
+	.entries--posts .entry:nth-child(1) {
+		--j: 0;
+	}
+	.entries--posts .entry:nth-child(2) {
+		--j: 1;
+	}
+	.entries--posts .entry:nth-child(3) {
+		--j: 2;
+	}
+	.entries--posts .entry:nth-child(4) {
+		--j: 3;
+	}
+	.entries--posts .entry:nth-child(5) {
+		--j: 4;
+	}
+	.entries--posts .entry:nth-child(n + 6) {
+		--j: 5;
 	}
 
 	.intro-body {
@@ -184,6 +240,9 @@ function formatDate(date: Date | null | undefined) {
 		text-decoration: underline;
 		text-underline-offset: 3px;
 		text-decoration-color: var(--color-border);
+		transition:
+			color var(--dur-base) var(--ease-settle),
+			text-decoration-color var(--dur-base) var(--ease-settle);
 	}
 
 	.intro-body :global(a:hover) {
@@ -192,15 +251,26 @@ function formatDate(date: Date | null | undefined) {
 
 	/* Small text links: "More about me", "All writing". Muted until hovered. */
 	.quiet-link {
-		display: inline-block;
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.35em;
 		font-size: var(--font-size-sm);
 		color: var(--color-muted);
 		text-decoration: none;
-		transition: color var(--transition-fast);
+		transition: color var(--dur-base) var(--ease-settle);
+	}
+
+	.quiet-link .arrow {
+		display: inline-block;
+		transition: transform var(--dur-base) var(--ease-settle);
 	}
 
 	.quiet-link:hover {
 		color: var(--color-text);
+	}
+
+	.quiet-link:hover .arrow {
+		transform: translateX(4px);
 	}
 
 	.intro > .quiet-link {
@@ -223,12 +293,33 @@ function formatDate(date: Date | null | undefined) {
 		margin-bottom: var(--spacing-6);
 	}
 
+	/* Section labels: small caps in the body face, sitting on a hairline
+	   that draws in as the section arrives. */
 	.section-title {
 		font-family: var(--font-body);
-		font-size: var(--font-size-base);
+		font-size: var(--font-size-xs);
 		font-weight: 500;
-		letter-spacing: normal;
-		color: var(--color-text);
+		letter-spacing: var(--tracking-wider);
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+
+	.section-head {
+		position: relative;
+		padding-bottom: var(--spacing-3);
+	}
+
+	.section-head::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 1px;
+		background: var(--color-border);
+		transform-origin: left;
+		animation: rule-in var(--dur-enter) var(--ease-settle) both;
+		animation-delay: calc(var(--i, 0) * 110ms + 200ms);
 	}
 
 	.entries {
@@ -254,7 +345,7 @@ function formatDate(date: Date | null | undefined) {
 	.entries-track {
 		--row-pad-x: var(--spacing-5);
 		--row-pad-y: var(--spacing-4);
-		--row-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+		--row-ease: var(--ease-glide);
 		--poster-width: 128px;
 
 		position: relative;
@@ -271,6 +362,7 @@ function formatDate(date: Date | null | undefined) {
 		height: 0;
 		border-radius: var(--radius-lg);
 		background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 4%, transparent);
 		opacity: 0;
 		pointer-events: none;
 		will-change: transform, height;
@@ -333,6 +425,8 @@ function formatDate(date: Date | null | undefined) {
 			transform 360ms var(--row-ease);
 	}
 
+	/* The image settles from a slight zoom as the poster lands, and the
+	   paper tint on top keeps it from reading as a glossy photo. */
 	.entry-poster :global(img) {
 		position: absolute;
 		inset: 0;
@@ -340,6 +434,17 @@ function formatDate(date: Date | null | undefined) {
 		height: 100%;
 		object-fit: cover;
 		margin: 0;
+		transform: scale(1.08);
+		transition: transform 900ms var(--ease-settle);
+	}
+
+	.entry-poster::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: color-mix(in srgb, var(--color-bg) 18%, transparent);
+		mix-blend-mode: multiply;
+		pointer-events: none;
 	}
 
 	.entry-link:hover .entry-poster,
@@ -348,12 +453,20 @@ function formatDate(date: Date | null | undefined) {
 		transform: none;
 	}
 
+	.entry-link:hover .entry-poster :global(img),
+	.entry-link:focus-visible .entry-poster :global(img) {
+		transform: scale(1);
+	}
+
 	.entry-title {
 		display: block;
-		font-size: var(--font-size-base);
+		font-family: var(--font-heading);
+		font-size: var(--font-size-xl);
 		font-weight: 500;
 		line-height: var(--leading-snug);
+		letter-spacing: var(--tracking-snug);
 		color: var(--color-text);
+		margin-bottom: var(--spacing-1);
 	}
 
 	.entry-title--static {

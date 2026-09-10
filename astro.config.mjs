@@ -35,10 +35,14 @@ export default defineConfig({
 		},
 		{
 			provider: fontProviders.google(),
-			name: "Space Grotesk",
+			// Display face for headings, the home lead, and post titles: a
+			// text serif with real italics, so the type reads like ink on
+			// paper against the parchment ground set in theme.css.
+			name: "Newsreader",
 			cssVariable: "--font-display",
-			weights: [400, 500, 600, 700],
-			fallbacks: ["sans-serif"],
+			weights: [400, 500, 600],
+			styles: ["normal", "italic"],
+			fallbacks: ["Iowan Old Style", "Palatino", "Georgia", "serif"],
 		},
 		{
 			provider: fontProviders.google(),

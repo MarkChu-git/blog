@@ -77,6 +77,7 @@ const isLoggedIn = !!Astro.locals.user;
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<Font cssVariable="--font-body" preload />
+		<Font cssVariable="--font-display" preload />
 		<Font cssVariable="--font-mono" />
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
@@ -388,14 +389,24 @@ const isLoggedIn = !!Astro.locals.user;
 				font-size: var(--font-size-sm);
 			}
 
+			/* Nav links draw a hairline underline from the left on hover
+			   instead of snapping colour. */
 			.nav-links a {
 				text-decoration: none;
 				color: var(--color-text-secondary);
-				transition: color var(--transition-fast);
+				padding-bottom: 2px;
+				background-image: linear-gradient(currentColor, currentColor);
+				background-repeat: no-repeat;
+				background-position: 0 100%;
+				background-size: 0% 1px;
+				transition:
+					color var(--dur-base) var(--ease-settle),
+					background-size var(--dur-base) var(--ease-settle);
 			}
 
 			.nav-links a:hover {
 				color: var(--color-text);
+				background-size: 100% 1px;
 			}
 
 			.nav-admin {
