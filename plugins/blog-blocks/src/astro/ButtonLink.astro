@@ -2,6 +2,8 @@
 /**
  * Button block — call-to-action link.
  */
+import { sanitizeHref } from "emdash";
+
 export interface Props {
 	node: {
 		_type: "button";
@@ -13,19 +15,23 @@ export interface Props {
 
 const { node } = Astro.props;
 const variant = node.variant ?? "primary";
-const external = node.url?.startsWith("http");
+// The URL is free text from the block editor, which EmDash doesn't validate,
+// so it can hold a `javascript:` or `data:` link. sanitizeHref() maps those
+// (and an empty URL) to "#"; render no button in that case.
+const href = sanitizeHref(node.url);
+const external = href.startsWith("http");
 ---
 
 {
-	node.url && (
+	href !== "#" && (
 		<p class="button-block">
 			<a
-				href={node.url}
+				href={href}
 				class={`button-link button-link--${variant}`}
 				target={external ? "_blank" : undefined}
 				rel={external ? "noopener noreferrer" : undefined}
 			>
-				{node.label || node.url}
+				{node.label || href}
 			</a>
 		</p>
 	)

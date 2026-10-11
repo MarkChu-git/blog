@@ -3,6 +3,7 @@ import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash"
 import { Image } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import Prose from "../../components/Prose.astro";
+import { safeHref } from "../../utils/safe-href";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -26,6 +27,9 @@ const statusLabels: Record<string, string> = {
 	archived: "Archived",
 	idea: "Idea",
 };
+
+const urlHref = safeHref(project.data.url);
+const repoHref = safeHref(project.data.repo);
 ---
 
 <Base
@@ -55,15 +59,15 @@ const statusLabels: Record<string, string> = {
 			)}
 			<div class="project-links">
 				{
-					project.data.url && (
-						<a href={project.data.url} target="_blank" rel="noopener noreferrer">
+					urlHref && (
+						<a href={urlHref} target="_blank" rel="noopener noreferrer">
 							Visit site
 						</a>
 					)
 				}
 				{
-					project.data.repo && (
-						<a href={project.data.repo} target="_blank" rel="noopener noreferrer">
+					repoHref && (
+						<a href={repoHref} target="_blank" rel="noopener noreferrer">
 							Source code
 						</a>
 					)

@@ -1,12 +1,19 @@
 ---
 import { getEmDashCollection } from "emdash";
 import Base from "../../layouts/Base.astro";
+import { safeHref } from "../../utils/safe-href";
 
 const { entries: projects, cacheHint } = await getEmDashCollection("projects", {
 	orderBy: { published_at: "desc" },
 });
 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const items = projects.map((project) => ({
+	project,
+	urlHref: safeHref(project.data.url),
+	repoHref: safeHref(project.data.repo),
+}));
 
 const statusLabels: Record<string, string> = {
 	active: "Active",
@@ -31,7 +38,7 @@ const statusLabels: Record<string, string> = {
 				<p class="empty">No projects yet.</p>
 			) : (
 				<ul class="projects-list">
-					{projects.map((project) => (
+					{items.map(({ project, urlHref, repoHref }) => (
 						<li class="project">
 							<div class="project-head">
 								<a href={`/projects/${project.id}`} class="project-title-link">
@@ -46,15 +53,15 @@ const statusLabels: Record<string, string> = {
 							{project.data.summary && (
 								<p class="project-summary">{project.data.summary}</p>
 							)}
-							{(project.data.url || project.data.repo) && (
+							{(urlHref || repoHref) && (
 								<p class="project-links">
-									{project.data.url && (
-										<a href={project.data.url} target="_blank" rel="noopener noreferrer">
+									{urlHref && (
+										<a href={urlHref} target="_blank" rel="noopener noreferrer">
 											Visit
 										</a>
 									)}
-									{project.data.repo && (
-										<a href={project.data.repo} target="_blank" rel="noopener noreferrer">
+									{repoHref && (
+										<a href={repoHref} target="_blank" rel="noopener noreferrer">
 											Source
 										</a>
 									)}
