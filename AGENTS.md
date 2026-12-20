@@ -18,7 +18,7 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 
 | File                       | Purpose                                                                                    |
 | -------------------------- | ------------------------------------------------------------------------------------------ |
-| `astro.config.mjs`         | Astro config: `emdash()`, React, `stylex.vite()`, fonts                                    |
+| `astro.config.ts`          | Astro config: `emdash()`, React, `stylex.vite()`, fonts                                    |
 | `cloudflare.config.ts`     | Worker name, compat flags, D1 / R2 / Worker Loader bindings (replaces `wrangler.jsonc`)    |
 | `src/live.config.ts`       | EmDash loader registration (boilerplate -- don't modify)                                   |
 | `seed/seed.json`           | Schema definition + demo content (collections, fields, taxonomies, menus, widgets)         |
@@ -27,6 +27,7 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 | `src/pages/`               | Astro pages -- all server-rendered, thin shells (see Architecture)                         |
 | `src/ui/`                  | All React UI (Astryx components + StyleX styles)                                           |
 | `src/ui/theme/linear.ts`   | The design tokens: Astryx `defineTheme` (Linear look). Single source of truth for colours  |
+| `tsconfig.json`            | Extends `astro/tsconfigs/strict`; keep `bun run typecheck` at 0 errors                     |
 | `src/styles/global.css`    | Only global CSS: html/body defaults + legacy token aliases for EmDash-owned markup         |
 | `src/components/`          | Astro-only content renderers (`Prose.astro`, `CodeBlock.astro`)                            |
 | `plugins/blog-blocks/`     | Portable Text block plugin (Callout, YouTube, ButtonLink) -- Astro components              |
@@ -104,7 +105,7 @@ The article layout is the standout feature: three columns (180px meta | 680px bo
 ## Customisation
 
 - **Colours, type, radius, motion:** edit `src/ui/theme/linear.ts`, then `bun run theme:build`. Colours are `[light, dark]` tuples, so both modes live in one token. Don't hand-edit the generated `linear.css/.js/.d.ts`.
-- **Fonts:** configured in `astro.config.mjs` under `fonts:` (`--font-body`, `--font-mono`); the theme refers to them via `var(--font-body)` / `var(--font-mono)`.
+- **Fonts:** configured in `astro.config.ts` under `fonts:` (`--font-body`, `--font-mono`); the theme refers to them via `var(--font-body)` / `var(--font-mono)`.
 - **Component look:** use Astryx component props and StyleX. If a one-off needs tokens, import them from `@astryxdesign/core/theme/tokens.stylex`.
 - **Legacy aliases:** `src/styles/global.css` maps old names (`--color-bg`, `--color-text`, `--color-muted`, `--color-brand`, `--emdash-search-*`) to Astryx tokens, only because EmDash-owned markup (search UI, comments, admin toolbar) still uses them. Don't use them in new code.
 
