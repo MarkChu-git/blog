@@ -31,7 +31,7 @@ if (Astro.cache?.enabled) {
 // The intro is the opening paragraphs of the About page. Only plain
 // paragraphs are taken (no headings, images, or embeds) and at most two,
 // so the home page stays short even if About grows.
-type Block = { _type?: string; style?: string; children?: { text?: string }[] };
+type Block = { _type: string; style?: string; children?: { text?: string }[] };
 const aboutBlocks = (about?.data.content ?? []) as Block[];
 const introBlocks = aboutBlocks
 	.filter((b) => b._type === "block" && (b.style ?? "normal") === "normal")
