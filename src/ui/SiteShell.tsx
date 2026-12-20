@@ -32,7 +32,8 @@ const styles = stylex.create({
 		backgroundColor: colorVars["--color-background-body"],
 		color: colorVars["--color-text-primary"],
 	},
-	main: { flexGrow: 1 },
+	// isolation: lets decorative backdrops sit at z-index -1 behind the content.
+	main: { flexGrow: 1, position: "relative", isolation: "isolate" },
 	footer: {
 		display: "flex",
 		flexWrap: "wrap",

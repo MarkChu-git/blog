@@ -1,5 +1,5 @@
+import type * as React from "react";
 import * as stylex from "@stylexjs/stylex";
-import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
@@ -8,11 +8,20 @@ import {
 	radiusVars,
 	spacingVars,
 } from "@astryxdesign/core/theme/tokens.stylex";
+import SpotlightCard from "../vendor/reactbits/SpotlightCard";
 import type { ShowcaseImage } from "./media";
 import { StageBadge } from "./StageBadge";
 
 const styles = stylex.create({
 	card: { height: "100%" },
+	// The title link stretches over the whole card so the card is one target.
+	titleLink: {
+		color: "inherit",
+		textDecoration: "none",
+		outline: "none",
+		"::after": { content: '""', position: "absolute", inset: 0, zIndex: 1 },
+	},
+	raised: { position: "relative", zIndex: 2 },
 	media: {
 		position: "relative",
 		aspectRatio: "16 / 9",
@@ -81,7 +90,25 @@ export function ProjectCard({
 	repoHref,
 }: ProjectCardProps) {
 	return (
-		<ClickableCard label={title} href={href} padding={0} xstyle={styles.card}>
+		<SpotlightCard
+			{...stylex.props(styles.card)}
+			spotlightColor="var(--color-accent)"
+			intensity={0.2}
+			spotlightSize={280}
+			softness={0.85}
+			borderGlow={0.9}
+			style={
+				{
+					...stylex.props(styles.card).style,
+					padding: 0,
+					borderRadius: "var(--radius-element)",
+					// Use the theme's tokens instead of the component's built-in palette.
+					"--spotlight-card-surface": "var(--color-background-card)",
+					"--spotlight-card-border": "var(--color-border)",
+					"--spotlight-card-shadow": "none",
+				} as React.CSSProperties
+			}
+		>
 			<div {...stylex.props(styles.inner)}>
 				<div {...stylex.props(styles.media)}>
 					<div {...stylex.props(styles.badge)}>
@@ -106,7 +133,9 @@ export function ProjectCard({
 				</div>
 				<div {...stylex.props(styles.body)}>
 					<Heading level={2} type="display-3" weight="semibold">
-						{title}
+						<a href={href} {...stylex.props(styles.titleLink)}>
+							{title}
+						</a>
 					</Heading>
 					{summary ? (
 						<Text color="secondary" textWrap="pretty">
@@ -114,7 +143,7 @@ export function ProjectCard({
 						</Text>
 					) : null}
 					{urlHref || repoHref ? (
-						<div {...stylex.props(styles.links)}>
+						<div {...stylex.props(styles.links, styles.raised)}>
 							{urlHref ? (
 								<Link href={urlHref} isExternalLink size="sm">
 									Visit
@@ -129,6 +158,6 @@ export function ProjectCard({
 					) : null}
 				</div>
 			</div>
-		</ClickableCard>
+		</SpotlightCard>
 	);
 }
