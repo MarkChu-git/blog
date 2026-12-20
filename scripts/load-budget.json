@@ -1,0 +1,21 @@
+{
+	"_doc": "Load-smoke thresholds for scripts/load.ts. p99Ms values are derived from a measured baseline (bun run test:load:suggest) as max(measured p99 x multiplier, floorMs), so a slow CI runner does not flake but a 10x regression fails. Regenerate with `bun run test:load:suggest` against a local preview and review the diff. Baseline measured on a shared 4-CPU container against `astro preview` (p99 ms: / 328, /posts 231, article 262, rss 136), 8 connections, 5 s per route.",
+	"multiplier": 4,
+	"floorMs": 150,
+	"errorRateMax": 0,
+	"minRequests": 50,
+	"routes": {
+		"/": {
+			"p99Ms": 1312
+		},
+		"/posts": {
+			"p99Ms": 924
+		},
+		"/posts/*": {
+			"p99Ms": 1048
+		},
+		"/rss.xml": {
+			"p99Ms": 544
+		}
+	}
+}
