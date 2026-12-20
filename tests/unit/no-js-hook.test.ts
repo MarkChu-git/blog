@@ -25,6 +25,18 @@ describe("check-no-js agent hook", () => {
 		expect(hook({ tool_input: { command: patch } }).status).toBe(2);
 	});
 
+	it("blocks a Codex patch that renames a file to JavaScript", () => {
+		const patch =
+			"*** Begin Patch\n*** Update File: tools/run.ts\n*** Move to: tools/run.js\n@@\n x\n*** End Patch";
+		expect(hook({ tool_input: { command: patch } }).status).toBe(2);
+	});
+
+	it("allows a Codex patch that renames a file to TypeScript", () => {
+		const patch =
+			"*** Begin Patch\n*** Update File: tools/run.ts\n*** Move to: tools/exec.ts\n@@\n x\n*** End Patch";
+		expect(hook({ tool_input: { command: patch } }).status).toBe(0);
+	});
+
 	it("allows TypeScript, TSX and Astro", () => {
 		expect(hook({ tool_input: { file_path: "src/x.ts" } }).status).toBe(0);
 		expect(hook({ tool_input: { file_path: "src/x.tsx" } }).status).toBe(0);

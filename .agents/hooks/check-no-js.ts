@@ -18,7 +18,7 @@ import { execFileSync } from "node:child_process";
 
 const JS_EXT = /\.(?:js|jsx|mjs|cjs)$/iu;
 const PATH_KEYS = new Set(["file_path", "filePath", "path", "notebook_path", "target_file"]);
-const PATCH_HEADER = /^\*\*\* (?:Add|Update) File: (.+)$/gmu;
+const PATCH_HEADER = /^\*\*\* (?:Add File|Update File|Move to): (.+)$/gmu;
 const IGNORED = /(?:^|[\\/])(?:node_modules|\.cloudflare|\.astro|dist)[\\/]/u;
 
 const HELP =
