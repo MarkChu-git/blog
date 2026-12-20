@@ -73,6 +73,7 @@ function expectedType(field: { type: string; validation?: unknown }): RegExp {
 		}
 		case "select": {
 			const options = (field.validation as { options: string[] }).options;
+			// nosemgrep: detect-non-literal-regexp -- options come from the checked-in seed, not user input
 			return new RegExp(`^${options.map((o) => `"${o}"`).join(String.raw` \| `)}$`, "u");
 		}
 		default: {

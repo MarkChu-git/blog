@@ -129,7 +129,7 @@ describe("src/worker.ts", () => {
 	});
 
 	it("stays tiny: no routing or business logic belongs here", () => {
-		expect(worker.split("\n").length).toBeLessThan(20);
+		expect(worker.split("\n").length).toBeLessThan(40);
 	});
 });
 

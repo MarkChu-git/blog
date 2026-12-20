@@ -252,7 +252,8 @@ describe("cache invalidation after publishing", () => {
 			return { published: [] };
 		};
 		await expect(runScheduled()).resolves.toBeUndefined();
-		expect(errorSpy).toHaveBeenCalledTimes(1);
+		const errorCount = errorSpy.mock.calls.length;
+		expect(errorCount).toBe(1);
 		expect(String((errorSpy.mock.calls[0] as unknown[])[1])).toContain("purge denied");
 	});
 
@@ -282,7 +283,8 @@ describe("cache invalidation after publishing", () => {
 			return { published: [] };
 		};
 		await runScheduled();
-		expect(errorSpy).toHaveBeenCalledTimes(1);
+		const errorCount = errorSpy.mock.calls.length;
+		expect(errorCount).toBe(1);
 		await runScheduled();
 		expect(invalidations).toStrictEqual([["t"]]);
 		expect(attempts).toBe(2);

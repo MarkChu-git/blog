@@ -51,7 +51,7 @@ const pages = pageRoutes();
 
 const published = (collection: string) =>
 	allEntries()
-		.filter((e) => e.collection === collection)
+		.filter((e) => e.collection === collection && e.entry.status !== "draft")
 		.map((e) => e.entry.slug);
 
 describe("every page in src/pages is in the e2e route matrix", () => {
