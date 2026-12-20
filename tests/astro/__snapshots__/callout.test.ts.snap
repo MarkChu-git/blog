@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`callout markup snapshots > danger with title, body and slot 1`] = `"<aside class="callout callout--danger"><span class="callout-icon" aria-hidden="true">!</span><span class="callout-label">Title</span><p class="callout-body">Body</p><div class="callout-extra"><p>More</p></div></aside>"`;
+
+exports[`callout markup snapshots > note with title, body and slot 1`] = `"<aside class="callout callout--note"><span class="callout-icon" aria-hidden="true">i</span><span class="callout-label">Title</span><p class="callout-body">Body</p><div class="callout-extra"><p>More</p></div></aside>"`;
+
+exports[`callout markup snapshots > tip with title, body and slot 1`] = `"<aside class="callout callout--tip"><span class="callout-icon" aria-hidden="true">✓</span><span class="callout-label">Title</span><p class="callout-body">Body</p><div class="callout-extra"><p>More</p></div></aside>"`;
+
+exports[`callout markup snapshots > warning with title, body and slot 1`] = `"<aside class="callout callout--warning"><span class="callout-icon" aria-hidden="true">!</span><span class="callout-label">Title</span><p class="callout-body">Body</p><div class="callout-extra"><p>More</p></div></aside>"`;

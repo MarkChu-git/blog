@@ -171,6 +171,19 @@ export default defineConfig({
 				files: ["tests/**"],
 				rules: { "vitest/prefer-to-be-truthy": "off", "vitest/prefer-to-be-falsy": "off" },
 			},
+			{
+				// Same limitation for tests that import `.astro` components to render them.
+				files: ["tests/astro/**/*.ts"],
+				rules: {
+					"typescript/no-unsafe-argument": "off",
+					"typescript/no-unsafe-assignment": "off",
+				},
+			},
+			{
+				// Payload fixtures are the point of the security tests, and assertions nest helper calls.
+				files: ["tests/**/*.ts"],
+				rules: { "eslint/no-script-url": "off", "unicorn/max-nested-calls": "off" },
+			},
 		],
 		options: {
 			typeAware: true,
@@ -183,6 +196,8 @@ export default defineConfig({
 	// tsconfig says jsx: preserve (Astro's React integration compiles JSX in the build); tests compile it themselves.
 	oxc: { jsx: { runtime: "automatic", importSource: "react" } },
 	test: {
+		// One project per layer so each gets the environment it needs: plain Node for pure logic, the
+		// Astro Vite pipeline for `.astro` components, and workerd for the Worker entry.
 		projects: [
 			{
 				extends: true,
@@ -201,7 +216,25 @@ export default defineConfig({
 				extends: true,
 				test: { name: "property", include: ["tests/property/**/*.test.ts"], environment: "node" },
 			},
+			{
+				extends: true,
+				test: { name: "plugin", include: ["tests/plugin/**/*.test.ts"], environment: "node" },
+			},
+			{
+				extends: true,
+				test: { name: "schema", include: ["tests/schema/**/*.test.ts"], environment: "node" },
+			},
+			"tests/astro/vite.config.ts",
+			"tests/worker/vite.config.ts",
 		],
+		benchmark: { include: ["tests/bench/**/*.bench.ts"] },
+		coverage: {
+			provider: "v8",
+			include: ["src/**/*.ts", "plugins/*/src/**/*.ts"],
+			exclude: ["src/ui/vendor/**", "src/ui/theme/linear.*", "**/*.d.ts"],
+			reporter: ["text-summary", "lcov"],
+			reportsDirectory: "coverage",
+		},
 	},
 	staged: {
 		"*.{ts,tsx}": "vp check --fix",
