@@ -50,15 +50,19 @@
 		"@cloudflare/vitest-plugin": "^1.13.0",
 		"@cloudflare/workers-types": "^5.20261217.1",
 		"@playwright/test": "^1.66.1",
+		"@stryker-mutator/core": "^10.2.0",
+		"@stryker-mutator/vitest-runner": "^10.2.0",
 		"@stylexjs/babel-plugin": "^0.19.2",
 		"@stylexjs/unplugin": "^0.19.2",
 		"@testing-library/dom": "^10.4.2",
 		"@testing-library/react": "^16.3.3",
 		"@testing-library/user-event": "^14.6.15",
+		"@types/autocannon": "^7.12.7",
 		"@types/bun": "^1.5.0",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
 		"@vitest/coverage-v8": "5.1.2",
+		"autocannon": "^9.0.0",
 		"cf": "^1.2.0",
 		"fast-check": "^5.0.1",
 		"jsdom": "^31.3.0",
@@ -66,7 +70,8 @@
 		"linkedom": "^0.18.15",
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
 		"vite-plus": "1.11.1",
-		"wrangler": "^4.176.0"
+		"wrangler": "^4.176.0",
+		"yaml": "^2.9.1"
 	},
 	"overrides": {
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001"
