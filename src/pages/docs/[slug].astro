@@ -21,11 +21,14 @@ if (!doc) return Astro.redirect("/404");
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
 // Sidebar data: every doc, grouped by section.
-const [{ entries: allDocs }, sections, settings] = await Promise.all([
+const [{ entries: allDocs, cacheHint: docsHint }, sections, settings] = await Promise.all([
 	getEmDashCollection("docs", {}),
 	getTaxonomyTerms("section"),
 	getSiteSettings(),
 ]);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(docsHint);
+}
 const termsByEntry = await getTermsForEntries(
 	"docs",
 	allDocs.map((d) => d.data.id),
