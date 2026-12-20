@@ -1,0 +1,69 @@
+rules:
+  - id: site.no-inner-html
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      Do not assign to innerHTML/outerHTML. Build DOM nodes, or render through React; CMS HTML
+      goes through Portable Text, which escapes it.
+    pattern-either:
+      - pattern: $EL.innerHTML = $X
+      - pattern: $EL.outerHTML = $X
+      - pattern: $EL.insertAdjacentHTML(...)
+    paths:
+      exclude: [src/ui/vendor/**]
+
+  - id: site.no-dangerously-set-inner-html
+    languages: [typescript]
+    severity: ERROR
+    message: dangerouslySetInnerHTML bypasses React's escaping. Render Portable Text instead.
+    pattern: <$C dangerouslySetInnerHTML={...} />
+    paths:
+      exclude: [src/ui/vendor/**]
+
+  - id: site.no-eval
+    languages: [typescript]
+    severity: ERROR
+    message: No eval / new Function. The Worker runtime and the CSP both forbid it.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+
+  - id: site.no-document-write
+    languages: [typescript]
+    severity: ERROR
+    message: document.write blocks parsing and is an injection sink.
+    pattern-either:
+      - pattern: document.write(...)
+      - pattern: document.writeln(...)
+
+  - id: site.no-set-html-in-astro
+    languages: [generic]
+    severity: ERROR
+    message: "set:html injects raw HTML. Allowed only for JSON-LD and trusted, escaped strings; review by hand."
+    paths:
+      include: ["*.astro"]
+    pattern-regex: set:html=\{(?!JSON\.stringify)
+
+  - id: site.no-target-blank-without-rel
+    languages: [typescript]
+    severity: WARNING
+    message: target="_blank" needs rel="noopener noreferrer".
+    patterns:
+      - pattern: <$A target="_blank" ... />
+      - pattern-not: <$A ... rel="..." ... />
+      - pattern-not: <$A ... rel={...} ... />
+
+  - id: site.no-hardcoded-secret
+    languages: [typescript]
+    severity: ERROR
+    message: Looks like a hardcoded credential. Use a Worker secret or environment variable.
+    patterns:
+      - pattern: const $NAME = "$VALUE"
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(secret|token|apikey|api_key|password).*
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: ^[A-Za-z0-9_\-]{16,}$
+    paths:
+      exclude: [tests/**, src/ui/vendor/**]
