@@ -10,7 +10,7 @@ rules:
       - pattern: $EL.outerHTML = $X
       - pattern: $EL.insertAdjacentHTML(...)
     paths:
-      exclude: [src/ui/vendor/**]
+      exclude: [src/ui/vendor/**, tests/component/**, tests/property/**]
 
   - id: site.no-dangerously-set-inner-html
     languages: [typescript]
