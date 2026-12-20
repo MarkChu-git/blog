@@ -117,6 +117,7 @@ One system, defined in `src/styles/global.css` ("Motion system") plus two small 
 - **Shader / WebGL:** two WebGL places and one text effect, all vendored from ReactBits (see below). The text effect is `ShinyName` (home `<h1>`, a slow accent sheen every ~5s, no WebGL). The WebGL places: the home hero `Aurora` (`src/ui/home/HeroBackdrop.tsx`, `client:idle`, masked to fade out, one accent hue, colour via `useColorScheme`) and `SpotlightCard` on project cards (cursor-following glow, `client:visible`). Never on article pages; don't add a third without removing one. WebGL2 via OGL/raw GL is enough for 2D shaders; three.js/WebGPU are not used.
 - **Project cards:** `Tilt` (pointer tilt + image parallax, mouse only) and shared-element morphs (`projectTitleStyle` / `projectMediaStyle`: card title and image become the detail page's h1 and hero).
 - **Article:** the TOC is `BranchedMenu` (`ArticleOutline`, scroll-spy); `src/scripts/article.ts` adds a copy button to code blocks and click-to-zoom on images (View Transitions morph).
+- **Callouts / quotes:** `plugins/blog-blocks/src/astro/Callout.astro` is a soft status-tinted wash with a round icon and mono label (the one place status colours appear as fills); blockquotes are pull quotes with a hanging accent quote mark (`Prose.astro`).
 - **⌘K:** `CommandMenu` (Astryx `CommandPalette`, lazy-loaded from `SiteShell`): pages, theme, and EmDash search results.
 - **Prefetch:** speculation rules in `Base.astro` prerender same-site links on hover (admin, feed and search excluded).
 
