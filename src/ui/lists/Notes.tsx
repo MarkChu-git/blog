@@ -1,12 +1,10 @@
-import type { ReactNode } from "react";
-import * as stylex from "@stylexjs/stylex";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import {
-	colorVars,
-	spacingVars,
-} from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import type { ReactNode } from "react";
+
 import { formatDate } from "../format";
 
 const styles = stylex.create({

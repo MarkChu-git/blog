@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
-import * as stylex from "@stylexjs/stylex";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import type { ReactNode } from "react";
 
 const styles = stylex.create({
 	base: {
@@ -35,13 +35,7 @@ export function Container({
 }
 
 /** Title (h1) with an optional one-line description. */
-export function PageHeader({
-	title,
-	description,
-}: {
-	title: ReactNode;
-	description?: ReactNode;
-}) {
+export function PageHeader({ title, description }: { title: ReactNode; description?: ReactNode }) {
 	return (
 		<header {...stylex.props(styles.header)}>
 			<Heading level={1} type="display-3">

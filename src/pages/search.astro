@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import { search } from "emdash";
+
 import Base from "../layouts/Base.astro";
 import { SearchPage } from "../ui/lists/SearchPage";
 
@@ -22,9 +23,6 @@ const hits = results.map((r) => ({
 }));
 ---
 
-<Base
-	title={query ? `Search: ${query}` : "Search"}
-	description="Search blog posts"
->
+<Base title={query ? `Search: ${query}` : "Search"} description="Search blog posts">
 	<SearchPage query={query} results={hits} />
 </Base>

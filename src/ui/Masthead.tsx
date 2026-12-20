@@ -1,12 +1,9 @@
-import * as stylex from "@stylexjs/stylex";
 import { Avatar } from "@astryxdesign/core/Avatar";
-import {
-	colorVars,
-	radiusVars,
-	spacingVars,
-} from "@astryxdesign/core/theme/tokens.stylex";
-import { ThemeToggle } from "./ThemeToggle";
+import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
 import type { ThemeMode } from "./theme-mode";
+import { ThemeToggle } from "./ThemeToggle";
 
 export interface NavItem {
 	label: string;
@@ -82,7 +79,9 @@ const styles = stylex.create({
 });
 
 function isActive(pathname: string, url: string) {
-	if (url === "/") return pathname === "/";
+	if (url === "/") {
+		return pathname === "/";
+	}
 	return pathname === url || pathname.startsWith(`${url}/`);
 }
 
@@ -125,8 +124,8 @@ const iconLink = stylex.create({
 });
 
 /**
- * The site's header: a person's name with their face, plain text links.
- * No pills, no bar background. The name is the logo.
+ * The site's header: a person's name with their face, plain text links. No pills, no bar
+ * background. The name is the logo.
  */
 export function Masthead({
 	siteTitle,
@@ -164,7 +163,10 @@ export function Masthead({
 										href={item.url}
 										target={item.target}
 										aria-current={isActive(pathname, item.url) ? "page" : undefined}
-										{...stylex.props(styles.link, isActive(pathname, item.url) && styles.linkActive)}
+										{...stylex.props(
+											styles.link,
+											isActive(pathname, item.url) && styles.linkActive,
+										)}
 									>
 										{item.label}
 									</a>
@@ -184,7 +186,9 @@ export function Masthead({
 							href="/search"
 							aria-label="Search (⌘K)"
 							onClick={(e) => {
-								if (!onSearch || e.metaKey || e.ctrlKey || e.shiftKey) return;
+								if (!onSearch || e.metaKey || e.ctrlKey || e.shiftKey) {
+									return;
+								}
 								e.preventDefault();
 								onSearch();
 							}}

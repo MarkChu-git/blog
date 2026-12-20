@@ -1,12 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import * as stylex from "@stylexjs/stylex";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import {
-	colorVars,
-	radiusVars,
-	spacingVars,
-} from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
 import { Container } from "../Container";
 import { useColorScheme } from "../useColorScheme";
 import BorderGlow from "../vendor/reactbits/BorderGlow";
@@ -44,10 +41,21 @@ function Lazy({ children }: { children: ReactNode }) {
 	const [on, setOn] = useState(false);
 	useEffect(() => {
 		const el = ref.current;
-		if (!el) return;
-		const io = new IntersectionObserver(([e]) => setOn(!!e?.isIntersecting), { rootMargin: "120px" });
+		if (!el) {
+			return;
+		}
+		const io = new IntersectionObserver(
+			([e]) => {
+				setOn(e.isIntersecting);
+			},
+			{
+				rootMargin: "120px",
+			},
+		);
 		io.observe(el);
-		return () => io.disconnect();
+		return () => {
+			io.disconnect();
+		};
 	}, []);
 	return (
 		<div ref={ref} {...stylex.props(styles.fill)}>
@@ -82,13 +90,21 @@ export default function Lab() {
 					Lab
 				</Heading>
 				<Text color="secondary">
-					Candidates from React Bits, in the site's one accent. Not linked anywhere; pick what stays.
+					Candidates from React Bits, in the site&apos;s one accent. Not linked anywhere; pick what
+					stays.
 				</Text>
 			</div>
 			<div {...stylex.props(styles.grid)}>
 				<Tile name="LightRays" note="WebGL. A hero backdrop alternative to Aurora.">
 					<Lazy>
-						<LightRays raysColor={accent} raysOrigin="top-center" lightMode={light} intensity={0.9} followMouse mouseInfluence={0.08} />
+						<LightRays
+							raysColor={accent}
+							raysOrigin="top-center"
+							lightMode={light}
+							intensity={0.9}
+							followMouse
+							mouseInfluence={0.08}
+						/>
 					</Lazy>
 				</Tile>
 				<Tile name="Grainient" note="WebGL. Soft grainy gradient, more editorial.">

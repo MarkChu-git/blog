@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import { formatDate, formatDateShort } from "../../src/ui/format";
 
 describe("formatDate", () => {
@@ -10,7 +11,7 @@ describe("formatDate", () => {
 	});
 	it("returns an empty string for missing or invalid input", () => {
 		expect(formatDate(null)).toBe("");
-		expect(formatDate(undefined)).toBe("");
+		expect(formatDate(void 0)).toBe("");
 		expect(formatDate("not a date")).toBe("");
 	});
 });

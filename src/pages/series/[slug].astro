@@ -1,29 +1,34 @@
 ---
 import { getTerm, getEmDashCollection, decodeSlug } from "emdash";
+
 import Base from "../../layouts/Base.astro";
-import { getReadingTime } from "../../utils/reading-time";
 import { SeriesPage } from "../../ui/article/SeriesPage";
+import { getReadingTime } from "../../utils/reading-time";
 
 const slug = decodeSlug(Astro.params.slug);
-if (!slug) return Astro.redirect("/404");
+if (!slug) {
+	return Astro.redirect("/404");
+}
 
 const term = await getTerm("series", slug);
-if (!term) return Astro.redirect("/404");
+if (!term) {
+	return Astro.redirect("/404");
+}
 
 const { entries, cacheHint } = await getEmDashCollection("posts", {
 	where: { series: term.slug },
 });
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
 
 // Read in order: oldest first. Tie-break on slug so seeded content
 // (which shares a publish timestamp) still orders deterministically.
 const posts = entries.toSorted((a, b) => {
-	const time =
-		(a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
+	const time = (a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
 	return time !== 0 ? time : a.id.localeCompare(b.id);
 });
-
 ---
 
 <Base

@@ -23,21 +23,21 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 
 ## Key Files
 
-| File                       | Purpose                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------ |
-| `astro.config.ts`          | Astro config: `emdash()`, React, `stylex.vite()`, fonts                                    |
-| `cloudflare.config.ts`     | Worker name, compat flags, D1 / R2 / Worker Loader bindings (replaces `wrangler.jsonc`)    |
-| `src/live.config.ts`       | EmDash loader registration (boilerplate -- don't modify)                                   |
-| `seed/seed.json`           | Schema definition + demo content (collections, fields, taxonomies, menus, widgets)         |
-| `emdash-env.d.ts`          | Generated types for collections (auto-regenerated on dev server start)                     |
-| `src/layouts/Base.astro`   | Only layout: EmDash wiring (menus, SEO, page contributions) + hydrates `SiteShell`         |
-| `src/pages/`               | Astro pages -- all server-rendered, thin shells (see Architecture)                         |
-| `src/ui/`                  | All React UI (Astryx components + StyleX styles)                                           |
-| `src/ui/theme/linear.ts`   | The design tokens: Astryx `defineTheme` (Linear look). Single source of truth for colours  |
-| `tsconfig.json`            | Extends `astro/tsconfigs/strict`; keep `bun run typecheck` at 0 errors                     |
-| `src/styles/global.css`    | Only global CSS: html/body defaults + legacy token aliases for EmDash-owned markup         |
-| `src/components/`          | Astro-only content renderers (`Prose.astro`, `CodeBlock.astro`)                            |
-| `plugins/blog-blocks/`     | Portable Text block plugin (Callout, YouTube, ButtonLink) -- Astro components              |
+| File                     | Purpose                                                                                   |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| `astro.config.ts`        | Astro config: `emdash()`, React, `stylex.vite()`, fonts                                   |
+| `cloudflare.config.ts`   | Worker name, compat flags, D1 / R2 / Worker Loader bindings (replaces `wrangler.jsonc`)   |
+| `src/live.config.ts`     | EmDash loader registration (boilerplate -- don't modify)                                  |
+| `seed/seed.json`         | Schema definition + demo content (collections, fields, taxonomies, menus, widgets)        |
+| `emdash-env.d.ts`        | Generated types for collections (auto-regenerated on dev server start)                    |
+| `src/layouts/Base.astro` | Only layout: EmDash wiring (menus, SEO, page contributions) + hydrates `SiteShell`        |
+| `src/pages/`             | Astro pages -- all server-rendered, thin shells (see Architecture)                        |
+| `src/ui/`                | All React UI (Astryx components + StyleX styles)                                          |
+| `src/ui/theme/linear.ts` | The design tokens: Astryx `defineTheme` (Linear look). Single source of truth for colours |
+| `tsconfig.json`          | Extends `astro/tsconfigs/strict`; keep `bun run typecheck` at 0 errors                    |
+| `src/styles/global.css`  | Only global CSS: html/body defaults + legacy token aliases for EmDash-owned markup        |
+| `src/components/`        | Astro-only content renderers (`Prose.astro`, `CodeBlock.astro`)                           |
+| `plugins/blog-blocks/`   | Portable Text block plugin (Callout, YouTube, ButtonLink) -- Astro components             |
 
 ## Skills
 
@@ -82,20 +82,20 @@ A writing + portfolio site: blog posts, short notes, docs, and projects, with fu
 
 ## Pages
 
-| Page         | Path               | What it shows                                                                    |
-| ------------ | ------------------ | -------------------------------------------------------------------------------- |
-| Home         | `/`                | Intro, latest writing, latest notes                                              |
-| All posts    | `/posts`           | Full post list with excerpts and tag chips                                       |
-| Post detail  | `/posts/[slug]`    | Three-column reading view: meta (authors, date) / body / TOC gutter              |
-| Series       | `/series/[slug]`   | Posts in a series                                                                |
-| Notes        | `/notes`           | Short-form notes timeline                                                        |
-| Projects     | `/projects`, `/projects/[slug]` | Portfolio grid and project detail                                   |
-| Docs         | `/docs`, `/docs/[slug]` | Sectioned docs with sidebar and prev/next                                   |
-| Archive      | `/archive`         | All posts by year/month                                                          |
-| Search       | `/search`          | Full-text search (SSR GET form, no JS)                                           |
-| Page         | `/pages/[slug]`    | Static page content (Portable Text), e.g. About                                  |
-| Category/Tag | `/category/[slug]`, `/tag/[slug]` | Posts filtered by taxonomy term                                    |
-| RSS          | `/rss.xml`         | Generated feed                                                                   |
+| Page         | Path                              | What it shows                                                       |
+| ------------ | --------------------------------- | ------------------------------------------------------------------- |
+| Home         | `/`                               | Intro, latest writing, latest notes                                 |
+| All posts    | `/posts`                          | Full post list with excerpts and tag chips                          |
+| Post detail  | `/posts/[slug]`                   | Three-column reading view: meta (authors, date) / body / TOC gutter |
+| Series       | `/series/[slug]`                  | Posts in a series                                                   |
+| Notes        | `/notes`                          | Short-form notes timeline                                           |
+| Projects     | `/projects`, `/projects/[slug]`   | Portfolio grid and project detail                                   |
+| Docs         | `/docs`, `/docs/[slug]`           | Sectioned docs with sidebar and prev/next                           |
+| Archive      | `/archive`                        | All posts by year/month                                             |
+| Search       | `/search`                         | Full-text search (SSR GET form, no JS)                              |
+| Page         | `/pages/[slug]`                   | Static page content (Portable Text), e.g. About                     |
+| Category/Tag | `/category/[slug]`, `/tag/[slug]` | Posts filtered by taxonomy term                                     |
+| RSS          | `/rss.xml`                        | Generated feed                                                      |
 
 ## Schema
 
@@ -135,21 +135,21 @@ One system, defined in `src/styles/global.css` ("Motion system") plus two small 
 
 All workflows are in `.github/workflows/`; `bun run ci` runs the fast part locally.
 
-| Workflow / job | What it checks |
-| --- | --- |
-| `ci.yml` `quality` | no-JS rule, oxlint, knip (dead code/deps), typecheck, vitest |
-| `ci.yml` `build` | production build; generated theme files are up to date; seed JSON parses |
-| `ci.yml` `e2e` | Playwright (desktop + phone) against the production build: every page renders without console errors, features (TOC, palette, copy, theme), SEO tags, link crawl, axe a11y (serious/critical fail), JS budget per page |
-| `ci.yml` `lighthouse` | Lighthouse CI budgets in `lighthouserc.json` (home performance is a warning: the shader is software-rendered on CI) |
-| `ci.yml` `security` | `bun audit` (high and above fail), gitleaks |
-| `ci.yml` `workflows` | actionlint on the workflow files |
-| `ci.yml` `ci-ok` | single required check for branch protection |
-| `ci.yml` `deploy` | `bun run deploy` + production smoke test on pushes to `main`. **Off** until the repo variable `DEPLOY_ENABLED=true`, the variable `SITE_URL`, and secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` exist |
-| `codeql.yml` | CodeQL security-extended on TS, weekly and on PRs |
-| `pr-title.yml` | Conventional Commit PR titles (see CONTRIBUTING.md) |
-| `scheduled.yml` | daily advisories and (when `SITE_URL` is set) production uptime |
-| `sbom.yml` | SPDX SBOM artifact for each push to `main` |
-| `renovate.json` | dependency updates, grouped (needs the Renovate GitHub app installed) |
+| Workflow / job        | What it checks                                                                                                                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml` `quality`    | no-JS rule, oxlint, knip (dead code/deps), typecheck, vitest                                                                                                                                                           |
+| `ci.yml` `build`      | production build; generated theme files are up to date; seed JSON parses                                                                                                                                               |
+| `ci.yml` `e2e`        | Playwright (desktop + phone) against the production build: every page renders without console errors, features (TOC, palette, copy, theme), SEO tags, link crawl, axe a11y (serious/critical fail), JS budget per page |
+| `ci.yml` `lighthouse` | Lighthouse CI budgets in `lighthouserc.json` (home performance is a warning: the shader is software-rendered on CI)                                                                                                    |
+| `ci.yml` `security`   | `bun audit` (high and above fail), gitleaks                                                                                                                                                                            |
+| `ci.yml` `workflows`  | actionlint on the workflow files                                                                                                                                                                                       |
+| `ci.yml` `ci-ok`      | single required check for branch protection                                                                                                                                                                            |
+| `ci.yml` `deploy`     | `bun run deploy` + production smoke test on pushes to `main`. **Off** until the repo variable `DEPLOY_ENABLED=true`, the variable `SITE_URL`, and secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` exist       |
+| `codeql.yml`          | CodeQL security-extended on TS, weekly and on PRs                                                                                                                                                                      |
+| `pr-title.yml`        | Conventional Commit PR titles (see CONTRIBUTING.md)                                                                                                                                                                    |
+| `scheduled.yml`       | daily advisories and (when `SITE_URL` is set) production uptime                                                                                                                                                        |
+| `sbom.yml`            | SPDX SBOM artifact for each push to `main`                                                                                                                                                                             |
+| `renovate.json`       | dependency updates, grouped (needs the Renovate GitHub app installed)                                                                                                                                                  |
 
 Fresh checkouts have an empty local database: run `bun run seed:local` before `bun run test:e2e` (CI does this). Don't weaken a budget or an a11y rule to make a change pass; fix the cause or say why.
 

@@ -1,11 +1,9 @@
-import type { ReactNode } from "react";
-import * as stylex from "@stylexjs/stylex";
 import { Link } from "@astryxdesign/core/Link";
+import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import type { ReactNode } from "react";
+
 import { enter } from "../motion";
-import {
-	colorVars,
-	spacingVars,
-} from "@astryxdesign/core/theme/tokens.stylex";
 
 const styles = stylex.create({
 	label: {
@@ -51,7 +49,9 @@ export function Section({
 }) {
 	return (
 		<section
-			{...(enterIndex === undefined ? { "data-reveal": "" } : { "data-enter": "", style: enter(enterIndex) })}
+			{...(enterIndex === undefined
+				? { "data-reveal": "" }
+				: { "data-enter": "", style: enter(enterIndex) })}
 			{...stylex.props(styles.section)}
 		>
 			<div {...stylex.props(styles.head)}>

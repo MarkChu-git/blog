@@ -39,9 +39,12 @@ const menus = await getMenus();
 import { getMenu } from "emdash";
 const primaryMenu = await getMenu("primary");
 ---
+
 <nav>
-	{primaryMenu?.items.map(item => (
-		<a href={item.url} target={item.target}>{item.label}</a>
+	{primaryMenu?.items.map((item) => (
+		<a href={item.url} target={item.target}>
+			{item.label}
+		</a>
 	))}
 </nav>
 ```
@@ -49,13 +52,15 @@ const primaryMenu = await getMenu("primary");
 ### Nested menus (dropdowns)
 
 ```astro
-{primaryMenu?.items.map(item => (
+{primaryMenu?.items.map((item) => (
 	<li>
 		<a href={item.url}>{item.label}</a>
 		{item.children.length > 0 && (
 			<ul class="submenu">
-				{item.children.map(child => (
-					<li><a href={child.url}>{child.label}</a></li>
+				{item.children.map((child) => (
+					<li>
+						<a href={child.url}>{child.label}</a>
+					</li>
 				))}
 			</ul>
 		)}
@@ -106,7 +111,8 @@ const newsPosts = await getEntriesByTerm("posts", "category", "news");
 ---
 const tags = await getEntryTerms("posts", post.data.id, "tag");
 ---
-{tags.map(t => (
+
+{tags.map((t) => (
 	<a href={`/tag/${t.slug}`}>{t.label}</a>
 ))}
 ```
@@ -130,6 +136,7 @@ Render a named widget area:
 ---
 import { WidgetArea } from "emdash/ui";
 ---
+
 <aside>
 	<WidgetArea name="sidebar" />
 </aside>
@@ -148,12 +155,11 @@ import { PortableText } from "emdash/ui";
 
 const sidebar = await getWidgetArea("sidebar");
 ---
-{sidebar?.widgets.map(widget => (
+
+{sidebar?.widgets.map((widget) => (
 	<div class="widget">
 		{widget.title && <h3>{widget.title}</h3>}
-		{widget.type === "content" && widget.content && (
-			<PortableText value={widget.content} />
-		)}
+		{widget.type === "content" && widget.content && <PortableText value={widget.content} />}
 	</div>
 ))}
 ```
@@ -166,10 +172,8 @@ const sidebar = await getWidgetArea("sidebar");
 ---
 import LiveSearch from "emdash/ui/search";
 ---
-<LiveSearch
-	placeholder="Search..."
-	collections={["posts", "pages"]}
-/>
+
+<LiveSearch placeholder="Search..." collections={["posts", "pages"]} />
 ```
 
 Customizable CSS classes:
@@ -219,16 +223,15 @@ Each result has: `collection`, `id`, `title`, `slug`, `snippet` (HTML with `<mar
 ```astro
 ---
 import LiveSearch from "emdash/ui/search";
+
 import Base from "../layouts/Base.astro";
 
 const query = Astro.url.searchParams.get("q") || "";
 ---
+
 <Base title="Search">
 	<h1>Search</h1>
-	<LiveSearch
-		placeholder="Search posts..."
-		collections={["posts", "pages"]}
-	/>
+	<LiveSearch placeholder="Search posts..." collections={["posts", "pages"]} />
 </Base>
 ```
 
@@ -290,6 +293,7 @@ Built-in comments system:
 ---
 import { Comments, CommentForm } from "emdash/ui/comments";
 ---
+
 <Comments collection="posts" contentId={post.data.id} threaded />
 <CommentForm collection="posts" contentId={post.data.id} />
 ```
@@ -302,8 +306,8 @@ Plugins can inject content into the `<head>` and `<body>` of pages. To support t
 
 ```astro
 ---
-import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
+import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 
 const pageCtx = createPublicPageContext({
 	Astro,
@@ -317,6 +321,7 @@ const pageCtx = createPublicPageContext({
 	content: { collection: "posts", id: post.data.id, slug },
 });
 ---
+
 <html>
 	<head>
 		<!-- your meta tags -->
@@ -342,12 +347,10 @@ Bylines are automatically attached to every entry by the query layer:
 
 ```astro
 {/* Primary author */}
-{post.data.byline && (
-	<span>{post.data.byline.displayName}</span>
-)}
+{post.data.byline && <span>{post.data.byline.displayName}</span>}
 
 {/* All credits (includes roleLabel for co-authors, guest essays, etc.) */}
-{post.data.bylines?.map(credit => (
+{post.data.bylines?.map((credit) => (
 	<span>
 		{credit.byline.displayName}
 		{credit.roleLabel && <em> ({credit.roleLabel})</em>}
@@ -432,8 +435,8 @@ A typical base layout:
 ```astro
 ---
 import { getMenu, getEmDashCollection } from "emdash";
-import { WidgetArea, EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
+import { WidgetArea, EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 import LiveSearch from "emdash/ui/search";
 
 interface Props {
@@ -457,6 +460,7 @@ const pageCtx = createPublicPageContext({
 	content,
 });
 ---
+
 <!doctype html>
 <html lang="en">
 	<head>
@@ -472,7 +476,7 @@ const pageCtx = createPublicPageContext({
 			<nav>
 				<a href="/">My Site</a>
 				<LiveSearch placeholder="Search..." collections={["posts", "pages"]} />
-				{menu?.items.map(item => (
+				{menu?.items.map((item) => (
 					<a href={item.url}>{item.label}</a>
 				))}
 			</nav>
