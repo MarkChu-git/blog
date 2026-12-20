@@ -61,7 +61,15 @@ const styles = stylex.create({
  * Writing as an index: date in the margin, title and a line of excerpt. Reads like a table of
  * contents of one person's writing, not a feed of cards.
  */
-export function PostIndex({ entries }: { entries: (Entry & { tags?: Chip[] })[] }) {
+export function PostIndex({
+	entries,
+	level = 3,
+}: {
+	entries: (Entry & { tags?: Chip[] })[];
+	/** Heading level of the titles: 2 under a page's h1, 3 under a section's h2. */
+	level?: 2 | 3;
+}) {
+	const Title = level === 2 ? "h2" : "h3";
 	return (
 		<div data-glide>
 			<ul {...stylex.props(styles.list)}>
@@ -71,7 +79,10 @@ export function PostIndex({ entries }: { entries: (Entry & { tags?: Chip[] })[] 
 							<MonoDate date={e.date} />
 						</div>
 						<div>
-							<h3 style={postTitleStyle(postSlugFromHref(e.href))} {...stylex.props(styles.title)}>
+							<Title
+								style={postTitleStyle(postSlugFromHref(e.href))}
+								{...stylex.props(styles.title)}
+							>
 								{e.href ? (
 									<a href={e.href} {...stylex.props(styles.link)}>
 										{e.title}
@@ -79,7 +90,7 @@ export function PostIndex({ entries }: { entries: (Entry & { tags?: Chip[] })[] 
 								) : (
 									e.title
 								)}
-							</h3>
+							</Title>
 							{e.summary ? <p {...stylex.props(styles.summary)}>{e.summary}</p> : null}
 							{e.tags && e.tags.length > 0 ? (
 								<div {...stylex.props(styles.tags)}>

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4321;
+const PORT = Number(process.env.PORT ?? 4321);
 
 export default defineConfig({
 	testDir: "tests/e2e",
@@ -38,7 +38,7 @@ export default defineConfig({
 		},
 		{
 			name: "mobile",
-			testMatch: /(responsive|smoke)\.spec\.ts/u,
+			testMatch: /(responsive|smoke|matrix-seo|matrix-structure)\.spec\.ts/u,
 			use: {
 				...devices["Pixel 7"],
 				launchOptions: { executablePath: process.env.CHROMIUM_PATH ?? undefined },
