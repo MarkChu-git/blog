@@ -2,6 +2,8 @@
 import { getEmDashCollection } from "emdash";
 import Base from "../../layouts/Base.astro";
 import { safeHref } from "../../utils/safe-href";
+import { ProjectGrid } from "../../ui/showcase/ProjectGrid";
+import { toImage } from "../../ui/showcase/media";
 
 const { entries: projects, cacheHint } = await getEmDashCollection("projects", {
 	orderBy: { published_at: "desc" },
@@ -9,159 +11,17 @@ const { entries: projects, cacheHint } = await getEmDashCollection("projects", {
 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
-const items = projects.map((project) => ({
-	project,
+const cards = projects.map((project) => ({
+	title: project.data.title ?? "Untitled",
+	href: `/projects/${project.id}`,
+	summary: project.data.summary,
+	stage: project.data.stage,
+	image: toImage(project.data.featured_image),
 	urlHref: safeHref(project.data.url),
 	repoHref: safeHref(project.data.repo),
 }));
-
-const statusLabels: Record<string, string> = {
-	active: "Active",
-	maintained: "Maintained",
-	archived: "Archived",
-	idea: "Idea",
-};
 ---
 
 <Base title="Projects" description="Things I've built or am building">
-	<div class="projects-page">
-		<header class="page-header">
-			<h1 class="page-title">Projects</h1>
-			<p class="page-description">
-				Things I've built or am building. Some are useful, all taught me
-				something.
-			</p>
-		</header>
-
-		{
-			projects.length === 0 ? (
-				<p class="empty">No projects yet.</p>
-			) : (
-				<ul class="projects-list">
-					{items.map(({ project, urlHref, repoHref }) => (
-						<li class="project">
-							<div class="project-head">
-								<a href={`/projects/${project.id}`} class="project-title-link">
-									<h2 class="project-title">{project.data.title}</h2>
-								</a>
-								{project.data.stage && (
-									<span class="project-status">
-										{statusLabels[project.data.stage] ?? project.data.stage}
-									</span>
-								)}
-							</div>
-							{project.data.summary && (
-								<p class="project-summary">{project.data.summary}</p>
-							)}
-							{(urlHref || repoHref) && (
-								<p class="project-links">
-									{urlHref && (
-										<a href={urlHref} target="_blank" rel="noopener noreferrer">
-											Visit
-										</a>
-									)}
-									{repoHref && (
-										<a href={repoHref} target="_blank" rel="noopener noreferrer">
-											Source
-										</a>
-									)}
-								</p>
-							)}
-						</li>
-					))}
-				</ul>
-			)
-		}
-	</div>
+	<ProjectGrid projects={cards} />
 </Base>
-
-<style>
-	/* Same narrow column as the home page and the writing index. A list
-	   of things, not a portfolio grid. */
-	.projects-page {
-		max-width: var(--content-width);
-		margin: 0 auto;
-		padding: var(--spacing-8) var(--spacing-6) var(--spacing-16);
-	}
-
-	.page-header {
-		margin-bottom: var(--spacing-12);
-	}
-
-	.page-title {
-		font-size: var(--font-size-2xl);
-		font-weight: 500;
-		letter-spacing: normal;
-		margin-bottom: var(--spacing-3);
-	}
-
-	.page-description {
-		color: var(--color-text-secondary);
-		line-height: var(--leading-relaxed);
-	}
-
-	.empty {
-		color: var(--color-muted);
-	}
-
-	.projects-list {
-		list-style: none;
-	}
-
-	.project {
-		padding: var(--spacing-8) 0;
-		border-top: 1px solid var(--color-border-subtle);
-	}
-
-	.project-head {
-		display: flex;
-		justify-content: space-between;
-		align-items: baseline;
-		gap: var(--spacing-4);
-		margin-bottom: var(--spacing-2);
-	}
-
-	.project-title-link {
-		text-decoration: none;
-		color: inherit;
-	}
-
-	.project-title {
-		font-size: var(--font-size-xl);
-		font-weight: var(--font-weight-heading);
-		letter-spacing: var(--tracking-snug);
-		transition: color var(--transition-fast);
-	}
-
-	.project-title-link:hover .project-title {
-		color: var(--color-brand);
-	}
-
-	/* Status as a small mono word, matching the dates elsewhere */
-	.project-status {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-wide);
-		color: var(--color-muted);
-		white-space: nowrap;
-	}
-
-	.project-summary {
-		color: var(--color-text-secondary);
-		line-height: var(--leading-relaxed);
-	}
-
-	.project-links {
-		display: flex;
-		gap: var(--spacing-4);
-		margin-top: var(--spacing-3);
-		font-size: var(--font-size-sm);
-	}
-
-	@media (max-width: 600px) {
-		.projects-page {
-			padding: var(--spacing-6) var(--spacing-4) var(--spacing-12);
-		}
-	}
-</style>

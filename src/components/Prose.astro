@@ -20,44 +20,56 @@ const { value } = Astro.props;
 </div>
 
 <style>
+	/* Article typography for CMS-rendered HTML. These are descendant
+	   selectors over markup we do not author, so they cannot be StyleX;
+	   everything reads Astryx tokens so the theme stays the single source. */
 	.prose {
-		line-height: var(--leading-relaxed);
+		line-height: 1.7;
+		color: var(--color-text-primary);
 	}
 
 	.prose :global(p) {
-		margin-bottom: 1.5em;
+		margin: 0 0 1.4em;
+	}
+
+	.prose :global(h2),
+	.prose :global(h3),
+	.prose :global(h4) {
+		font-family: var(--font-family-heading);
+		font-weight: var(--font-weight-semibold);
+		line-height: 1.2;
+		letter-spacing: -0.015em;
+		scroll-margin-top: 5rem;
 	}
 
 	.prose :global(h2) {
-		font-size: var(--font-size-2xl);
-		margin-top: 2em;
-		margin-bottom: 0.75em;
-		scroll-margin-top: calc(var(--nav-height) + var(--spacing-4));
+		font-size: var(--text-heading-2-size);
+		margin: 2em 0 0.75em;
 	}
 
 	.prose :global(h3) {
-		font-size: var(--font-size-xl);
-		margin-top: 1.75em;
-		margin-bottom: 0.5em;
-		scroll-margin-top: calc(var(--nav-height) + var(--spacing-4));
+		font-size: var(--text-heading-3-size);
+		margin: 1.75em 0 0.5em;
+	}
+
+	.prose :global(h4) {
+		font-size: var(--text-heading-4-size);
+		margin: 1.5em 0 0.5em;
 	}
 
 	.prose :global(blockquote) {
 		margin: 1.5em 0;
-		padding: var(--spacing-4) var(--spacing-6);
-		border-left: 3px solid var(--color-border);
-		background: var(--color-bg-subtle);
-		border-radius: 0 var(--radius) var(--radius) 0;
+		padding: var(--spacing-3) var(--spacing-5);
+		border-left: 2px solid var(--color-accent);
 		color: var(--color-text-secondary);
-		font-style: italic;
 	}
 
 	.prose :global(code) {
-		font-family: var(--font-mono);
+		font-family: var(--font-family-code);
 		font-size: 0.9em;
-		background: var(--color-surface);
-		padding: 0.15em 0.3em;
-		border-radius: var(--radius);
+		background: var(--color-background-muted);
+		padding: 0.15em 0.35em;
+		border-radius: var(--radius-inner);
 	}
 
 	.prose :global(pre code) {
@@ -67,7 +79,7 @@ const { value } = Astro.props;
 
 	.prose :global(ul),
 	.prose :global(ol) {
-		margin-bottom: 1.5em;
+		margin: 0 0 1.4em;
 		padding-left: 1.5em;
 	}
 
@@ -76,8 +88,10 @@ const { value } = Astro.props;
 	}
 
 	.prose :global(img) {
+		max-width: 100%;
+		height: auto;
 		margin: 2em 0;
-		border-radius: var(--radius-lg);
+		border-radius: var(--radius-container);
 	}
 
 	.prose :global(hr) {
@@ -87,7 +101,7 @@ const { value } = Astro.props;
 	}
 
 	.prose :global(a) {
-		color: var(--color-brand);
+		color: var(--color-text-accent);
 		text-decoration: underline;
 		text-underline-offset: 3px;
 		text-decoration-thickness: 1px;
