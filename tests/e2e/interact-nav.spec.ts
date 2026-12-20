@@ -1,0 +1,258 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { watchErrors } from "./helpers";
+import { MENU, open, POSTS, PROJECTS } from "./interact-support";
+
+const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
+const footer = (page: Page) => page.getByRole("contentinfo");
+
+test.describe("masthead links", () => {
+	test("the primary menu lists exactly the seeded items, in order", async ({ page }) => {
+		await open(page, "/");
+		await expect(primary(page).getByRole("link")).toHaveText(MENU.map((m) => m.label));
+		for (const item of MENU) {
+			await expect(
+				primary(page).getByRole("link", { name: item.label, exact: true }),
+			).toHaveAttribute("href", item.url);
+		}
+	});
+
+	for (const item of MENU) {
+		test(`"${item.label}" goes to ${item.url} and is then the one current page link`, async ({
+			page,
+		}) => {
+			const errors = watchErrors(page);
+			await open(page, "/");
+			await primary(page).getByRole("link", { name: item.label, exact: true }).click();
+			await expect(page).toHaveURL((url) => url.href.endsWith(item.url));
+			await expect(page.locator("h1")).toBeVisible();
+			await expect(primary(page).locator("[aria-current='page']")).toHaveCount(1);
+			await expect(primary(page).locator("[aria-current='page']")).toHaveText(item.label);
+			expect(errors).toEqual([]);
+		});
+	}
+
+	test("pages inside a section keep that section's link current", async ({ page }) => {
+		for (const [path, current] of [
+			[POSTS[0]?.path ?? "/posts", "Writing"],
+			[PROJECTS[0]?.path ?? "/projects", "Projects"],
+		] as const) {
+			await open(page, path);
+			const marked = primary(page).locator("[aria-current='page']");
+			await expect(marked, path).toHaveCount(1);
+			await expect(marked, path).toHaveText(current);
+		}
+	});
+
+	test("pages outside the menu (home, docs, archive, tags, 404) mark nothing as current", async ({
+		page,
+	}) => {
+		for (const path of ["/", "/docs", "/archive", "/tag/webdev", "/this-does-not-exist"]) {
+			await open(page, path);
+			await expect(primary(page).locator("[aria-current]"), path).toHaveCount(0);
+		}
+	});
+
+	test("the current link is visually distinct (underlined) and the others are not", async ({
+		page,
+	}) => {
+		await open(page, "/notes");
+		const style = (name: string) =>
+			primary(page)
+				.getByRole("link", { name, exact: true })
+				.evaluate((el) => getComputedStyle(el).textDecorationLine);
+		expect(await style("Notes")).toBe("underline");
+		expect(await style("Writing")).toBe("none");
+	});
+
+	test("the site name links home from deep inside the site, and is the name in every page title", async ({
+		page,
+	}) => {
+		await open(page, POSTS[0]?.path ?? "/posts");
+		const link = page.getByRole("banner").getByRole("link").first();
+		const name = ((await link.textContent()) ?? "").trim();
+		expect(name.length).toBeGreaterThan(0);
+		expect(await page.title()).toContain(name);
+		await link.click();
+		await expect(page).toHaveURL(/\/$/u);
+		await expect(page.locator("h1")).toBeVisible();
+	});
+});
+
+test.describe("footer", () => {
+	test("every kind of page ends with the same three footer links", async ({ page }) => {
+		for (const path of [
+			"/",
+			"/posts",
+			POSTS[0]?.path ?? "/posts",
+			"/projects",
+			"/docs",
+			"/pages/about",
+		]) {
+			await open(page, path);
+			await expect(footer(page).getByRole("link"), path).toHaveText([
+				"RSS",
+				"Archive",
+				/Built with EmDash/u,
+			]);
+		}
+	});
+
+	test("RSS leads to the feed and Archive to a page listing every published post", async ({
+		page,
+	}) => {
+		await open(page, "/");
+		const [response] = await Promise.all([
+			page.waitForResponse((r) => r.url().endsWith("/rss.xml")),
+			footer(page).getByRole("link", { name: "RSS" }).click(),
+		]);
+		expect(response.status()).toBe(200);
+		expect(response.headers()["content-type"]).toContain("xml");
+		await open(page, "/");
+		await footer(page).getByRole("link", { name: "Archive" }).click();
+		await expect(page).toHaveURL(/\/archive$/u);
+		for (const post of POSTS) {
+			await expect(page.locator(`main a[href="${post.path}"]`)).toHaveCount(1);
+		}
+	});
+
+	test("the credit link is external, opens a new tab and cannot reach back; the year is current", async ({
+		page,
+	}) => {
+		await open(page, "/");
+		const credit = footer(page).getByRole("link", { name: /Built with EmDash/u });
+		await expect(credit).toHaveAttribute("href", "https://emdashcms.com");
+		await expect(credit).toHaveAttribute("target", "_blank");
+		await expect(credit).toHaveAttribute("rel", /noopener/u);
+		await expect(footer(page)).toContainText(`© ${new Date().getFullYear()}`);
+	});
+
+	test("the footer sits at the bottom even on a page with almost no content", async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 1400 });
+		await open(page, "/this-does-not-exist");
+		const bottom = await footer(page).evaluate((el) => el.getBoundingClientRect().bottom);
+		expect(bottom).toBeGreaterThanOrEqual(1399);
+	});
+});
+
+test.describe("pages that do not exist", () => {
+	test("an unknown slug in any section ends on a real 404 page", async ({ page }) => {
+		for (const path of [
+			"/no-such-page",
+			"/posts/no-such-post",
+			"/projects/no-such-project",
+			"/docs/no-such-doc",
+			"/tag/no-such-tag",
+			"/category/no-such-category",
+			"/series/no-such-series",
+			"/pages/no-such-page",
+			"/notes/no-such-note",
+		]) {
+			const res = await page.goto(path);
+			expect(res?.status(), path).toBe(404);
+			await expect(page.locator("h1"), path).toHaveText("404");
+			await expect(page.locator("main"), path).toContainText("doesn't exist");
+			await expect(page, path).toHaveTitle(/not found/iu);
+		}
+	});
+
+	test("a draft in the seed is not public", async ({ page }) => {
+		const res = await page.goto("/posts/work-in-progress");
+		expect(res?.status()).toBe(404);
+		await expect(page.locator("main")).not.toContainText("Work in progress");
+	});
+
+	test("the 404 page keeps the masthead and footer, and offers two ways out", async ({ page }) => {
+		await open(page, "/no-such-page");
+		await expect(primary(page).getByRole("link")).toHaveCount(MENU.length);
+		await expect(footer(page).getByRole("link")).toHaveCount(3);
+		await primary(page).getByRole("link", { name: "Writing", exact: true }).click();
+		await expect(page).toHaveURL(/\/posts$/u);
+		await open(page, "/no-such-page");
+		await page.getByRole("link", { name: "Go back home" }).click();
+		await expect(page).toHaveURL(/\/$/u);
+		await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("404");
+	});
+
+	test("Search from the 404 page still finds content", async ({ page }) => {
+		await open(page, "/no-such-page");
+		await page.getByRole("link", { name: "Search (⌘K)" }).click();
+		await expect(page.getByRole("combobox", { name: "Search commands" })).toBeFocused();
+		await page.keyboard.type("static");
+		await page.getByRole("option", { name: /Case for Static/u }).click();
+		await expect(page).toHaveURL(/\/posts\/the-case-for-static$/u);
+	});
+});
+
+test.describe("on a 360px phone", () => {
+	test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
+
+	test("there is no hamburger: every menu link is visible straight away", async ({ page }) => {
+		await open(page, "/");
+		for (const item of MENU) {
+			await expect(
+				primary(page).getByRole("link", { name: item.label, exact: true }),
+			).toBeVisible();
+		}
+		await expect(page.getByRole("banner").getByRole("button")).toHaveCount(1);
+	});
+
+	test("the whole masthead fits: inside the screen, no item overlapping another, under a fifth of the height", async ({
+		page,
+	}) => {
+		await open(page, "/");
+		const items = await page
+			.getByRole("banner")
+			.locator("a, button")
+			.evaluateAll((els) =>
+				els.map((el) => {
+					const r = el.getBoundingClientRect();
+					return {
+						name: (el.getAttribute("aria-label") ?? el.textContent).trim(),
+						x: r.left,
+						y: r.top,
+						w: r.width,
+						h: r.height,
+					};
+				}),
+			);
+		expect(items.length).toBeGreaterThanOrEqual(MENU.length + 3);
+		for (const [i, a] of items.entries()) {
+			expect(a.x, a.name).toBeGreaterThanOrEqual(0);
+			expect(a.x + a.w, a.name).toBeLessThanOrEqual(360);
+			for (const b of items.slice(i + 1)) {
+				const overlap =
+					a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
+				expect(overlap, `${a.name} overlaps ${b.name}`).toBe(false);
+			}
+		}
+		const height = await page
+			.getByRole("banner")
+			.evaluate((el) => el.getBoundingClientRect().height);
+		expect(height).toBeLessThan(740 / 5);
+	});
+
+	test("icon buttons are comfortably tappable (≥ 32px)", async ({ page }) => {
+		await open(page, "/");
+		for (const target of [
+			page.getByRole("link", { name: "Search (⌘K)" }),
+			page.getByRole("button", { name: /^Theme:/u }),
+		]) {
+			const box = await target.boundingBox();
+			expect(box?.width ?? 0).toBeGreaterThanOrEqual(32);
+			expect(box?.height ?? 0).toBeGreaterThanOrEqual(32);
+		}
+	});
+
+	test("tapping each menu link navigates, and tapping the theme toggle switches the theme", async ({
+		page,
+	}) => {
+		for (const item of MENU) {
+			await open(page, "/");
+			await primary(page).getByRole("link", { name: item.label, exact: true }).tap();
+			await expect(page, item.label).toHaveURL((url) => url.href.endsWith(item.url));
+		}
+		await page.getByRole("button", { name: /^Theme:/u }).tap();
+		await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+	});
+});
