@@ -4,21 +4,245 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+env:
+  # Telemetry off, deterministic output.
+  ASTRO_TELEMETRY_DISABLED: "1"
+  CI: "true"
+
 jobs:
-  check:
+  # Fast, deterministic checks. Runs on every push and PR.
+  quality:
+    name: Lint, types, unit tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
       - name: No JavaScript files
         run: bun run check:no-js
+      - name: Lint (oxlint)
+        run: bun run lint
+      - name: Unused code and dependencies (knip)
+        run: bun run knip
       - name: Typecheck
         run: bun run typecheck
-      - name: Build
-        run: bun run build
+      - name: Unit tests
+        run: bun run test
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Generated theme is up to date
+        run: |
+          bun run theme:build
+          git diff --exit-code -- src/ui/theme/linear.css src/ui/theme/linear.d.ts src/ui/theme/linear.css.d.ts \
+            || { echo "::error::Theme output is stale. Run 'bun run theme:build' and commit."; exit 1; }
+      - name: Seed content is valid JSON
+        run: bun -e 'JSON.parse(await Bun.file("seed/seed.json").text())'
+
+  # Real browser against the production build: pages, features, a11y, JS budget.
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - run: bun run build
+      - name: Start the site
+        run: |
+          bunx astro preview --background
+          for i in $(seq 1 60); do
+            curl -fsS -o /dev/null http://localhost:4321/ && exit 0
+            sleep 2
+          done
+          echo "::error::The preview server did not start"
+          bunx astro preview logs || true
+          exit 1
+      - name: Run tests
+        run: bunx playwright test
+      - name: Stop the site
+        if: always()
+        run: bunx astro preview stop || true
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  # Lab scores for the three page types. Budgets live in lighthouserc.json.
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+      - run: bun run build
+      - name: Start the site
+        run: |
+          bunx astro preview --background
+          for i in $(seq 1 60); do
+            curl -fsS -o /dev/null http://localhost:4321/ && exit 0
+            sleep 2
+          done
+          echo "::error::The preview server did not start"
+          exit 1
+      - name: Lighthouse
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: bunx @lhci/cli@0.15.1 autorun
+      - name: Stop the site
+        if: always()
+        run: bunx astro preview stop || true
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          retention-days: 7
+
+  security:
+    name: Dependencies and secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Known vulnerabilities (high and above fail)
+        run: bun audit --audit-level=high
+      - name: Report all advisories
+        if: always()
+        run: bun audit || true
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  workflows:
+    name: Workflow files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: actionlint
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint -color
+
+  # One required check for branch protection.
+  ci-ok:
+    name: CI passed
+    if: always()
+    needs: [quality, build, e2e, lighthouse, security, workflows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All required jobs succeeded
+        run: |
+          echo '${{ toJSON(needs) }}'
+          if echo '${{ toJSON(needs) }}' | grep -qE '"result": "(failure|cancelled)"'; then exit 1; fi
+
+  # Deploys main to Cloudflare once everything above is green. Off until the
+  # repository variable DEPLOY_ENABLED is "true" and the two secrets exist.
+  deploy:
+    name: Deploy to Cloudflare
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'
+    needs: [ci-ok]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Build and deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run deploy
+      - name: Smoke test production
+        if: vars.SITE_URL != ''
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          for path in / /posts /projects /rss.xml; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 5 --retry-all-errors "$SITE_URL$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || { echo "::error::$path returned $code"; exit 1; }
+          done

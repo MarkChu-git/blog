@@ -1,0 +1,41 @@
+name: Scheduled checks
+
+# Things that rot without a code change: new advisories, a broken production site.
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    name: Dependency advisories
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun audit --audit-level=high
+      - name: Full report
+        if: always()
+        run: bun audit || true
+
+  production:
+    name: Production is up
+    # Only once a production URL is configured (repository variable SITE_URL).
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check key URLs
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          for path in / /posts /projects /rss.xml /search; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 --retry-all-errors "$SITE_URL$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || { echo "::error::$path returned $code"; exit 1; }
+          done
