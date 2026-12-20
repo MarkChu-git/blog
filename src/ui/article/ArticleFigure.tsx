@@ -26,7 +26,7 @@ const styles = stylex.create({
  */
 export function ArticleFigure({ edit, children }: { edit?: EditAttrs; children?: ReactNode }) {
 	return (
-		<figure {...stylex.props(styles.figure)} {...(edit as object)}>
+		<figure className="article-zoom" {...stylex.props(styles.figure)} {...(edit as object)}>
 			{children}
 		</figure>
 	);

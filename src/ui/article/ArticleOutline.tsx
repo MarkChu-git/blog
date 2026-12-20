@@ -1,42 +1,131 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as stylex from "@stylexjs/stylex";
-import { Outline, type OutlineItem } from "@astryxdesign/core/Outline";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import BranchedMenu, { type BranchedMenuItem } from "../vendor/reactbits/BranchedMenu";
 
 const styles = stylex.create({
 	wrap: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-3"] },
 });
 
+interface Heading {
+	id: string;
+	label: string;
+	level: 2 | 3;
+	el: HTMLElement;
+}
+
+/** Heading is "current" once it has scrolled past this distance from the top. */
+const SPY_OFFSET = 112;
+
+function scrollToHeading(h: Heading | undefined) {
+	if (!h) return;
+	const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	h.el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+	history.replaceState(null, "", `#${h.id}`);
+}
+
 /**
- * Table of contents for the post body. The rendered Portable Text headings
- * carry no ids, so on mount this collects the h2/h3 inside `.prose`, gives each
- * an id when it lacks one, and hands the list to Astryx `Outline`, which
- * brings its own scroll-spy. Hydrate with `client:idle`.
+ * Table of contents for the post body, drawn as a branched tree (React Bits
+ * "BranchedMenu"): each h2 is a section off the trunk, its h3s are the
+ * branches. The rendered Portable Text headings carry no ids, so on mount
+ * this collects the h2/h3 inside `.prose`, gives each an id, and follows the
+ * scroll position to light the current branch. Hydrate with `client:idle`.
  */
 export default function ArticleOutline({ selector = ".prose" }: { selector?: string }) {
-	const [items, setItems] = useState<OutlineItem[]>([]);
+	const [headings, setHeadings] = useState<Heading[]>([]);
+	const [active, setActive] = useState("");
+	// After a click the page may not be able to scroll far enough for the spy to
+	// agree (end of page), so the clicked row stays active while it scrolls.
+	const pinnedUntil = useRef(0);
 
 	useEffect(() => {
 		const root = document.querySelector(selector);
 		if (!root) return;
-		const headings = Array.from(root.querySelectorAll<HTMLHeadingElement>("h2, h3"));
-		setItems(
-			headings.flatMap((h, i) => {
-				if (!h.id) h.id = `heading-${i}`;
-				const label = h.textContent?.trim() ?? "";
-				return label ? [{ id: h.id, label, level: Number(h.tagName.slice(1)) }] : [];
-			}),
-		);
+		const found = Array.from(root.querySelectorAll<HTMLElement>("h2, h3")).flatMap((el, i) => {
+			if (!el.id) el.id = `heading-${i}`;
+			const label = el.textContent?.trim() ?? "";
+			return label ? [{ id: el.id, label, level: (el.tagName === "H2" ? 2 : 3) as 2 | 3, el }] : [];
+		});
+		setHeadings(found);
 	}, [selector]);
 
-	if (items.length === 0) return null;
+	// Scroll-spy: the last heading whose top has passed SPY_OFFSET.
+	useEffect(() => {
+		if (headings.length === 0) return;
+		let raf = 0;
+		const update = () => {
+			raf = 0;
+			if (performance.now() < pinnedUntil.current) return;
+			let current = headings[0]!;
+			for (const h of headings) {
+				if (h.el.getBoundingClientRect().top - SPY_OFFSET <= 0) current = h;
+				else break;
+			}
+			setActive(current.id);
+		};
+		const onScroll = () => {
+			if (!raf) raf = requestAnimationFrame(update);
+		};
+		update();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		window.addEventListener("resize", onScroll);
+		return () => {
+			window.removeEventListener("scroll", onScroll);
+			window.removeEventListener("resize", onScroll);
+			if (raf) cancelAnimationFrame(raf);
+		};
+	}, [headings]);
+
+	// h2 -> section; its h3s -> branches. An h2 with no h3s is a plain row.
+	// An h3 before any h2 becomes a plain row as well.
+	const items = useMemo<BranchedMenuItem[]>(() => {
+		const out: BranchedMenuItem[] = [];
+		for (const h of headings) {
+			const last = out[out.length - 1];
+			if (h.level === 3 && last?.children) last.children.push({ value: h.id, label: h.label });
+			else if (h.level === 3) out.push({ value: h.id, label: h.label });
+			else out.push({ value: h.id, label: h.label, children: [] });
+		}
+		// Collapse h2s that ended up with no branches into plain rows.
+		return out.map((it) => (it.children && it.children.length === 0 ? { value: it.value, label: it.label } : it));
+	}, [headings]);
+
+	const byId = useCallback((id: string) => headings.find((h) => h.id === id), [headings]);
+
+	if (headings.length === 0) return null;
 	return (
 		<div {...stylex.props(styles.wrap)}>
 			<Text size="xsm" weight="medium" color="disabled">
 				On this page
 			</Text>
-			<Outline items={items} label="Table of contents" density="compact" offset={64} />
+			<BranchedMenu
+				items={items}
+				active={active}
+				defaultOpen={items.flatMap((it, i) => (it.children ? [i] : []))}
+				onSelect={(value) => {
+					pinnedUntil.current = performance.now() + 1000;
+					setActive(value);
+					scrollToHeading(byId(value));
+				}}
+				onToggle={(index, open) => {
+					const item = items[index];
+					if (open && item?.value) {
+						pinnedUntil.current = performance.now() + 1000;
+						setActive(item.value);
+						scrollToHeading(byId(item.value));
+					}
+				}}
+				color="var(--color-text)"
+				accentColor="var(--color-accent)"
+				lineColor="var(--color-border)"
+				width={200}
+				rowHeight={30}
+				indent={26}
+				trunk={8}
+				radius={8}
+				fontSize={13}
+			/>
 		</div>
 	);
 }
