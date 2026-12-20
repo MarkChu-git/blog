@@ -67,6 +67,19 @@ export default defineConfig({
 			},
 		},
 
+		// Resilience: hostile networks, devices, user preferences and input. The specs build their
+		// own contexts where a test needs a different device or media setup.
+		{
+			name: "resilience",
+			testDir: "tests/resilience",
+			timeout: 90_000,
+			use: {
+				...devices["Desktop Chrome"],
+				viewport: { width: 1440, height: 900 },
+				launchOptions: { executablePath: CHROMIUM_PATH, args: CHROMIUM_ARGS },
+			},
+		},
+
 		// Cross-browser (opt-in: BROWSERS=all).
 		...(ALL_BROWSERS
 			? [
