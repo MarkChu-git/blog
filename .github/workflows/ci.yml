@@ -94,7 +94,18 @@ jobs:
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
+      - name: Seed the local database
+        run: bun run seed:local
       - run: bun run build
+      - name: Pack the built site (output + seeded local database)
+        run: tar -czf site.tgz .cloudflare
+      - name: Upload the built site for the test shards
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          path: site.tgz
+          retention-days: 1
+          compression-level: 0
       - name: Generated theme is up to date
         run: |
           bun run theme:build
@@ -103,11 +114,50 @@ jobs:
       - name: Seed content is valid JSON
         run: bun -e 'JSON.parse(await Bun.file("seed/seed.json").text())'
 
-  # Real browser against the production build: pages, features, a11y, JS budget.
+  # Decides how many Playwright shards to run: one runner per TESTS_PER_SHARD tests, capped at
+  # GitHub's 256 matrix jobs. Concurrency is bounded by the plan (20 jobs on Free, 40 Pro, 60 Team),
+  # so extra shards queue rather than fail.
+  plan:
+    name: Plan test shards
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      total: ${{ steps.plan.outputs.total }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - name: Count Playwright tests and compute shards
+        id: plan
+        env:
+          TESTS_PER_SHARD: "40"
+        run: |
+          total=$(bunx playwright test --list | grep -oE 'Total: [0-9]+' | grep -oE '[0-9]+')
+          shards=$(( (total + TESTS_PER_SHARD - 1) / TESTS_PER_SHARD ))
+          [ "$shards" -gt 256 ] && shards=256
+          [ "$shards" -lt 1 ] && shards=1
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+          echo "shards=$(seq -s, 1 "$shards" | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
+          echo "$total Playwright tests -> $shards shards" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Real browser against the production build, one slice of the suite per runner.
   e2e:
-    name: End-to-end (Playwright)
+    name: Playwright shard ${{ matrix.shard }}
+    needs: [plan, build]
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
@@ -120,16 +170,17 @@ jobs:
           restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
       - name: Cache Playwright browsers
-        id: pw-cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - name: Install Chromium
         run: bunx playwright install --with-deps chromium
-      - name: Seed the local database
-        run: bun run seed:local
-      - run: bun run build
+      - name: Download the built site
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+      - run: tar -xzf site.tgz
       - name: Start the site
         run: |
           bunx astro preview --background
@@ -140,19 +191,55 @@ jobs:
           echo "::error::The preview server did not start"
           bunx astro preview logs || true
           exit 1
-      - name: Run tests
-        run: bunx playwright test
+      - name: Run this shard
+        env:
+          TOTAL_SHARDS: ${{ strategy.job-total }}
+        run: bunx playwright test --shard="${{ matrix.shard }}/${TOTAL_SHARDS}"
+      - name: Preview server log (on failure)
+        if: failure()
+        run: bunx astro preview logs | tail -n 200 || true
       - name: Stop the site
         if: always()
         run: bunx astro preview stop || true
-      - name: Upload report
+      - name: Upload shard report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 3
+      - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
+          name: failures-${{ matrix.shard }}
+          path: test-results/
+          retention-days: 7
+
+  # One HTML report for the whole sharded run.
+  e2e-report:
+    name: Merge Playwright reports
+    if: always() && needs.plan.result == 'success'
+    needs: [plan, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
+      - name: Merge
+        run: bunx playwright merge-reports --reporter=html,github ./all-blob-reports
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
           name: playwright-report
-          path: |
-            playwright-report/
-            test-results/
+          path: playwright-report/
           retention-days: 7
 
   # Lab scores for the three page types. Budgets live in lighthouserc.json.
