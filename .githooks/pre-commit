@@ -1,3 +1,3 @@
 #!/bin/sh
-# Block commits that add JavaScript files. Enabled by `bun install` (prepare script).
-exec bun run check:no-js
+# Block commits that add JavaScript or fail lint. Enabled by `bun install` (prepare script).
+bun run check:no-js && bun run lint
