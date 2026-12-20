@@ -31,3 +31,10 @@ Before/after screenshots for UI changes.
 - [ ] Related issues linked
 
 Closes #
+
+## Review sign-off
+
+- [ ] Reviewed with the find, verify, rank method (`/code-review high`), or by Claude Code Review
+- [ ] Zero verified Important findings remain (list any Nits or Pre-existing items below)
+- [ ] CI is green, including the full sharded suite when this is the top of a stack
+- [ ] Stack position noted if this PR is part of a stack (below / above)
