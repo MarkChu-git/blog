@@ -23,7 +23,9 @@
 		"seed:local": "bun scripts/seed-local.ts",
 		"check:no-coauthor": "bun .agents/hooks/check-no-coauthor.ts --tree",
 		"fmt": "vp fmt",
-		"semgrep": "./scripts/semgrep.sh"
+		"semgrep": "./scripts/semgrep.sh",
+		"test:load": "bun scripts/load.ts",
+		"test:load:suggest": "bun scripts/load.ts --suggest"
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "^15.0.0",

@@ -1,4 +1,5 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 
 export interface RunResult {
 	status: number | null;
@@ -43,4 +44,31 @@ export function run(command: string, args: string[], options: RunOptions = {}): 
 export function hasBinary(binary: string, probe: string[] = ["--version"]): boolean {
 	const result = spawnSync(binary, probe, { encoding: "utf8", timeout: 20_000 });
 	return result.error === undefined && result.status === 0;
+}
+
+/** Asynchronous `run`, for children that talk to a server living in this very process. */
+export async function runAsync(
+	command: string,
+	args: string[],
+	options: RunOptions = {},
+): Promise<RunResult> {
+	const child = spawn(command, args, {
+		cwd: options.cwd,
+		env: options.env ?? cleanEnv(),
+		stdio: ["ignore", "pipe", "pipe"],
+	});
+	let stdout = "";
+	let stderr = "";
+	child.stdout.on("data", (chunk: Buffer) => {
+		stdout += chunk.toString();
+	});
+	child.stderr.on("data", (chunk: Buffer) => {
+		stderr += chunk.toString();
+	});
+	const timer = setTimeout(() => {
+		child.kill("SIGKILL");
+	}, options.timeout ?? 120_000);
+	const [status] = (await once(child, "close")) as [number | null];
+	clearTimeout(timer);
+	return { status, stdout, stderr };
 }
