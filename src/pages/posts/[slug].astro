@@ -155,6 +155,7 @@ const meta: ArticleMetaData = {
 		<div slot="toc"><ArticleOutline client:idle /></div>
 
 		<ArticleHeader
+			slug={slug}
 			title={post.data.title}
 			excerpt={post.data.excerpt}
 			date={meta.date}

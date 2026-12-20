@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { enter, postTitleStyle } from "../motion";
 import type { EditAttrs } from "./types";
 
 const styles = stylex.create({
@@ -18,6 +19,8 @@ const styles = stylex.create({
 });
 
 export interface ArticleHeaderProps {
+	/** Post slug: ties the h1 to its row on the list pages (shared-element transition). */
+	slug?: string;
 	title: string;
 	excerpt?: string | null;
 	date: string | null;
@@ -29,6 +32,7 @@ export interface ArticleHeaderProps {
 
 /** Date line (narrow screens only), the one h1, and the excerpt. */
 export function ArticleHeader({
+	slug,
 	title,
 	excerpt,
 	date,
@@ -46,11 +50,26 @@ export function ArticleHeader({
 					{readingTime} min read
 				</Text>
 			</div>
-			<Heading level={1} type="display-2" textWrap="balance" {...(editTitle as object)}>
+			<Heading
+				level={1}
+				type="display-2"
+				textWrap="balance"
+				style={postTitleStyle(slug ?? null)}
+				{...(editTitle as object)}
+			>
 				{title}
 			</Heading>
 			{excerpt ? (
-				<Text as="p" type="large" weight="normal" color="secondary" textWrap="pretty" {...(editExcerpt as object)}>
+				<Text
+					as="p"
+					type="large"
+					weight="normal"
+					color="secondary"
+					textWrap="pretty"
+					data-enter=""
+					style={enter(1)}
+					{...(editExcerpt as object)}
+				>
 					{excerpt}
 				</Text>
 			) : null}
