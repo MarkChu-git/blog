@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`youTube embed markup > matches the markup snapshot 1`] = `"<figure class="youtube-embed"><iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" title="Snapshot talk" loading="lazy" allow=" accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; " allowfullscreen></iframe><figcaption>Snapshot talk</figcaption></figure>"`;

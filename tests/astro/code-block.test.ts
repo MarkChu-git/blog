@@ -1,0 +1,192 @@
+import { describe, expect, it } from "vite-plus/test";
+
+import CodeBlock from "../../src/components/CodeBlock.astro";
+import { normalise, render, renderDom } from "./support/render";
+
+interface CodeNode {
+	_type: "code";
+	_key: string;
+	code: string;
+	language?: string;
+	filename?: string;
+}
+
+const node = (overrides: Partial<CodeNode> = {}): { node: CodeNode } => ({
+	node: { _type: "code", _key: "k0", code: "const answer = 42;", ...overrides },
+});
+
+const stripHeader = (html: string) => html.replace(/<div class="code-header".*?<\/div>/su, "");
+
+/** Distinct light-theme colours used by token spans: more than one means real tokenising. */
+function tokenColours(html: string): Set<string> {
+	return new Set([...html.matchAll(/--shiki-light:(#[0-9a-f]{6})/giu)].map((m) => m[1]));
+}
+
+describe("codeBlock header", () => {
+	it("shows filename and language when both are set", async () => {
+		const { root } = await renderDom(CodeBlock, {
+			props: node({ filename: "src/app.ts", language: "ts" }),
+		});
+		expect(root.querySelector(".code-filename")?.textContent).toBe("src/app.ts");
+		expect(root.querySelector(".code-lang")?.textContent).toBe("ts");
+	});
+
+	it("shows only the language when there is no filename", async () => {
+		const { root } = await renderDom(CodeBlock, { props: node({ language: "bash" }) });
+		expect(root.querySelector(".code-lang")?.textContent).toBe("bash");
+		expect(root.querySelector(".code-filename")).toBeNull();
+	});
+
+	it("shows only the filename when there is no language", async () => {
+		const { root } = await renderDom(CodeBlock, { props: node({ filename: "Makefile" }) });
+		expect(root.querySelector(".code-filename")?.textContent).toBe("Makefile");
+		expect(root.querySelector(".code-lang")).toBeNull();
+	});
+
+	it("drops the header entirely when there is neither", async () => {
+		const { root } = await renderDom(CodeBlock, { props: node() });
+		expect(root.querySelector(".code-header")).toBeNull();
+		expect(root.querySelector(".code-block > pre.shiki")).not.toBeNull();
+	});
+
+	it("escapes markup in the filename and language labels", async () => {
+		const payload = "<img src=x onerror=alert(1)>";
+		const { root } = await renderDom(CodeBlock, {
+			props: node({ filename: payload, language: payload }),
+		});
+		expect(root.querySelector(".code-header img")).toBeNull();
+		expect(root.querySelector(".code-filename")?.textContent).toBe(payload);
+		expect(root.querySelector(".code-lang")?.textContent).toBe(payload);
+	});
+});
+
+describe("codeBlock highlighting", () => {
+	const SAMPLES: [string, string][] = [
+		["ts", "const n: number = 1;\nexport function f(a: string) { return a; }"],
+		["tsx", 'const A = () => <div className="x">{1}</div>;'],
+		["js", "const o = { a: 1 }; function g() { return o.a; }"],
+		["json", '{ "name": "x", "list": [1, 2, true, null] }'],
+		["bash", 'echo "hi" | grep h > out.txt && ls -la'],
+		["css", "a:hover { color: #fff; margin: 0 auto; }"],
+		["html", '<div class="a"><p>hi</p></div>'],
+		["python", "def f(x):\n    return [i for i in range(x)]"],
+		["go", 'func main() { fmt.Println("hi") }'],
+		["rust", 'fn main() { let x: u32 = 1; println!("{x}"); }'],
+		["yaml", "name: ci\non:\n  push:\n    branches: [main]"],
+		["toml", '[package]\nname = "x"\nversion = "1.0"'],
+		["sql", "SELECT id, name FROM users WHERE id = 1;"],
+		["diff", "- old line\n+ new line"],
+		["dockerfile", "FROM node:22\nRUN npm ci"],
+		["graphql", "query { user(id: 1) { name } }"],
+	];
+
+	it.each(SAMPLES)("tokenises %s into several colours", async (language, code) => {
+		const html = await render(CodeBlock, { props: node({ language, code }) });
+		expect(tokenColours(html).size).toBeGreaterThan(1);
+	});
+
+	it.each([
+		["typescript", "ts"],
+		["javascript", "js"],
+		["sh", "bash"],
+		["zsh", "bash"],
+		["yml", "yaml"],
+		["py", "python"],
+		["markdown", "md"],
+	])("resolves the alias %s to the %s grammar", async (alias, canonical) => {
+		const code = "const a = 1; echo hi; x: y; def f(): pass; # heading";
+		const aliased = await render(CodeBlock, { props: node({ language: alias, code }) });
+		const direct = await render(CodeBlock, { props: node({ language: canonical, code }) });
+		expect(normalise(stripHeader(aliased))).toBe(normalise(stripHeader(direct)));
+	});
+
+	it.each(["text", "plaintext", "txt", "klingon", "TypeScript2"])(
+		"renders %s as plain text without throwing",
+		async (language) => {
+			const html = await render(CodeBlock, { props: node({ language, code: "const a = 1;" }) });
+			expect(tokenColours(html).size).toBeLessThanOrEqual(1);
+		},
+	);
+
+	it("matches language names case-insensitively", async () => {
+		const upper = await render(CodeBlock, { props: node({ language: "TS" }) });
+		expect(tokenColours(upper).size).toBeGreaterThan(1);
+	});
+
+	it("emits both themes as CSS variables and no fixed inline colour", async () => {
+		const html = await render(CodeBlock, { props: node({ language: "ts" }) });
+		expect(html).toContain("--shiki-light:");
+		expect(html).toContain("--shiki-dark:");
+		expect(html).toContain("--shiki-light-bg:");
+		expect(html).toContain("--shiki-dark-bg:");
+		expect(html).not.toMatch(/style="[^"]*(?<![-\w])color:/u);
+	});
+
+	it("makes the scrollable code region keyboard-focusable", async () => {
+		const { root } = await renderDom(CodeBlock, { props: node({ language: "ts" }) });
+		expect(root.querySelector("pre.shiki")?.getAttribute("tabindex")).toBe("0");
+	});
+
+	it("emits one line element per source line", async () => {
+		const code = "a\nb\nc\nd";
+		const { root } = await renderDom(CodeBlock, { props: node({ language: "ts", code }) });
+		expect(root.querySelectorAll("code > .line")).toHaveLength(4);
+	});
+
+	it("keeps indentation and blank lines", async () => {
+		const code = "function f() {\n\n\treturn 1;\n}";
+		const { root } = await renderDom(CodeBlock, { props: node({ language: "ts", code }) });
+		expect(root.querySelector("code")?.textContent).toBe(code);
+	});
+
+	it("round-trips the original text through the highlighter", async () => {
+		const code = 'const s = "a < b && c > d"; // 日本語 🚀';
+		const { root } = await renderDom(CodeBlock, { props: node({ language: "ts", code }) });
+		expect(root.querySelector("code")?.textContent).toBe(code);
+	});
+
+	it("treats a missing code string as empty", async () => {
+		const html = await render(CodeBlock, {
+			props: { node: { _type: "code", _key: "k", language: "ts" } },
+		});
+		expect(html).toContain("<pre");
+	});
+
+	it("handles a very long single line", async () => {
+		const code = `const x = [${"1, ".repeat(5000)}];`;
+		const { root } = await renderDom(CodeBlock, { props: node({ language: "ts", code }) });
+		expect(root.querySelector("code")?.textContent).toBe(code);
+	});
+});
+
+describe("codeBlock escaping", () => {
+	it.each([
+		["ts", "</code></pre><script>alert(1)</script>"],
+		["html", '<img src=x onerror="alert(1)">'],
+		["text", "<script>alert(1)</script>"],
+		["bash", "echo '<svg/onload=alert(1)>'"],
+	])("never turns %s code into live markup", async (language, code) => {
+		const { root, html } = await renderDom(CodeBlock, { props: node({ language, code }) });
+		expect(root.querySelector("script, img, svg")).toBeNull();
+		expect(root.querySelector("code")?.textContent).toBe(code);
+		expect(html).not.toContain("<script>");
+	});
+});
+
+describe("codeBlock snapshots", () => {
+	it("titled TypeScript block", async () => {
+		const html = await render(CodeBlock, {
+			props: node({
+				language: "ts",
+				filename: "greet.ts",
+				code: "export const greet = (name: string) => name.trim();",
+			}),
+		});
+		expect(normalise(html)).toMatchSnapshot();
+	});
+
+	it("untitled plain block", async () => {
+		const html = await render(CodeBlock, { props: node({ code: "plain text" }) });
+		expect(normalise(html)).toMatchSnapshot();
+	});
+});
