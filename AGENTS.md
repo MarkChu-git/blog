@@ -114,7 +114,7 @@ One system, defined in `src/styles/global.css` ("Motion system") plus two small 
 - **Scroll:** `data-reveal` eases elements in as they enter the viewport (CSS scroll-driven, no JS); `.reading-progress` is the article progress bar.
 - **Pointer:** `[data-glide]` container + `[data-glide-item]` children get a sliding highlight (`src/scripts/motion.ts`).
 - **Theme:** `ThemeToggle` reveals the new theme as a growing circle (View Transitions API).
-- **Shader / WebGL:** exactly two places, both vendored from ReactBits (see below): the home hero `Aurora` (`src/ui/home/HeroBackdrop.tsx`, `client:idle`, masked to fade out, one accent hue, colour via `useColorScheme`) and `SpotlightCard` on project cards (cursor-following glow, `client:visible`). Never on article pages; don't add a third without removing one. WebGL2 via OGL/raw GL is enough for 2D shaders; three.js/WebGPU are not used.
+- **Shader / WebGL:** two WebGL places and one text effect, all vendored from ReactBits (see below). The text effect is `ShinyName` (home `<h1>`, a slow accent sheen every ~5s, no WebGL). The WebGL places: the home hero `Aurora` (`src/ui/home/HeroBackdrop.tsx`, `client:idle`, masked to fade out, one accent hue, colour via `useColorScheme`) and `SpotlightCard` on project cards (cursor-following glow, `client:visible`). Never on article pages; don't add a third without removing one. WebGL2 via OGL/raw GL is enough for 2D shaders; three.js/WebGPU are not used.
 - **Prefetch:** speculation rules in `Base.astro` prerender same-site links on hover (admin, feed and search excluded).
 
 ## Vendored ReactBits

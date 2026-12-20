@@ -6,6 +6,7 @@ Source: https://reactbits.dev (https://github.com/DavidHDev/react-bits), the
 | File | Component |
 | --- | --- |
 | `Aurora.tsx` / `Aurora.css` | Aurora (WebGL2, no dependencies) |
+| `ShinyText.tsx` / `ShinyText.css` | ShinyText (no dependencies) |
 | `SpotlightCard.tsx` / `SpotlightCard.css` | SpotlightCard (no dependencies) |
 
 License: MIT + Commons Clause, see `LICENSE.md` (Copyright (c) 2026 David Haz).

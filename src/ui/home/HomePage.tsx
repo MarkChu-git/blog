@@ -36,12 +36,14 @@ export interface HomePageProps {
 	notes: Note[];
 	/** Decorative background island (hydrated by the page), if any. */
 	backdrop?: ReactNode;
+	/** Hydrated replacement for the plain name heading, if any. */
+	title?: ReactNode;
 	/** Rendered Portable Text of the About intro (Astro-only), if any. */
 	children?: ReactNode;
 }
 
 /** Home: one person introducing themselves, then what they wrote lately. */
-export function HomePage({ name, logo, tagline, hasAbout, posts, notes, backdrop, children }: HomePageProps) {
+export function HomePage({ name, logo, tagline, hasAbout, posts, notes, backdrop, title, children }: HomePageProps) {
 	const isEmpty = posts.length === 0 && notes.length === 0;
 	return (
 		<>
@@ -52,9 +54,11 @@ export function HomePage({ name, logo, tagline, hasAbout, posts, notes, backdrop
 					<Avatar name={name} src={logo?.url} size={64} tooltip={false} />
 				</div>
 				<div data-enter style={enter(1)} {...stylex.props(styles.who)}>
-					<Heading level={1} type="display-2">
-						{name}
-					</Heading>
+					{title ?? (
+						<Heading level={1} type="display-2">
+							{name}
+						</Heading>
+					)}
 					<Text type="large" color="secondary" textWrap="balance">
 						{tagline}
 					</Text>
