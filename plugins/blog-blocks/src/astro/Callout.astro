@@ -1,8 +1,8 @@
 ---
 /**
- * Callout block — highlighted note/tip/warning/danger box.
- * Styled as a margin note (hairlines + status dot), not a card. The status
- * colour appears only on the dot.
+ * Callout block: note/tip/warning/danger.
+ * A soft wash tinted with the variant's status colour, a round icon, and a
+ * mono label. Colours come from Astryx tokens (src/ui/theme/linear.ts).
  */
 export interface Props {
 	node: {
@@ -22,65 +22,82 @@ const labels: Record<string, string> = {
 	warning: "Warning",
 	danger: "Danger",
 };
+const glyphs: Record<string, string> = {
+	note: "i",
+	tip: "✓",
+	warning: "!",
+	danger: "!",
+};
 ---
 
 <aside class={`callout callout--${variant}`}>
+	<span class="callout-icon" aria-hidden="true">{glyphs[variant]}</span>
 	<span class="callout-label">{node.title || labels[variant]}</span>
 	{node.body && <p class="callout-body">{node.body}</p>}
-	<slot />
+	<div class="callout-extra"><slot /></div>
 </aside>
 
 <style>
-	/* A margin note, not a card: hairlines above and below, a small mono label
-	   with a status dot, body in the normal text colour. No fill, no side stripe. */
 	.callout {
-		--callout-dot: var(--color-accent);
-		margin: 2.25em 0;
-		padding: var(--spacing-4) 0;
-		border-block: 1px solid var(--color-border);
+		--callout-tone: var(--color-accent);
+		position: relative;
+		margin: 2em 0;
+		padding: var(--spacing-4) var(--spacing-5) var(--spacing-4) calc(var(--spacing-5) + 1.25rem + var(--spacing-3));
+		border-radius: var(--radius-element);
+		background: color-mix(in srgb, var(--callout-tone) 8%, transparent);
 		font-size: 0.95em;
 		line-height: 1.7;
 	}
 
+	.callout-icon {
+		position: absolute;
+		inset-block-start: calc(var(--spacing-4) + 0.15rem);
+		inset-inline-start: var(--spacing-5);
+		display: grid;
+		place-items: center;
+		width: 1.25rem;
+		height: 1.25rem;
+		border-radius: 50%;
+		background: var(--callout-tone);
+		color: var(--color-background-body);
+		font-size: 0.7rem;
+		font-weight: 700;
+		line-height: 1;
+	}
+
 	.callout-label {
-		display: flex;
-		align-items: center;
-		gap: 0.55em;
-		margin-bottom: var(--spacing-2);
+		display: block;
 		font-family: var(--font-family-code);
 		font-size: 0.72rem;
-		font-weight: 500;
+		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
-		color: var(--color-text-secondary);
+		color: var(--callout-tone);
 	}
 
-	.callout-label::before {
-		content: "";
-		width: 0.45rem;
-		height: 0.45rem;
-		border-radius: 50%;
-		background: var(--callout-dot);
-	}
-
-	.callout-body {
+	/* Beats the article's `.prose p` margins. */
+	.callout .callout-body {
+		margin: 0;
 		white-space: pre-line;
 	}
 
-	.callout--tip {
-		--callout-dot: var(--color-text-success);
-	}
-	.callout--warning {
-		--callout-dot: var(--color-text-warning);
-	}
-	.callout--danger {
-		--callout-dot: var(--color-text-error);
-	}
-
-	.callout :global(p) {
+	.callout-extra :global(p) {
 		margin: 0;
 	}
-	.callout :global(p + p) {
+	.callout-extra :global(p + p) {
 		margin-top: var(--spacing-3);
+	}
+	.callout-extra:empty {
+		display: none;
+	}
+
+	.callout--tip {
+		--callout-tone: var(--color-text-success);
+	}
+	.callout--warning {
+		--callout-tone: var(--color-text-warning);
+	}
+	.callout--danger {
+		--callout-tone: var(--color-text-error);
 	}
 </style>
