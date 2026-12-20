@@ -1,8 +1,8 @@
 ---
 /**
  * Callout block — highlighted note/tip/warning/danger box.
- * Colours come from Astryx tokens (src/ui/theme/linear.ts); status
- * variants use the semantic status text colours.
+ * Styled as a margin note (hairlines + status dot), not a card. The status
+ * colour appears only on the dot.
  */
 export interface Props {
 	node: {
@@ -31,56 +31,56 @@ const labels: Record<string, string> = {
 </aside>
 
 <style>
+	/* A margin note, not a card: hairlines above and below, a small mono label
+	   with a status dot, body in the normal text colour. No fill, no side stripe. */
 	.callout {
-		margin: 2em 0;
-		padding: var(--spacing-4) var(--spacing-5);
-		border: 1px solid var(--color-border);
-		border-left-width: 3px;
-		border-radius: var(--radius-element);
-		background: var(--color-background-surface);
+		--callout-dot: var(--color-accent);
+		margin: 2.25em 0;
+		padding: var(--spacing-4) 0;
+		border-block: 1px solid var(--color-border);
 		font-size: 0.95em;
 		line-height: 1.7;
 	}
 
 	.callout-label {
-		display: block;
-		font-size: 0.75rem;
-		font-weight: 600;
+		display: flex;
+		align-items: center;
+		gap: 0.55em;
+		margin-bottom: var(--spacing-2);
+		font-family: var(--font-family-code);
+		font-size: 0.72rem;
+		font-weight: 500;
 		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		margin-bottom: var(--spacing-1);
+		letter-spacing: 0.08em;
+		color: var(--color-text-secondary);
+	}
+
+	.callout-label::before {
+		content: "";
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+		background: var(--callout-dot);
 	}
 
 	.callout-body {
-		color: var(--color-text-secondary);
 		white-space: pre-line;
 	}
 
-	.callout--note {
-		border-left-color: var(--color-accent);
-	}
-	.callout--note .callout-label {
-		color: var(--color-accent);
-	}
-
 	.callout--tip {
-		border-left-color: var(--color-text-success);
+		--callout-dot: var(--color-text-success);
 	}
-	.callout--tip .callout-label {
-		color: var(--color-text-success);
-	}
-
 	.callout--warning {
-		border-left-color: var(--color-text-warning);
+		--callout-dot: var(--color-text-warning);
 	}
-	.callout--warning .callout-label {
-		color: var(--color-text-warning);
+	.callout--danger {
+		--callout-dot: var(--color-text-error);
 	}
 
-	.callout--danger {
-		border-left-color: var(--color-text-error);
+	.callout :global(p) {
+		margin: 0;
 	}
-	.callout--danger .callout-label {
-		color: var(--color-text-error);
+	.callout :global(p + p) {
+		margin-top: var(--spacing-3);
 	}
 </style>
