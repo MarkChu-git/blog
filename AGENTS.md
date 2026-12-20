@@ -1,9 +1,14 @@
-This is an EmDash site -- a CMS built on Astro with a full admin UI.
+This is an EmDash site -- a CMS built on Astro with a full admin UI. The UI layer is **React + Astryx + StyleX**; Astro pages are thin shells around it. Deployed to Cloudflare Workers (D1 + R2).
 
 ## Commands
 
 ```bash
 bun run dev           # Start the Astro dev server
+bun run typecheck     # astro check -- must stay at 0 errors
+bun run build         # Production build (output in .cloudflare/output/)
+bun run preview       # Preview the production build
+bun run deploy        # astro build && cf deploy --prebuilt
+bun run theme:build   # Rebuild the Astryx theme (src/ui/theme/linear.{css,js,d.ts}) after editing linear.ts
 bunx emdash types     # Regenerate TypeScript types from a running site
 ```
 
@@ -11,14 +16,20 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 
 ## Key Files
 
-| File                     | Purpose                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| `astro.config.mjs`       | Astro config with `emdash()` integration, database, and storage                    |
-| `src/live.config.ts`     | EmDash loader registration (boilerplate -- don't modify)                           |
-| `seed/seed.json`         | Schema definition + demo content (collections, fields, taxonomies, menus, widgets) |
-| `emdash-env.d.ts`        | Generated types for collections (auto-regenerated on dev server start)             |
-| `src/layouts/Base.astro` | Base layout with EmDash wiring (menus, search, page contributions)                 |
-| `src/pages/`             | Astro pages -- all server-rendered                                                 |
+| File                       | Purpose                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `astro.config.mjs`         | Astro config: `emdash()`, React, `stylex.vite()`, fonts                                    |
+| `cloudflare.config.ts`     | Worker name, compat flags, D1 / R2 / Worker Loader bindings (replaces `wrangler.jsonc`)    |
+| `src/live.config.ts`       | EmDash loader registration (boilerplate -- don't modify)                                   |
+| `seed/seed.json`           | Schema definition + demo content (collections, fields, taxonomies, menus, widgets)         |
+| `emdash-env.d.ts`          | Generated types for collections (auto-regenerated on dev server start)                     |
+| `src/layouts/Base.astro`   | Only layout: EmDash wiring (menus, SEO, page contributions) + hydrates `SiteShell`         |
+| `src/pages/`               | Astro pages -- all server-rendered, thin shells (see Architecture)                         |
+| `src/ui/`                  | All React UI (Astryx components + StyleX styles)                                           |
+| `src/ui/theme/linear.ts`   | The design tokens: Astryx `defineTheme` (Linear look). Single source of truth for colours  |
+| `src/styles/global.css`    | Only global CSS: html/body defaults + legacy token aliases for EmDash-owned markup         |
+| `src/components/`          | Astro-only content renderers (`Prose.astro`, `CodeBlock.astro`)                            |
+| `plugins/blog-blocks/`     | Portable Text block plugin (Callout, YouTube, ButtonLink) -- Astro components              |
 
 ## Skills
 
@@ -34,6 +45,20 @@ The EmDash docs are available as an MCP server at `https://docs.emdashcms.com/mc
 
 This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json` so Claude Code, Cursor, and VS Code auto-discover the docs server. Other tools (OpenCode, Windsurf, etc.) need a manual one-time setup -- see [docs.emdashcms.com/docs-mcp](https://docs.emdashcms.com/docs-mcp).
 
+## Architecture
+
+Three layers, one direction of dependency: **pages → ui → theme**.
+
+1. **`src/pages/*.astro` -- thin shells.** Fetch content, call `Astro.cache.set(cacheHint)`, build SEO props, then render one React component from `src/ui/**`. No `<style>`, no `<script>`, no layout markup. Keep it that way.
+2. **`src/ui/**` -- React + Astryx + StyleX.** Grouped by area: `home/`, `article/`, `lists/`, `showcase/` (projects + docs), plus shared `Container`, `EntryList`, `TagChips`, `SiteShell`, `ThemeSwitcher`, `format.ts`. Style with `stylex.create` and Astryx tokens (`colorVars`, `spacingVars` -- the scale ends at `--spacing-12`, `radiusVars`, `sizeVars` from `@astryxdesign/core/theme/tokens.stylex`). Prefer Astryx components (`Heading`, `Text`, `Link`, `Badge`, `Token`, `ClickableCard`, `Outline`, ...) over hand-rolled markup. Never hard-code hex colours outside `src/ui/theme/`.
+3. **Astro-only content renderers.** `PortableText`, `Image`, `Comments`, `Prose.astro`, `CodeBlock.astro` and the plugin blocks exist only as Astro components, so they cannot be React. They are passed into React components as `children` or named slots. Their CSS is plain `<style>` using Astryx CSS variables (`--color-text-accent`, `--text-heading-2-size`, ...). Prose, code and comments CSS are the intended exceptions to "all StyleX".
+
+Hydration: `SiteShell` is `client:load` (mobile nav drawer, theme switcher); `ArticleOutline` is the only other island (`client:idle`). Everything else is server-rendered React with no client JS. Don't add `client:*` to a component unless it needs interactivity.
+
+Theme mode: cookie `theme=light|dark|system`; an inline script in `Base.astro` `<head>` sets `<html data-theme>` before paint; no attribute = follow the system.
+
+Dev note: StyleX CSS is linked from `/virtual:stylex.css` in dev (see `Base.astro`); in build it ships inside the page CSS chunks.
+
 ## Rules
 
 - All content pages must be server-rendered (`output: "server"`). No `getStaticPaths()` for CMS content.
@@ -41,67 +66,53 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 - `entry.id` is the slug (for URLs). `entry.data.id` is the database ULID (for API calls like `getEntryTerms`).
 - Always call `Astro.cache.set(cacheHint)` on pages that query content.
 - Taxonomy names in queries must match the seed's `"name"` field exactly (e.g., `"category"` not `"categories"`).
+- Shared helpers (`formatDate`, image normalisers) live in `src/ui`; don't copy them into pages.
 
-## This Template
+## This Site
 
-A blog with posts, pages, categories, tags, full-text search, and RSS. Designed for personal writing, technical writing, indie newsletters, and anything where the writing is the product. Editorial-tech aesthetic: confident sans-serif, restrained accent, real article structure with bylines and reading time.
+A writing + portfolio site: blog posts, short notes, docs, and projects, with full-text search and RSS. The home page leads with a short intro, then Writing and Notes lists; Projects is the portfolio surface.
 
 ## Pages
 
-| Page        | Path               | What it shows                                                                                          |
-| ----------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
-| Home        | `/`                | Featured post hero (large image + excerpt), latest posts grid                                          |
-| All posts   | `/posts`           | Article count, full post list with excerpts and tag chips                                              |
-| Post detail | `/posts/[slug]`    | Featured image, title, body, left meta column (authors + date), right TOC + search + categories gutter |
-| Search      | `/search`          | Full-text search UI                                                                                    |
-| Page        | `/pages/[slug]`    | Static page content (Portable Text)                                                                    |
-| Category    | `/category/[slug]` | Posts filtered by category                                                                             |
-| Tag         | `/tag/[slug]`      | Posts filtered by tag                                                                                  |
-| RSS         | `/rss.xml`         | Generated feed                                                                                         |
+| Page         | Path               | What it shows                                                                    |
+| ------------ | ------------------ | -------------------------------------------------------------------------------- |
+| Home         | `/`                | Intro, latest writing, latest notes                                              |
+| All posts    | `/posts`           | Full post list with excerpts and tag chips                                       |
+| Post detail  | `/posts/[slug]`    | Three-column reading view: meta (authors, date) / body / TOC gutter              |
+| Series       | `/series/[slug]`   | Posts in a series                                                                |
+| Notes        | `/notes`           | Short-form notes timeline                                                        |
+| Projects     | `/projects`, `/projects/[slug]` | Portfolio grid and project detail                                   |
+| Docs         | `/docs`, `/docs/[slug]` | Sectioned docs with sidebar and prev/next                                   |
+| Archive      | `/archive`         | All posts by year/month                                                          |
+| Search       | `/search`          | Full-text search (SSR GET form, no JS)                                           |
+| Page         | `/pages/[slug]`    | Static page content (Portable Text), e.g. About                                  |
+| Category/Tag | `/category/[slug]`, `/tag/[slug]` | Posts filtered by taxonomy term                                    |
+| RSS          | `/rss.xml`         | Generated feed                                                                   |
 
 ## Schema
 
-- `posts` collection: `title`, `featured_image`, `content` (Portable Text), `excerpt` (text).
-- `pages` collection: `title`, `content` (Portable Text). Used for `/about` etc.
-- Taxonomies: `category`, `tag`.
-- Single `primary` menu (Home, About, Posts by default).
-
-Site settings have `title` and `tagline` -- both render in the header / footer.
+- Collections: `posts`, `pages`, `notes`, `docs`, `projects` (see `seed/seed.json`).
+- Taxonomies: `category`, `tag`, `series`, `section`.
+- Single `primary` menu (Writing, Notes, Projects, About). Archive is linked from the footer.
 
 ## Visual character
 
-Single typeface: **Inter** on `--font-body`, used for everything including headings (`--font-heading` defaults to the body face; tighter letter-spacing on h1/h2). **JetBrains Mono** on `--font-mono` for inline code and code blocks. Body and headings share the same family; weight and size carry the hierarchy (`--font-weight-heading` 600, `--font-weight-display` 700 for h1/page titles).
+Linear-style: near-black / white surfaces, a single indigo accent (`#5e6ad2` light, `#7c87f3` dark), Inter for text, JetBrains Mono for code, 4px base radius, short motion (100/200/400ms). All of it is defined in `src/ui/theme/linear.ts`.
 
-The brand colour is `#0066cc` (`--color-brand`) -- used for links, the post-card title hover, and the search input focus ring. There's also a secondary text colour (`--color-text-secondary`) and a `--color-muted` for meta info. Don't add a second accent.
-
-The article layout is the standout feature: a three-column reading view with a left meta column (author bylines, date), centred 680px body column, and a right gutter for search, table of contents, and categories. Don't flatten that into one column on desktop -- the layout signals "this is something to read".
+The article layout is the standout feature: three columns (180px meta | 680px body | 200px TOC gutter) from 1100px up. Don't flatten it on desktop.
 
 ## Customisation
 
-Design tokens live in `src/styles/tokens.css` with their default values. To restyle the site, override tokens in `src/styles/theme.css` -- declarations there are unlayered, so they always beat the `@layer base` defaults. Don't edit `tokens.css` or `Base.astro` for visual changes.
-
-Colours are defined with `light-dark(<light>, <dark>)`, so each token carries both modes. Overriding with a plain colour changes light and dark at once; use `light-dark()` in the override to keep them distinct. There is no separate dark palette to maintain.
-
-Webfonts are configured in `astro.config.mjs` under `fonts:`. To swap the body face, change the `name:` for the entry bound to `cssVariable: "--font-body"`. Good alternatives: Geist, IBM Plex Sans, Söhne (if you have a licence), Public Sans. If you want a serif-bodied blog, swap to a humanist serif like Source Serif, Crimson Pro, or Lora -- but then also raise `--font-size-base` to `1.0625rem` for readability. To give headings their own face (or use a system font) without touching the font pipeline, override `--font-heading` or `--font-body` in `theme.css`.
-
-CSS variables worth knowing (see `tokens.css` for the full list):
-
-- `--color-brand`, `--color-brand-hover`, `--color-on-brand`, `--color-brand-ring`
-- `--color-bg`, `--color-bg-subtle`, `--color-surface`, `--color-text`, `--color-text-secondary`, `--color-muted`, `--color-border`, `--color-border-subtle`
-- `--font-body`, `--font-heading`, `--font-mono`
-- `--font-weight-heading` (600) / `--font-weight-display` (700) -- heading weights; lower them if you switch to a serif
-- `--tracking-tight` / `--tracking-snug` / `--tracking-wide` / `--tracking-wider` -- letter-spacing tokens used across headings and meta labels
-- `--content-width` (680px) -- article body column
-- `--wide-width` (1200px) -- max container
-- `--gutter-width` (200px) -- right sidebar (TOC) on article pages
-- `--meta-col-width` (180px) -- left meta column on article pages
-- `--avatar-size-{xs,sm,md,lg}` -- byline avatar sizes at different scales
+- **Colours, type, radius, motion:** edit `src/ui/theme/linear.ts`, then `bun run theme:build`. Colours are `[light, dark]` tuples, so both modes live in one token. Don't hand-edit the generated `linear.css/.js/.d.ts`.
+- **Fonts:** configured in `astro.config.mjs` under `fonts:` (`--font-body`, `--font-mono`); the theme refers to them via `var(--font-body)` / `var(--font-mono)`.
+- **Component look:** use Astryx component props and StyleX. If a one-off needs tokens, import them from `@astryxdesign/core/theme/tokens.stylex`.
+- **Legacy aliases:** `src/styles/global.css` maps old names (`--color-bg`, `--color-text`, `--color-muted`, `--color-brand`, `--emdash-search-*`) to Astryx tokens, only because EmDash-owned markup (search UI, comments, admin toolbar) still uses them. Don't use them in new code.
 
 ## What not to do
 
-- Don't add a second accent colour or coloured section backgrounds. The page should be black, white, and one blue.
-- Don't replace Inter with a display sans (Bebas, Anton, etc.). Headings rely on weight contrast, not novelty faces.
-- Don't collapse the article gutter on desktop -- it's part of the reading experience.
-- Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more"). Write a real tagline that says what this blog is about.
-- Don't seed the home page with three identical placeholder posts. If you only have one real post, show one real post.
-- Don't enable comments without a plan to moderate them. The template doesn't ship a comments system by default for a reason.
+- Don't add a second accent colour or coloured section backgrounds.
+- Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX.
+- Don't hard-code colours outside `src/ui/theme/`. The exceptions are the accent literals that cannot read CSS variables: the inline favicon in `Base.astro`, the SSR fill of `ShinyName`, and the shader colours in `HeroBackdrop` and `Lab`; change those together with the theme.
+- Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more").
+- Don't enable comments without a plan to moderate them.
+- Don't re-add `wrangler.jsonc` or a committed `worker-configuration.d.ts`; bindings live in `cloudflare.config.ts`.

@@ -11,6 +11,7 @@ import {
 import Base from "../../layouts/Base.astro";
 import Prose from "../../components/Prose.astro";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+import { DocsPage } from "../../ui/showcase/DocsPage";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.redirect("/404");
@@ -40,6 +41,12 @@ const sortDocs = (list: typeof allDocs) =>
 		(a, b) => (a.data.order ?? 999) - (b.data.order ?? 999) || a.id.localeCompare(b.id),
 	);
 
+const toLink = (d: (typeof allDocs)[number]) => ({
+	href: `/docs/${d.id}`,
+	title: d.data.title,
+	summary: d.data.summary,
+});
+
 const docsBySection = sections.map((section) => ({
 	section,
 	docs: sortDocs(
@@ -52,27 +59,25 @@ const uncategorized = sortDocs(
 	allDocs.filter((d) => (termsByEntry.get(d.data.id) ?? []).length === 0),
 );
 
+const groups = [
+	...docsBySection.map(({ section, docs }) => ({ label: section.label, docs: docs.map(toLink) })),
+	{ label: "Other", docs: uncategorized.map(toLink) },
+].filter((g) => g.docs.length > 0);
+
 // Prev/next within the current doc's section (falling back to the full list).
 const currentSections = termsByEntry.get(doc.data.id) ?? [];
 const siblings =
-	docsBySection.find((g) =>
-		currentSections.some((t) => t.slug === g.section.slug),
-	)?.docs ?? sortDocs(allDocs);
+	docsBySection.find((g) => currentSections.some((t) => t.slug === g.section.slug))?.docs ??
+	sortDocs(allDocs);
 const index = siblings.findIndex((d) => d.id === doc.id);
-const prev = index > 0 ? siblings[index - 1] : null;
-const next = index >= 0 && index < siblings.length - 1 ? siblings[index + 1] : null;
+const prev = index > 0 ? toLink(siblings[index - 1]) : null;
+const next = index >= 0 && index < siblings.length - 1 ? toLink(siblings[index + 1]) : null;
 
 const { siteTitle } = resolveBlogSiteIdentity(settings);
 const seo = getSeoMeta(doc, {
 	siteTitle,
 	siteUrl: Astro.url.origin,
 	path: `/docs/${slug}`,
-});
-
-const updatedDate = doc.data.updatedAt.toLocaleDateString("en-US", {
-	year: "numeric",
-	month: "long",
-	day: "numeric",
 });
 ---
 
@@ -84,237 +89,16 @@ const updatedDate = doc.data.updatedAt.toLocaleDateString("en-US", {
 	modifiedTime={doc.data.updatedAt.toISOString()}
 	content={{ collection: "docs", id: doc.data.id, slug }}
 >
-	<div class="docs-layout">
-		{/* Left sidebar: section navigation */}
-		<aside class="docs-nav">
-			<div class="docs-nav-sticky">
-				<a href="/docs" class="docs-nav-home">Docs</a>
-				{
-					docsBySection.map(
-						({ section, docs: sectionDocs }) =>
-							sectionDocs.length > 0 && (
-								<nav class="docs-nav-section" aria-label={section.label}>
-									<span class="docs-nav-heading">{section.label}</span>
-									<ul class="docs-nav-list">
-										{sectionDocs.map((d) => (
-											<li>
-												<a
-													href={`/docs/${d.id}`}
-													class="docs-nav-link"
-													aria-current={d.id === doc.id ? "page" : undefined}
-												>
-													{d.data.title}
-												</a>
-											</li>
-										))}
-									</ul>
-								</nav>
-							),
-					)
-				}
-				{
-					uncategorized.length > 0 && (
-						<nav class="docs-nav-section" aria-label="Other">
-							<span class="docs-nav-heading">Other</span>
-							<ul class="docs-nav-list">
-								{uncategorized.map((d) => (
-									<li>
-										<a
-											href={`/docs/${d.id}`}
-											class="docs-nav-link"
-											aria-current={d.id === doc.id ? "page" : undefined}
-										>
-											{d.data.title}
-										</a>
-									</li>
-								))}
-							</ul>
-						</nav>
-					)
-				}
-			</div>
-		</aside>
-
-		{/* Main content */}
-		<article class="docs-main">
-			<header class="docs-header">
-				<h1 class="docs-title" {...doc.edit.title}>{doc.data.title}</h1>
-				{doc.data.summary && (
-					<p class="docs-summary" {...doc.edit.summary}>{doc.data.summary}</p>
-				)}
-			</header>
-
-			<Prose value={doc.data.content} />
-
-			<footer class="docs-footer">
-				<time class="docs-updated">Last updated {updatedDate}</time>
-				<nav class="docs-prevnext" aria-label="More docs">
-					{
-						prev ? (
-							<a href={`/docs/${prev.id}`} class="docs-prevnext-link">
-								<span class="docs-prevnext-label">Previous</span>
-								<span class="docs-prevnext-title">{prev.data.title}</span>
-							</a>
-						) : (
-							<span />
-						)
-					}
-					{
-						next && (
-							<a href={`/docs/${next.id}`} class="docs-prevnext-link docs-prevnext-link--next">
-								<span class="docs-prevnext-label">Next</span>
-								<span class="docs-prevnext-title">{next.data.title}</span>
-							</a>
-						)
-					}
-				</nav>
-			</footer>
-		</article>
-	</div>
+	<DocsPage
+		title={doc.data.title}
+		summary={doc.data.summary}
+		updatedAt={doc.data.updatedAt.toISOString()}
+		currentHref={`/docs/${doc.id}`}
+		groups={groups}
+		prev={prev}
+		next={next}
+		edit={{ title: doc.edit.title, summary: doc.edit.summary }}
+	>
+		<Prose value={doc.data.content} />
+	</DocsPage>
 </Base>
-
-<style>
-	.docs-layout {
-		display: grid;
-		grid-template-columns: var(--gutter-width) minmax(0, var(--content-width));
-		gap: var(--spacing-12);
-		justify-content: center;
-		max-width: var(--wide-width);
-		margin: 0 auto;
-		padding: var(--spacing-16) var(--spacing-6);
-	}
-
-	/* Sidebar */
-	.docs-nav-sticky {
-		position: sticky;
-		top: calc(var(--nav-height) + var(--spacing-8));
-	}
-
-	.docs-nav-home {
-		display: block;
-		font-weight: 600;
-		color: var(--color-text);
-		text-decoration: none;
-		margin-bottom: var(--spacing-6);
-	}
-
-	.docs-nav-home:hover {
-		color: var(--color-brand);
-	}
-
-	.docs-nav-section {
-		margin-bottom: var(--spacing-6);
-	}
-
-	.docs-nav-heading {
-		display: block;
-		font-size: var(--font-size-xs);
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-wide);
-		color: var(--color-muted);
-		margin-bottom: var(--spacing-2);
-	}
-
-	.docs-nav-list {
-		list-style: none;
-	}
-
-	.docs-nav-link {
-		display: block;
-		padding: var(--spacing-1) 0;
-		font-size: var(--font-size-sm);
-		color: var(--color-text-secondary);
-		text-decoration: none;
-		transition: color var(--transition-fast);
-	}
-
-	.docs-nav-link:hover {
-		color: var(--color-text);
-	}
-
-	.docs-nav-link[aria-current="page"] {
-		color: var(--color-brand);
-		font-weight: 500;
-	}
-
-	/* Main */
-	.docs-main {
-		min-width: 0;
-	}
-
-	.docs-header {
-		margin-bottom: var(--spacing-10);
-	}
-
-	.docs-title {
-		font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-4xl));
-		font-weight: var(--font-weight-display);
-		letter-spacing: var(--tracking-tight);
-		margin-bottom: var(--spacing-3);
-	}
-
-	.docs-summary {
-		font-size: var(--font-size-lg);
-		line-height: var(--leading-relaxed);
-		color: var(--color-text-secondary);
-	}
-
-	.docs-footer {
-		margin-top: var(--spacing-12);
-	}
-
-	.docs-updated {
-		display: block;
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-		margin-bottom: var(--spacing-6);
-	}
-
-	.docs-prevnext {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: var(--spacing-4);
-		border-top: 1px solid var(--color-border-subtle);
-		padding-top: var(--spacing-6);
-	}
-
-	.docs-prevnext-link {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-1);
-		text-decoration: none;
-	}
-
-	.docs-prevnext-link--next {
-		text-align: right;
-	}
-
-	.docs-prevnext-label {
-		font-size: var(--font-size-xs);
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-wide);
-		color: var(--color-muted);
-	}
-
-	.docs-prevnext-title {
-		font-weight: 500;
-		color: var(--color-text);
-		transition: color var(--transition-fast);
-	}
-
-	.docs-prevnext-link:hover .docs-prevnext-title {
-		color: var(--color-brand);
-	}
-
-	@media (max-width: 900px) {
-		.docs-layout {
-			grid-template-columns: 1fr;
-			gap: var(--spacing-8);
-		}
-
-		.docs-nav-sticky {
-			position: static;
-		}
-	}
-</style>

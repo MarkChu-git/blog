@@ -44,35 +44,35 @@ const external = href.startsWith("http");
 
 	.button-link {
 		display: inline-block;
-		padding: var(--spacing-3, 0.75rem) var(--spacing-6, 1.5rem);
-		border-radius: var(--radius, 6px);
-		font-size: var(--font-size-sm, 0.875rem);
+		padding: var(--spacing-3) var(--spacing-6);
+		border-radius: var(--radius-element);
+		font-size: 0.875rem;
 		font-weight: 500;
 		text-decoration: none;
 		transition:
-			background var(--transition-fast, 150ms ease),
-			color var(--transition-fast, 150ms ease),
-			border-color var(--transition-fast, 150ms ease);
+			background 100ms ease,
+			color 100ms ease,
+			border-color 100ms ease;
 	}
 
 	.button-link--primary {
-		background: var(--color-brand, #0066cc);
-		color: var(--color-on-brand, #fff);
+		background: var(--color-accent);
+		color: var(--color-on-accent);
 	}
 
 	.button-link--primary:hover {
-		background: var(--color-brand-hover, #0052a3);
-		color: var(--color-on-brand, #fff);
+		background: color-mix(in srgb, var(--color-accent) 85%, var(--color-text-primary));
+		color: var(--color-on-accent);
 	}
 
 	.button-link--outline {
-		border: 1px solid var(--color-border, #e5e5e5);
-		color: var(--color-text, #111);
+		border: 1px solid var(--color-border);
+		color: var(--color-text-primary);
 		background: transparent;
 	}
 
 	.button-link--outline:hover {
-		border-color: var(--color-text, #111);
-		color: var(--color-text, #111);
+		border-color: var(--color-text-primary);
+		color: var(--color-text-primary);
 	}
 </style>
