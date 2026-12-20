@@ -38,6 +38,11 @@
 .ec-comment-form-field input,
 .ec-comment-form-field textarea {
 	border-radius: var(--radius-element);
+	/* A text input is as wide as its `size` (20 characters) and a grid track cannot shrink below
+	   that, so at a large text size the component's two-column grid pushed the page sideways.
+	   A percentage width lets the track shrink to the container instead. */
+	box-sizing: border-box;
+	width: 100%;
 }
 
 /* 16px minimum: smaller fields make iOS Safari zoom the page on focus. The component's own
