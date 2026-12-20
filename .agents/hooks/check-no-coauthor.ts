@@ -73,6 +73,33 @@ export function findOffenders(text: string): string[] {
 	return out;
 }
 
+/**
+ * Looser matcher for agent tool calls. Inside a shell command or a patch the trailer is rarely at
+ * the start of a line (`git commit -m x -m "<trailer>"`, `--trailer '<trailer>'`, `echo
+ * '<trailer>'`, `$'x\\n\\n<trailer>'`, a `+<trailer>` line of a patch), so look for the keyword
+ * anywhere and read the value up to the end of the line or the closing quote. Lines a patch removes
+ * are not writes.
+ */
+const TRAILER_ANYWHERE = /co-?authored-?by\s*:([^\n\r"'`]*)/giu;
+const PATCH_REMOVAL = /^-(?!-)/u;
+
+export function findOffendersInToolText(text: string): string[] {
+	const isPatch = text.includes("*** Begin Patch");
+	const out: string[] = [];
+	// A literal backslash-n (escape sequences inside quotes) separates lines as well.
+	for (const segment of text.split(/\r?\n|\\n/u)) {
+		if (isPatch && PATCH_REMOVAL.test(segment)) {
+			continue;
+		}
+		for (const match of segment.matchAll(TRAILER_ANYWHERE)) {
+			if (AI_NAME.test(match[1]) || BARE_ASSISTANT.test(match[1]) || AI_EMAIL.test(match[1])) {
+				out.push(match[0].trim());
+			}
+		}
+	}
+	return out;
+}
+
 function report(where: string, offenders: string[]): never {
 	console.error(`${HELP}\n`);
 	console.error(`  ${where}`);
@@ -153,6 +180,9 @@ function checkTree(): never {
 	process.exit(0);
 }
 
+/** Keys that hold text a tool call removes; deleting an offending trailer must stay possible. */
+const REMOVED_TEXT_KEYS = new Set(["old_string", "oldString", "old_str", "old_text"]);
+
 function collectStrings(value: unknown, out: string[]): void {
 	if (typeof value === "string") {
 		out.push(value);
@@ -169,8 +199,10 @@ function collectStrings(value: unknown, out: string[]): void {
 			collectStrings(item, out);
 		}
 	} else if (value && typeof value === "object") {
-		for (const item of Object.values(value)) {
-			collectStrings(item, out);
+		for (const [key, item] of Object.entries(value)) {
+			if (!REMOVED_TEXT_KEYS.has(key)) {
+				collectStrings(item, out);
+			}
 		}
 	}
 }
@@ -185,7 +217,7 @@ async function guardToolCall(): Promise<never> {
 	}
 	const strings: string[] = [];
 	collectStrings(payload, strings);
-	const offenders = strings.flatMap((s) => findOffenders(s));
+	const offenders = strings.flatMap((s) => findOffendersInToolText(s));
 	if (offenders.length > 0) {
 		const reason = `Blocked: ${HELP} (${offenders[0]})`;
 		console.log(

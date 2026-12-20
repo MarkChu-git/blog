@@ -165,6 +165,57 @@ describe("check-no-coauthor --hook", () => {
 	});
 
 	it.each([
+		["a one-line git commit with a second -m", (t: string) => `git commit -m x -m "${t}"`],
+		["--trailer", (t: string) => `git commit -m x --trailer '${t}'`],
+		["echo into a message file", (t: string) => `echo '${t}' >> .git/COMMIT_EDITMSG`],
+		["an ANSI-C quoted string", (t: string) => `git commit -m $'x\\n\\n${t}'`],
+		["a backslash-n escape inside double quotes", (t: string) => `git commit -m "x\\n\\n${t}"`],
+	])("blocks a model trailer in %s", (_label, build) => {
+		const r = coauthorHook({
+			tool_name: "Bash",
+			tool_input: { command: build(trailer("Claude <noreply@anthropic.com>")) },
+		});
+		expect(r.status).toBe(2);
+	});
+
+	it("blocks a bare assistant trailer written mid-line", () => {
+		const r = coauthorHook({
+			tool_input: { command: `git commit -m x -m "${trailer("AI Assistant")}"` },
+		});
+		expect(r.status).toBe(2);
+	});
+
+	it("blocks a Codex patch line that adds a trailer", () => {
+		const patch = `*** Begin Patch\n*** Update File: NOTES.md\n@@\n+${trailer("Codex")}\n*** End Patch`;
+		expect(coauthorHook({ tool_input: { command: patch } }).status).toBe(2);
+	});
+
+	it("allows a Codex patch that only removes a trailer line", () => {
+		const patch = `*** Begin Patch\n*** Update File: NOTES.md\n@@\n-${trailer("Codex")}\n*** End Patch`;
+		expect(coauthorHook({ tool_input: { command: patch } }).status).toBe(0);
+	});
+
+	it("allows an Edit whose old_string removes a trailer, but not one whose new_string adds it", () => {
+		const removal = {
+			tool_name: "Edit",
+			tool_input: { file_path: "NOTES.md", old_string: trailer("Claude"), new_string: "" },
+		};
+		expect(coauthorHook(removal).status).toBe(0);
+		const addition = {
+			tool_name: "Edit",
+			tool_input: { file_path: "NOTES.md", old_string: "x", new_string: trailer("Claude") },
+		};
+		expect(coauthorHook(addition).status).toBe(2);
+	});
+
+	it("does not flag a person's trailer written on one line", () => {
+		const r = coauthorHook({
+			tool_input: { command: `git commit -m x -m "${trailer("Ada Lovelace <ada@example.com>")}"` },
+		});
+		expect(r.status).toBe(0);
+	});
+
+	it.each([
 		[
 			"a person trailer",
 			{ tool_input: { command: `git commit -m "x\n\n${trailer("Ada <a@b.co>")}"` } },
