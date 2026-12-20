@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"$CLAUDE_PROJECT_DIR/scripts/check-no-js.ts\" --hook"
+            "command": "bun \"$CLAUDE_PROJECT_DIR/.agents/hooks/check-no-js.ts\" --hook"
           }
         ]
       }
