@@ -34,14 +34,18 @@ export interface HomePageProps {
 	hasAbout: boolean;
 	posts: Entry[];
 	notes: Note[];
+	/** Decorative background island (hydrated by the page), if any. */
+	backdrop?: ReactNode;
 	/** Rendered Portable Text of the About intro (Astro-only), if any. */
 	children?: ReactNode;
 }
 
 /** Home: one person introducing themselves, then what they wrote lately. */
-export function HomePage({ name, logo, tagline, hasAbout, posts, notes, children }: HomePageProps) {
+export function HomePage({ name, logo, tagline, hasAbout, posts, notes, backdrop, children }: HomePageProps) {
 	const isEmpty = posts.length === 0 && notes.length === 0;
 	return (
+		<>
+		{backdrop}
 		<Container>
 			<div {...stylex.props(styles.intro)}>
 				<div data-enter style={enter(0)}>
@@ -85,5 +89,6 @@ export function HomePage({ name, logo, tagline, hasAbout, posts, notes, children
 				</Text>
 			) : null}
 		</Container>
+		</>
 	);
 }
