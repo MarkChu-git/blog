@@ -25,7 +25,8 @@
 		"fmt": "vp fmt",
 		"semgrep": "./scripts/semgrep.sh",
 		"test:load": "bun scripts/load.ts",
-		"test:load:suggest": "bun scripts/load.ts --suggest"
+		"test:load:suggest": "bun scripts/load.ts --suggest",
+		"test:mutation": "stryker run"
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "^15.0.0",
