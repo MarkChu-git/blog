@@ -1,0 +1,97 @@
+// Article niceties, progressive enhancement only: a copy button on code blocks
+// and click-to-zoom on images. Both are no-ops on pages without them.
+
+const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---- Code: copy button -------------------------------------------------
+
+function enhanceCode() {
+	for (const block of document.querySelectorAll<HTMLElement>(".code-block")) {
+		if (block.querySelector(".code-copy")) continue;
+		const button = document.createElement("button");
+		button.type = "button";
+		button.className = "code-copy";
+		button.textContent = "Copy";
+		button.setAttribute("aria-label", "Copy code to clipboard");
+		block.appendChild(button);
+	}
+}
+
+document.addEventListener("click", async (event) => {
+	const target = event.target;
+	if (!(target instanceof Element)) return;
+	const button = target.closest<HTMLButtonElement>(".code-copy");
+	if (!button) return;
+	const code = button.closest(".code-block")?.querySelector("pre")?.textContent ?? "";
+	try {
+		await navigator.clipboard.writeText(code.replace(/\n$/, ""));
+		button.textContent = "Copied";
+		button.dataset.done = "";
+	} catch {
+		button.textContent = "Press ⌘C";
+	}
+	window.setTimeout(() => {
+		button.textContent = "Copy";
+		delete button.dataset.done;
+	}, 1600);
+});
+
+// ---- Images: click to zoom ---------------------------------------------
+
+const ZOOMABLE = ".prose img, .article-zoom img";
+let overlay: HTMLDivElement | null = null;
+
+function morph(update: () => void) {
+	if (reduce() || !("startViewTransition" in document)) return update();
+	document.startViewTransition(update);
+}
+
+function closeZoom() {
+	const current = overlay;
+	if (!current) return;
+	const source = current.querySelector<HTMLImageElement>("img");
+	const origin = (current as HTMLDivElement & { origin?: HTMLImageElement }).origin;
+	morph(() => {
+		if (source) source.style.viewTransitionName = "";
+		current.remove();
+		if (origin) origin.style.viewTransitionName = "zoom";
+		overlay = null;
+	});
+	// Clear the name after the transition so later navigations don't inherit it.
+	window.setTimeout(() => {
+		if (origin) origin.style.viewTransitionName = "";
+	}, 600);
+}
+
+function openZoom(img: HTMLImageElement) {
+	if (overlay) return;
+	const layer = document.createElement("div") as HTMLDivElement & { origin?: HTMLImageElement };
+	layer.className = "zoom-layer";
+	layer.setAttribute("role", "dialog");
+	layer.setAttribute("aria-label", img.alt || "Image");
+	layer.origin = img;
+	const big = document.createElement("img");
+	big.src = img.currentSrc || img.src;
+	big.alt = img.alt;
+	layer.appendChild(big);
+	img.style.viewTransitionName = "zoom";
+	morph(() => {
+		img.style.viewTransitionName = "";
+		big.style.viewTransitionName = "zoom";
+		document.body.appendChild(layer);
+		overlay = layer;
+	});
+	layer.addEventListener("click", closeZoom);
+}
+
+document.addEventListener("click", (event) => {
+	const target = event.target;
+	if (!(target instanceof HTMLImageElement) || !target.matches(ZOOMABLE)) return;
+	if (target.closest("a, button")) return;
+	openZoom(target);
+});
+document.addEventListener("keydown", (event) => {
+	if (event.key === "Escape") closeZoom();
+});
+
+enhanceCode();

@@ -136,6 +136,7 @@ export function Masthead({
 	isLoggedIn,
 	mode,
 	onModeChange,
+	onSearch,
 }: {
 	siteTitle: string;
 	logo?: { url: string; alt: string } | null;
@@ -144,6 +145,8 @@ export function Masthead({
 	isLoggedIn: boolean;
 	mode: ThemeMode;
 	onModeChange: (mode: ThemeMode) => void;
+	/** Opens the command palette; the link still works as /search without JS. */
+	onSearch?: () => void;
 }) {
 	return (
 		<header style={{ viewTransitionName: "masthead", position: "relative", zIndex: 2 }}>
@@ -177,7 +180,16 @@ export function Masthead({
 						</ul>
 					</nav>
 					<div {...stylex.props(styles.tools)}>
-						<a href="/search" aria-label="Search" {...stylex.props(iconLink.base)}>
+						<a
+							href="/search"
+							aria-label="Search (⌘K)"
+							onClick={(e) => {
+								if (!onSearch || e.metaKey || e.ctrlKey || e.shiftKey) return;
+								e.preventDefault();
+								onSearch();
+							}}
+							{...stylex.props(iconLink.base)}
+						>
 							<SearchIcon />
 						</a>
 						<ThemeToggle mode={mode} onChange={onModeChange} />

@@ -11,6 +11,7 @@ import {
 	spacingVars,
 } from "@astryxdesign/core/theme/tokens.stylex";
 import { Container } from "../Container";
+import { projectMediaStyle, projectTitleStyle } from "../motion";
 import type { EditAttrs, ShowcaseImage } from "./media";
 import { StageBadge } from "./StageBadge";
 
@@ -63,6 +64,8 @@ export interface ProjectDetailProps {
 	summary?: string | null;
 	stage?: string | null;
 	image?: ShowcaseImage;
+	/** Project slug: pairs this page's title and hero with the card they came from. */
+	slug?: string;
 	urlHref?: string;
 	repoHref?: string;
 	edit?: { title?: EditAttrs; summary?: EditAttrs; featured_image?: EditAttrs };
@@ -76,6 +79,7 @@ export function ProjectDetail({
 	summary,
 	stage,
 	image,
+	slug,
 	urlHref,
 	repoHref,
 	edit,
@@ -92,9 +96,11 @@ export function ProjectDetail({
 					</Breadcrumbs>
 					<div {...stylex.props(styles.titleRow)}>
 						<div {...edit?.title}>
-							<Heading level={1} type="display-2">
-								{title}
-							</Heading>
+							<div style={projectTitleStyle(slug ?? null)}>
+								<Heading level={1} type="display-2">
+									{title}
+								</Heading>
+							</div>
 						</div>
 					</div>
 					{summary ? (
@@ -129,7 +135,7 @@ export function ProjectDetail({
 				</header>
 
 				{image ? (
-					<div {...stylex.props(styles.hero)} {...edit?.featured_image}>
+					<div style={projectMediaStyle(slug ?? null)} {...stylex.props(styles.hero)} {...edit?.featured_image}>
 						<img
 							src={image.src}
 							alt={image.alt}

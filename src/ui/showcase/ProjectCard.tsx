@@ -9,6 +9,8 @@ import {
 	spacingVars,
 } from "@astryxdesign/core/theme/tokens.stylex";
 import SpotlightCard from "../vendor/reactbits/SpotlightCard";
+import { projectMediaStyle, projectSlugFromHref, projectTitleStyle } from "../motion";
+import { Tilt } from "./Tilt";
 import type { ShowcaseImage } from "./media";
 import { StageBadge } from "./StageBadge";
 
@@ -89,7 +91,9 @@ export function ProjectCard({
 	urlHref,
 	repoHref,
 }: ProjectCardProps) {
+	const slug = projectSlugFromHref(href);
 	return (
+		<Tilt>
 		<SpotlightCard
 			{...stylex.props(styles.card)}
 			spotlightColor="var(--color-accent)"
@@ -110,7 +114,7 @@ export function ProjectCard({
 			}
 		>
 			<div {...stylex.props(styles.inner)}>
-				<div {...stylex.props(styles.media)}>
+				<div style={projectMediaStyle(slug)} {...stylex.props(styles.media)}>
 					<div {...stylex.props(styles.badge)}>
 						<StageBadge stage={stage} />
 					</div>
@@ -123,6 +127,7 @@ export function ProjectCard({
 							height={image.height}
 							loading="lazy"
 							decoding="async"
+							className="tilt-parallax"
 							{...stylex.props(styles.img)}
 						/>
 					) : (
@@ -132,11 +137,13 @@ export function ProjectCard({
 					)}
 				</div>
 				<div {...stylex.props(styles.body)}>
-					<Heading level={2} type="display-3" weight="semibold">
-						<a href={href} {...stylex.props(styles.titleLink)}>
-							{title}
-						</a>
-					</Heading>
+					<div style={projectTitleStyle(slug)}>
+						<Heading level={2} type="display-3" weight="semibold">
+							<a href={href} {...stylex.props(styles.titleLink)}>
+								{title}
+							</a>
+						</Heading>
+					</div>
 					{summary ? (
 						<Text color="secondary" textWrap="pretty">
 							{summary}
@@ -159,5 +166,6 @@ export function ProjectCard({
 				</div>
 			</div>
 		</SpotlightCard>
+		</Tilt>
 	);
 }
