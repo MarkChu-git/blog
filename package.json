@@ -49,6 +49,7 @@
     "@stylexjs/babel-plugin": "^0.19.2",
     "@stylexjs/unplugin": "^0.19.2",
     "cf": "^1.2.0",
+    "knip": "^6.57.0",
     "oxlint": "^1.98.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.176.0"
