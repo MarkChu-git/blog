@@ -58,10 +58,26 @@ describe("vite.config.ts", () => {
 		expect(config.fmt).toMatchObject({ useTabs: true, sortImports: true, printWidth: 100 });
 	});
 
-	it("splits tests into unit (node), component (jsdom) and property (node) projects", () => {
-		const projects = (config.test as { projects: { test: Record<string, unknown> }[] }).projects;
-		const byName = Object.fromEntries(projects.map((p) => [p.test.name as string, p.test]));
-		expect(Object.keys(byName).toSorted()).toStrictEqual(["component", "property", "unit"]);
+	it("splits tests into node, jsdom, Astro Container, workerd, plugin, schema and property projects", () => {
+		const projects = (config.test as { projects: ({ test: Record<string, unknown> } | string)[] })
+			.projects;
+		const inline = projects.filter(
+			(p): p is { test: Record<string, unknown> } => typeof p !== "string",
+		);
+		const byName = Object.fromEntries(inline.map((p) => [p.test.name as string, p.test]));
+		expect(Object.keys(byName).toSorted()).toStrictEqual([
+			"bench",
+			"component",
+			"plugin",
+			"property",
+			"schema",
+			"unit",
+		]);
+		// The Astro Container and workerd projects live in their own config files.
+		expect(projects.filter((p) => typeof p === "string")).toStrictEqual([
+			"tests/astro/vite.config.ts",
+			"tests/worker/vite.config.ts",
+		]);
 		expect(byName.unit).toMatchObject({
 			include: ["tests/unit/**/*.test.ts"],
 			environment: "node",

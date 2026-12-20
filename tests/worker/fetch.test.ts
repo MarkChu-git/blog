@@ -35,9 +35,12 @@ function upgrade(path: string, init: RequestInit = {}) {
 	});
 }
 
+// The Workers runtime hands the handler a request carrying `cf` properties; a plain one is fine here.
+type WorkerRequest = Parameters<NonNullable<typeof worker.fetch>>[0];
+
 async function fetchThroughWorker(request: Request, bindings: object = env) {
 	const ctx = createExecutionContext();
-	const response = await worker.fetch?.(request, bindings, ctx);
+	const response = await worker.fetch?.(request as WorkerRequest, bindings, ctx);
 	await waitOnExecutionContext(ctx);
 	return response;
 }
@@ -63,17 +66,29 @@ describe("fetch routing to the Astro handler", () => {
 	it("passes the original request, bindings and execution context to Astro", async () => {
 		const request = new Request("https://site.test/posts");
 		const ctx = createExecutionContext();
-		await worker.fetch?.(request, env, ctx);
+		await worker.fetch?.(request as WorkerRequest, env, ctx);
 		expect(astroCalls).toHaveLength(1);
 		expect(astroCalls[0]?.request).toBe(request);
 		expect(astroCalls[0]?.env).toBe(env);
 		expect(astroCalls[0]?.ctx).toBe(ctx);
 	});
 
-	it("forwards non-GET methods untouched", async () => {
+	it("rejects non-GET methods on public pages with 405 and never reaches Astro", async () => {
+		const before = astroCalls.length;
 		for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
 			const res = await fetchThroughWorker(
-				new Request("https://site.test/api", { method, body: "{}" }),
+				new Request("https://site.test/posts/hello", { method, body: "{}" }),
+			);
+			expect(res.status).toBe(405);
+			expect(res.headers.get("Allow")).toBe("GET, HEAD, OPTIONS");
+		}
+		expect(astroCalls).toHaveLength(before);
+	});
+
+	it("forwards non-GET methods under /_emdash/ untouched", async () => {
+		for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
+			const res = await fetchThroughWorker(
+				new Request("https://site.test/_emdash/api/x", { method, body: "{}" }),
 			);
 			expect(res.status).toBe(200);
 		}

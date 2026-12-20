@@ -28,8 +28,8 @@ describe("src/worker.ts module shape", () => {
 	});
 
 	it("default export is an object-style handler with fetch and scheduled", () => {
-		expect(worker.fetch).toBeTypeOf("function");
-		expect(worker.scheduled).toBeTypeOf("function");
+		expect(Reflect.get(worker, "fetch")).toBeTypeOf("function");
+		expect(Reflect.get(worker, "scheduled")).toBeTypeOf("function");
 	});
 
 	it("is a plain object rather than a class, matching Astro's adapter contract", () => {
