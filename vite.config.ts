@@ -198,6 +198,15 @@ export default defineConfig({
 					"typescript/no-unnecessary-condition": "off",
 				},
 			},
+			{
+				// Tooling tests assert through helpers (expectDenied, expectAllowed, ...) and pass a
+				// message to expect() so a failing spawn shows its stderr.
+				files: ["tests/tooling/**"],
+				rules: {
+					"vitest/valid-expect": "off",
+					"vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "expect*"] }],
+				},
+			},
 		],
 		options: {
 			typeAware: true,
@@ -246,6 +255,18 @@ export default defineConfig({
 					include: [],
 					environment: "node",
 					benchmark: { include: ["tests/bench/**/*.bench.ts"] },
+				},
+			},
+			{
+				// Spawns git, bun, semgrep, gitleaks and actionlint in temporary repositories; under a
+				// busy runner the 5s default produced spurious timeouts.
+				extends: true,
+				test: {
+					name: "tooling",
+					include: ["tests/tooling/**/*.test.ts"],
+					environment: "node",
+					testTimeout: 60_000,
+					hookTimeout: 60_000,
 				},
 			},
 			"tests/astro/vite.config.ts",
