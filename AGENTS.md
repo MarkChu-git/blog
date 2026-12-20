@@ -9,6 +9,12 @@ bun run check:no-js   # fails if any .js/.jsx/.mjs/.cjs file is tracked (pre-com
 bun run build         # Production build (output in .cloudflare/output/)
 bun run preview       # Preview the production build
 bun run deploy        # astro build && cf deploy --prebuilt
+bun run lint          # oxlint (config: .oxlintrc.json; vendored code is excluded)
+bun run knip          # unused files, exports and dependencies
+bun run test          # vitest unit tests (tests/unit)
+bun run seed:local    # seed the local database (needed once on a fresh checkout before e2e)
+bun run test:e2e      # Playwright against a running `astro preview` (build + preview first)
+bun run ci            # the fast checks CI runs: no-js, lint, knip, typecheck, unit tests, build
 bun run theme:build   # Rebuild the Astryx theme (src/ui/theme/linear.{css,js,d.ts}) after editing linear.ts
 bunx emdash types     # Regenerate TypeScript types from a running site
 ```
@@ -124,6 +130,28 @@ One system, defined in `src/styles/global.css` ("Motion system") plus two small 
 ## Vendored ReactBits
 
 `src/ui/vendor/reactbits/` holds unmodified TS+CSS sources from reactbits.dev (`https://reactbits.dev/r/<Name>-TS-CSS.json`), licence MIT + Commons Clause (`LICENSE.md` sits next to them; keep it). Using them in this site is fine; don't redistribute them as a component library. Don't edit vendored files: wrap them (see `HeroBackdrop.tsx`, `ProjectCard.tsx`) and pass colours as `var(--color-accent)` or via `useColorScheme`. Re-fetch to update. `/lab` (not linked, noindex) is a comparison sheet for candidate effects (LightRays, Grainient, DarkVeil, BorderGlow, GlareHover); delete a candidate's vendored files with its tile once decided. Prefer components without gsap/three dependencies; add dependencies only deliberately.
+
+## CI
+
+All workflows are in `.github/workflows/`; `bun run ci` runs the fast part locally.
+
+| Workflow / job | What it checks |
+| --- | --- |
+| `ci.yml` `quality` | no-JS rule, oxlint, knip (dead code/deps), typecheck, vitest |
+| `ci.yml` `build` | production build; generated theme files are up to date; seed JSON parses |
+| `ci.yml` `e2e` | Playwright (desktop + phone) against the production build: every page renders without console errors, features (TOC, palette, copy, theme), SEO tags, link crawl, axe a11y (serious/critical fail), JS budget per page |
+| `ci.yml` `lighthouse` | Lighthouse CI budgets in `lighthouserc.json` (home performance is a warning: the shader is software-rendered on CI) |
+| `ci.yml` `security` | `bun audit` (high and above fail), gitleaks |
+| `ci.yml` `workflows` | actionlint on the workflow files |
+| `ci.yml` `ci-ok` | single required check for branch protection |
+| `ci.yml` `deploy` | `bun run deploy` + production smoke test on pushes to `main`. **Off** until the repo variable `DEPLOY_ENABLED=true`, the variable `SITE_URL`, and secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` exist |
+| `codeql.yml` | CodeQL security-extended on TS, weekly and on PRs |
+| `pr-title.yml` | Conventional Commit PR titles (see CONTRIBUTING.md) |
+| `scheduled.yml` | daily advisories and (when `SITE_URL` is set) production uptime |
+| `sbom.yml` | SPDX SBOM artifact for each push to `main` |
+| `renovate.json` | dependency updates, grouped (needs the Renovate GitHub app installed) |
+
+Fresh checkouts have an empty local database: run `bun run seed:local` before `bun run test:e2e` (CI does this). Don't weaken a budget or an a11y rule to make a change pass; fix the cause or say why.
 
 ## Customisation
 
