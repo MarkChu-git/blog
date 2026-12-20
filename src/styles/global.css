@@ -220,3 +220,85 @@ body {
 	outline: 2px solid var(--color-accent);
 	outline-offset: 2px;
 }
+
+/* Article niceties (src/scripts/article.ts): code copy button, image zoom. */
+.code-block {
+	position: relative;
+}
+.code-copy {
+	position: absolute;
+	inset-block-start: var(--spacing-2);
+	inset-inline-end: var(--spacing-2);
+	font: inherit;
+	font-size: 0.75rem;
+	padding: 0.2rem 0.55rem;
+	border-radius: var(--radius-element);
+	border: 1px solid var(--color-border);
+	background: var(--color-background-card);
+	color: var(--color-text-secondary);
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+.code-block:hover .code-copy,
+.code-copy:focus-visible,
+.code-copy[data-done] {
+	opacity: 1;
+}
+.code-copy[data-done] {
+	color: var(--color-accent);
+}
+@media (hover: none) {
+	.code-copy {
+		opacity: 1;
+	}
+}
+.prose img,
+.article-zoom img {
+	cursor: zoom-in;
+}
+.zoom-layer {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	display: grid;
+	place-items: center;
+	background: color-mix(in srgb, var(--color-background-body) 88%, transparent);
+	backdrop-filter: blur(8px);
+	cursor: zoom-out;
+}
+.zoom-layer img {
+	max-width: min(94vw, 1400px);
+	max-height: 90vh;
+	object-fit: contain;
+	border-radius: var(--radius-element);
+}
+::view-transition-group(zoom) {
+	animation-duration: 420ms;
+	animation-timing-function: var(--ease-out);
+}
+
+/* Project cards: pointer tilt + image parallax (src/ui/showcase/Tilt.tsx). */
+.tilt {
+	height: 100%;
+	transform: perspective(900px) rotateX(calc(var(--ty, 0) * -4.5deg)) rotateY(calc(var(--tx, 0) * 4.5deg));
+	transition: transform 520ms var(--ease-out);
+	will-change: transform;
+}
+.tilt[data-tilting] {
+	transition: transform 90ms linear;
+}
+.tilt-parallax {
+	transform: translate3d(calc(var(--tx, 0) * -10px), calc(var(--ty, 0) * -7px), 0) scale(1.08);
+	transition: transform 520ms var(--ease-out);
+}
+.tilt[data-tilting] .tilt-parallax {
+	transition: transform 90ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+	.tilt,
+	.tilt-parallax {
+		transform: none;
+		transition: none;
+	}
+}
