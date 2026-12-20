@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useState, type MouseEvent, type ReactElement } from "react";
+import { flushSync } from "react-dom";
 import * as stylex from "@stylexjs/stylex";
 import { colorVars, radiusVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { nextThemeMode, type ThemeMode } from "./theme-mode";
@@ -22,7 +23,8 @@ const styles = stylex.create({
 			":hover": colorVars["--color-text-primary"],
 		},
 		cursor: "pointer",
-		transitionProperty: "color, background-color",
+		transform: { default: "none", ":active": "scale(0.92)" },
+		transitionProperty: "color, background-color, transform",
 		transitionDuration: "120ms",
 		outlineOffset: "2px",
 	},
@@ -62,13 +64,51 @@ export function ThemeToggle({
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => setMounted(true), []);
 	const shown = mounted ? mode : "system";
+
+	// The new theme grows out of the button as a circle (View Transitions API).
+	// Falls back to an instant switch without the API or with reduced motion.
+	const toggle = (e: MouseEvent<HTMLButtonElement>) => {
+		const next = nextThemeMode(shown);
+		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (!document.startViewTransition || reduce) {
+			onChange(next);
+			return;
+		}
+		const rect = e.currentTarget.getBoundingClientRect();
+		const x = rect.left + rect.width / 2;
+		const y = rect.top + rect.height / 2;
+		const radius = Math.hypot(
+			Math.max(x, window.innerWidth - x),
+			Math.max(y, window.innerHeight - y),
+		);
+		const root = document.documentElement;
+		root.setAttribute("data-theme-vt", "");
+		const transition = document.startViewTransition(() => {
+			flushSync(() => onChange(next));
+		});
+		// `ready` rejects when the transition is skipped (a second click, a hidden tab). That is
+		// expected: the circle is simply not played.
+		transition.ready
+			.then(() => {
+				root.animate(
+					{ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+					{
+						duration: 600,
+						easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+						pseudoElement: "::view-transition-new(root)",
+					},
+				);
+			})
+			.catch(() => root.removeAttribute("data-theme-vt"));
+		void transition.finished.finally(() => root.removeAttribute("data-theme-vt"));
+	};
 	return (
 		<button
 			type="button"
 			{...stylex.props(styles.button)}
 			aria-label={`Theme: ${labels[shown]}. Switch to ${labels[nextThemeMode(shown)]}.`}
 			title={`Theme: ${labels[shown]}`}
-			onClick={() => onChange(nextThemeMode(shown))}
+			onClick={toggle}
 		>
 			<svg
 				width="16"

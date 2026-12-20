@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
 import { Link } from "@astryxdesign/core/Link";
+import { enter } from "../motion";
 import {
 	colorVars,
 	spacingVars,
@@ -38,15 +39,21 @@ export function Section({
 	title,
 	href,
 	linkLabel,
+	enterIndex,
 	children,
 }: {
 	title: string;
 	href: string;
 	linkLabel: string;
+	/** Stagger slot for the load-in sequence; omit for sections below the fold. */
+	enterIndex?: number;
 	children?: ReactNode;
 }) {
 	return (
-		<section {...stylex.props(styles.section)}>
+		<section
+			{...(enterIndex === undefined ? { "data-reveal": "" } : { "data-enter": "", style: enter(enterIndex) })}
+			{...stylex.props(styles.section)}
+		>
 			<div {...stylex.props(styles.head)}>
 				<h2 aria-label={title} {...stylex.props(styles.label)}>
 					<span aria-hidden="true">/</span>
