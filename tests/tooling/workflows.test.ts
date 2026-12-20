@@ -1,0 +1,675 @@
+import { existsSync, readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vite-plus/test";
+
+import { fromRoot } from "./helpers/paths";
+import { hasBinary, run } from "./helpers/spawn";
+import { flatSteps, loadWorkflows, needsOf, triggers, workflow } from "./helpers/workflows";
+
+const WORKFLOWS = loadWorkflows();
+const FILES = WORKFLOWS.map((wf) => wf.file);
+const STEPS = flatSteps(WORKFLOWS);
+const JOBS = WORKFLOWS.flatMap((wf) =>
+	Object.entries(wf.jobs).map(([id, job]) => ({ file: wf.file, id, job, wf })),
+);
+const CI = workflow("ci.yml");
+
+/**
+ * Debts that exist today. Each entry is a real finding: the test that lists it keeps passing while
+ * the debt exists and fails as soon as it is paid, so the entry must then be deleted.
+ */
+const KNOWN_MISSING_TIMEOUT = new Set([
+	"ci.yml#ci-ok",
+	"pr-title.yml#conventional-title",
+	"sbom.yml#sbom",
+	"scheduled.yml#advisories",
+	"scheduled.yml#semgrep",
+	"scheduled.yml#production",
+]);
+
+describe("workflow inventory", () => {
+	it("ships the expected set of workflows", () => {
+		expect(FILES).toStrictEqual([
+			"ci.yml",
+			"codeql.yml",
+			"pr-title.yml",
+			"sbom.yml",
+			"scheduled.yml",
+		]);
+	});
+
+	it.each(FILES)("%s has a name and at least one job", (file) => {
+		const wf = workflow(file);
+		expect(wf.name).toBeTypeOf("string");
+		expect(Object.keys(wf.jobs).length).toBeGreaterThan(0);
+	});
+
+	it("keeps workflow names unique so the Actions UI is unambiguous", () => {
+		const names = WORKFLOWS.map((wf) => wf.name);
+		expect(new Set(names).size).toBe(names.length);
+	});
+
+	it("gives every job in a multi-job workflow a human name", () => {
+		const unnamed = JOBS.filter(
+			({ file, job, wf }) => (Object.keys(wf.jobs).length > 1 || file === "ci.yml") && !job.name,
+		).map(({ file, id }) => `${file}#${id}`);
+		expect(unnamed).toStrictEqual([]);
+	});
+
+	it.each(FILES)("%s only runs on GitHub-hosted Ubuntu runners", (file) => {
+		for (const { id, job } of JOBS.filter((j) => j.file === file)) {
+			expect(job["runs-on"], `${file}#${id}`).toMatch(/^ubuntu-(?:latest|\d\d\.\d\d)$/u);
+		}
+	});
+});
+
+describe("supply chain: actions are pinned", () => {
+	const USES = STEPS.filter((s) => s.step.uses !== undefined);
+
+	it("uses at least a dozen third-party actions (the check is not vacuous)", () => {
+		expect(USES.length).toBeGreaterThan(12);
+	});
+
+	it.each(USES.map((s) => [`${s.file}#${s.jobId} step ${s.index}: ${s.step.uses}`, s] as const))(
+		"%s is pinned to a 40-hex commit SHA",
+		(_label, s) => {
+			expect(s.step.uses).toMatch(/^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/u);
+		},
+	);
+
+	it("documents the version next to every pinned SHA (so Renovate can bump it)", () => {
+		const lines = WORKFLOWS.flatMap((wf) =>
+			wf.text.split("\n").map((text, i) => ({ wf, text, line: i + 1 })),
+		);
+		const usesLines = lines.filter((l) => /^\s*-?\s*uses:/u.test(l.text));
+		expect(usesLines).toHaveLength(USES.length);
+		for (const l of usesLines) {
+			expect(l.text, `${l.wf.file}:${l.line}`).toMatch(
+				/@[0-9a-f]{40}\s+#\s*v\d+(?:\.\d+){0,2}\s*$/u,
+			);
+		}
+	});
+
+	it("never references an action by branch or tag", () => {
+		for (const s of USES) {
+			expect(s.step.uses).not.toMatch(/@(?:main|master|latest|v\d)/u);
+		}
+	});
+
+	it("never uses a docker:// action or a local action from a PR-controlled path", () => {
+		for (const s of USES) {
+			expect(s.step.uses?.startsWith("docker://")).toBe(false);
+			expect(s.step.uses?.startsWith("./")).toBe(false);
+		}
+	});
+
+	it("pins each action to the same SHA everywhere it appears", () => {
+		const byAction = new Map<string, Set<string>>();
+		for (const s of USES) {
+			const [action, sha] = (s.step.uses ?? "").split("@");
+			byAction.set(action, (byAction.get(action) ?? new Set()).add(sha));
+		}
+		for (const [action, shas] of byAction) {
+			expect(shas.size, `${action} is pinned to several SHAs: ${[...shas].join(", ")}`).toBe(1);
+		}
+	});
+
+	it("keeps the same version comment on every use of one action", () => {
+		const versions = new Map<string, Set<string>>();
+		for (const wf of WORKFLOWS) {
+			for (const m of wf.text.matchAll(/uses:\s*([\w./-]+)@[0-9a-f]{40}\s+#\s*(\S+)/gu)) {
+				versions.set(m[1], (versions.get(m[1]) ?? new Set()).add(m[2]));
+			}
+		}
+		for (const [action, set] of versions) {
+			expect(set.size, `${action}: ${[...set].join(", ")}`).toBe(1);
+		}
+	});
+
+	it("installs dependencies only with a frozen lockfile", () => {
+		const installs = STEPS.filter((s) => /\bbun install\b/u.test(s.step.run ?? ""));
+		expect(installs.length).toBeGreaterThanOrEqual(5);
+		for (const s of installs) {
+			expect(s.step.run, `${s.file}#${s.jobId}`).toContain("--frozen-lockfile");
+		}
+	});
+
+	it("takes the Bun version from package.json, never `latest`", () => {
+		const setups = USES.filter((s) => s.step.uses?.startsWith("oven-sh/setup-bun@"));
+		expect(setups.length).toBeGreaterThanOrEqual(5);
+		for (const s of setups) {
+			expect(s.step.with?.["bun-version-file"]).toBe("package.json");
+			expect(s.step.with?.["bun-version"]).toBeUndefined();
+		}
+	});
+
+	it("pins every tool installed from a package registry inside a run step", () => {
+		for (const s of STEPS) {
+			const text = s.step.run ?? "";
+			for (const m of text.matchAll(
+				/\b(?:pip install(?: --quiet)?|bunx|npx)\s+(@?[\w./-]+(?:@[\w.]+|==[\w.]+)?)/gu,
+			)) {
+				const pkg = m[1];
+				const local = ["astro", "playwright", "emdash", "knip", "vp", "wrangler", "cf", "tsc"];
+				if (local.includes(pkg) || pkg.startsWith("--")) {
+					continue; // resolved from the lockfile
+				}
+				expect(pkg, `${s.file}#${s.jobId}: ${m[0]}`).toMatch(/(?:@\d[\w.]*|==\d[\w.]*)$/u);
+			}
+		}
+	});
+
+	it("does not pipe a remote script into a shell, except the known unpinned actionlint download", () => {
+		const offenders = STEPS.filter((s) =>
+			/(?:curl|wget)[^\n|]*\|\s*(?:ba)?sh|(?:ba)?sh\s+<\(\s*curl/u.test(s.step.run ?? ""),
+		).map((s) => `${s.file}#${s.jobId}`);
+		// FINDING: the `workflows` job fetches a script from the `main` branch of another repo and
+		// runs it. Pin it to a release tag + checksum, or use a pinned action. Remove this entry
+		// when that is done.
+		expect(offenders).toStrictEqual(["ci.yml#workflows"]);
+	});
+});
+
+describe("permissions", () => {
+	it.each(FILES)("%s declares top-level permissions", (file) => {
+		const wf = workflow(file);
+		expect(wf.permissions).toBeDefined();
+	});
+
+	it.each(FILES)("%s never grants write-all or top-level write scopes", (file) => {
+		const wf = workflow(file);
+		expect(wf.permissions).not.toBe("write-all");
+		const scopes = typeof wf.permissions === "object" ? Object.entries(wf.permissions) : [];
+		expect(
+			scopes.filter(([, level]) => level === "write").map(([scope]) => `${file}: ${scope}`),
+		).toStrictEqual([]);
+	});
+
+	it("keeps the default token read-only in ci.yml", () => {
+		expect(CI.permissions).toStrictEqual({ contents: "read" });
+	});
+
+	it("limits elevated job permissions to the two jobs that need them", () => {
+		const elevated = JOBS.filter(
+			(j) =>
+				typeof j.job.permissions === "object" && Object.values(j.job.permissions).includes("write"),
+		).map((j) => `${j.file}#${j.id}`);
+		expect(elevated.toSorted()).toStrictEqual(["ci.yml#deploy", "codeql.yml#analyze"]);
+	});
+
+	it("gives CodeQL exactly security-events: write on top of read", () => {
+		const analyze = WORKFLOWS.find((w) => w.file === "codeql.yml")?.jobs.analyze;
+		expect(analyze?.permissions).toStrictEqual({ contents: "read", "security-events": "write" });
+	});
+
+	it("lets the PR-title check only read pull requests", () => {
+		const wf = workflow("pr-title.yml");
+		expect(wf.permissions).toStrictEqual({ "pull-requests": "read" });
+	});
+
+	it("lets the deploy job write deployments and nothing else", () => {
+		expect(CI.jobs.deploy.permissions).toStrictEqual({ contents: "read", deployments: "write" });
+	});
+});
+
+describe("triggers", () => {
+	it.each(FILES)("%s never uses pull_request_target, workflow_run or issue_comment", (file) => {
+		const wf = workflow(file);
+		for (const banned of [
+			"pull_request_target",
+			"workflow_run",
+			"issue_comment",
+			"pull_request_review_comment",
+		]) {
+			expect(triggers(wf)).not.toContain(banned);
+		}
+	});
+
+	it("runs ci.yml on pushes to main, pull requests and manual dispatch only", () => {
+		expect(triggers(CI).toSorted()).toStrictEqual(["pull_request", "push", "workflow_dispatch"]);
+		expect((CI.on as { push: { branches: string[] } }).push.branches).toStrictEqual(["main"]);
+	});
+
+	it("runs the scheduled checks daily and on demand", () => {
+		const wf = workflow("scheduled.yml");
+		expect(triggers(wf).toSorted()).toStrictEqual(["schedule", "workflow_dispatch"]);
+	});
+
+	it.each(FILES)("%s uses valid five-field cron expressions off the top of the hour", (file) => {
+		const wf = workflow(file);
+		const schedule = (wf.on as { schedule?: { cron: string }[] }).schedule ?? [];
+		for (const { cron } of schedule) {
+			const fields = cron.split(" ");
+			expect(fields).toHaveLength(5);
+			// Minute 0 is where every scheduled job in the world piles up.
+			expect(fields[0]).not.toBe("0");
+		}
+	});
+
+	it("runs CodeQL on pushes to main, pull requests and weekly", () => {
+		const wf = workflow("codeql.yml");
+		expect(triggers(wf).toSorted()).toStrictEqual(["pull_request", "push", "schedule"]);
+	});
+
+	it("re-runs the PR title check when the title is edited", () => {
+		const wf = workflow("pr-title.yml");
+		const types = (wf.on as { pull_request: { types: string[] } }).pull_request.types;
+		expect(types).toStrictEqual(
+			expect.arrayContaining(["opened", "edited", "synchronize", "reopened"]),
+		);
+	});
+});
+
+describe("job hygiene", () => {
+	it.each(JOBS.map((j) => [`${j.file}#${j.id}`, j] as const))("%s has a sane timeout", (key, j) => {
+		const timeout = j.job["timeout-minutes"];
+		// FINDING: no timeout means GitHub's 360-minute default. Add timeout-minutes, then delete
+		// the entry from KNOWN_MISSING_TIMEOUT.
+		const known = KNOWN_MISSING_TIMEOUT.has(key);
+		let actual = "ok";
+		if (timeout === undefined) {
+			actual = "missing";
+		} else if (timeout <= 0 || timeout > 30) {
+			actual = `out of range (${timeout})`;
+		}
+		expect(actual).toBe(known ? "missing" : "ok");
+	});
+
+	it("keeps the known-missing-timeout list honest (no entry for a job that does not exist)", () => {
+		const keys = new Set(JOBS.map((j) => `${j.file}#${j.id}`));
+		for (const key of KNOWN_MISSING_TIMEOUT) {
+			expect(keys.has(key), key).toBe(true);
+		}
+	});
+
+	it("sets ci.yml concurrency so superseded runs are cancelled per ref", () => {
+		expect(CI.concurrency?.group).toContain("github.ref");
+		expect(CI.concurrency?.["cancel-in-progress"]).toBe(true);
+	});
+
+	it("never cancels an in-flight production deploy", () => {
+		expect(CI.jobs.deploy.concurrency?.group).toBe("deploy-production");
+		expect(CI.jobs.deploy.concurrency?.["cancel-in-progress"]).toBe(false);
+	});
+
+	it("turns Astro telemetry off and sets CI=true for the whole of ci.yml", () => {
+		expect(CI.env?.ASTRO_TELEMETRY_DISABLED).toBe("1");
+		expect(CI.env?.CI).toBe("true");
+	});
+
+	it("sets a retention period on every uploaded artifact", () => {
+		const uploads = STEPS.filter((s) => s.step.uses?.startsWith("actions/upload-artifact@"));
+		expect(uploads.length).toBeGreaterThanOrEqual(2);
+		for (const s of uploads) {
+			const days = Number(s.step.with?.["retention-days"]);
+			expect(days, `${s.file}#${s.jobId}`).toBeGreaterThan(0);
+			expect(days).toBeLessThanOrEqual(30);
+		}
+	});
+
+	it("uploads failure reports even when a test step failed", () => {
+		for (const s of STEPS.filter((x) => x.step.uses?.startsWith("actions/upload-artifact@"))) {
+			expect(s.step.if, `${s.file}#${s.jobId}`).toMatch(/failure\(\)|always\(\)/u);
+		}
+	});
+
+	it("stops the preview server even when the tests fail", () => {
+		const stops = STEPS.filter((s) => (s.step.run ?? "").includes("astro preview stop"));
+		expect(stops.length).toBeGreaterThanOrEqual(2);
+		for (const s of stops) {
+			expect(s.step.if).toBe("always()");
+		}
+	});
+
+	it("ratchet: checkouts that keep the token in .git/config may not grow", () => {
+		const checkouts = STEPS.filter((s) => s.step.uses?.startsWith("actions/checkout@"));
+		const persisting = checkouts.filter((s) => s.step.with?.["persist-credentials"] !== false);
+		// FINDING (hardening): set `persist-credentials: false` on checkouts that do not push.
+		// Lower this number as checkouts are fixed; never raise it.
+		expect(persisting.length).toBeLessThanOrEqual(13);
+		expect(checkouts.length).toBeGreaterThanOrEqual(10);
+	});
+});
+
+describe("ci.yml: the required-check aggregator", () => {
+	const jobIds = Object.keys(CI.jobs);
+	const aggregator = CI.jobs["ci-ok"];
+
+	it("has a ci-ok job", () => {
+		expect(aggregator).toBeDefined();
+		expect(aggregator.name).toBe("CI passed");
+	});
+
+	it("needs every other job except deploy, and itself", () => {
+		const expected = jobIds.filter((id) => id !== "ci-ok" && id !== "deploy").toSorted();
+		expect(needsOf(aggregator).toSorted()).toStrictEqual(expected);
+	});
+
+	it("does not list a job that does not exist", () => {
+		for (const id of needsOf(aggregator)) {
+			expect(jobIds).toContain(id);
+		}
+	});
+
+	it("runs even when a needed job fails (so the failure is reported, not skipped)", () => {
+		expect(aggregator.if).toBe("always()");
+	});
+
+	it("fails the check on a failed or cancelled needed job", () => {
+		const script = aggregator.steps?.map((s) => s.run ?? "").join("\n") ?? "";
+		expect(script).toContain("toJSON(needs)");
+		expect(script).toMatch(/failure\|cancelled/u);
+		expect(script).toMatch(/exit 1/u);
+	});
+
+	it("is not itself skippable by a conditional on any needed job", () => {
+		for (const id of needsOf(aggregator)) {
+			expect(CI.jobs[id].if, `needed job ${id} has an if:`).toBeUndefined();
+		}
+	});
+
+	it("is not needed by anything except deploy", () => {
+		const dependants = jobIds.filter((id) => needsOf(CI.jobs[id]).includes("ci-ok"));
+		expect(dependants).toStrictEqual(["deploy"]);
+	});
+
+	it("covers every quality gate the repo defines (lint, types, tests, build, e2e, a11y, security, semgrep, commits)", () => {
+		const text = CI.jobs.quality.steps?.map((s) => s.run ?? "").join("\n") ?? "";
+		for (const script of [
+			"check:no-js",
+			"check:no-coauthor",
+			"lint",
+			"knip",
+			"typecheck",
+			"bun run test",
+		]) {
+			expect(text, script).toContain(script);
+		}
+		expect(jobIds).toStrictEqual(
+			expect.arrayContaining([
+				"build",
+				"e2e",
+				"lighthouse",
+				"security",
+				"semgrep",
+				"workflows",
+				"commit-policy",
+			]),
+		);
+	});
+});
+
+describe("ci.yml: the deploy job is guarded", () => {
+	const deploy = CI.jobs.deploy;
+	const condition = deploy.if ?? "";
+
+	it("only runs on main", () => {
+		expect(condition).toContain("github.ref == 'refs/heads/main'");
+	});
+
+	it("only runs for pushes, never for pull requests or manual runs", () => {
+		expect(condition).toContain("github.event_name == 'push'");
+	});
+
+	it("is off until the DEPLOY_ENABLED repository variable is true", () => {
+		expect(condition).toContain("vars.DEPLOY_ENABLED == 'true'");
+	});
+
+	it("combines the conditions with && (not ||)", () => {
+		expect(condition).not.toContain("||");
+	});
+
+	it("waits for the whole pipeline through ci-ok", () => {
+		expect(needsOf(deploy)).toStrictEqual(["ci-ok"]);
+	});
+
+	it("uses the production environment so required reviewers can gate it", () => {
+		const env = deploy.environment;
+		expect(typeof env === "object" ? env.name : env).toBe("production");
+	});
+
+	it("builds and deploys from a frozen lockfile with the pinned Bun", () => {
+		const script = (deploy.steps ?? []).map((s) => s.run ?? "").join("\n");
+		expect(script).toContain("bun install --frozen-lockfile");
+		expect(script).toContain("bun run deploy");
+	});
+
+	it("passes the Cloudflare credentials only to the deploy step, as env", () => {
+		const withSecrets = (deploy.steps ?? []).filter((s) => JSON.stringify(s).includes("secrets."));
+		expect(withSecrets).toHaveLength(1);
+		expect(Object.keys(withSecrets[0].env ?? {}).toSorted()).toStrictEqual([
+			"CLOUDFLARE_ACCOUNT_ID",
+			"CLOUDFLARE_API_TOKEN",
+		]);
+		expect(withSecrets[0].run).toBe("bun run deploy");
+	});
+
+	it("smoke-tests the live site on the key routes", () => {
+		const smoke = (deploy.steps ?? []).find((s) => (s.run ?? "").includes("SITE_URL"));
+		expect(smoke?.if).toBe("vars.SITE_URL != ''");
+		for (const route of ["/", "/posts", "/projects", "/rss.xml"]) {
+			expect(smoke?.run).toContain(route);
+		}
+		expect(smoke?.run).toContain("--retry");
+	});
+
+	it("no other job can reach the Cloudflare secrets", () => {
+		for (const { file, id, job } of JOBS) {
+			if (file === "ci.yml" && id === "deploy") {
+				continue;
+			}
+			expect(JSON.stringify(job), `${file}#${id}`).not.toMatch(/secrets\.CLOUDFLARE/u);
+		}
+	});
+});
+
+describe("secrets and script injection", () => {
+	const RUNS = STEPS.filter((s) => s.step.run !== undefined);
+
+	it("never interpolates a secret straight into a shell script", () => {
+		for (const s of RUNS) {
+			expect(s.step.run, `${s.file}#${s.jobId}`).not.toMatch(/\$\{\{\s*secrets\./u);
+		}
+	});
+
+	it("never echoes, prints or traces secret-bearing environment", () => {
+		for (const s of STEPS) {
+			const hasSecret = JSON.stringify(s.step.env ?? {}).includes("secrets.");
+			if (!hasSecret) {
+				continue;
+			}
+			expect(s.step.run ?? "").not.toMatch(
+				/\becho\b|\bprintenv\b|\benv\b\s*(?:\||$)|set\s+-x|bash\s+-x|\bcat\b.*\.env/u,
+			);
+		}
+	});
+
+	it("never uses secrets: inherit or enables step debugging", () => {
+		for (const wf of WORKFLOWS) {
+			expect(wf.text).not.toMatch(/secrets:\s*inherit/u);
+			expect(wf.text).not.toMatch(/ACTIONS_STEP_DEBUG|ACTIONS_RUNNER_DEBUG/u);
+		}
+	});
+
+	it("does not interpolate attacker-controlled contexts into run scripts", () => {
+		const untrusted =
+			/\$\{\{[^}]*(?:github\.event\.(?:pull_request|issue|comment|review|head_commit|commits|pages|discussion)|github\.head_ref|github\.event\.workflow_run|inputs\.|github\.event\.inputs)[^}]*\}\}/u;
+		for (const s of RUNS) {
+			expect(s.step.run, `${s.file}#${s.jobId}`).not.toMatch(untrusted);
+		}
+	});
+
+	it("passes PR title and body to the commit-policy scan through env, not inline", () => {
+		const step = CI.jobs["commit-policy"].steps?.find(
+			(s) => s.name === "Pull request title and description",
+		);
+		expect(step?.env?.PR_TITLE).toBe("${{ github.event.pull_request.title }}");
+		expect(step?.env?.PR_BODY).toBe("${{ github.event.pull_request.body }}");
+		expect(step?.run).not.toContain("github.event");
+	});
+
+	it("scans the entire history on pushes to main and only the PR range on pull requests", () => {
+		const steps = CI.jobs["commit-policy"].steps ?? [];
+		const checkout = steps.find((s) => s.uses?.startsWith("actions/checkout@"));
+		expect(checkout?.with?.["fetch-depth"]).toBe(0);
+		const range = steps.find((s) => s.name === "Pull request commits");
+		expect(range?.run).toBe('bun .agents/hooks/check-no-coauthor.ts --range "$BASE..$HEAD"');
+		const history = steps.find((s) => s.name === "Entire history");
+		expect(history?.if).toBe("github.event_name != 'pull_request'");
+		expect(history?.run).toBe("bun .agents/hooks/check-no-coauthor.ts --range HEAD");
+	});
+
+	it("gives the secret scanner the full history", () => {
+		const security = CI.jobs.security.steps ?? [];
+		const checkout = security.find((s) => s.uses?.startsWith("actions/checkout@"));
+		expect(checkout?.with?.["fetch-depth"]).toBe(0);
+		expect(security.some((s) => s.uses?.startsWith("gitleaks/gitleaks-action@"))).toBe(true);
+	});
+
+	it("fails the security job on high advisories but still reports all of them", () => {
+		const steps = CI.jobs.security.steps ?? [];
+		expect(steps.some((s) => s.run === "bun audit --audit-level=high")).toBe(true);
+		const report = steps.find((s) => s.run === "bun audit || true");
+		expect(report?.if).toBe("always()");
+	});
+});
+
+describe("ci.yml: jobs wire the repo's scripts", () => {
+	const pkg = JSON.parse(readFileSync(fromRoot("package.json"), "utf8")) as {
+		scripts: Record<string, string>;
+	};
+
+	it("only calls `bun run <script>` for scripts that exist in package.json", () => {
+		for (const s of STEPS) {
+			for (const m of (s.step.run ?? "").matchAll(/\bbun run ([\w:-]+)/gu)) {
+				expect(Object.keys(pkg.scripts), `${s.file}#${s.jobId}: bun run ${m[1]}`).toContain(m[1]);
+			}
+		}
+	});
+
+	it("builds before it starts the preview server in both browser jobs", () => {
+		for (const id of ["e2e", "lighthouse"]) {
+			const runs = (CI.jobs[id].steps ?? []).map((s) => s.run ?? "");
+			const build = runs.indexOf("bun run build");
+			const preview = runs.findIndex((r) => r.includes("astro preview --background"));
+			const seed = runs.indexOf("bun run seed:local");
+			expect(seed, id).toBeGreaterThanOrEqual(0);
+			expect(build, id).toBeGreaterThan(seed);
+			expect(preview, id).toBeGreaterThan(build);
+		}
+	});
+
+	it("waits for the preview server instead of sleeping a fixed time", () => {
+		for (const id of ["e2e", "lighthouse"]) {
+			const start = (CI.jobs[id].steps ?? []).find((s) =>
+				(s.run ?? "").includes("astro preview --background"),
+			);
+			expect(start?.run).toContain("curl -fsS");
+			expect(start?.run).toContain("seq 1 60");
+			expect(start?.run).toContain('echo "::error::');
+		}
+	});
+
+	it("checks the generated theme is committed", () => {
+		const step = CI.jobs.build.steps?.find((s) => s.name === "Generated theme is up to date");
+		expect(step?.run).toContain("git diff --exit-code");
+		for (const file of ["linear.css", "linear.d.ts", "linear.css.d.ts"]) {
+			expect(step?.run, file).toContain(file);
+		}
+	});
+
+	it("keeps the Lighthouse CLI pinned", () => {
+		const step = CI.jobs.lighthouse.steps?.find((s) => (s.run ?? "").includes("@lhci/cli"));
+		expect(step?.run).toMatch(/@lhci\/cli@\d+\.\d+\.\d+ autorun/u);
+	});
+
+	it("points the production smoke tests at routes that exist", () => {
+		const pages = new Map([
+			["/", "src/pages/index.astro"],
+			["/posts", "src/pages/posts/index.astro"],
+			["/projects", "src/pages/projects/index.astro"],
+			["/rss.xml", "src/pages/rss.xml.ts"],
+			["/search", "src/pages/search.astro"],
+		]);
+		for (const [route, page] of pages) {
+			expect(existsSync(fromRoot(page)), route).toBe(true);
+		}
+		const scheduled = workflow("scheduled.yml");
+		const text = JSON.stringify(scheduled.jobs.production.steps);
+		for (const route of pages.keys()) {
+			expect(text, route).toContain(route);
+		}
+	});
+});
+
+describe("other workflows", () => {
+	it("scans TypeScript with CodeQL's security-extended suite", () => {
+		const steps = WORKFLOWS.find((w) => w.file === "codeql.yml")?.jobs.analyze.steps ?? [];
+		const init = steps.find((s) => s.uses?.includes("codeql-action/init"));
+		expect(init?.with?.languages).toBe("javascript-typescript");
+		expect(init?.with?.queries).toBe("security-extended");
+	});
+
+	it("uses the same CodeQL SHA for init and analyze", () => {
+		const steps = WORKFLOWS.find((w) => w.file === "codeql.yml")?.jobs.analyze.steps ?? [];
+		const shas = steps
+			.filter((s) => s.uses?.includes("codeql-action/"))
+			.map((s) => s.uses?.split("@")[1]);
+		expect(new Set(shas).size).toBe(1);
+	});
+
+	it("generates an SPDX SBOM on main only", () => {
+		const wf = workflow("sbom.yml");
+		expect((wf.on as { push: { branches: string[] } }).push.branches).toStrictEqual(["main"]);
+		const step = wf.jobs.sbom.steps?.find((s) => s.uses?.startsWith("anchore/sbom-action@"));
+		expect(step?.with?.format).toBe("spdx-json");
+	});
+
+	it("checks for new advisories and new Semgrep rules every day, even when nothing changed", () => {
+		const wf = workflow("scheduled.yml");
+		expect(Object.keys(wf.jobs).toSorted()).toStrictEqual(["advisories", "production", "semgrep"]);
+		expect(wf.jobs.advisories.steps?.some((s) => s.run === "bun audit --audit-level=high")).toBe(
+			true,
+		);
+	});
+
+	it("only probes production when SITE_URL is configured", () => {
+		const wf = workflow("scheduled.yml");
+		expect(wf.jobs.production.if).toBe("vars.SITE_URL != ''");
+	});
+
+	it("pins the Semgrep version identically in CI and the scheduled run", () => {
+		const pins = WORKFLOWS.flatMap((wf) =>
+			[...wf.text.matchAll(/semgrep==([\d.]+)/gu)].map((m) => m[1]),
+		);
+		expect(pins).toHaveLength(2);
+		expect(new Set(pins).size).toBe(1);
+	});
+
+	it("enforces conventional commit titles through the pinned semantic-PR action", () => {
+		const wf = workflow("pr-title.yml");
+		const step = wf.jobs["conventional-title"].steps?.[0];
+		expect(step?.uses).toMatch(/^amannn\/action-semantic-pull-request@[0-9a-f]{40}$/u);
+		expect(step?.env?.GITHUB_TOKEN).toBe("${{ secrets.GITHUB_TOKEN }}");
+	});
+});
+
+const ACTIONLINT = process.env.ACTIONLINT ?? "actionlint";
+const HAVE_ACTIONLINT = hasBinary(ACTIONLINT, ["-version"]);
+if (!HAVE_ACTIONLINT) {
+	console.warn(
+		"SKIPPED actionlint: not on PATH and ACTIONLINT is not set (https://github.com/rhysd/actionlint).",
+	);
+}
+
+describe.skipIf(!HAVE_ACTIONLINT)("actionlint", () => {
+	it.each(FILES)("%s passes actionlint", (file) => {
+		const result = run(ACTIONLINT, ["-no-color", `.github/workflows/${file}`], { cwd: fromRoot() });
+		expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+	});
+
+	it("passes actionlint on all workflows together (cross-file checks)", () => {
+		const result = run(ACTIONLINT, ["-no-color"], { cwd: fromRoot() });
+		expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+	});
+});

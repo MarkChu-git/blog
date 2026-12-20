@@ -23,9 +23,12 @@ const HAVE_SEMGREP = requireBinaryOrSkip(
 );
 
 const FILES = ruleFiles();
-const ALL_RULES = FILES.flatMap((stem) =>
-	loadRules(stem).map((rule) => ({ ...rule, stem })),
-);
+const ALL_RULES: (ReturnType<typeof loadRules>[number] & { stem: string })[] = [];
+for (const stem of FILES) {
+	for (const rule of loadRules(stem)) {
+		ALL_RULES.push({ ...rule, stem });
+	}
+}
 const SEVERITIES = new Set(["ERROR", "WARNING", "INFO"]);
 
 describe("semgrep rule files: static quality", () => {
