@@ -41,3 +41,19 @@ body {
 	font-family: var(--font-family-body);
 	font-feature-settings: "cv11", "ss03";
 }
+
+/* Home intro: the opening paragraphs of About, set a little larger. Portable
+   Text output is Astro-rendered, so this cannot be StyleX. */
+.home-lede {
+	max-width: 62ch;
+}
+.home-lede p {
+	margin: 0 0 1em;
+	font-size: 1.0625rem;
+	line-height: 1.7;
+	color: var(--color-text-primary);
+	text-wrap: pretty;
+}
+.home-lede p:last-child {
+	margin-bottom: 0;
+}
