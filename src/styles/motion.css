@@ -1,9 +1,9 @@
 /*
   motion.css -- the site's motion vocabulary.
 
-  Everything here is slow, eased and quiet: content rises into place
-  like a page settling, links respond with a drawn underline rather
-  than a colour snap, and the theme cross-fades. Components own their
+  Everything here is short and crisp: content lifts a few pixels into
+  place, links and rows respond within a frame or two, and the theme
+  switches quickly. Components own their
   own hover states; this file provides the shared easing tokens, the
   entrance keyframes, the page-level entrance, the focus ring, and the
   reduced-motion floor that switches all of it off.
@@ -12,31 +12,29 @@
 :root {
 	/* Easing. "settle" is the default for anything that moves into
 	   place; "glide" is for things that travel (the hover container). */
-	--ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
-	--ease-glide: cubic-bezier(0.22, 0.61, 0.36, 1);
+	--ease-settle: cubic-bezier(0.2, 0, 0, 1);
+	--ease-glide: cubic-bezier(0.25, 0.1, 0.25, 1);
 	--ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
 
 	/* Durations */
-	--dur-fast: 200ms;
-	--dur-base: 360ms;
-	--dur-slow: 700ms;
-	--dur-enter: 900ms;
+	--dur-fast: 100ms;
+	--dur-base: 160ms;
+	--dur-slow: 240ms;
+	--dur-enter: 420ms;
 }
 
 /* ------------------------------------------------------------------
-   Entrance keyframes. `rise` is the workhorse: a short lift with a
-   blur that resolves as the element lands.
+   Entrance keyframes. `rise` is the workhorse: a short short lift
+   and fade.
 ------------------------------------------------------------------ */
 @keyframes rise {
 	from {
 		opacity: 0;
-		transform: translateY(14px);
-		filter: blur(6px);
+		transform: translateY(6px);
 	}
 	to {
 		opacity: 1;
 		transform: none;
-		filter: blur(0);
 	}
 }
 
@@ -70,12 +68,12 @@
 
 main > *:not([data-stagger]) {
 	animation: rise var(--dur-enter) var(--ease-settle) both;
-	animation-delay: 60ms;
+	animation-delay: 0ms;
 }
 
 .site-footer {
 	animation: fade var(--dur-enter) var(--ease-settle) both;
-	animation-delay: 300ms;
+	animation-delay: 120ms;
 }
 
 /* ------------------------------------------------------------------
@@ -92,12 +90,12 @@ p {
 }
 
 /* ------------------------------------------------------------------
-   Keyboard focus: consistent ink ring.
+   Keyboard focus: consistent indigo ring.
 ------------------------------------------------------------------ */
 :focus-visible {
 	outline: 2px solid var(--color-brand);
-	outline-offset: 3px;
-	border-radius: 2px;
+	outline-offset: 2px;
+	border-radius: 4px;
 }
 
 /* ------------------------------------------------------------------

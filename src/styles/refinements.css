@@ -1,0 +1,61 @@
+/*
+  refinements.css -- small details that sit on top of the theme.
+  1. Taxonomy labels as quiet bordered chips.
+  2. Editorial prose details (blockquote rule).
+
+  Everything reads from tokens.css, so light and dark stay consistent.
+*/
+
+/* ------------------------------------------------------------------
+   1. Taxonomy labels: a hairline chip, small and muted, that picks up
+   the accent on hover. !important beats component-scoped styles.
+------------------------------------------------------------------ */
+.card-tag,
+.post-tag,
+.featured-tag,
+.meta-tag {
+	display: inline-flex;
+	align-items: center;
+	font-family: var(--font-body) !important;
+	font-size: 0.75rem !important;
+	font-weight: 500 !important;
+	text-transform: none;
+	letter-spacing: 0;
+	line-height: 1;
+	color: var(--color-text-secondary) !important;
+	background: transparent !important;
+	border: 1px solid var(--color-border) !important;
+	border-radius: 999px !important;
+	padding: 4px 9px !important;
+	transition:
+		color var(--dur-fast) var(--ease-settle),
+		border-color var(--dur-fast) var(--ease-settle),
+		background-color var(--dur-fast) var(--ease-settle);
+}
+
+.card-tag:hover,
+.post-tag:hover,
+.featured-tag:hover,
+.meta-tag:hover {
+	color: var(--color-text) !important;
+	border-color: color-mix(in srgb, var(--color-brand) 55%, var(--color-border)) !important;
+	background: color-mix(in srgb, var(--color-brand) 10%, transparent) !important;
+}
+
+.card-tags,
+.post-tags,
+.meta-tags {
+	gap: var(--spacing-2) !important;
+}
+
+/* ------------------------------------------------------------------
+   2. Prose details
+------------------------------------------------------------------ */
+
+/* Blockquotes: an accent rule on the left, no background fill */
+.prose blockquote,
+.article-content blockquote {
+	border-left: 2px solid var(--color-brand) !important;
+	background: transparent;
+	color: var(--color-text-secondary);
+}
