@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "command": "bun .agents/hooks/check-no-js.ts --hook"
+      }
+    ]
+  }
+}
