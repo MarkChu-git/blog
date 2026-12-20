@@ -11,10 +11,17 @@ bun run preview       # Preview the production build
 bun run deploy        # astro build && cf deploy --prebuilt
 bun run lint          # vp check: Oxfmt + Oxlint (every category, type-aware) -- config is the `fmt`/`lint` blocks in vite.config.ts
 bun run fmt           # vp fmt: format everything (also `bunx vp check --fix`)
-bun run semgrep       # Semgrep: .semgrep/site.yml + registry packs (needs `pip install semgrep` and network)
+bun run semgrep       # Semgrep: every rule file in .semgrep/ + registry packs (needs `pip install semgrep` and network)
 bun run check:no-coauthor  # fails if a tracked file carries a model-named co-author trailer
 bun run knip          # unused files, exports and dependencies
-bun run test          # vp test run: Vitest unit tests (tests/unit; config in vite.config.ts)
+bun run test          # vp test run: every Vitest project (unit, component, property, plugin, schema, astro, worker, tooling; config in vite.config.ts)
+bunx vp test run --project tooling  # only the repository-tooling tests (hooks, workflows, scanners, gates); needs semgrep, gitleaks, actionlint, shellcheck or skips with a warning
+bun run check:bundle  # JS/CSS budgets for the built site (run after `bun run build`; scripts/bundle-budget.json)
+bun run audit:gate    # bun audit with expiring, reasoned waivers in scripts/audit-exceptions.json (needs network)
+bun run check:licenses  # production dependency licences against scripts/license-policy.json
+bun run test:mutation # Stryker mutation testing of src/utils and the pure UI modules (slow; scheduled in CI)
+bun run test:load     # autocannon smoke against a running preview (LOAD_URL), thresholds in scripts/load-budget.json
+bun run check:renovate  # renovate-config-validator on renovate.json (downloads renovate)
 bun run seed:local    # seed the local database (needed once on a fresh checkout before e2e)
 bun run test:e2e      # Playwright against a running `astro preview` (build + preview first)
 bun run ci            # the fast checks CI runs: no-js, no-coauthor, vp check, knip, typecheck, unit tests, build
@@ -98,6 +105,7 @@ A writing + portfolio site: blog posts, short notes, docs, and projects, with fu
 | Search       | `/search`                         | Full-text search (SSR GET form, no JS)                              |
 | Page         | `/pages/[slug]`                   | Static page content (Portable Text), e.g. About                     |
 | Category/Tag | `/category/[slug]`, `/tag/[slug]` | Posts filtered by taxonomy term                                     |
+| Lab          | `/lab`                            | Not linked, noindex: comparison sheet for candidate effects         |
 | RSS          | `/rss.xml`                        | Generated feed                                                      |
 
 ## Schema
@@ -138,23 +146,29 @@ One system, defined in `src/styles/global.css` ("Motion system") plus two small 
 
 All workflows are in `.github/workflows/`; `bun run ci` runs the fast part locally.
 
-| Workflow / job           | What it checks                                                                                                                                                                                                         |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml` `quality`       | no-JS rule, no AI co-author trailers in files, `vp check` (Oxfmt + Oxlint, all categories), knip (dead code/deps), typecheck, vitest                                                                                   |
-| `ci.yml` `commit-policy` | commit messages and PR title/body never name an AI model as co-author; pushes to `main` scan the whole history                                                                                                         |
-| `ci.yml` `semgrep`       | Semgrep: `.semgrep/site.yml` + registry packs (default, typescript, react, xss, secrets, OWASP, CWE top 25); any finding fails                                                                                         |
-| `ci.yml` `build`         | production build; generated theme files are up to date; seed JSON parses                                                                                                                                               |
-| `ci.yml` `e2e`           | Playwright (desktop + phone) against the production build: every page renders without console errors, features (TOC, palette, copy, theme), SEO tags, link crawl, axe a11y (serious/critical fail), JS budget per page |
-| `ci.yml` `lighthouse`    | Lighthouse CI budgets in `lighthouserc.json` (home performance is a warning: the shader is software-rendered on CI)                                                                                                    |
-| `ci.yml` `security`      | `bun audit` (high and above fail), gitleaks                                                                                                                                                                            |
-| `ci.yml` `workflows`     | actionlint on the workflow files                                                                                                                                                                                       |
-| `ci.yml` `ci-ok`         | single required check for branch protection                                                                                                                                                                            |
-| `ci.yml` `deploy`        | `bun run deploy` + production smoke test on pushes to `main`. **Off** until the repo variable `DEPLOY_ENABLED=true`, the variable `SITE_URL`, and secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` exist       |
-| `codeql.yml`             | CodeQL security-extended on TS, weekly and on PRs                                                                                                                                                                      |
-| `pr-title.yml`           | Conventional Commit PR titles (see CONTRIBUTING.md)                                                                                                                                                                    |
-| `scheduled.yml`          | daily advisories and (when `SITE_URL` is set) production uptime                                                                                                                                                        |
-| `sbom.yml`               | SPDX SBOM artifact for each push to `main`                                                                                                                                                                             |
-| `renovate.json`          | dependency updates, grouped (needs the Renovate GitHub app installed)                                                                                                                                                  |
+| Workflow / job           | What it checks                                                                                                                                                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml` `quality`       | no-JS rule, no AI co-author trailers in files, `vp check` (Oxfmt + Oxlint, all categories), knip (dead code/deps), typecheck, vitest                                                                                               |
+| `ci.yml` `commit-policy` | commit messages and PR title/body never name an AI model as co-author; pushes to `main` scan the whole history                                                                                                                     |
+| `ci.yml` `semgrep`       | Semgrep: every rule file in `.semgrep/` + registry packs (default, typescript, react, xss, secrets, OWASP, CWE top 25); any finding fails                                                                                          |
+| `ci.yml` `tooling`       | the `tooling` vitest project with Semgrep, gitleaks, actionlint and shellcheck required (`TOOLING_REQUIRE_BINARIES=1`): git and agent hooks, workflow policy, Semgrep fixtures, gitleaks, audit/licence/Renovate/Lighthouse config |
+| `ci.yml` `build`         | production build; `check:bundle` budgets and their tests against the real build; generated theme files are up to date; seed JSON parses                                                                                            |
+| `ci.yml` `plan`          | counts the Playwright tests and sizes the shard matrix                                                                                                                                                                             |
+| `ci.yml` `e2e`           | Playwright (desktop + phone) against the production build: every page renders without console errors, features (TOC, palette, copy, theme), SEO tags, link crawl, axe a11y (serious/critical fail), JS budget per page             |
+| `ci.yml` `e2e-report`    | merges the shard reports into one HTML report                                                                                                                                                                                      |
+| `ci.yml` `lighthouse`    | Lighthouse CI budgets in `lighthouserc.json`, run through `scripts/lighthouse-edge.ts` (a compressing stand-in for Cloudflare's edge)                                                                                              |
+| `ci.yml` `security`      | `audit:gate` (`bun audit`, high and above fail unless waived with a reason and an expiry), `check:licenses`, gitleaks                                                                                                              |
+| `ci.yml` `workflows`     | actionlint (pinned release, checksum verified) on the workflow files                                                                                                                                                               |
+| `ci.yml` `ci-ok`         | single required check for branch protection                                                                                                                                                                                        |
+| `ci.yml` `deploy`        | `bun run deploy` + production smoke test on pushes to `main`. **Off** until the repo variable `DEPLOY_ENABLED=true`, the variable `SITE_URL`, and secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` exist                   |
+| `claude-code-review.yml` | multi-agent PR review following `REVIEW.md`. **Off** until the repo variable `CLAUDE_REVIEW_ENABLED=true` and the secret `ANTHROPIC_API_KEY` exist                                                                                 |
+| `codeql.yml`             | CodeQL security-extended on TS, weekly and on PRs                                                                                                                                                                                  |
+| `pr-title.yml`           | Conventional Commit PR titles (see CONTRIBUTING.md)                                                                                                                                                                                |
+| `scheduled.yml`          | daily advisories and licences, new Semgrep registry rules, Stryker mutation testing, the Renovate config validator and (when `SITE_URL` is set) production uptime                                                                  |
+| `sbom.yml`               | SPDX SBOM artifact for each push to `main`                                                                                                                                                                                         |
+| `renovate.json`          | dependency updates, grouped (needs the Renovate GitHub app installed)                                                                                                                                                              |
+
+Tooling tests that need a scanner (`semgrep`, `gitleaks`, `actionlint`, `shellcheck`) skip with a warning on a machine without it; CI sets `TOOLING_REQUIRE_BINARIES=1` so a missing scanner fails there instead. Opt-in tests that need the network or a long run (`AUDIT_LIVE=1`, `RENOVATE_VALIDATE=1`, `MUTATION=1`, `LOAD_URL`, `BUNDLE_URL`) are switched on by the CI job that runs them.
 
 Fresh checkouts have an empty local database: run `bun run seed:local` before `bun run test:e2e` (CI does this). Don't weaken a budget or an a11y rule to make a change pass; fix the cause or say why.
 
