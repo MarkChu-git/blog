@@ -1,0 +1,31 @@
+{
+	"_doc": "Licence policy for production dependencies (the closure of `dependencies` in package.json, read from node_modules). A package passes when its SPDX expression is satisfiable using only `allowed` identifiers (OR: any branch; AND: every part). `reviewed` lists packages whose licence is outside the allowlist but was looked at by a person; each needs a reason, and an entry that no longer matches an installed package is reported so the list shrinks. Run: bun run check:licenses.",
+	"allowed": [
+		"0BSD",
+		"Apache-2.0",
+		"BSD-2-Clause",
+		"BSD-3-Clause",
+		"BlueOak-1.0.0",
+		"CC0-1.0",
+		"ISC",
+		"MIT",
+		"MIT-0",
+		"MPL-2.0",
+		"Unlicense",
+		"Zlib"
+	],
+	"denied": ["AGPL", "BUSL", "CC-BY-NC", "GPL", "LGPL", "SSPL", "UNLICENSED"],
+	"exemptPackages": ["@local/blog-blocks"],
+	"reviewed": [
+		{
+			"package": "@img/sharp-libvips-linux-x64",
+			"license": "LGPL-3.0-or-later",
+			"reason": "Prebuilt libvips shared library loaded by sharp for build-time image processing. Dynamically linked, unmodified, not part of the Worker bundle."
+		},
+		{
+			"package": "@wordpress/block-serialization-default-parser",
+			"license": "GPL-2.0-or-later",
+			"reason": "Pulled in by emdash's WordPress/Gutenberg import (@emdash-cms/gutenberg-to-portable-text). The site is served, not distributed, so GPL conveyance does not apply; revisit before distributing the code or if the import feature is bundled into public pages."
+		}
+	]
+}

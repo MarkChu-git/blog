@@ -29,6 +29,7 @@
 		"test:load": "bun scripts/load.ts",
 		"test:load:suggest": "bun scripts/load.ts --suggest",
 		"audit:gate": "bun scripts/audit-gate.ts",
+		"check:licenses": "bun scripts/check-licenses.ts",
 		"test:mutation": "stryker run",
 		"check:renovate": "bunx --package renovate renovate-config-validator renovate.json"
 	},
