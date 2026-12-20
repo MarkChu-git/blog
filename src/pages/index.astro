@@ -4,6 +4,7 @@ import { PortableText } from "emdash/ui";
 import Base from "../layouts/Base.astro";
 import { HomePage } from "../ui/home/HomePage";
 import HeroBackdrop from "../ui/home/HeroBackdrop";
+import ShinyName from "../ui/home/ShinyName";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 // Home page: a short letter, not a landing page. It opens with a few
@@ -65,6 +66,7 @@ function firstText(content: unknown): string {
 		}))}
 	>
 		<HeroBackdrop slot="backdrop" client:idle />
+		<ShinyName slot="title" name={siteTitle} client:idle />
 		{introBlocks.length > 0 && <PortableText value={introBlocks} />}
 	</HomePage>
 </Base>
