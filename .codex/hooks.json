@@ -7,6 +7,11 @@
 						"type": "command",
 						"command": "bun \"$(git rev-parse --show-toplevel)/.agents/hooks/check-no-js.ts\" --hook",
 						"statusMessage": "Checking for JavaScript files"
+					},
+					{
+						"type": "command",
+						"command": "bun \"$(git rev-parse --show-toplevel)/.agents/hooks/check-no-coauthor.ts\" --hook",
+						"statusMessage": "Checking commit trailers"
 					}
 				]
 			}

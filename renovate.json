@@ -15,38 +15,52 @@
 	"prConcurrentLimit": 5,
 	"packageRules": [
 		{
+			"description": "Wait a week before adopting any release (supply-chain hygiene).",
+			"matchPackageNames": ["*"],
+			"minimumReleaseAge": "7 days"
+		},
+		{
 			"description": "Framework and CMS move together; review them as one PR.",
 			"matchPackageNames": ["astro", "/^@astrojs\\//", "emdash", "/^@emdash-cms\\//"],
-			"groupName": "astro and emdash"
+			"groupName": "astro and emdash",
+			"minimumReleaseAge": "7 days"
 		},
 		{
 			"description": "React and its DOM renderer are pinned together.",
 			"matchPackageNames": ["react", "react-dom"],
-			"groupName": "react"
+			"groupName": "react",
+			"minimumReleaseAge": "7 days"
 		},
 		{
 			"description": "Design system and StyleX tooling.",
 			"matchPackageNames": ["/^@astryxdesign\\//", "/^@stylexjs\\//"],
-			"groupName": "astryx and stylex"
+			"groupName": "astryx and stylex",
+			"minimumReleaseAge": "7 days"
 		},
 		{
 			"description": "Test tooling.",
-			"matchPackageNames": ["vitest", "oxlint", "knip", "/^@playwright\\//", "/^@axe-core\\//"],
+			"matchPackageNames": ["knip", "/^@playwright\\//", "/^@axe-core\\//"],
 			"groupName": "test and lint tooling",
 			"automerge": true,
-			"matchUpdateTypes": ["minor", "patch"]
+			"matchUpdateTypes": ["minor", "patch"],
+			"minimumReleaseAge": "7 days"
 		},
 		{
 			"description": "Cloudflare tooling.",
 			"matchPackageNames": ["wrangler", "cf", "/^@cloudflare\\//"],
-			"groupName": "cloudflare"
+			"groupName": "cloudflare",
+			"minimumReleaseAge": "7 days"
 		},
 		{
 			"description": "GitHub Actions: minor and patch automerge once CI is green.",
 			"matchManagers": ["github-actions"],
 			"matchUpdateTypes": ["minor", "patch", "digest"],
-			"automerge": true
+			"automerge": true,
+			"minimumReleaseAge": "7 days"
 		}
 	],
-	"vulnerabilityAlerts": { "labels": ["security"], "schedule": ["at any time"] }
+	"vulnerabilityAlerts": {
+		"labels": ["security"],
+		"schedule": ["at any time"]
+	}
 }

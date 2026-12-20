@@ -10,15 +10,18 @@
 		"deploy": "astro build && cf deploy --prebuilt",
 		"typecheck": "astro check",
 		"check:no-js": "bun .agents/hooks/check-no-js.ts",
-		"prepare": "git config core.hooksPath .githooks || true",
+		"prepare": "vp config",
 		"generate-types": "cf workers types",
 		"theme:build": "astryx theme build src/ui/theme/linear.ts",
-		"lint": "vp lint",
+		"lint": "vp check",
 		"test": "vp test run",
 		"test:e2e": "playwright test",
 		"knip": "knip",
-		"ci": "bun run check:no-js && bun run lint && bun run knip && bun run typecheck && bun run test && bun run build",
-		"seed:local": "bun scripts/seed-local.ts"
+		"ci": "bun run check:no-js && bun run check:no-coauthor && vp check && bun run knip && bun run typecheck && bun run test && bun run build",
+		"seed:local": "bun scripts/seed-local.ts",
+		"check:no-coauthor": "bun .agents/hooks/check-no-coauthor.ts --tree",
+		"fmt": "vp fmt",
+		"semgrep": "./scripts/semgrep.sh"
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "^15.0.0",

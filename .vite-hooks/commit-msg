@@ -1,0 +1,2 @@
+# Reject co-author trailers that name an AI model (also enforced in CI).
+bun .agents/hooks/check-no-coauthor.ts --message "$1"
