@@ -14,7 +14,7 @@ export const linearTheme = defineTheme({
 
 	typography: {
 		scale: { base: 16, ratio: 1.2 },
-		// Inter is loaded by Astro's font pipeline (astro.config.mjs) and exposed
+		// Inter is loaded by Astro's font pipeline (astro.config.ts) and exposed
 		// as --font-body / --font-mono; the tokens below point at those.
 		body: { family: "Inter", fallbacks: "system-ui, -apple-system, sans-serif" },
 		heading: { weight: "semibold", weights: { 1: "semibold", 2: "semibold" } },
