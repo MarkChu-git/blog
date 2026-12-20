@@ -1,0 +1,41 @@
+- main:
+  - text: Tag
+  - heading "Web Development" [level=1]
+  - text: 4 posts
+  - list:
+    - listitem:
+      - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
+        - /url: /posts/emdash-from-scratch-part-3
+      - text: /June \d+, \d+ · 2 min/
+      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]'
+      - text: D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.
+      - link "Tools":
+        - /url: /tag/tools
+      - link "Web Development":
+        - /url: /tag/webdev
+    - listitem:
+      - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
+        - /url: /posts/emdash-from-scratch-part-2
+      - text: /June \d+, \d+ · 2 min/
+      - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=2]'
+      - text: Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.
+      - link "Web Development":
+        - /url: /tag/webdev
+    - listitem:
+      - 'link "EmDash from Scratch, Part 1: Content Models"':
+        - /url: /posts/emdash-from-scratch-part-1
+      - text: /June \d+, \d+ · 2 min/
+      - 'heading "EmDash from Scratch, Part 1: Content Models" [level=2]'
+      - text: Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.
+      - link "Web Development":
+        - /url: /tag/webdev
+    - listitem:
+      - link "The Case for Static":
+        - /url: /posts/the-case-for-static
+      - text: /June \d+, \d+ · 2 min/
+      - heading "The Case for Static" [level=2]
+      - text: Static sites aren't a step backwards. They're what you get when you take performance and simplicity seriously.
+      - link "Opinion":
+        - /url: /tag/opinion
+      - link "Web Development":
+        - /url: /tag/webdev

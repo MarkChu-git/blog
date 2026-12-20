@@ -1,0 +1,33 @@
+- main:
+  - complementary:
+    - link "Docs":
+      - /url: /docs
+    - navigation "Getting Started":
+      - text: ""
+      - list:
+        - listitem:
+          - link "Installation":
+            - /url: /docs/installation
+        - listitem:
+          - link "Configuration":
+            - /url: /docs/configuration
+    - navigation "Guides":
+      - text: ""
+      - list:
+        - listitem:
+          - link "Deploying to Cloudflare":
+            - /url: /docs/deploying-to-cloudflare
+  - article:
+    - heading "Installation" [level=1]
+    - text: Get the site running locally in under five minutes.
+    - paragraph: /You need Bun \(or Node \d+\+\) installed\. Clone the template, install dependencies, and start the dev server:/
+    - text: bash
+    - code: git clone <your-fork> my-site cd my-site bun install bun run dev
+    - button "Copy code to clipboard"
+    - paragraph: On the first request, EmDash runs migrations and applies the bundled seed. The admin UI is at /_emdash/admin — create your account there before anyone else does.
+    - time: /Last updated June \d+, \d+/
+    - separator
+    - navigation "More docs":
+      - 'link "Next: Configuration"':
+        - /url: /docs/configuration
+      - text: Next Configuration

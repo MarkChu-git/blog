@@ -17,6 +17,7 @@ export default defineConfig({
 			"emdash-env.d.ts",
 			"bun.lock",
 			"seed/seed.json",
+			"tests/aria/__snapshots__/**",
 		],
 	},
 	lint: {

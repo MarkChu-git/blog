@@ -1,0 +1,19 @@
+- main:
+  - heading "Notes" [level=1]
+  - text: Shorter than posts, rougher too. Thoughts that haven't earned a full article yet — some of them never will, and that's fine.
+  - article:
+    - time: /June \d+, \d+/
+    - text: Seedling
+    - paragraph: "Weeks where I read more than I write feel unproductive but rarely are. The notes stream is for exactly this: thoughts that haven't earned a full post yet."
+  - article:
+    - time: /June \d+, \d+/
+    - text: Budding
+    - 'heading "TIL: light-dark() removes most dark-mode CSS" [level=2]'
+    - paragraph: "This site's colors are all light-dark(#light, #dark) pairs. One token, both modes. Override with a plain color and you change both at once; override with light-dark() to keep them distinct. No separate dark palette to maintain."
+    - text: css
+    - code: ":root { --color-brand: light-dark(#0066cc, #4d9fff); }"
+    - button "Copy code to clipboard"
+  - article:
+    - time: /June \d+, \d+/
+    - text: Evergreen
+    - paragraph: "Reminder to self: the version you ship embarrasses you slightly, and that's the correct amount of embarrassment. The version you never ship embarrasses you forever."

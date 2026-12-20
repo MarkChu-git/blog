@@ -1,0 +1,65 @@
+- main:
+  - article:
+    - complementary "Post details":
+      - text: Published
+      - time: /June \d+, \d+/
+      - text: Reading time 2 min read Series
+      - link "EmDash from Scratch":
+        - /url: /series/emdash-from-scratch
+      - text: Part 3 of 3 Tags
+      - link "Tools":
+        - /url: /tag/tools
+      - link "Web Development":
+        - /url: /tag/webdev
+    - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=1]'
+    - paragraph: D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.
+    - paragraph: The final part of the series. We have a schema and pages that render it. Time to put it on the internet — specifically on Cloudflare, where the database and the site run in the same data center.
+    - heading "The moving pieces" [level=2]
+    - paragraph: "Three services carry the whole site. D1 is the SQLite database that holds content and schema. R2 is object storage for uploaded media. The Worker is the site itself: Astro server-rendering pages at the edge, reading from D1 with essentially no network hop."
+    - heading "Why colocation matters" [level=3]
+    - paragraph: "A traditional CMS request crosses the internet twice: once to the app server, once to the database, and both trips might span continents. Here the query runs in the same facility that renders the page. The latency budget is basically the reader's distance to the nearest Cloudflare node, which is the same physics a static site enjoys."
+    - heading "The deploy" [level=2]
+    - text: bash
+    - code: "# Build the Astro site and deploy the Worker bun run deploy # Then seed the production database from the CLI bunx emdash login --url https://your-site.pages.dev"
+    - button "Copy code to clipboard"
+    - complementary:
+      - text: WASM and Workers
+      - paragraph: If you add syntax highlighting, use Shiki's JavaScript regex engine. The default Oniguruma engine loads a WASM binary, which needs extra setup on Workers. The JS engine is slightly slower and works everywhere.
+    - heading "Seeding production without regret" [level=2]
+    - paragraph: "The bundled seed applies automatically when the database is empty, which is exactly what you want on first deploy and exactly what you don't want to re-run later. Treat the seed as a starting snapshot, not a sync mechanism. After the first boot, content flows one direction: you edit in the admin UI, and the CLI is for scripted changes and backups."
+    - paragraph:
+      - text: "One habit worth forming early: export the database before any schema experiment."
+      - code: emdash export-seed --with-content
+      - text: gives you a file you can actually diff, and diffing your content turns out to be a surprisingly good way to notice mistakes.
+    - heading "Where this leaves us" [level=2]
+    - paragraph: That's the series. If you followed along, you have a CMS-backed site with versioned content, full-text search, and an admin UI — deployed to the edge. The rest is writing.
+    - navigation "Series navigation":
+      - link "EmDash from Scratch":
+        - /url: /series/emdash-from-scratch
+      - list:
+        - listitem:
+          - 'link "1. EmDash from Scratch, Part 1: Content Models"':
+            - /url: /posts/emdash-from-scratch-part-1
+        - listitem:
+          - 'link "2. EmDash from Scratch, Part 2: Rendering Portable Text"':
+            - /url: /posts/emdash-from-scratch-part-2
+        - listitem: "3. EmDash from Scratch, Part 3: Deploying to the Edge"
+    - navigation "More posts":
+      - 'link "Previous EmDash from Scratch, Part 2: Rendering Portable Text"':
+        - /url: /posts/emdash-from-scratch-part-2
+    - heading "No comments yet" [level=3]
+    - text: Name
+    - textbox "Name" [required]
+    - text: Email
+    - textbox "Email" [required]
+    - text: Comment
+    - textbox "Comment" [required]
+    - button "Post Comment"
+    - complementary:
+      - text: On this page
+      - navigation:
+        - button "The moving pieces" [expanded]
+        - button "Why colocation matters"
+        - button "The deploy"
+        - button "Seeding production without regret"
+        - button "Where this leaves us"

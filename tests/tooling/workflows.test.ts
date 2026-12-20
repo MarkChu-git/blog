@@ -366,6 +366,70 @@ describe("job hygiene", () => {
 	});
 });
 
+/**
+ * The sharded Playwright jobs, with the `--project` flags each one runs. The plan job sizes every
+ * matrix from the same flags, so a project that is added to a job but not to the plan (or the other
+ * way round) fails here instead of silently running too few shards.
+ */
+const PLAYWRIGHT_JOB_PROJECTS: Record<string, string> = {
+	e2e: "--project=desktop --project=mobile",
+	aria: "--project=aria",
+};
+const PLAYWRIGHT_JOBS = Object.keys(PLAYWRIGHT_JOB_PROJECTS);
+
+describe("ci.yml: the sharded Playwright jobs", () => {
+	const plan = (CI.jobs.plan.steps ?? []).find((s) => s.id === "plan");
+
+	it.each(Object.entries(PLAYWRIGHT_JOB_PROJECTS))(
+		"%s: is sized by the plan from the projects it runs",
+		(id, projects) => {
+			// `plan <group> <tests per shard> <--project flags...>`
+			const call = (plan?.run ?? "")
+				.split("\n")
+				.map((line) => line.trim())
+				.find((line) => line.startsWith(`plan ${id} `));
+			const words = (call ?? "").split(" ").slice(2);
+			expect(Number(words[0]), `${id}: tests per shard`).toBeGreaterThan(0);
+			expect(words.slice(1).join(" "), id).toBe(projects);
+			const shards = CI.jobs[id].strategy?.matrix?.shard;
+			expect(shards, id).toBe(`\${{ fromJSON(needs.plan.outputs.${id}_shards) }}`);
+			expect(CI.jobs.plan.outputs?.[`${id}_shards`], id).toBe(
+				`\${{ steps.plan.outputs.${id}_shards }}`,
+			);
+		},
+	);
+
+	it.each(Object.entries(PLAYWRIGHT_JOB_PROJECTS))(
+		"%s: runs only its own projects",
+		(id, projects) => {
+			const shard = (CI.jobs[id].steps ?? []).find((s) => s.name === "Run this shard");
+			expect(shard?.run, id).toContain(`bunx playwright test ${projects} --shard=`);
+		},
+	);
+
+	it.each(PLAYWRIGHT_JOBS)(
+		"%s: names its blob report and artifacts apart from the others",
+		(id) => {
+			const steps = CI.jobs[id].steps ?? [];
+			const shard = steps.find((s) => s.name === "Run this shard");
+			expect(shard?.env?.PLAYWRIGHT_BLOB_OUTPUT_NAME, id).toBe(
+				`report-${id}-\${{ matrix.shard }}.zip`,
+			);
+			const uploaded = steps
+				.filter((s) => s.uses?.startsWith("actions/upload-artifact@"))
+				.map((s) => String(s.with?.name));
+			expect(uploaded, id).toContain(`blob-report-${id}-\${{ matrix.shard }}`);
+			expect(uploaded, id).toContain(`failures-${id}-\${{ matrix.shard }}`);
+		},
+	);
+
+	it("merges the reports of every Playwright job", () => {
+		expect(needsOf(CI.jobs["e2e-report"]).toSorted()).toStrictEqual(
+			["plan", ...PLAYWRIGHT_JOBS].toSorted(),
+		);
+	});
+});
+
 describe("ci.yml: the required-check aggregator", () => {
 	const jobIds = Object.keys(CI.jobs);
 	const aggregator = CI.jobs["ci-ok"];
@@ -393,9 +457,11 @@ describe("ci.yml: the required-check aggregator", () => {
 		for (const id of Object.keys(COVERED_ELSEWHERE)) {
 			expect(jobIds, id).toContain(id);
 		}
-		expect(needsOf(CI.jobs.e2e)).toContain("plan");
 		expect(needsOf(aggregator)).toContain("plan");
-		expect(needsOf(aggregator)).toContain("e2e");
+		for (const id of PLAYWRIGHT_JOBS) {
+			expect(needsOf(CI.jobs[id]), id).toContain("plan");
+			expect(needsOf(aggregator), id).toContain(id);
+		}
 	});
 
 	it("waits for the tooling tests, the semgrep scan and the workflow lint", () => {
@@ -619,7 +685,7 @@ describe("ci.yml: jobs wire the repo's scripts", () => {
 		expect(build).toBeGreaterThan(seed);
 		expect(bundle).toBeGreaterThan(build);
 		expect(upload).toBeGreaterThan(build);
-		for (const id of ["e2e", "lighthouse"]) {
+		for (const id of [...PLAYWRIGHT_JOBS, "lighthouse"]) {
 			expect(needsOf(CI.jobs[id]), id).toContain("build");
 			const browser = CI.jobs[id].steps ?? [];
 			const download = browser.findIndex((s) => s.uses?.startsWith("actions/download-artifact@"));
@@ -653,7 +719,7 @@ describe("ci.yml: jobs wire the repo's scripts", () => {
 	});
 
 	it("waits for the preview server instead of sleeping a fixed time", () => {
-		for (const id of ["e2e", "lighthouse"]) {
+		for (const id of [...PLAYWRIGHT_JOBS, "lighthouse"]) {
 			const start = (CI.jobs[id].steps ?? []).find((s) =>
 				(s.run ?? "").includes("astro preview --background"),
 			);

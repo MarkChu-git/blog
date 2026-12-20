@@ -1,0 +1,24 @@
+- main:
+  - heading "Docs" [level=1]
+  - text: Guides and reference material. Longer-lived than posts, kept up to date as things change.
+  - heading "Getting Started" [level=2]
+  - separator
+  - list:
+    - listitem:
+      - link "Installation Get the site running locally in under five minutes.":
+        - /url: /docs/installation
+        - heading "Installation" [level=3]
+        - text: ""
+    - listitem:
+      - 'link "Configuration The three files that control everything: astro.config.mjs, seed.json, and theme.css."':
+        - /url: /docs/configuration
+        - heading "Configuration" [level=3]
+        - text: ""
+  - heading "Guides" [level=2]
+  - separator
+  - list:
+    - listitem:
+      - link "Deploying to Cloudflare D1 for the database, R2 for media, one command to deploy.":
+        - /url: /docs/deploying-to-cloudflare
+        - heading "Deploying to Cloudflare" [level=3]
+        - text: ""

@@ -23,7 +23,9 @@ bun run test:mutation # Stryker mutation testing of src/utils and the pure UI mo
 bun run test:load     # autocannon smoke against a running preview (LOAD_URL), thresholds in scripts/load-budget.json
 bun run check:renovate  # renovate-config-validator on renovate.json (downloads renovate)
 bun run seed:local    # seed the local database (needed once on a fresh checkout before e2e)
-bun run test:e2e      # Playwright against a running `astro preview` (build + preview first)
+bun run test:e2e      # Playwright (desktop + phone projects) against a running `astro preview` (build + preview first)
+bun run test:aria     # Playwright ARIA snapshots of every route and widget; accept a change with `-- --update-snapshots=changed`
+bun run test:cross-browser  # the smoke and SEO specs on Firefox and WebKit (opt-in: `BROWSERS=all`; run `bunx playwright install firefox webkit` once)
 bun run ci            # the fast checks CI runs: no-js, no-coauthor, vp check, knip, typecheck, unit tests, build
 bun run theme:build   # Rebuild the Astryx theme (src/ui/theme/linear.{css,js,d.ts}) after editing linear.ts
 bunx emdash types     # Regenerate TypeScript types from a running site
@@ -155,7 +157,8 @@ All workflows are in `.github/workflows/`; `bun run ci` runs the fast part local
 | `ci.yml` `build`         | production build; `check:bundle` budgets and their tests against the real build; generated theme files are up to date; seed JSON parses                                                                                            |
 | `ci.yml` `plan`          | counts the Playwright tests and sizes the shard matrix                                                                                                                                                                             |
 | `ci.yml` `e2e`           | Playwright (desktop + phone) against the production build: every page renders without console errors, features (TOC, palette, copy, theme), SEO tags, link crawl, axe a11y (serious/critical fail), JS budget per page             |
-| `ci.yml` `e2e-report`    | merges the shard reports into one HTML report                                                                                                                                                                                      |
+| `ci.yml` `aria`          | Playwright ARIA snapshots (`tests/aria`, baselines in `tests/aria/__snapshots__`): the landmarks and main region of every route, the palette, theme toggle and article widgets, sharded against the same build                     |
+| `ci.yml` `e2e-report`    | merges the shard reports of every Playwright job into one HTML report                                                                                                                                                              |
 | `ci.yml` `lighthouse`    | Lighthouse CI budgets in `lighthouserc.json`, run through `scripts/lighthouse-edge.ts` (a compressing stand-in for Cloudflare's edge)                                                                                              |
 | `ci.yml` `security`      | `audit:gate` (`bun audit`, high and above fail unless waived with a reason and an expiry), `check:licenses`, gitleaks                                                                                                              |
 | `ci.yml` `workflows`     | actionlint (pinned release, checksum verified) on the workflow files                                                                                                                                                               |
