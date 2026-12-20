@@ -146,7 +146,7 @@ export function Masthead({
 	onModeChange: (mode: ThemeMode) => void;
 }) {
 	return (
-		<header style={{ viewTransitionName: "masthead" }}>
+		<header style={{ viewTransitionName: "masthead", position: "relative", zIndex: 2 }}>
 			<div {...stylex.props(styles.bar)}>
 				<a href="/" {...stylex.props(styles.name)}>
 					<Avatar name={siteTitle} src={logo?.url} size="sm" tooltip={false} />

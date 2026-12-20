@@ -114,7 +114,12 @@ One system, defined in `src/styles/global.css` ("Motion system") plus two small 
 - **Scroll:** `data-reveal` eases elements in as they enter the viewport (CSS scroll-driven, no JS); `.reading-progress` is the article progress bar.
 - **Pointer:** `[data-glide]` container + `[data-glide-item]` children get a sliding highlight (`src/scripts/motion.ts`).
 - **Theme:** `ThemeToggle` reveals the new theme as a growing circle (View Transitions API).
+- **Shader / WebGL:** exactly two places, both vendored from ReactBits (see below): the home hero `Aurora` (`src/ui/home/HeroBackdrop.tsx`, `client:idle`, masked to fade out, one accent hue, colour via `useColorScheme`) and `SpotlightCard` on project cards (cursor-following glow, `client:visible`). Never on article pages; don't add a third without removing one. WebGL2 via OGL/raw GL is enough for 2D shaders; three.js/WebGPU are not used.
 - **Prefetch:** speculation rules in `Base.astro` prerender same-site links on hover (admin, feed and search excluded).
+
+## Vendored ReactBits
+
+`src/ui/vendor/reactbits/` holds unmodified TS+CSS sources from reactbits.dev (`https://reactbits.dev/r/<Name>-TS-CSS.json`), licence MIT + Commons Clause (`LICENSE.md` sits next to them; keep it). Using them in this site is fine; don't redistribute them as a component library. Don't edit vendored files: wrap them (see `HeroBackdrop.tsx`, `ProjectCard.tsx`) and pass colours as `var(--color-accent)` or via `useColorScheme`. Re-fetch to update. Prefer components without gsap/three dependencies; add dependencies only deliberately.
 
 ## Customisation
 

@@ -216,3 +216,10 @@ body {
 		}
 	}
 }
+
+/* Keyboard focus for cards whose whole surface is one link (vendored
+   SpotlightCard has no focus style of its own). */
+.spotlight-card:has(a:focus-visible) {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
