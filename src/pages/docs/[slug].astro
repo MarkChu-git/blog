@@ -85,7 +85,7 @@ const seo = getSeoMeta(doc, {
 
 <Base
 	title={seo.title}
-	description={seo.description}
+	description={seo.description || doc.data.summary}
 	canonical={seo.canonical}
 	type="article"
 	modifiedTime={doc.data.updatedAt.toISOString()}
