@@ -204,6 +204,8 @@ export default defineConfig({
 				files: ["tests/tooling/**"],
 				rules: {
 					"vitest/valid-expect": "off",
+					// Workflow expressions such as ${{ github.token }} are the subject under test.
+					"no-template-curly-in-string": "off",
 					"vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "expect*"] }],
 				},
 			},
