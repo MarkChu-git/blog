@@ -133,6 +133,22 @@ describe("commandMenu filtering", () => {
 		expect(optionLabels().filter((label) => label.startsWith("Writing A"))).toHaveLength(1);
 	});
 
+	it("drops search hits that are not site paths", async () => {
+		const script = ["java", "script:"].join("");
+		fetchMock.mockResolvedValue(
+			apiResponse([
+				{ url: `${script}alert(1)`, collection: "posts", title: "Zeta script" },
+				{ url: "https://evil.test/", collection: "posts", title: "Zeta elsewhere" },
+				{ url: "//evil.test/", collection: "posts", title: "Zeta protocol-relative" },
+				{ url: "/posts/zeta", collection: "posts", title: "Zeta honest" },
+			]),
+		);
+		setup();
+		await userEvent.setup().type(input(), "ze");
+		await screen.findByRole("option", { name: "Zeta honest" });
+		expect(optionLabels()).toStrictEqual(["Zeta honest"]);
+	});
+
 	it("keeps local matches when the API responds with an error status", async () => {
 		fetchMock.mockResolvedValue(new Response("nope", { status: 500 }));
 		setup();
@@ -168,6 +184,20 @@ describe("commandMenu selection", () => {
 		expect(assign).toHaveBeenCalledExactlyOnceWith("/posts");
 		expect(onOpenChange).toHaveBeenCalledWith(false);
 		expect(onModeChange).not.toHaveBeenCalled();
+	});
+
+	it("follows an absolute http(s) menu link", async () => {
+		setup({ menu: [{ label: "Elsewhere", url: "https://example.org/" }] });
+		await userEvent.setup().click(await screen.findByRole("option", { name: "Elsewhere" }));
+		expect(assign).toHaveBeenCalledExactlyOnceWith("https://example.org/");
+	});
+
+	it("never follows a script URL, even from a menu item", async () => {
+		const script = ["java", "script:"].join("");
+		const { onOpenChange } = setup({ menu: [{ label: "Hostile", url: `${script}alert(1)` }] });
+		await userEvent.setup().click(await screen.findByRole("option", { name: "Hostile" }));
+		expect(onOpenChange).toHaveBeenCalledWith(false);
+		expect(assign).not.toHaveBeenCalled();
 	});
 
 	it("moves the highlight down one row per ArrowDown", async () => {

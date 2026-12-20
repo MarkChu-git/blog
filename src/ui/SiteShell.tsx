@@ -3,16 +3,27 @@ import { Text } from "@astryxdesign/core/Text";
 import { Theme } from "@astryxdesign/core/theme";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import {
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+	type ComponentType,
+	type ReactNode,
+} from "react";
 
+import type { CommandMenuProps } from "./CommandMenu";
 import { Masthead, type NavItem } from "./Masthead";
 import { readThemeCookie, writeThemeCookie, type ThemeMode } from "./theme-mode";
 import { linearTheme } from "./theme/linear";
 
 export type { NavItem } from "./Masthead";
 
-// Loaded on first ⌘K / click, not with the page.
-const CommandMenu = lazy(() => import("./CommandMenu"));
+type PaletteComponent = ComponentType<CommandMenuProps>;
+
+// A dynamic import() cannot sit inside a component (React Compiler rejects it), and a function
+// of its own keeps each call a fresh attempt.
+const importPalette = () => import("./CommandMenu");
 
 export interface SiteShellProps {
 	siteTitle: string;
@@ -70,31 +81,69 @@ export default function SiteShell({
 	// <html data-theme>. Start from that same choice so <Theme> does not undo it.
 	const [mode, setMode] = useState<ThemeMode>(readThemeCookie);
 
+	// The palette is a separate chunk, loaded on the first ⌘K or click rather than with the page.
+	// It is held in state instead of behind React.lazy: lazy caches a rejection for good, so one
+	// failed load (offline, or a deploy replaced the chunk under an open tab) would leave the
+	// palette dead until a reload, and a rejected lazy import unmounts the whole tree. Here a
+	// failure only closes the palette; online it falls back to /search, and the next ⌘K retries.
+	const [palette, setPalette] = useState<PaletteComponent | null>(null);
 	const [paletteOpen, setPaletteOpen] = useState(false);
-	const [paletteWanted, setPaletteWanted] = useState(false);
+	const loading = useRef(false);
+	const loaded = useRef(false);
+	// Mirrors `paletteOpen` for the callback below, which outlives the render that created it.
+	const wantsOpen = useRef(false);
+
+	const setOpen = useCallback((next: boolean) => {
+		wantsOpen.current = next;
+		setPaletteOpen(next);
+	}, []);
+
+	const loadPalette = useCallback(async () => {
+		if (loading.current || loaded.current) {
+			return;
+		}
+		loading.current = true;
+		try {
+			const module_ = await importPalette();
+			loaded.current = true;
+			loading.current = false;
+			setPalette(() => module_.default);
+		} catch {
+			loading.current = false;
+			// Only send the visitor to /search if they are still waiting for the palette.
+			const stillWanted = wantsOpen.current;
+			setOpen(false);
+			if (stillWanted && navigator.onLine) {
+				location.assign("/search");
+			}
+		}
+	}, [setOpen]);
+
 	const openPalette = () => {
-		setPaletteWanted(true);
-		setPaletteOpen(true);
+		void loadPalette();
+		setOpen(true);
 	};
 
 	useEffect(() => {
 		const onKey = (e: KeyboardEvent) => {
 			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
 				e.preventDefault();
-				setPaletteWanted(true);
-				setPaletteOpen((open) => !open);
+				void loadPalette();
+				setOpen(!wantsOpen.current);
 			}
 		};
 		document.addEventListener("keydown", onKey);
 		return () => {
 			document.removeEventListener("keydown", onKey);
 		};
-	}, []);
+	}, [loadPalette, setOpen]);
 
 	const onModeChange = (next: ThemeMode) => {
 		writeThemeCookie(next);
 		setMode(next);
 	};
+
+	const Palette = palette;
 
 	return (
 		<Theme theme={linearTheme} mode={mode}>
@@ -127,15 +176,13 @@ export default function SiteShell({
 					</div>
 				</footer>
 			</div>
-			{paletteWanted ? (
-				<Suspense fallback={null}>
-					<CommandMenu
-						isOpen={paletteOpen}
-						onOpenChange={setPaletteOpen}
-						menu={menu}
-						onModeChange={onModeChange}
-					/>
-				</Suspense>
+			{Palette ? (
+				<Palette
+					isOpen={paletteOpen}
+					onOpenChange={setOpen}
+					menu={menu}
+					onModeChange={onModeChange}
+				/>
 			) : null}
 		</Theme>
 	);
