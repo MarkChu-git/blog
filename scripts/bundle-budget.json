@@ -1,0 +1,88 @@
+{
+	"_doc": "Gzip (level 9) byte budgets for what visitors download. Each number is the size measured on the committed build plus headroom%, rounded up to a whole KiB. Regenerate with `bun run check:bundle:suggest` after an intentional change, and say why in the PR. fontsRaw is the sum of font bytes; requests counts JS, CSS and font files. Admin-only chunks are not part of the site graph.",
+	"headroom": 0.1,
+	"chunk": {
+		"jsGzip": 70656,
+		"cssGzip": 63488
+	},
+	"site": {
+		"jsGzip": 243712,
+		"cssGzip": 70656
+	},
+	"routes": {
+		"/": {
+			"jsGzip": 200704,
+			"cssGzip": 66560,
+			"fontsRaw": 110592,
+			"requests": 22
+		},
+		"/posts": {
+			"jsGzip": 190464,
+			"cssGzip": 66560,
+			"fontsRaw": 110592,
+			"requests": 18
+		},
+		"/posts/*": {
+			"jsGzip": 197632,
+			"cssGzip": 69632,
+			"fontsRaw": 110592,
+			"requests": 20
+		},
+		"/projects": {
+			"jsGzip": 198656,
+			"cssGzip": 66560,
+			"fontsRaw": 110592,
+			"requests": 21
+		},
+		"/notes": {
+			"jsGzip": 190464,
+			"cssGzip": 66560,
+			"fontsRaw": 110592,
+			"requests": 18
+		},
+		"/archive": {
+			"jsGzip": 190464,
+			"cssGzip": 66560,
+			"fontsRaw": 110592,
+			"requests": 18
+		},
+		"/search": {
+			"jsGzip": 190464,
+			"cssGzip": 66560,
+			"fontsRaw": 110592,
+			"requests": 18
+		},
+		"/lab": {
+			"jsGzip": 217088,
+			"cssGzip": 68608,
+			"fontsRaw": 110592,
+			"requests": 24
+		}
+	},
+	"forbidden": [
+		{
+			"name": "a localhost URL",
+			"pattern": "localhost"
+		},
+		{
+			"name": "a loopback address",
+			"pattern": "127\\.0\\.0\\.1"
+		},
+		{
+			"name": "console.log",
+			"pattern": "console\\.log\\("
+		},
+		{
+			"name": "a debugger statement",
+			"pattern": "\\bdebugger\\b"
+		},
+		{
+			"name": "a source map reference",
+			"pattern": "sourceMappingURL="
+		},
+		{
+			"name": "Vite HMR code",
+			"pattern": "import\\.meta\\.hot"
+		}
+	]
+}

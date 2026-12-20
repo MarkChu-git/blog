@@ -11,7 +11,7 @@
  */
 import { sleep, spawn } from "bun";
 
-const PORT = 4399;
+const PORT = Number(process.env.SEED_PORT ?? 4399);
 const BASE = `http://localhost:${PORT}`;
 
 const dev = spawn(["bunx", "astro", "dev", "--port", String(PORT)], {
