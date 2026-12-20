@@ -1,0 +1,60 @@
+---
+// Fixture for .semgrep/site-astro.yml (generic rules over .astro files). Same conventions as
+// site.ts.fixture, with HTML comments as annotations.
+const html = "<b>x</b>";
+---
+
+<!-- ruleid: site.no-set-html-in-astro -->
+<div set:html={html} />
+<!-- ruleid: site.no-set-html-in-astro -->
+<Fragment set:html={rendered} />
+<!-- ok: site.no-set-html-in-astro -->
+<script type="application/ld+json" set:html={JSON.stringify({ a: 1 })} />
+<!-- ok: site.no-set-html-in-astro -->
+<div>{html}</div>
+
+---
+// ruleid: site.astro-no-process-env
+const apiBase = process.env.API_BASE;
+// ok: site.astro-no-process-env
+const mode = import.meta.env.MODE;
+// ruleid: site.astro-no-console-log
+console.log("debug");
+// ruleid: site.astro-no-console-log
+console.debug("debug");
+// ok: site.astro-no-console-log
+console.warn("careful");
+---
+
+<!-- ruleid: site.astro-no-target-blank-without-rel -->
+<a href="https://example.com" target="_blank">no rel</a>
+<!-- ruleid: site.astro-no-target-blank-without-rel -->
+<a class="x" target="_blank" href="https://example.com">attribute order does not matter</a>
+<!-- ok: site.astro-no-target-blank-without-rel -->
+<a href="https://example.com" target="_blank" rel="noopener noreferrer">with rel</a>
+<!-- ok: site.astro-no-target-blank-without-rel -->
+<a target="_blank" rel="noopener" href="https://example.com">rel first</a>
+<!-- ok: site.astro-no-target-blank-without-rel -->
+<a href="/posts">same tab</a>
+
+<!-- ruleid: site.astro-no-img-without-alt -->
+<img src="/a.png" />
+<!-- ruleid: site.astro-no-img-without-alt -->
+<img src="/a.png" width="10" height="10">
+<!-- ok: site.astro-no-img-without-alt -->
+<img src="/a.png" alt="A diagram" />
+<!-- ok: site.astro-no-img-without-alt -->
+<img src="/decor.png" alt="" />
+<!-- ok: site.astro-no-img-without-alt -->
+<img alt={title} src="/a.png" />
+
+<!-- ruleid: site.astro-no-insecure-http-link -->
+<a href="http://example.com/a">plain</a>
+<!-- ruleid: site.astro-no-insecure-http-link -->
+<img src='http://cdn.example.org/a.png' alt="x" />
+<!-- ok: site.astro-no-insecure-http-link -->
+<a href="https://example.com/a">secure</a>
+<!-- ok: site.astro-no-insecure-http-link -->
+<a href="http://localhost:4321/">local</a>
+<!-- ok: site.astro-no-insecure-http-link -->
+<svg xmlns="http://www.w3.org/2000/svg"></svg>

@@ -1,0 +1,54 @@
+rules:
+  - id: site.no-set-html-in-astro
+    languages: [generic]
+    severity: ERROR
+    message: "set:html injects raw HTML. Allowed only for JSON-LD and trusted, escaped strings; review by hand."
+    paths:
+      include: ["*.astro"]
+    pattern-regex: set:html=\{(?!JSON\.stringify)
+
+  - id: site.astro-no-process-env
+    languages: [generic]
+    severity: ERROR
+    message: process.env is not the Worker's configuration. Use `import { env } from "cloudflare:workers"` or import.meta.env.
+    paths:
+      include: ["*.astro"]
+    pattern-regex: \bprocess\.env\b
+
+  - id: site.astro-no-console-log
+    languages: [generic]
+    severity: WARNING
+    message: Leftover debug output. Remove it, or use console.warn / console.error for things that should be reported.
+    paths:
+      include: ["*.astro"]
+    pattern-regex: \bconsole\.(log|debug|trace)\(
+
+  - id: site.astro-no-target-blank-without-rel
+    languages: [generic]
+    severity: WARNING
+    message: target="_blank" needs rel="noopener noreferrer".
+    paths:
+      include: ["*.astro"]
+    patterns:
+      - pattern-regex: <a\b[^>]*\btarget=["{]+_blank[^>]*>
+      - pattern-not-regex: \brel=
+
+  - id: site.astro-no-img-without-alt
+    languages: [generic]
+    severity: ERROR
+    message: <img> needs an alt attribute (alt="" for decorative images).
+    paths:
+      include: ["*.astro"]
+    patterns:
+      - pattern-regex: <img\b[^>]*>
+      - pattern-not-regex: \balt[=\s/>]
+
+  - id: site.astro-no-insecure-http-link
+    languages: [generic]
+    severity: WARNING
+    message: Plain http:// links and assets are mixed content. Use https:// (XML namespaces and localhost are exempt).
+    paths:
+      include: ["*.astro"]
+    patterns:
+      - pattern-regex: (href|src|action)=["']http://[^"']+["']
+      - pattern-not-regex: (href|src|action)=["']http://(localhost|127\.0\.0\.1|www\.w3\.org/)
