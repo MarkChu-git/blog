@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "no-javascript",
+            "command": "bun \"$GEMINI_PROJECT_DIR/.agents/hooks/check-no-js.ts\" --hook"
+          }
+        ]
+      }
+    ]
+  }
+}

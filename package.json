@@ -12,7 +12,7 @@
     "preview": "astro preview",
     "deploy": "astro build && cf deploy --prebuilt",
     "typecheck": "astro check",
-    "check:no-js": "bun scripts/check-no-js.ts",
+    "check:no-js": "bun .agents/hooks/check-no-js.ts",
     "prepare": "git config core.hooksPath .githooks || true",
     "generate-types": "cf workers types",
     "theme:build": "astryx theme build src/ui/theme/linear.ts"
