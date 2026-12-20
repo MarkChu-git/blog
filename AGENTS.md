@@ -112,7 +112,7 @@ The article layout is the standout feature: three columns (180px meta | 680px bo
 
 ## What not to do
 
-- **No JavaScript files.** TypeScript only (`.ts`, `.tsx`, `.astro`). Enforced by `scripts/check-no-js.ts`, the `.githooks/pre-commit` hook (activated by `bun install` via the `prepare` script) and `.github/workflows/ci.yml`. Generated JS (e.g. `src/ui/theme/linear.js`) must be gitignored.
+- **No JavaScript files.** TypeScript only (`.ts`, `.tsx`, `.astro`). Enforced in layers by one script, `scripts/check-no-js.ts`: the agent hook in `.claude/settings.json` (PreToolUse on Write/Edit; `--hook` mode is agent-agnostic and also understands Codex `apply_patch` headers), the `.githooks/pre-commit` hook (activated by `bun install` via the `prepare` script), and `.github/workflows/ci.yml`. Agents without hook support (e.g. Cursor) rely on `.cursor/rules/no-javascript.mdc` plus the commit/CI checks. Generated JS (e.g. `src/ui/theme/linear.js`) must be gitignored.
 - Don't add a second accent colour or coloured section backgrounds.
 - Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX.
 - Don't hard-code colours outside `src/ui/theme/`.
