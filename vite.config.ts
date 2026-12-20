@@ -1,3 +1,4 @@
+import stylex from "@stylexjs/unplugin";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
@@ -164,6 +165,12 @@ export default defineConfig({
 				files: ["plugins/**/astro/index.ts"],
 				rules: { "typescript/no-unsafe-assignment": "off" },
 			},
+			{
+				// prefer-to-be-truthy/falsy rewrite `toBe(true)`, which prefer-strict-boolean-matchers
+				// then rewrites back: the two cannot both hold. Keep the strict one.
+				files: ["tests/**"],
+				rules: { "vitest/prefer-to-be-truthy": "off", "vitest/prefer-to-be-falsy": "off" },
+			},
 		],
 		options: {
 			typeAware: true,
@@ -171,9 +178,30 @@ export default defineConfig({
 		},
 		jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
 	},
+	// The same StyleX transform as astro.config.ts, so Astryx + StyleX components render in tests.
+	plugins: [stylex.vite()],
+	// tsconfig says jsx: preserve (Astro's React integration compiles JSX in the build); tests compile it themselves.
+	oxc: { jsx: { runtime: "automatic", importSource: "react" } },
 	test: {
-		include: ["tests/unit/**/*.test.ts"],
-		environment: "node",
+		projects: [
+			{
+				extends: true,
+				test: { name: "unit", include: ["tests/unit/**/*.test.ts"], environment: "node" },
+			},
+			{
+				extends: true,
+				test: {
+					name: "component",
+					include: ["tests/component/**/*.test.{ts,tsx}"],
+					environment: "jsdom",
+					setupFiles: ["tests/component/setup.ts"],
+				},
+			},
+			{
+				extends: true,
+				test: { name: "property", include: ["tests/property/**/*.test.ts"], environment: "node" },
+			},
+		],
 	},
 	staged: {
 		"*.{ts,tsx}": "vp check --fix",
