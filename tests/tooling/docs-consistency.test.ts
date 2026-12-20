@@ -109,8 +109,7 @@ describe("the AGENTS.md page table", () => {
 			const normal = route === "/index" ? "/" : route;
 			return !routes.includes(normal);
 		});
-		// FINDING: the /lab page exists but AGENTS.md does not list it. Document it, then empty this.
-		expect(undocumented).toStrictEqual(["src/pages/lab.astro"]);
+		expect(undocumented).toStrictEqual([]);
 	});
 });
 
@@ -281,8 +280,10 @@ describe("commit conventions", () => {
 	});
 
 	it("the pull request template carries no model attribution", () => {
+		// Attribution means a generated-with line, a robot emoji sign-off, a co-author trailer or a
+		// vendor address. Naming the review tool in the sign-off checklist is not attribution.
 		const text = read(".github/pull_request_template.md").toLowerCase();
-		expect(text).not.toMatch(/generated with|claude|anthropic|co-authored/u);
+		expect(text).not.toMatch(/generated with|🤖|co-authored|@anthropic\.com|claude\.ai\/code/u);
 	});
 
 	it("cONTRIBUTING.md tells contributors how to enable the template", () => {

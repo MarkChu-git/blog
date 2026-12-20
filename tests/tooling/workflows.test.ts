@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vite-plus/test";
 
+import { requireBinaryOrSkip } from "./helpers/availability";
 import { fromRoot } from "./helpers/paths";
 import { hasBinary, run } from "./helpers/spawn";
 import { flatSteps, loadWorkflows, needsOf, triggers, workflow } from "./helpers/workflows";
@@ -19,19 +20,13 @@ const CI = workflow("ci.yml");
  * Debts that exist today. Each entry is a real finding: the test that lists it keeps passing while
  * the debt exists and fails as soon as it is paid, so the entry must then be deleted.
  */
-const KNOWN_MISSING_TIMEOUT = new Set([
-	"ci.yml#ci-ok",
-	"pr-title.yml#conventional-title",
-	"sbom.yml#sbom",
-	"scheduled.yml#advisories",
-	"scheduled.yml#semgrep",
-	"scheduled.yml#production",
-]);
+const KNOWN_MISSING_TIMEOUT = new Set(["pr-title.yml#conventional-title", "sbom.yml#sbom"]);
 
 describe("workflow inventory", () => {
 	it("ships the expected set of workflows", () => {
 		expect(FILES).toStrictEqual([
 			"ci.yml",
+			"claude-code-review.yml",
 			"codeql.yml",
 			"pr-title.yml",
 			"sbom.yml",
@@ -160,14 +155,21 @@ describe("supply chain: actions are pinned", () => {
 		}
 	});
 
-	it("does not pipe a remote script into a shell, except the known unpinned actionlint download", () => {
+	it("does not pipe or process-substitute a remote script into a shell", () => {
 		const offenders = STEPS.filter((s) =>
 			/(?:curl|wget)[^\n|]*\|\s*(?:ba)?sh|(?:ba)?sh\s+<\(\s*curl/u.test(s.step.run ?? ""),
 		).map((s) => `${s.file}#${s.jobId}`);
-		// FINDING: the `workflows` job fetches a script from the `main` branch of another repo and
-		// runs it. Pin it to a release tag + checksum, or use a pinned action. Remove this entry
-		// when that is done.
-		expect(offenders).toStrictEqual(["ci.yml#workflows"]);
+		expect(offenders).toStrictEqual([]);
+	});
+
+	it("verifies the sha256 of every release archive it downloads with curl", () => {
+		const downloads = STEPS.filter((s) =>
+			/\bcurl\b[^\n]*releases\/download/u.test(s.step.run ?? ""),
+		);
+		expect(downloads.length).toBeGreaterThanOrEqual(2);
+		for (const s of downloads) {
+			expect(s.step.run, `${s.file}#${s.jobId}`).toContain("sha256sum -c");
+		}
 	});
 });
 
@@ -177,13 +179,31 @@ describe("permissions", () => {
 		expect(wf.permissions).toBeDefined();
 	});
 
-	it.each(FILES)("%s never grants write-all or top-level write scopes", (file) => {
+	/**
+	 * The one workflow whose whole purpose needs write scopes at the top level: the review action
+	 * posts inline comments (pull-requests, issues) and authenticates through OIDC (id-token). It is
+	 * off unless the repository variable CLAUDE_REVIEW_ENABLED is "true" and runs no code from the
+	 * pull request. Any other scope, or any other workflow, still fails.
+	 */
+	const TOP_LEVEL_WRITE_EXCEPTIONS: Record<string, string[]> = {
+		"claude-code-review.yml": ["id-token", "issues", "pull-requests"],
+	};
+
+	it.each(FILES)("%s never grants write-all or unreviewed top-level write scopes", (file) => {
 		const wf = workflow(file);
 		expect(wf.permissions).not.toBe("write-all");
 		const scopes = typeof wf.permissions === "object" ? Object.entries(wf.permissions) : [];
-		expect(
-			scopes.filter(([, level]) => level === "write").map(([scope]) => `${file}: ${scope}`),
-		).toStrictEqual([]);
+		const writes = scopes.filter(([, level]) => level === "write").map(([scope]) => scope);
+		expect(writes.toSorted(), file).toStrictEqual(TOP_LEVEL_WRITE_EXCEPTIONS[file] ?? []);
+	});
+
+	it("keeps the Claude review workflow off until it is enabled and away from draft pull requests", () => {
+		const review = workflow("claude-code-review.yml").jobs.review;
+		expect(review.if).toContain("vars.CLAUDE_REVIEW_ENABLED == 'true'");
+		expect(review.if).toContain("github.event.pull_request.draft == false");
+		expect(Object.keys(workflow("claude-code-review.yml").on as object)).toStrictEqual([
+			"pull_request",
+		]);
 	});
 
 	it("keeps the default token read-only in ci.yml", () => {
@@ -308,9 +328,18 @@ describe("job hygiene", () => {
 		}
 	});
 
-	it("uploads failure reports even when a test step failed", () => {
-		for (const s of STEPS.filter((x) => x.step.uses?.startsWith("actions/upload-artifact@"))) {
-			expect(s.step.if, `${s.file}#${s.jobId}`).toMatch(/failure\(\)|always\(\)/u);
+	it("uploads reports even when a test step failed (build outputs are only needed on success)", () => {
+		const reports = STEPS.filter(
+			(x) =>
+				x.step.uses?.startsWith("actions/upload-artifact@") &&
+				/report|failures/u.test(String(x.step.with?.name)),
+		);
+		expect(reports.length).toBeGreaterThanOrEqual(3);
+		for (const s of reports) {
+			const jobIf = workflow(s.file).jobs[s.jobId].if ?? "";
+			expect(`${s.step.if ?? ""} ${jobIf}`, `${s.file}#${s.jobId}`).toMatch(
+				/failure\(\)|always\(\)/u,
+			);
 		}
 	});
 
@@ -325,10 +354,15 @@ describe("job hygiene", () => {
 	it("ratchet: checkouts that keep the token in .git/config may not grow", () => {
 		const checkouts = STEPS.filter((s) => s.step.uses?.startsWith("actions/checkout@"));
 		const persisting = checkouts.filter((s) => s.step.with?.["persist-credentials"] !== false);
-		// FINDING (hardening): set `persist-credentials: false` on checkouts that do not push.
+		// Every CI and scheduled checkout sets `persist-credentials: false`; what is left is
+		// CodeQL, the SBOM action and the review action, which manage their own git credentials.
 		// Lower this number as checkouts are fixed; never raise it.
-		expect(persisting.length).toBeLessThanOrEqual(13);
-		expect(checkouts.length).toBeGreaterThanOrEqual(10);
+		expect(persisting.map((s) => s.file).toSorted()).toStrictEqual([
+			"claude-code-review.yml",
+			"codeql.yml",
+			"sbom.yml",
+		]);
+		expect(checkouts.length).toBeGreaterThanOrEqual(15);
 	});
 });
 
@@ -341,9 +375,33 @@ describe("ci.yml: the required-check aggregator", () => {
 		expect(aggregator.name).toBe("CI passed");
 	});
 
-	it("needs every other job except deploy, and itself", () => {
-		const expected = jobIds.filter((id) => id !== "ci-ok" && id !== "deploy").toSorted();
+	/**
+	 * Jobs ci-ok does not list, with the reason each is covered anyway. Everything else, including
+	 * every job added later, must be a need.
+	 */
+	const COVERED_ELSEWHERE: Record<string, string> = {
+		deploy: "runs after ci-ok, on main only",
+		"e2e-report": "merges the shard reports; the verdict is the shards' own",
+	};
+
+	it("needs every other job except itself and the ones covered through another need", () => {
+		const expected = jobIds.filter((id) => id !== "ci-ok" && !(id in COVERED_ELSEWHERE)).toSorted();
 		expect(needsOf(aggregator).toSorted()).toStrictEqual(expected);
+	});
+
+	it("only exempts jobs that exist, and waits for plan so a failed plan cannot pass", () => {
+		for (const id of Object.keys(COVERED_ELSEWHERE)) {
+			expect(jobIds, id).toContain(id);
+		}
+		expect(needsOf(CI.jobs.e2e)).toContain("plan");
+		expect(needsOf(aggregator)).toContain("plan");
+		expect(needsOf(aggregator)).toContain("e2e");
+	});
+
+	it("waits for the tooling tests, the semgrep scan and the workflow lint", () => {
+		for (const id of ["tooling", "semgrep", "workflows"]) {
+			expect(needsOf(aggregator), id).toContain(id);
+		}
 	});
 
 	it("does not list a job that does not exist", () => {
@@ -358,7 +416,9 @@ describe("ci.yml: the required-check aggregator", () => {
 
 	it("fails the check on a failed, cancelled or skipped needed job", () => {
 		const script = aggregator.steps?.map((s) => s.run ?? "").join("\n") ?? "";
-		expect(script).toContain("toJSON(needs)");
+		const env = JSON.stringify(aggregator.steps?.map((s) => s.env ?? {}));
+		expect(env).toContain("toJSON(needs)");
+		expect(script).toContain("$NEEDS");
 		expect(script).toMatch(/failure\|cancelled\|skipped/u);
 		expect(script).toMatch(/exit 1/u);
 	});
@@ -529,7 +589,7 @@ describe("secrets and script injection", () => {
 
 	it("fails the security job on high advisories but still reports all of them", () => {
 		const steps = CI.jobs.security.steps ?? [];
-		expect(steps.some((s) => s.run === "bun audit --audit-level=high")).toBe(true);
+		expect(steps.some((s) => s.run === "bun run audit:gate")).toBe(true);
 		const report = steps.find((s) => s.run === "bun audit || true");
 		expect(report?.if).toBe("always()");
 	});
@@ -548,16 +608,48 @@ describe("ci.yml: jobs wire the repo's scripts", () => {
 		}
 	});
 
-	it("builds before it starts the preview server in both browser jobs", () => {
+	it("seeds, builds and gates the bundle once, in the build job, then hands the site to the browser jobs", () => {
+		const steps = CI.jobs.build.steps ?? [];
+		const runs = steps.map((s) => s.run ?? "");
+		const seed = runs.indexOf("bun run seed:local");
+		const build = runs.indexOf("bun run build");
+		const bundle = runs.indexOf("bun run check:bundle");
+		const upload = steps.findIndex((s) => s.uses?.startsWith("actions/upload-artifact@"));
+		expect(seed).toBeGreaterThanOrEqual(0);
+		expect(build).toBeGreaterThan(seed);
+		expect(bundle).toBeGreaterThan(build);
+		expect(upload).toBeGreaterThan(build);
 		for (const id of ["e2e", "lighthouse"]) {
-			const runs = (CI.jobs[id].steps ?? []).map((s) => s.run ?? "");
-			const build = runs.indexOf("bun run build");
-			const preview = runs.findIndex((r) => r.includes("astro preview --background"));
-			const seed = runs.indexOf("bun run seed:local");
-			expect(seed, id).toBeGreaterThanOrEqual(0);
-			expect(build, id).toBeGreaterThan(seed);
-			expect(preview, id).toBeGreaterThan(build);
+			expect(needsOf(CI.jobs[id]), id).toContain("build");
+			const browser = CI.jobs[id].steps ?? [];
+			const download = browser.findIndex((s) => s.uses?.startsWith("actions/download-artifact@"));
+			const preview = browser.findIndex((s) =>
+				(s.run ?? "").includes("astro preview --background"),
+			);
+			expect(download, id).toBeGreaterThanOrEqual(0);
+			expect(preview, id).toBeGreaterThan(download);
 		}
+	});
+
+	it("runs the tooling suite with the scanners required, not skippable", () => {
+		const tooling = CI.jobs.tooling;
+		expect(tooling.env?.TOOLING_REQUIRE_BINARIES).toBe("1");
+		const runs = (tooling.steps ?? []).map((s) => s.run ?? "");
+		expect(runs).toContain("bunx vp test run --project tooling");
+		expect(runs.some((r) => r.includes("semgrep==1.190.0"))).toBe(true);
+		expect(runs.some((r) => r.includes("gitleaks") && r.includes("sha256sum -c"))).toBe(true);
+		expect(runs.some((r) => r.includes("actionlint") && r.includes("sha256sum -c"))).toBe(true);
+	});
+
+	it("gates the production build against the bundle budgets", () => {
+		const runs = (CI.jobs.build.steps ?? []).map((s) => s.run ?? "");
+		expect(runs).toContain("bun run check:bundle");
+	});
+
+	it("gates dependencies with the waiver-aware audit and the licence policy", () => {
+		const runs = (CI.jobs.security.steps ?? []).map((s) => s.run ?? "");
+		expect(runs).toContain("bun run audit:gate");
+		expect(runs).toContain("bun run check:licenses");
 	});
 
 	it("waits for the preview server instead of sleeping a fixed time", () => {
@@ -628,10 +720,26 @@ describe("other workflows", () => {
 
 	it("checks for new advisories and new Semgrep rules every day, even when nothing changed", () => {
 		const wf = workflow("scheduled.yml");
-		expect(Object.keys(wf.jobs).toSorted()).toStrictEqual(["advisories", "production", "semgrep"]);
-		expect(wf.jobs.advisories.steps?.some((s) => s.run === "bun audit --audit-level=high")).toBe(
-			true,
-		);
+		expect(Object.keys(wf.jobs).toSorted()).toStrictEqual([
+			"advisories",
+			"mutation",
+			"production",
+			"renovate",
+			"semgrep",
+		]);
+		const runs = (wf.jobs.advisories.steps ?? []).map((s) => s.run);
+		expect(runs).toContain("bun run audit:gate");
+		expect(runs).toContain("bun run check:licenses");
+	});
+
+	it("runs the slow or networked checks on a schedule, with their opt-in switches set", () => {
+		const wf = workflow("scheduled.yml");
+		const mutation = wf.jobs.mutation.steps ?? [];
+		expect(mutation.some((s) => s.run === "bun run test:mutation")).toBe(true);
+		expect(mutation.some((s) => s.env?.MUTATION === "1")).toBe(true);
+		const renovate = wf.jobs.renovate.steps ?? [];
+		expect(renovate.some((s) => s.run === "bun run check:renovate")).toBe(true);
+		expect(renovate.some((s) => s.env?.RENOVATE_VALIDATE === "1")).toBe(true);
 	});
 
 	it("only probes production when SITE_URL is configured", () => {
@@ -643,7 +751,8 @@ describe("other workflows", () => {
 		const pins = WORKFLOWS.flatMap((wf) =>
 			[...wf.text.matchAll(/semgrep==([\d.]+)/gu)].map((m) => m[1]),
 		);
-		expect(pins).toHaveLength(2);
+		// ci.yml `semgrep`, ci.yml `tooling` and scheduled.yml `semgrep`.
+		expect(pins).toHaveLength(3);
 		expect(new Set(pins).size).toBe(1);
 	});
 
@@ -656,12 +765,11 @@ describe("other workflows", () => {
 });
 
 const ACTIONLINT = process.env.ACTIONLINT ?? "actionlint";
-const HAVE_ACTIONLINT = hasBinary(ACTIONLINT, ["-version"]);
-if (!HAVE_ACTIONLINT) {
-	console.warn(
-		"SKIPPED actionlint: not on PATH and ACTIONLINT is not set (https://github.com/rhysd/actionlint).",
-	);
-}
+const HAVE_ACTIONLINT = requireBinaryOrSkip(
+	hasBinary(ACTIONLINT, ["-version"]),
+	"actionlint",
+	"not on PATH and ACTIONLINT is not set; https://github.com/rhysd/actionlint",
+);
 
 interface LintFinding {
 	message: string;
@@ -678,17 +786,12 @@ function lintFindings(...args: string[]): LintFinding[] {
 }
 
 /**
- * Shell lint debts that exist today (actionlint runs shellcheck on every `run:` block). Each is a
- * real finding that fails the CI `workflows` job on a runner that has shellcheck installed, which
- * GitHub's ubuntu images do. Fix the script, then delete the entry: the test fails both when a new
- * finding appears and when a listed one disappears.
+ * Shell lint debts that exist today (actionlint runs shellcheck on every `run:` block). There are
+ * none: the loops read their index as `_` and the greps read a here-string. A new finding fails the
+ * CI `workflows` job on a runner that has shellcheck installed, which GitHub's ubuntu images do, so
+ * it fails here as well. Never add an entry; fix the script.
  */
-const KNOWN_SHELLCHECK: Record<string, number> = {
-	// `for i in $(seq 1 60)` never reads $i: write `for _ in ...`.
-	"ci.yml SC2034": 2,
-	// `echo ... | grep -q` under pipefail races with SIGPIPE: use `grep -q ... <<<"$VAR"`.
-	"ci.yml SC2337": 1,
-};
+const KNOWN_SHELLCHECK: Record<string, number> = {};
 
 describe.skipIf(!HAVE_ACTIONLINT)("actionlint", () => {
 	it.each(FILES)("%s passes actionlint (workflow syntax, expressions, action inputs)", (file) => {
@@ -709,13 +812,12 @@ describe.skipIf(!HAVE_ACTIONLINT)("actionlint", () => {
 	});
 });
 
-const HAVE_SHELLCHECK = HAVE_ACTIONLINT && hasBinary("shellcheck");
-if (HAVE_ACTIONLINT && !HAVE_SHELLCHECK) {
-	console.warn("SKIPPED shellcheck-in-workflows: shellcheck is not installed.");
-}
+const HAVE_SHELLCHECK =
+	HAVE_ACTIONLINT &&
+	requireBinaryOrSkip(hasBinary("shellcheck"), "shellcheck", "apt-get install shellcheck");
 
 describe.skipIf(!HAVE_SHELLCHECK)("shellcheck inside workflow run blocks", () => {
-	it("has exactly the known findings (ratchet: new ones fail, fixed ones must be removed)", () => {
+	it("has no findings beyond the known list, which is empty (new ones fail, fixed ones must be removed)", () => {
 		const tally: Record<string, number> = {};
 		for (const finding of lintFindings().filter((f) => f.kind === "shellcheck")) {
 			const code = /SC\d+/u.exec(finding.message)?.[0] ?? "SC????";
