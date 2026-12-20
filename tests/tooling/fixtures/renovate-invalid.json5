@@ -1,0 +1,4 @@
+{
+	extends: ["config:recommended"],
+	packageRules: [{ matchPackageNames: ["x"], minimumReleaseAges: "7 days" }],
+}
