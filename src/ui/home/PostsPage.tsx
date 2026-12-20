@@ -24,6 +24,7 @@ export function PostsPage({ posts }: { posts: PostRow[] }) {
 				<Text color="secondary">Nothing here yet.</Text>
 			) : (
 				<PostIndex
+					level={2}
 					entries={posts.map((p) => ({
 						href: p.href,
 						title: p.title,
