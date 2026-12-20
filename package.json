@@ -20,7 +20,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "knip": "knip",
-    "ci": "bun run check:no-js && bun run lint && bun run knip && bun run typecheck && bun run test && bun run build"
+    "ci": "bun run check:no-js && bun run lint && bun run knip && bun run typecheck && bun run test && bun run build",
+    "seed:local": "bun scripts/seed-local.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

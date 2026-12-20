@@ -1,0 +1,52 @@
+/**
+ * Seed the local (miniflare) database with seed/seed.json, so the production
+ * build can be previewed and tested against real content.
+ *
+ * A fresh database needs EmDash's setup step, and the only unattended way
+ * through it is the dev-server bypass. So: start `astro dev`, call the bypass
+ * (which applies the bundled seed, content included), then stop the server.
+ * Local data lives in .cloudflare/state and is gitignored.
+ *
+ *   bun scripts/seed-local.ts
+ */
+const PORT = 4399;
+const BASE = `http://localhost:${PORT}`;
+
+const dev = Bun.spawn(["bunx", "astro", "dev", "--port", String(PORT)], {
+	stdout: "ignore",
+	stderr: "pipe",
+	env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" },
+});
+
+async function waitForServer(): Promise<void> {
+	for (let i = 0; i < 90; i++) {
+		try {
+			const res = await fetch(`${BASE}/_emdash/api/setup/status`);
+			if (res.ok) return;
+		} catch {
+			// not up yet
+		}
+		await Bun.sleep(1000);
+	}
+	throw new Error("The dev server did not start within 90 seconds.");
+}
+
+try {
+	await waitForServer();
+	const status = (await (await fetch(`${BASE}/_emdash/api/setup/status`)).json()) as {
+		data?: { needsSetup?: boolean };
+	};
+	if (status.data?.needsSetup === false) {
+		console.log("Database already set up; nothing to do.");
+	} else {
+		const res = await fetch(`${BASE}/_emdash/api/setup/dev-bypass?redirect=/`, { redirect: "manual" });
+		if (res.status >= 400) throw new Error(`dev-bypass failed: HTTP ${res.status}`);
+		// Rendering the home page runs migrations and the seed if they are still pending.
+		const home = await fetch(`${BASE}/posts`);
+		if (!home.ok) throw new Error(`/posts returned ${home.status} after seeding`);
+		console.log("Seeded the local database from seed/seed.json.");
+	}
+} finally {
+	dev.kill();
+	await dev.exited;
+}
