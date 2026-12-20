@@ -1,0 +1,11 @@
+# Gitleaks configuration: the default ruleset plus a narrow allowlist for test fixtures that need
+# secret-shaped strings on purpose (Semgrep rule fixtures). Anything else that looks like a secret
+# fails the `security` job.
+title = "cf-emdash-template"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Intentionally secret-shaped, low-entropy placeholders in the Semgrep rule fixtures"
+paths = ['''^tests/tooling/fixtures/semgrep/''']

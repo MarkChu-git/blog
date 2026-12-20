@@ -1,0 +1,43 @@
+// Fixture for .semgrep/site.yml (JSX rules). Same conventions as site.ts.fixture.
+
+declare const html: string;
+
+// ---- site.no-dangerously-set-inner-html -------------------------------------------------------
+export function Bad() {
+	// ruleid: site.no-dangerously-set-inner-html
+	return <div dangerouslySetInnerHTML={{ __html: html }} />;
+}
+export function BadWithClass() {
+	// ruleid: site.no-dangerously-set-inner-html
+	return <section className="x" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+export function Good() {
+	// ok: site.no-dangerously-set-inner-html
+	return <div>{html}</div>;
+}
+export function GoodChildren() {
+	// ok: site.no-dangerously-set-inner-html
+	return <div className="html">{html}</div>;
+}
+
+// ---- site.no-target-blank-without-rel ---------------------------------------------------------
+declare function relFor(value: string): string;
+// ruleid: site.no-target-blank-without-rel
+export const NoRel = <a href="https://example.com" target="_blank">no rel</a>;
+// ruleid: site.no-target-blank-without-rel
+export const NoRelFirst = <a target="_blank" className="x" href="https://example.com">no rel</a>;
+// ok: site.no-target-blank-without-rel
+export const WithRel = <a href="https://example.com" target="_blank" rel="noopener noreferrer">ok</a>;
+// ok: site.no-target-blank-without-rel
+export const ComputedRel = <a href="https://example.com" target="_blank" rel={relFor("x")}>ok</a>;
+// ok: site.no-target-blank-without-rel
+export const SameTab = <a href="/posts">same tab</a>;
+
+// ---- JSX does not confuse the non-JSX rules ---------------------------------------------------
+export function Mixed() {
+	// ruleid: site.no-console-log
+	console.log("render");
+	// ok: site.no-console-log
+	console.warn("render");
+	return <p>{String(Math.random() * 3)}</p>;
+}

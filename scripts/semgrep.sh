@@ -6,7 +6,7 @@ set -euo pipefail
 exec semgrep scan \
 	--metrics=off \
 	--error \
-	--config .semgrep/site.yml \
+	--config .semgrep/ \
 	--config p/default \
 	--config p/typescript \
 	--config p/react \
