@@ -19,6 +19,7 @@
 		"bench": "vp test bench --run --project 'bench*' --reporter=verbose",
 		"test:e2e": "playwright test --project=desktop --project=mobile",
 		"test:aria": "playwright test --project=aria",
+		"test:visual": "playwright test --project=visual-desktop --project=visual-phone",
 		"test:resilience": "playwright test --project=resilience",
 		"test:cross-browser": "BROWSERS=all playwright test --project=firefox --project=webkit",
 		"knip": "knip",

@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 
 export type Theme = "light" | "dark";
+export const THEMES: readonly Theme[] = ["light", "dark"];
 
 /**
  * The site stamps every entry with the moment the database was seeded, and the footer carries the

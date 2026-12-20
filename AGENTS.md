@@ -25,6 +25,7 @@ bun run check:renovate  # renovate-config-validator on renovate.json (downloads 
 bun run seed:local    # seed the local database (needed once on a fresh checkout before e2e)
 bun run test:e2e      # Playwright (desktop + phone projects) against a running `astro preview` (build + preview first)
 bun run test:aria     # Playwright ARIA snapshots of every route and widget; accept a change with `-- --update-snapshots=changed`
+bun run test:visual   # Playwright pixel comparison (needs baselines recorded by CI; see tests/visual/README.md)
 bun run test:resilience  # Playwright resilience scenarios: offline/slow networks, blocked resources, hostile input, devices, preferences
 bun run test:cross-browser  # the smoke and SEO specs on Firefox and WebKit (opt-in: `BROWSERS=all`; run `bunx playwright install firefox webkit` once)
 bun run ci            # the fast checks CI runs: no-js, no-coauthor, vp check, knip, typecheck, unit tests, build
@@ -160,6 +161,8 @@ All workflows are in `.github/workflows/`; `bun run ci` runs the fast part local
 | `ci.yml` `e2e`           | Playwright (desktop + phone) against the production build: every page renders without console errors, features (TOC, palette, copy, theme), SEO tags, link crawl, axe a11y (serious/critical fail), JS budget per page                        |
 | `ci.yml` `aria`          | Playwright ARIA snapshots (`tests/aria`, baselines in `tests/aria/__snapshots__`): the landmarks and main region of every route, the palette, theme toggle and article widgets, sharded against the same build                                |
 | `ci.yml` `resilience`    | Playwright resilience scenarios (`tests/resilience`): offline and throttled networks, blocked JS/CSS/fonts/images/storage, misbehaving search API, phone and locale differences, forced colours, print, zoom and text resizing, hostile input |
+| `ci.yml` `visual`        | Playwright screenshots of every route (light/dark, desktop/phone) and key components. **Not enforced until baselines recorded by CI are committed**: until then it records, passes and uploads them (`tests/visual/README.md`)                |
+| `ci.yml` `visual-merge`  | merges the shards' recordings into the single `visual-baselines` artifact to download and commit                                                                                                                                              |
 | `ci.yml` `e2e-report`    | merges the shard reports of every Playwright job into one HTML report                                                                                                                                                                         |
 | `ci.yml` `lighthouse`    | Lighthouse CI budgets in `lighthouserc.json`, run through `scripts/lighthouse-edge.ts` (a compressing stand-in for Cloudflare's edge)                                                                                                         |
 | `ci.yml` `security`      | `audit:gate` (`bun audit`, high and above fail unless waived with a reason and an expiry), `check:licenses`, gitleaks                                                                                                                         |
