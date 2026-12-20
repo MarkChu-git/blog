@@ -1,0 +1,49 @@
+/*
+  EmDash's comment components (Astro, not React) read --ec-* custom
+  properties. Map them to Astryx tokens so comments follow the theme in both
+  colour modes. Imported by the post page; this is the only non-StyleX CSS in
+  the article area, for markup we do not author.
+*/
+.ec-comments,
+.ec-comment-form {
+	--ec-comment-border-color: var(--color-border);
+	--ec-form-bg: var(--color-background-body);
+	--ec-form-border: var(--color-border-control);
+	--ec-form-color: var(--color-text-primary);
+	--ec-form-user-bg: var(--color-background-muted);
+	--ec-form-user-border: var(--color-border);
+	--ec-form-submit-bg: var(--color-accent);
+	--ec-form-submit-color: var(--color-on-accent);
+	--ec-form-success-color: var(--color-text-success);
+	--ec-form-error-color: var(--color-text-error);
+	font-size: var(--text-body-size);
+}
+
+.ec-comments-heading {
+	margin: 0 0 var(--spacing-4);
+	font-size: var(--text-heading-4-size);
+	font-weight: var(--font-weight-semibold);
+	color: var(--color-text-primary);
+}
+
+.ec-comment-form {
+	margin-block-start: var(--spacing-6);
+}
+
+.ec-comment-form-field {
+	font-size: var(--font-size-sm);
+	color: var(--color-text-secondary);
+}
+
+.ec-comment-form-field input,
+.ec-comment-form-field textarea {
+	border-radius: var(--radius-element);
+}
+
+.ec-comment-form-submit {
+	border-radius: var(--radius-element);
+}
+
+.ec-comment-date {
+	color: var(--color-text-disabled);
+}

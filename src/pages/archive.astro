@@ -1,6 +1,7 @@
 ---
 import { getEmDashCollection } from "emdash";
 import Base from "../layouts/Base.astro";
+import { ArchivePage, type ArchiveYear } from "../ui/home/ArchivePage";
 
 const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
 	orderBy: { published_at: "desc" },
@@ -8,161 +9,21 @@ const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
-// Group by year, then month — the blog's chronicle view.
-const byYear = new Map<number, Map<number, typeof posts>>();
+// Group by year, then month — the blog's chronicle view. Posts arrive
+// newest first, so insertion order is already newest-first at every level.
+const years: ArchiveYear[] = [];
 for (const post of posts) {
 	const date = post.data.publishedAt;
 	if (!date) continue;
-	const year = date.getFullYear();
-	const month = date.getMonth();
-	if (!byYear.has(year)) byYear.set(year, new Map());
-	const months = byYear.get(year)!;
-	if (!months.has(month)) months.set(month, []);
-	months.get(month)!.push(post);
+	const name = date.toLocaleDateString("en-US", { month: "long" });
+	let year = years.find((y) => y.year === date.getFullYear());
+	if (!year) years.push((year = { year: date.getFullYear(), months: [] }));
+	let month = year.months.find((m) => m.name === name);
+	if (!month) year.months.push((month = { name, posts: [] }));
+	month.posts.push({ href: `/posts/${post.id}`, title: post.data.title, day: date.getDate() });
 }
-
-const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
-
-const monthName = (month: number) =>
-	new Date(2000, month, 1).toLocaleDateString("en-US", { month: "long" });
-
-const day = (date: Date | null) =>
-	date?.toLocaleDateString("en-US", { day: "2-digit" }) ?? "";
 ---
 
 <Base title="Archive" description="Every post, by year and month">
-	<div class="archive-page">
-		<header class="page-header">
-			<h1 class="page-title">Archive</h1>
-			<p class="page-description">
-				{posts.length}
-				{posts.length === 1 ? "post" : "posts"} total.
-			</p>
-		</header>
-
-		{
-			years.length === 0 ? (
-				<p class="empty">No posts yet.</p>
-			) : (
-				years.map(([year, months]) => (
-					<section class="archive-year">
-						<h2 class="year-title">{year}</h2>
-						{[...months.entries()]
-							.sort((a, b) => b[0] - a[0])
-							.map(([month, monthPosts]) => (
-								<div class="archive-month">
-									<h3 class="month-title">{monthName(month)}</h3>
-									<ul class="archive-list">
-										{monthPosts.map((post) => (
-											<li class="archive-item">
-												<time class="archive-day">
-													{day(post.data.publishedAt)}
-												</time>
-												<a href={`/posts/${post.id}`} class="archive-link">
-													{post.data.title}
-												</a>
-											</li>
-										))}
-									</ul>
-								</div>
-							))}
-					</section>
-				))
-			)
-		}
-	</div>
+	<ArchivePage total={posts.length} years={years} />
 </Base>
-
-<style>
-	.archive-page {
-		max-width: var(--content-width);
-		margin: 0 auto;
-		padding: var(--spacing-8) var(--spacing-6) var(--spacing-16);
-	}
-
-	.page-header {
-		margin-bottom: var(--spacing-12);
-	}
-
-	.page-title {
-		font-size: clamp(var(--font-size-2xl), 4vw, var(--font-size-4xl));
-		font-weight: var(--font-weight-display);
-		letter-spacing: var(--tracking-tight);
-		margin-bottom: var(--spacing-3);
-	}
-
-	.page-description {
-		font-style: italic;
-		font-size: var(--font-size-lg);
-		color: var(--color-text-secondary);
-		line-height: var(--leading-relaxed);
-	}
-
-	.empty {
-		color: var(--color-muted);
-	}
-
-	.archive-year {
-		margin-bottom: var(--spacing-12);
-	}
-
-	.year-title {
-		font-family: var(--font-heading);
-		font-size: var(--font-size-2xl);
-		font-weight: var(--font-weight-display);
-		letter-spacing: var(--tracking-tight);
-		color: var(--color-text);
-		margin-bottom: var(--spacing-6);
-		padding-bottom: var(--spacing-2);
-		border-bottom: 1px solid var(--color-border-subtle);
-	}
-
-	.archive-month {
-		display: grid;
-		grid-template-columns: 8rem 1fr;
-		gap: var(--spacing-4);
-		margin-bottom: var(--spacing-6);
-	}
-
-	.month-title {
-		font-size: var(--font-size-sm);
-		font-weight: 500;
-		color: var(--color-text-secondary);
-		padding-top: 1px;
-	}
-
-	.archive-list {
-		list-style: none;
-	}
-
-	.archive-item {
-		display: flex;
-		align-items: baseline;
-		gap: var(--spacing-3);
-		padding: var(--spacing-1) 0;
-	}
-
-	.archive-day {
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-		min-width: 2ch;
-	}
-
-	.archive-link {
-		color: var(--color-text);
-		text-decoration: none;
-		transition: color var(--transition-fast);
-	}
-
-	.archive-link:hover {
-		color: var(--color-brand);
-	}
-
-	@media (max-width: 600px) {
-		.archive-month {
-			grid-template-columns: 1fr;
-			gap: var(--spacing-2);
-		}
-	}
-</style>
