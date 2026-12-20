@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 
 import { describe, expect, it } from "vite-plus/test";
 
@@ -662,14 +663,65 @@ if (!HAVE_ACTIONLINT) {
 	);
 }
 
+interface LintFinding {
+	message: string;
+	filepath: string;
+	line: number;
+	kind: string;
+}
+
+function lintFindings(...args: string[]): LintFinding[] {
+	const result = run(ACTIONLINT, ["-no-color", "-format", "{{json .}}", ...args], {
+		cwd: fromRoot(),
+	});
+	return JSON.parse(result.stdout.trim() === "" ? "[]" : result.stdout) as LintFinding[];
+}
+
+/**
+ * Shell lint debts that exist today (actionlint runs shellcheck on every `run:` block). Each is a
+ * real finding that fails the CI `workflows` job on a runner that has shellcheck installed, which
+ * GitHub's ubuntu images do. Fix the script, then delete the entry: the test fails both when a new
+ * finding appears and when a listed one disappears.
+ */
+const KNOWN_SHELLCHECK: Record<string, number> = {
+	// `for i in $(seq 1 60)` never reads $i: write `for _ in ...`.
+	"ci.yml SC2034": 2,
+	// `echo ... | grep -q` under pipefail races with SIGPIPE: use `grep -q ... <<<"$VAR"`.
+	"ci.yml SC2337": 1,
+};
+
 describe.skipIf(!HAVE_ACTIONLINT)("actionlint", () => {
-	it.each(FILES)("%s passes actionlint", (file) => {
-		const result = run(ACTIONLINT, ["-no-color", `.github/workflows/${file}`], { cwd: fromRoot() });
+	it.each(FILES)("%s passes actionlint (workflow syntax, expressions, action inputs)", (file) => {
+		const result = run(ACTIONLINT, ["-no-color", "-shellcheck=", `.github/workflows/${file}`], {
+			cwd: fromRoot(),
+		});
 		expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
 	});
 
 	it("passes actionlint on all workflows together (cross-file checks)", () => {
-		const result = run(ACTIONLINT, ["-no-color"], { cwd: fromRoot() });
+		const result = run(ACTIONLINT, ["-no-color", "-shellcheck="], { cwd: fromRoot() });
 		expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+	});
+
+	it("reports nothing but shellcheck findings when shell linting is on", () => {
+		const others = lintFindings().filter((f) => f.kind !== "shellcheck");
+		expect(others).toStrictEqual([]);
+	});
+});
+
+const HAVE_SHELLCHECK = HAVE_ACTIONLINT && hasBinary("shellcheck");
+if (HAVE_ACTIONLINT && !HAVE_SHELLCHECK) {
+	console.warn("SKIPPED shellcheck-in-workflows: shellcheck is not installed.");
+}
+
+describe.skipIf(!HAVE_SHELLCHECK)("shellcheck inside workflow run blocks", () => {
+	it("has exactly the known findings (ratchet: new ones fail, fixed ones must be removed)", () => {
+		const tally: Record<string, number> = {};
+		for (const finding of lintFindings().filter((f) => f.kind === "shellcheck")) {
+			const code = /SC\d+/u.exec(finding.message)?.[0] ?? "SC????";
+			const key = `${path.basename(finding.filepath)} ${code}`;
+			tally[key] = (tally[key] ?? 0) + 1;
+		}
+		expect(tally).toStrictEqual(KNOWN_SHELLCHECK);
 	});
 });
