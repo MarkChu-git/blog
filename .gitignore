@@ -57,3 +57,5 @@ src/ui/theme/linear.js
 test-results/
 playwright-report/
 .vitest/
+.stryker-tmp/
+reports/
