@@ -188,10 +188,11 @@ export function filesForStem(
 	ext: "js" | "css" | "any" = "any",
 ): string[] {
 	const out: string[] = [];
-	const pattern = ext === "any" ? /\.(?:js|css)$/u : new RegExp(`\\.${ext}$`, "u");
+	const accepts = (base: string): boolean =>
+		ext === "any" ? /\.(?:js|css)$/u.test(base) : base.endsWith(`.${ext}`);
 	for (const name of assets.keys()) {
 		const base = path.basename(name);
-		if (base.startsWith(`${stem}.`) && pattern.test(base)) {
+		if (base.startsWith(`${stem}.`) && accepts(base)) {
 			out.push(name);
 		}
 	}

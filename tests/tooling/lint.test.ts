@@ -227,7 +227,7 @@ afterAll(() => {
 });
 
 describe("oxlint configuration", () => {
-	const lint = config.lint as {
+	const lint = config.lint as unknown as {
 		plugins: string[];
 		categories: Record<string, string>;
 		options: { typeAware: boolean };

@@ -5,7 +5,7 @@ import { fromRoot } from "./helpers/paths";
 import { claude, codex, copilot, cursor, gemini, patch, type Payload } from "./helpers/payloads";
 import { run } from "./helpers/spawn";
 
-const JS_WRITES: [string, Payload, string][] = [
+const JS_WRITES: [string, Payload | unknown[], string][] = [
 	["Claude Write .js", claude.write("src/new.js", "export {};"), "src/new.js"],
 	["Claude Write .mjs", claude.write("scripts/run.mjs"), "scripts/run.mjs"],
 	["Claude Write .cjs", claude.write("tools/x.cjs"), "tools/x.cjs"],

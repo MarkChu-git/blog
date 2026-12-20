@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { fromRoot } from "./helpers/paths";
 import { ALL_DEPENDENCY_NAMES, PKG, readJson } from "./helpers/pkg";
+import { compile } from "./helpers/regex";
 import { hasBinary, run } from "./helpers/spawn";
 import { loadWorkflows } from "./helpers/workflows";
 
@@ -37,7 +38,7 @@ function matches(pattern: string, name: string): boolean {
 		return true;
 	}
 	if (pattern.startsWith("/") && pattern.endsWith("/")) {
-		return new RegExp(pattern.slice(1, -1), "u").test(name);
+		return compile(pattern.slice(1, -1)).test(name);
 	}
 	return pattern === name;
 }
@@ -215,7 +216,7 @@ describe("renovate.json: package rules", () => {
 	it("compiles every regular-expression pattern", () => {
 		for (const { pattern } of NAMED_PATTERNS.filter((p) => p.pattern.startsWith("/"))) {
 			expect(pattern.endsWith("/"), pattern).toBe(true);
-			expect(() => new RegExp(pattern.slice(1, -1), "u"), pattern).not.toThrow();
+			expect(() => compile(pattern.slice(1, -1)), pattern).not.toThrow();
 		}
 	});
 

@@ -36,6 +36,7 @@ import {
 	TINY_BUDGET,
 } from "./helpers/fakebuild";
 import { fromRoot } from "./helpers/paths";
+import { compile } from "./helpers/regex";
 import { cleanEnv, run } from "./helpers/spawn";
 
 const projects: FakeProject[] = [];
@@ -658,7 +659,7 @@ describe("the committed budget file", () => {
 	it.each(BUDGET.forbidden.map((f) => [f.name, f.pattern] as const))(
 		"forbidden pattern for %s compiles",
 		(_name, pattern) => {
-			expect(() => new RegExp(pattern, "u")).not.toThrow();
+			expect(() => compile(pattern)).not.toThrow();
 		},
 	);
 
