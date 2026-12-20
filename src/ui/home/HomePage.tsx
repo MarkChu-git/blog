@@ -6,6 +6,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { Container } from "../Container";
+import { enter } from "../motion";
 import type { Entry } from "../EntryList";
 import { NoteList, type Note } from "./NoteList";
 import { PostIndex } from "./PostIndex";
@@ -43,8 +44,10 @@ export function HomePage({ name, logo, tagline, hasAbout, posts, notes, children
 	return (
 		<Container>
 			<div {...stylex.props(styles.intro)}>
-				<Avatar name={name} src={logo?.url} size={64} tooltip={false} />
-				<div {...stylex.props(styles.who)}>
+				<div data-enter style={enter(0)}>
+					<Avatar name={name} src={logo?.url} size={64} tooltip={false} />
+				</div>
+				<div data-enter style={enter(1)} {...stylex.props(styles.who)}>
 					<Heading level={1} type="display-2">
 						{name}
 					</Heading>
@@ -52,16 +55,20 @@ export function HomePage({ name, logo, tagline, hasAbout, posts, notes, children
 						{tagline}
 					</Text>
 				</div>
-				{children ? <div className="home-lede">{children}</div> : null}
+				{children ? <div className="home-lede" data-enter style={enter(2)}>
+						{children}
+					</div> : null}
 				{hasAbout ? (
-					<Link href="/pages/about" size="sm" color="secondary">
-						More about me <span aria-hidden="true">&rarr;</span>
-					</Link>
+					<div data-enter style={enter(3)}>
+						<Link href="/pages/about" size="sm" color="secondary">
+							More about me <span aria-hidden="true">&rarr;</span>
+						</Link>
+					</div>
 				) : null}
 			</div>
 
 			{posts.length > 0 ? (
-				<Section title="Writing" href="/posts" linkLabel="All writing">
+				<Section title="Writing" href="/posts" linkLabel="All writing" enterIndex={4}>
 					<PostIndex entries={posts} />
 				</Section>
 			) : null}

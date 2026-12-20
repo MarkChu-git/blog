@@ -1,6 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { MonoDate } from "../MonoDate";
+import { postSlugFromHref, postTitleStyle } from "../motion";
 import type { Entry } from "../EntryList";
 import { TagChips, type Chip } from "../TagChips";
 
@@ -19,10 +20,6 @@ const styles = stylex.create({
 		columnGap: spacingVars["--spacing-4"],
 		rowGap: spacingVars["--spacing-1"],
 		paddingBlock: spacingVars["--spacing-4"],
-		borderBottomWidth: "1px",
-		borderBottomStyle: "solid",
-		borderBottomColor: colorVars["--color-border"],
-		":last-child": { borderBottomWidth: 0 },
 	},
 	date: { paddingBlockStart: "0.3em" },
 	title: {
@@ -62,14 +59,15 @@ const styles = stylex.create({
  */
 export function PostIndex({ entries }: { entries: (Entry & { tags?: Chip[] })[] }) {
 	return (
-		<ul {...stylex.props(styles.list)}>
-			{entries.map((e, i) => (
-				<li key={e.href ?? i} {...stylex.props(styles.row)}>
+		<div data-glide>
+			<ul {...stylex.props(styles.list)}>
+				{entries.map((e, i) => (
+					<li key={e.href ?? i} data-glide-item data-reveal {...stylex.props(styles.row)}>
 					<div {...stylex.props(styles.date)}>
 						<MonoDate date={e.date} />
 					</div>
 					<div>
-						<h3 {...stylex.props(styles.title)}>
+						<h3 style={postTitleStyle(postSlugFromHref(e.href))} {...stylex.props(styles.title)}>
 							{e.href ? (
 								<a href={e.href} {...stylex.props(styles.link)}>
 									{e.title}
@@ -85,8 +83,9 @@ export function PostIndex({ entries }: { entries: (Entry & { tags?: Chip[] })[] 
 							</div>
 						) : null}
 					</div>
-				</li>
-			))}
-		</ul>
+					</li>
+				))}
+			</ul>
+		</div>
 	);
 }

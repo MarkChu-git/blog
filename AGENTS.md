@@ -105,6 +105,17 @@ Linear-style: near-black / white surfaces, a single indigo accent (`#5e6ad2` lig
 
 The article layout is the standout feature: three columns (180px meta | 680px body | 200px TOC gutter) from 1100px up. Don't flatten it on desktop.
 
+## Motion
+
+One system, defined in `src/styles/global.css` ("Motion system") plus two small helpers; all of it is progressive enhancement and off under `prefers-reduced-motion`. Easing is `--ease-out` (expo-out) and `--ease-in-out`; durations 140-600ms. Don't add new curves or decorative animation.
+
+- **Page transitions:** cross-document view transitions (`@view-transition { navigation: auto }`, no JS router). The masthead has `view-transition-name: masthead` so it stays put. A post title morphs between its list row and the article `h1`: both carry `postTitleStyle(slug)` from `src/ui/motion.ts` (same name on both pages). Any new list of posts should use `PostIndex` or apply that style to its title.
+- **Load-in:** `data-enter` + `style={enter(i)}` staggers elements in (home intro, article excerpt). Only for above-the-fold content.
+- **Scroll:** `data-reveal` eases elements in as they enter the viewport (CSS scroll-driven, no JS); `.reading-progress` is the article progress bar.
+- **Pointer:** `[data-glide]` container + `[data-glide-item]` children get a sliding highlight (`src/scripts/motion.ts`).
+- **Theme:** `ThemeToggle` reveals the new theme as a growing circle (View Transitions API).
+- **Prefetch:** speculation rules in `Base.astro` prerender same-site links on hover (admin, feed and search excluded).
+
 ## Customisation
 
 - **Colours, type, radius, motion:** edit `src/ui/theme/linear.ts`, then `bun run theme:build`. Colours are `[light, dark]` tuples, so both modes live in one token. Don't hand-edit the generated `linear.css/.js/.d.ts`.
@@ -119,7 +130,7 @@ The article layout is the standout feature: three columns (180px meta | 680px bo
   - `.githooks/pre-commit` (activated by `bun install` via the `prepare` script) and `.github/workflows/ci.yml` as the backstop that applies to everyone, including shell-created files.
   - Generated JS (e.g. `src/ui/theme/linear.js`) must be gitignored.
 - Don't add a second accent colour or coloured section backgrounds.
-- Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX.
+- Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX (view-transition, scroll-timeline and prose CSS in `global.css` are the exceptions).
 - Don't hard-code colours outside `src/ui/theme/`.
 - Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more").
 - Don't enable comments without a plan to moderate them.

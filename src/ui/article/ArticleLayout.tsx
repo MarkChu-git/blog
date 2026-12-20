@@ -53,6 +53,7 @@ export interface ArticleLayoutProps {
 export function ArticleLayout({ meta, toc, children }: ArticleLayoutProps) {
 	return (
 		<article {...stylex.props(styles.grid)}>
+			<div className="reading-progress" aria-hidden="true" />
 			<aside aria-label="Post details" {...stylex.props(styles.side)}>
 				<div {...stylex.props(styles.sticky)}>
 					<ArticleMeta meta={meta} />

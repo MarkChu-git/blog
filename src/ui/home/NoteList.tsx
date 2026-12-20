@@ -32,7 +32,7 @@ export function NoteList({ notes }: { notes: Note[] }) {
 	return (
 		<ul {...stylex.props(styles.list)}>
 			{notes.map((n) => (
-				<li key={n.id} {...stylex.props(styles.item)}>
+				<li key={n.id} data-reveal {...stylex.props(styles.item)}>
 					{n.title ? (
 						<Heading level={3} weight="semibold">
 							{n.title}
