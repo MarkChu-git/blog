@@ -47,8 +47,12 @@ describe("createPlugin() resolved definition", () => {
 	});
 
 	it("is rejected by definePlugin if the id loses its format (guards the validator itself)", () => {
-		expect(() => definePlugin({ id: "Blog Blocks", version: "0.1.0" })).toThrow(/Invalid plugin id/u);
-		expect(() => definePlugin({ id: "blog-blocks", version: "one" })).toThrow(/Invalid plugin version/u);
+		expect(() => definePlugin({ id: "Blog Blocks", version: "0.1.0" })).toThrow(
+			/Invalid plugin id/u,
+		);
+		expect(() => definePlugin({ id: "blog-blocks", version: "one" })).toThrow(
+			/Invalid plugin version/u,
+		);
 	});
 });
 
@@ -68,7 +72,7 @@ describe("editor block declarations", () => {
 		for (const b of blocks) {
 			expect(b.label.length, b.type).toBeGreaterThan(0);
 			expect(b.description?.length ?? 0, b.type).toBeGreaterThan(0);
-			expect(b.icon, b.type).toBeTruthy();
+			expect(b.icon?.length ?? 0, b.type).toBeGreaterThan(0);
 		}
 	});
 
@@ -111,7 +115,9 @@ describe("editor block declarations", () => {
 });
 
 describe("field definitions", () => {
-	const allFields = blocks.flatMap((b) => (b.fields ?? []).map((field) => ({ type: b.type, field })));
+	const allFields = blocks.flatMap((b) =>
+		(b.fields ?? []).map((field) => ({ type: b.type, field })),
+	);
 
 	it("has fields to check", () => {
 		expect(allFields.length).toBeGreaterThanOrEqual(8);
@@ -144,7 +150,7 @@ describe("field definitions", () => {
 
 	it("gives every select unique option values and labels", () => {
 		const selects = allFields.filter(({ field }) => field.type === "select");
-		expect(selects.length).toBe(2);
+		expect(selects).toHaveLength(2);
 		for (const { type, field } of selects) {
 			const options = "options" in field ? field.options : [];
 			expect(new Set(options.map((o) => o.value)).size, type).toBe(options.length);
@@ -154,13 +160,19 @@ describe("field definitions", () => {
 	});
 
 	it("makes the callout body a multi-line input", () => {
-		const body = block("callout")?.fields?.find((f: Field) => "action_id" in f && f.action_id === "body");
+		const body = block("callout")?.fields?.find(
+			(f: Field) => "action_id" in f && f.action_id === "body",
+		);
 		expect(body && "multiline" in body ? body.multiline : false).toBe(true);
 	});
 
 	it("hints at the expected format in URL placeholders", () => {
 		expect(block("youtube")?.placeholder).toMatch(/youtube/iu);
-		const urlField = block("button")?.fields?.find((f: Field) => "action_id" in f && f.action_id === "url");
-		expect(urlField && "placeholder" in urlField ? urlField.placeholder : "").toMatch(/^https?:\/\//u);
+		const urlField = block("button")?.fields?.find(
+			(f: Field) => "action_id" in f && f.action_id === "url",
+		);
+		expect(urlField && "placeholder" in urlField ? urlField.placeholder : "").toMatch(
+			/^https?:\/\//u,
+		);
 	});
 });

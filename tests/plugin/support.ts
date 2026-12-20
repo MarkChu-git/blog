@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import path from "node:path";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 
-export function readRepoFile(path: string): string {
-	return readFileSync(resolve(ROOT, path), "utf8");
+export function readRepoFile(file: string): string {
+	return readFileSync(path.resolve(ROOT, file), "utf8");
 }
 
 export interface PluginPackage {

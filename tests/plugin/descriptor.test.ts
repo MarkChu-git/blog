@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import path from "node:path";
 
 import { describe, expect, it } from "vite-plus/test";
 
@@ -59,7 +59,9 @@ describe("blogBlocksPlugin() descriptor", () => {
 		for (const specifier of [descriptor.entrypoint, descriptor.componentsEntry ?? ""]) {
 			const target = resolveExport(specifier);
 			expect(target, specifier).toBeDefined();
-			expect(existsSync(resolve(ROOT, "plugins/blog-blocks", target ?? "")), specifier).toBe(true);
+			expect(existsSync(path.resolve(ROOT, "plugins/blog-blocks", target ?? "")), specifier).toBe(
+				true,
+			);
 		}
 	});
 
@@ -68,6 +70,7 @@ describe("blogBlocksPlugin() descriptor", () => {
 	});
 
 	it("is plain JSON, so it can be written into the generated plugin module", () => {
+		// oxlint-disable-next-line unicorn/prefer-structured-clone -- the JSON round trip is the behaviour under test
 		expect(JSON.parse(JSON.stringify(descriptor))).toStrictEqual(descriptor);
 		expect(structuredClone(descriptor)).toStrictEqual(descriptor);
 	});
@@ -135,8 +138,8 @@ describe("plugin wiring in the site", () => {
 
 describe("module exports", () => {
 	it("exposes the descriptor factory and the plugin factory", () => {
-		expect(typeof blogBlocksPlugin).toBe("function");
-		expect(typeof createPlugin).toBe("function");
+		expect(blogBlocksPlugin).toBeTypeOf("function");
+		expect(createPlugin).toBeTypeOf("function");
 	});
 
 	it("makes createPlugin the default export for entrypoint loading", () => {
