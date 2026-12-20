@@ -1,0 +1,3 @@
+bun run check:no-js
+bun run check:no-coauthor
+vp staged

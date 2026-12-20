@@ -40,6 +40,7 @@ const html = highlighter.codeToHtml(node.code ?? "", {
 			{node.language && <span class="code-lang">{node.language}</span>}
 		</div>
 	)}
+	{/* nosemgrep: site.no-set-html-in-astro -- Shiki output; the code text is escaped by the highlighter */}
 	<Fragment set:html={html} />
 </div>
 
