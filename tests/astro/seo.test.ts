@@ -16,10 +16,7 @@ const forPost = (slug: string, siteTitle = "Field Notes", defaultOgImage?: strin
 
 describe("getSeoMeta as the post page uses it", () => {
 	it("builds `Title | Site` and a path-based canonical", () => {
-		const meta = getSeoMeta(
-			{ data: { title: "Hello", excerpt: "World" } },
-			forPost("hello"),
-		);
+		const meta = getSeoMeta({ data: { title: "Hello", excerpt: "World" } }, forPost("hello"));
 		expect(meta.title).toBe("Hello | Field Notes");
 		expect(meta.ogTitle).toBe("Hello");
 		expect(meta.canonical).toBe("https://example.com/posts/hello");
@@ -33,7 +30,13 @@ describe("getSeoMeta as the post page uses it", () => {
 				data: {
 					title: "Entry",
 					excerpt: "Entry excerpt",
-					seo: { title: "Panel title", description: "Panel desc", image: null, canonical: null, noIndex: false },
+					seo: {
+						title: "Panel title",
+						description: "Panel desc",
+						image: null,
+						canonical: null,
+						noIndex: false,
+					},
 				},
 			},
 			forPost("x"),
@@ -57,7 +60,12 @@ describe("getSeoMeta as the post page uses it", () => {
 	it("emits noindex only when the SEO panel asks for it", () => {
 		const indexed = getSeoMeta({ data: { title: "T" } }, forPost("t"));
 		const hidden = getSeoMeta(
-			{ data: { title: "T", seo: { title: null, description: null, image: null, canonical: null, noIndex: true } } },
+			{
+				data: {
+					title: "T",
+					seo: { title: null, description: null, image: null, canonical: null, noIndex: true },
+				},
+			},
 			forPost("t"),
 		);
 		expect(indexed.robots).toBeNull();
@@ -66,7 +74,18 @@ describe("getSeoMeta as the post page uses it", () => {
 
 	it("keeps a panel canonical instead of the path-derived one", () => {
 		const meta = getSeoMeta(
-			{ data: { title: "T", seo: { title: null, description: null, image: null, canonical: "https://elsewhere.example/t", noIndex: false } } },
+			{
+				data: {
+					title: "T",
+					seo: {
+						title: null,
+						description: null,
+						image: null,
+						canonical: "https://elsewhere.example/t",
+						noIndex: false,
+					},
+				},
+			},
 			forPost("t"),
 		);
 		expect(meta.canonical).toBe("https://elsewhere.example/t");
@@ -151,10 +170,17 @@ describe("createPublicPageContext as Base.astro uses it", () => {
 			Astro: astro,
 			kind: "content",
 			seo: { ogImage: "https://img.example/a.png", robots: "noindex, nofollow" },
-			articleMeta: { publishedTime: "2026-01-01T00:00:00.000Z", modifiedTime: null, author: undefined },
+			articleMeta: {
+				publishedTime: "2026-01-01T00:00:00.000Z",
+				modifiedTime: null,
+				author: undefined,
+			},
 			siteName: "Field Notes",
 		});
-		expect(ctx.seo).toStrictEqual({ ogImage: "https://img.example/a.png", robots: "noindex, nofollow" });
+		expect(ctx.seo).toStrictEqual({
+			ogImage: "https://img.example/a.png",
+			robots: "noindex, nofollow",
+		});
 		expect(ctx.articleMeta?.publishedTime).toBe("2026-01-01T00:00:00.000Z");
 		expect(ctx.siteName).toBe("Field Notes");
 	});

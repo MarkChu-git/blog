@@ -15,6 +15,8 @@
 		"theme:build": "astryx theme build src/ui/theme/linear.ts",
 		"lint": "vp check",
 		"test": "vp test run",
+		"test:coverage": "vp test run --coverage --project unit --project plugin --project schema --project astro",
+		"bench": "vp test bench --run --project 'bench*' --reporter=verbose",
 		"test:e2e": "playwright test",
 		"knip": "knip",
 		"ci": "bun run check:no-js && bun run check:no-coauthor && vp check && bun run knip && bun run typecheck && bun run test && bun run build",

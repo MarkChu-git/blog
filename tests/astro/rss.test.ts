@@ -1,7 +1,7 @@
 import { DOMParser } from "linkedom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { GET } from "../../src/pages/rss.xml";
+import { GET as getFeed } from "../../src/pages/rss.xml";
 
 interface Post {
 	id: string;
@@ -11,13 +11,17 @@ interface Post {
 const collection = vi.hoisted(() => ({ entries: [] as Post[], options: [] as unknown[] }));
 const settings = vi.hoisted(() => ({ value: undefined as Record<string, unknown> | undefined }));
 
-vi.mock("emdash", () => ({
-	getSiteSettings: () => Promise.resolve(settings.value),
-	getEmDashCollection: (name: string, options: unknown) => {
-		collection.options.push([name, options]);
-		return Promise.resolve({ entries: collection.entries });
-	},
-}));
+vi.mock(
+	import("emdash"),
+	() =>
+		({
+			getSiteSettings: () => Promise.resolve(settings.value),
+			getEmDashCollection: (name: string, options: unknown) => {
+				collection.options.push([name, options]);
+				return Promise.resolve({ entries: collection.entries });
+			},
+		}) as never,
+);
 
 const NOW = new Date("2026-03-01T12:00:00Z");
 
@@ -36,12 +40,12 @@ async function feed(
 ): Promise<{ response: Response; xml: string }> {
 	const url = new URL("/rss.xml", options.origin ?? "http://localhost:4321");
 	const site = options.site === undefined ? undefined : new URL(options.site);
-	const response = await GET({ site, url } as Parameters<typeof GET>[0]);
+	const response = await getFeed({ site, url } as Parameters<typeof getFeed>[0]);
 	return { response, xml: await response.text() };
 }
 
 function parse(xml: string) {
-	const document = new DOMParser().parseFromString(xml, "text/xml");
+	const document = new DOMParser().parseFromString(xml, "text/xml") as unknown as Document;
 	const text = (selector: string) => document.querySelector(selector)?.textContent;
 	return { document, text, items: [...document.querySelectorAll("item")] };
 }
@@ -161,7 +165,11 @@ describe("rss.xml items", () => {
 
 	it("never produces a double slash in post links, whatever form the site takes", async () => {
 		collection.entries = [post("a")];
-		for (const site of ["https://example.com", "https://example.com/", "https://example.com/blog/"]) {
+		for (const site of [
+			"https://example.com",
+			"https://example.com/",
+			"https://example.com/blog/",
+		]) {
 			const { xml } = await feed({ site });
 			expect(xml).not.toMatch(/[^:]\/\/posts/u);
 		}
@@ -170,9 +178,7 @@ describe("rss.xml items", () => {
 	it("marks the permalink as the guid", async () => {
 		collection.entries = [post("hello")];
 		const { xml } = await feed({ site: "https://example.com" });
-		expect(xml).toContain(
-			'<guid isPermaLink="true">https://example.com/posts/hello</guid>',
-		);
+		expect(xml).toContain('<guid isPermaLink="true">https://example.com/posts/hello</guid>');
 	});
 
 	it("formats pubDate as an RFC 822 UTC timestamp", async () => {
@@ -242,7 +248,11 @@ describe("rss.xml well-formedness", () => {
 		const { xml } = await feed({ site: "https://example.com" });
 		const { items } = parse(xml);
 		expect(items).toHaveLength(20);
-		expect(items.every((item) => item.querySelectorAll("title, link, guid, pubDate, description").length === 5)).toBe(true);
+		expect(
+			items.every(
+				(item) => item.querySelectorAll("title, link, guid, pubDate, description").length === 5,
+			),
+		).toBe(true);
 	});
 
 	it("matches the markup snapshot", async () => {

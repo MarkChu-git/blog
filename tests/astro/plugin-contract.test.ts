@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { blockComponents } from "../../plugins/blog-blocks/src/astro/index";
-import { createPlugin } from "../../plugins/blog-blocks/src/index";
 import ButtonLink from "../../plugins/blog-blocks/src/astro/ButtonLink.astro";
 import Callout from "../../plugins/blog-blocks/src/astro/Callout.astro";
+import { blockComponents } from "../../plugins/blog-blocks/src/astro/index";
+import { createPlugin } from "../../plugins/blog-blocks/src/index";
 import { allEntries, collectionOf, portableTextOf } from "../schema/support/seed";
 import { renderDom } from "./support/render";
 
@@ -24,8 +24,8 @@ describe("editor blocks vs site renderers", () => {
 	});
 
 	it("maps each block type to a component, not a placeholder", () => {
-		for (const [type, component] of Object.entries(blockComponents)) {
-			expect(typeof component, type).toBe("function");
+		for (const component of Object.values(blockComponents)) {
+			expect(component).toBeTypeOf("function");
 		}
 	});
 

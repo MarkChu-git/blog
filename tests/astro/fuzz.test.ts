@@ -23,20 +23,26 @@ const markupish = fc
 		{ maxLength: 8 },
 	)
 	.map((parts) => parts.join(""));
-const hostile = fc.oneof(text, markupish, fc.tuple(text, markupish, text).map((t) => t.join("")));
+const hostile = fc.oneof(
+	text,
+	markupish,
+	fc.tuple(text, markupish, text).map((t) => t.join("")),
+);
 
 const SAFE_TAGS = new Set(["ASIDE", "SPAN", "P", "DIV"]);
 
-describe("Callout fuzz", () => {
+describe("callout fuzz", () => {
 	it("keeps arbitrary title and body as text, in a fixed set of elements", async () => {
 		await fc.assert(
-			fc.asyncProperty(hostile, hostile, async (title, body) => {
+			fc.property(hostile, hostile, async (title, body) => {
 				const { root } = await renderDom(Callout, {
 					props: { node: { _type: "callout", variant: "note", title, body } },
 				});
 				const tags = new Set([...root.querySelectorAll("*")].map((el) => el.tagName));
 				expect([...tags].every((tag) => SAFE_TAGS.has(tag))).toBe(true);
-				expect(root.querySelector(".callout-label")?.textContent).toBe(title === "" ? "Note" : title);
+				expect(root.querySelector(".callout-label")?.textContent).toBe(
+					title === "" ? "Note" : title,
+				);
 				expect(root.querySelector(".callout-body")?.textContent ?? "").toBe(body);
 			}),
 			RUN,
@@ -45,13 +51,15 @@ describe("Callout fuzz", () => {
 
 	it("never lets a hostile variant add attributes to the aside", async () => {
 		await fc.assert(
-			fc.asyncProperty(hostile, async (variant) => {
+			fc.property(hostile, async (variant) => {
 				const { root } = await renderDom(Callout, {
 					props: { node: { _type: "callout", variant: variant as "note", body: "x" } },
 				});
 				const aside = root.querySelector("aside");
-				const names = (aside?.getAttributeNames() ?? []).filter((n) => !n.startsWith("data-astro-cid"));
-				expect(names.join()).toBe("class");
+				const names = (aside?.getAttributeNames() ?? []).filter(
+					(n) => !n.startsWith("data-astro-cid"),
+				);
+				expect(names.join(",")).toBe("class");
 				expect(root.querySelectorAll("aside")).toHaveLength(1);
 			}),
 			RUN,
@@ -59,17 +67,23 @@ describe("Callout fuzz", () => {
 	});
 });
 
-describe("ButtonLink fuzz", () => {
+describe("buttonLink fuzz", () => {
 	const urls = fc.oneof(
 		hostile,
 		fc.webUrl(),
 		fc.webUrl().map((u) => new URL(u).pathname),
-		fc.constantFrom("javascript:alert(1)", "data:text/html,x", "//evil.example", "mailto:a@b.c", "tel:+1555"),
+		fc.constantFrom(
+			"javascript:alert(1)",
+			"data:text/html,x",
+			"//evil.example",
+			"mailto:a@b.c",
+			"tel:+1555",
+		),
 	);
 
 	it("renders a link only for URLs that EmDash considers safe, and never alters them", async () => {
 		await fc.assert(
-			fc.asyncProperty(urls, hostile, async (url, label) => {
+			fc.property(urls, hostile, async (url, label) => {
 				const { root } = await renderDom(ButtonLink, {
 					props: { node: { _type: "button", url, label } },
 				});
@@ -88,7 +102,7 @@ describe("ButtonLink fuzz", () => {
 
 	it("opens a new tab with noopener exactly when the link is an http(s) URL", async () => {
 		await fc.assert(
-			fc.asyncProperty(urls, async (url) => {
+			fc.property(urls, async (url) => {
 				const { root } = await renderDom(ButtonLink, {
 					props: { node: { _type: "button", url, label: "x" } },
 				});
@@ -105,12 +119,12 @@ describe("ButtonLink fuzz", () => {
 	});
 });
 
-describe("YouTube fuzz", () => {
+describe("youTube fuzz", () => {
 	const ids = fc.stringMatching(/^[\w-]{11}$/u);
 
 	it("only ever emits an embed address on the privacy domain with a clean id", async () => {
 		await fc.assert(
-			fc.asyncProperty(hostile, async (input) => {
+			fc.property(hostile, async (input) => {
 				const { root } = await renderDom(YouTube, {
 					props: { node: { _type: "youtube", id: input } },
 				});
@@ -118,7 +132,7 @@ describe("YouTube fuzz", () => {
 				if (src === undefined) {
 					return;
 				}
-				const url = new URL(src);
+				const url = new URL(String(src));
 				expect(url.origin).toBe("https://www.youtube-nocookie.com");
 				expect(url.search).toBe("");
 				expect(url.hash).toBe("");
@@ -139,7 +153,7 @@ describe("YouTube fuzz", () => {
 			(id) => `https://www.youtube.com/live/${id}`,
 		];
 		await fc.assert(
-			fc.asyncProperty(ids, fc.constantFrom(...shapes), async (id, shape) => {
+			fc.property(ids, fc.constantFrom(...shapes), async (id, shape) => {
 				const { root } = await renderDom(YouTube, {
 					props: { node: { _type: "youtube", id: shape(id) } },
 				});
@@ -152,10 +166,10 @@ describe("YouTube fuzz", () => {
 	});
 });
 
-describe("CodeBlock fuzz", () => {
+describe("codeBlock fuzz", () => {
 	it("returns any source text unchanged, whatever the language", async () => {
 		await fc.assert(
-			fc.asyncProperty(
+			fc.property(
 				hostile,
 				fc.constantFrom("ts", "json", "bash", "html", "css", "text", "nope"),
 				async (code, language) => {
@@ -171,7 +185,7 @@ describe("CodeBlock fuzz", () => {
 	});
 });
 
-describe("Prose fuzz", () => {
+describe("prose fuzz", () => {
 	it("renders arbitrary paragraphs, headings and links without live markup", async () => {
 		const block = fc.record({
 			style: fc.constantFrom("normal", "h2", "h3", "h4", "blockquote"),
@@ -179,7 +193,7 @@ describe("Prose fuzz", () => {
 			href: hostile,
 		});
 		await fc.assert(
-			fc.asyncProperty(fc.array(block, { minLength: 1, maxLength: 6 }), async (blocks) => {
+			fc.property(fc.array(block, { minLength: 1, maxLength: 6 }), async (blocks) => {
 				const value = blocks.map((b, i) => ({
 					_type: "block",
 					_key: `b${i}`,
