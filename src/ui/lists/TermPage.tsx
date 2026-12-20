@@ -1,7 +1,8 @@
-import * as stylex from "@stylexjs/stylex";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
 import { Container } from "../Container";
 import { PostGrid, type PostCardData } from "./PostGrid";
 

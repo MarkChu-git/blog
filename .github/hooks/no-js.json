@@ -1,13 +1,13 @@
 {
-  "version": 1,
-  "hooks": {
-    "preToolUse": [
-      {
-        "type": "command",
-        "bash": "bun .agents/hooks/check-no-js.ts --hook",
-        "powershell": "bun .agents/hooks/check-no-js.ts --hook",
-        "timeoutSec": 10
-      }
-    ]
-  }
+	"version": 1,
+	"hooks": {
+		"preToolUse": [
+			{
+				"type": "command",
+				"bash": "bun .agents/hooks/check-no-js.ts --hook",
+				"powershell": "bun .agents/hooks/check-no-js.ts --hook",
+				"timeoutSec": 10
+			}
+		]
+	}
 }

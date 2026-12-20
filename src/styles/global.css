@@ -238,7 +238,9 @@ body {
 	color: var(--color-text-secondary);
 	cursor: pointer;
 	opacity: 0;
-	transition: opacity 140ms var(--ease-out), color 140ms var(--ease-out);
+	transition:
+		opacity 140ms var(--ease-out),
+		color 140ms var(--ease-out);
 }
 .code-block:hover .code-copy,
 .code-copy:focus-visible,
@@ -281,7 +283,8 @@ body {
 /* Project cards: pointer tilt + image parallax (src/ui/showcase/Tilt.tsx). */
 .tilt {
 	height: 100%;
-	transform: perspective(900px) rotateX(calc(var(--ty, 0) * -4.5deg)) rotateY(calc(var(--tx, 0) * 4.5deg));
+	transform: perspective(900px) rotateX(calc(var(--ty, 0) * -4.5deg))
+		rotateY(calc(var(--tx, 0) * 4.5deg));
 	transition: transform 520ms var(--ease-out);
 	will-change: transform;
 }

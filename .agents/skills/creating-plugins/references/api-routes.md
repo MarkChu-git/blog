@@ -7,8 +7,8 @@ Plugin routes expose REST endpoints at `/_emdash/api/plugins/<plugin-id>/<route-
 ## Defining Routes
 
 ```typescript
-import { definePlugin } from "emdash";
 import { z } from "astro/zod";
+import { definePlugin } from "emdash";
 
 definePlugin({
 	id: "forms",

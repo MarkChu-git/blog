@@ -1,11 +1,9 @@
-import * as stylex from "@stylexjs/stylex";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
-import {
-	colorVars,
-	spacingVars,
-} from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
 import { Container, PageHeader } from "../Container";
 
 const styles = stylex.create({
@@ -84,12 +82,7 @@ export function ArchivePage({ total, years }: { total: number; years: ArchiveYea
 								<ul {...stylex.props(styles.list)}>
 									{m.posts.map((p) => (
 										<li key={p.href} {...stylex.props(styles.item)}>
-											<Text
-												size="xsm"
-												color="disabled"
-												hasTabularNumbers
-												xstyle={styles.day}
-											>
+											<Text size="xsm" color="disabled" hasTabularNumbers xstyle={styles.day}>
 												{String(p.day).padStart(2, "0")}
 											</Text>
 											<Link href={p.href} color="primary">

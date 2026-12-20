@@ -55,18 +55,18 @@ git push -u origin feature/user-auth
 [optional footer(s)]
 ```
 
-| Type | Use for |
-| --- | --- |
-| `feat` | New feature |
-| `fix` | Bug fix |
-| `docs` | Documentation |
-| `style` | Formatting only |
+| Type       | Use for                      |
+| ---------- | ---------------------------- |
+| `feat`     | New feature                  |
+| `fix`      | Bug fix                      |
+| `docs`     | Documentation                |
+| `style`    | Formatting only              |
 | `refactor` | Refactor, no behavior change |
-| `test` | Tests |
-| `chore` | Maintenance |
-| `perf` | Performance |
-| `ci` | CI/CD |
-| `revert` | Revert a previous commit |
+| `test`     | Tests                        |
+| `chore`    | Maintenance                  |
+| `perf`     | Performance                  |
+| `ci`       | CI/CD                        |
+| `revert`   | Revert a previous commit     |
 
 Subject: imperative mood, no trailing period, about 50 characters. Body explains **why**, not what.
 

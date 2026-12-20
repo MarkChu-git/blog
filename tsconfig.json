@@ -2,11 +2,14 @@
 	"extends": "astro/tsconfigs/strict",
 	"compilerOptions": {
 		"allowJs": false,
-		"types": [
-			"node"
-		]
+		"types": ["node", "bun"]
 	},
 	"include": [
+		"*.config.ts",
+		"scripts",
+		"tests",
+		".agents/hooks",
+		"plugins/*/src",
 		"src",
 		".astro/types.d.ts",
 		"emdash-env.d.ts",

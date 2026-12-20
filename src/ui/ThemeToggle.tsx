@@ -1,7 +1,8 @@
+import { colorVars, radiusVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
 import { useEffect, useState, type MouseEvent, type ReactElement } from "react";
 import { flushSync } from "react-dom";
-import * as stylex from "@stylexjs/stylex";
-import { colorVars, radiusVars } from "@astryxdesign/core/theme/tokens.stylex";
+
 import { nextThemeMode, type ThemeMode } from "./theme-mode";
 
 const styles = stylex.create({
@@ -62,15 +63,17 @@ export function ThemeToggle({
 }) {
 	// Avoid a hydration mismatch: show the real mode only after mount.
 	const [mounted, setMounted] = useState(false);
-	useEffect(() => setMounted(true), []);
+	useEffect(() => {
+		setMounted(true);
+	}, []);
 	const shown = mounted ? mode : "system";
 
 	// The new theme grows out of the button as a circle (View Transitions API).
 	// Falls back to an instant switch without the API or with reduced motion.
 	const toggle = (e: MouseEvent<HTMLButtonElement>) => {
 		const next = nextThemeMode(shown);
-		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		if (!document.startViewTransition || reduce) {
+		const reduce = globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (!("startViewTransition" in document) || reduce) {
 			onChange(next);
 			return;
 		}
@@ -82,9 +85,11 @@ export function ThemeToggle({
 			Math.max(y, window.innerHeight - y),
 		);
 		const root = document.documentElement;
-		root.setAttribute("data-theme-vt", "");
+		root.dataset.themeVt = "";
 		const transition = document.startViewTransition(() => {
-			flushSync(() => onChange(next));
+			flushSync(() => {
+				onChange(next);
+			});
 		});
 		void transition.ready.then(() => {
 			root.animate(
@@ -96,7 +101,9 @@ export function ThemeToggle({
 				},
 			);
 		});
-		void transition.finished.finally(() => root.removeAttribute("data-theme-vt"));
+		void transition.finished.finally(() => {
+			delete root.dataset.themeVt;
+		});
 	};
 	return (
 		<button

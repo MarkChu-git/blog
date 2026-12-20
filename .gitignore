@@ -56,3 +56,4 @@ src/ui/theme/linear.js
 .lighthouseci/
 test-results/
 playwright-report/
+.vitest/

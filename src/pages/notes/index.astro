@@ -1,44 +1,42 @@
 ---
+import { Text } from "@astryxdesign/core/Text";
 import { getEmDashCollection } from "emdash";
-import Base from "../../layouts/Base.astro";
+
 import Prose from "../../components/Prose.astro";
+import Base from "../../layouts/Base.astro";
 import { Container, PageHeader } from "../../ui/Container";
 import { NotesTimeline, NoteEntry } from "../../ui/lists/Notes";
-import { Text } from "@astryxdesign/core/Text";
 
 const { entries: notes, cacheHint } = await getEmDashCollection("notes", {
 	orderBy: { published_at: "desc" },
 });
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
 ---
 
-<Base
-	title="Notes"
-	description="Short notes, half-formed thoughts, and things worth writing down"
->
+<Base title="Notes" description="Short notes, half-formed thoughts, and things worth writing down">
 	<Container>
 		<PageHeader
 			title="Notes"
 			description="Shorter than posts, rougher too. Thoughts that haven't earned a full article yet — some of them never will, and that's fine."
 		/>
-		{
-			notes.length === 0 ? (
-				<Text color="secondary">No notes yet.</Text>
-			) : (
-				<NotesTimeline>
-					{notes.map((note) => (
-						<NoteEntry
-							title={note.data.title}
-							date={note.data.publishedAt}
-							growth={note.data.growth}
-							titleEditProps={note.edit.title}
-						>
-							<Prose value={note.data.content} />
-						</NoteEntry>
-					))}
-				</NotesTimeline>
-			)
-		}
+		{notes.length === 0 ? (
+			<Text color="secondary">No notes yet.</Text>
+		) : (
+			<NotesTimeline>
+				{notes.map((note) => (
+					<NoteEntry
+						title={note.data.title}
+						date={note.data.publishedAt}
+						growth={note.data.growth}
+						titleEditProps={note.edit.title}
+					>
+						<Prose value={note.data.content} />
+					</NoteEntry>
+				))}
+			</NotesTimeline>
+		)}
 	</Container>
 </Base>

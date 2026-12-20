@@ -1,13 +1,9 @@
 ---
-import {
-	getTerm,
-	getEmDashCollection,
-	getTermsForEntries,
-	decodeSlug,
-} from "emdash";
+import { getTerm, getEmDashCollection, getTermsForEntries, decodeSlug } from "emdash";
+
 import Base from "../../layouts/Base.astro";
-import { TermPage } from "../../ui/lists/TermPage";
 import { resolveImage } from "../../ui/lists/image";
+import { TermPage } from "../../ui/lists/TermPage";
 import { getReadingTime } from "../../utils/reading-time";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -22,7 +18,9 @@ const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
 	orderBy: { published_at: "desc" },
 });
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
 
 // Single batched query for tags on every post, rather than calling
 // getEntryTerms() per post (one round-trip per post).
@@ -45,10 +43,7 @@ const cards = posts.map((post) => ({
 }));
 ---
 
-<Base
-	title={`${term.label} posts`}
-	description={`All posts in ${term.label}`}
->
+<Base title={`${term.label} posts`} description={`All posts in ${term.label}`}>
 	<TermPage
 		kind="Category"
 		label={term.label}

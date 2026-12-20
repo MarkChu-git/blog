@@ -1,15 +1,17 @@
 ---
+import type { ComponentProps } from "astro/types";
 /**
  * Prose — shared Portable Text renderer with article typography.
  *
- * Wires the Shiki code-block override into every render; plugin block
- * types (callout, youtube, button) are merged automatically by EmDash.
+ * Wires the Shiki code-block override into every render; plugin block types (callout, youtube,
+ * button) are merged automatically by EmDash.
  */
 import { PortableText } from "emdash/ui";
+
 import CodeBlock from "./CodeBlock.astro";
 
 interface Props {
-	value: any;
+	value: ComponentProps<typeof PortableText>["value"];
 }
 
 const { value } = Astro.props;

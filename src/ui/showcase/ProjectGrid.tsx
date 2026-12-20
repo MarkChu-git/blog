@@ -1,6 +1,7 @@
-import * as stylex from "@stylexjs/stylex";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
 import { Container, PageHeader } from "../Container";
 import { ProjectCard, type ProjectCardProps } from "./ProjectCard";
 

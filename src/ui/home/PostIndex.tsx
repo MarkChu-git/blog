@@ -1,8 +1,9 @@
-import * as stylex from "@stylexjs/stylex";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
+import type { Entry } from "../EntryList";
 import { MonoDate } from "../MonoDate";
 import { postSlugFromHref, postTitleStyle } from "../motion";
-import type { Entry } from "../EntryList";
 import { TagChips, type Chip } from "../TagChips";
 
 const styles = stylex.create({
@@ -31,7 +32,10 @@ const styles = stylex.create({
 		textWrap: "balance",
 	},
 	link: {
-		color: { default: colorVars["--color-text-primary"], ":hover": colorVars["--color-text-accent"] },
+		color: {
+			default: colorVars["--color-text-primary"],
+			":hover": colorVars["--color-text-accent"],
+		},
 		textDecoration: "none",
 		transitionProperty: "color",
 		transitionDuration: "120ms",
@@ -54,8 +58,8 @@ const styles = stylex.create({
 });
 
 /**
- * Writing as an index: date in the margin, title and a line of excerpt.
- * Reads like a table of contents of one person's writing, not a feed of cards.
+ * Writing as an index: date in the margin, title and a line of excerpt. Reads like a table of
+ * contents of one person's writing, not a feed of cards.
  */
 export function PostIndex({ entries }: { entries: (Entry & { tags?: Chip[] })[] }) {
 	return (
@@ -63,26 +67,26 @@ export function PostIndex({ entries }: { entries: (Entry & { tags?: Chip[] })[] 
 			<ul {...stylex.props(styles.list)}>
 				{entries.map((e, i) => (
 					<li key={e.href ?? i} data-glide-item data-reveal {...stylex.props(styles.row)}>
-					<div {...stylex.props(styles.date)}>
-						<MonoDate date={e.date} />
-					</div>
-					<div>
-						<h3 style={postTitleStyle(postSlugFromHref(e.href))} {...stylex.props(styles.title)}>
-							{e.href ? (
-								<a href={e.href} {...stylex.props(styles.link)}>
-									{e.title}
-								</a>
-							) : (
-								e.title
-							)}
-						</h3>
-						{e.summary ? <p {...stylex.props(styles.summary)}>{e.summary}</p> : null}
-						{e.tags && e.tags.length > 0 ? (
-							<div {...stylex.props(styles.tags)}>
-								<TagChips items={e.tags} />
-							</div>
-						) : null}
-					</div>
+						<div {...stylex.props(styles.date)}>
+							<MonoDate date={e.date} />
+						</div>
+						<div>
+							<h3 style={postTitleStyle(postSlugFromHref(e.href))} {...stylex.props(styles.title)}>
+								{e.href ? (
+									<a href={e.href} {...stylex.props(styles.link)}>
+										{e.title}
+									</a>
+								) : (
+									e.title
+								)}
+							</h3>
+							{e.summary ? <p {...stylex.props(styles.summary)}>{e.summary}</p> : null}
+							{e.tags && e.tags.length > 0 ? (
+								<div {...stylex.props(styles.tags)}>
+									<TagChips items={e.tags} />
+								</div>
+							) : null}
+						</div>
 					</li>
 				))}
 			</ul>

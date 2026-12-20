@@ -2,10 +2,10 @@
 /**
  * Code block override for <PortableText>.
  *
- * Replaces EmDash's default (unhighlighted) code renderer with a
- * Shiki-highlighted version. Passed explicitly via the `components` prop:
+ * Replaces EmDash's default (unhighlighted) code renderer with a Shiki-highlighted version. Passed
+ * explicitly via the `components` prop:
  *
- *   <PortableText value={content} components={{ type: { code: CodeBlock } }} />
+ * <PortableText value={content} components={{ type: { code: CodeBlock } }} />
  */
 import { getHighlighter, resolveLanguage } from "../utils/highlighter";
 
@@ -34,14 +34,12 @@ const html = highlighter.codeToHtml(node.code ?? "", {
 ---
 
 <div class="code-block">
-	{
-		(node.filename || node.language) && (
-			<div class="code-header">
-				{node.filename && <span class="code-filename">{node.filename}</span>}
-				{node.language && <span class="code-lang">{node.language}</span>}
-			</div>
-		)
-	}
+	{(node.filename || node.language) && (
+		<div class="code-header">
+			{node.filename && <span class="code-filename">{node.filename}</span>}
+			{node.language && <span class="code-lang">{node.language}</span>}
+		</div>
+	)}
 	<Fragment set:html={html} />
 </div>
 
