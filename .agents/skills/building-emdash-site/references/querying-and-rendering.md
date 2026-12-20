@@ -102,6 +102,7 @@ Always call `Astro.cache.set(cacheHint)` -- it enables automatic cache invalidat
 ---
 import { PortableText } from "emdash/ui";
 ---
+
 <PortableText value={post.data.content} />
 ```
 
@@ -114,14 +115,16 @@ For custom PT blocks (e.g., marketing components), pass a `components` prop:
 ```astro
 ---
 import { PortableText } from "emdash/ui";
-import Hero from "./blocks/Hero.astro";
+
 import Features from "./blocks/Features.astro";
+import Hero from "./blocks/Hero.astro";
 
 const customTypes = {
 	"marketing.hero": Hero,
 	"marketing.features": Features,
 };
 ---
+
 <PortableText value={page.data.content} components={{ type: customTypes }} />
 ```
 
@@ -174,6 +177,7 @@ When an admin is logged in and views the site, these attributes enable click-to-
 ---
 import { getEmDashCollection, getEntryTerms } from "emdash";
 import { Image } from "emdash/ui";
+
 import Base from "../../layouts/Base.astro";
 
 const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
@@ -187,8 +191,9 @@ const sortedPosts = posts.toSorted((a, b) => {
 	return dateB - dateA;
 });
 ---
+
 <Base title="Posts">
-	{sortedPosts.map(post => (
+	{sortedPosts.map((post) => (
 		<article>
 			{post.data.featured_image && <Image image={post.data.featured_image} />}
 			<a href={`/posts/${post.id}`}>{post.data.title}</a>
@@ -204,6 +209,7 @@ const sortedPosts = posts.toSorted((a, b) => {
 ---
 import { getEmDashEntry, getEntryTerms, getSeoMeta } from "emdash";
 import { Image, PortableText } from "emdash/ui";
+
 import Base from "../../layouts/Base.astro";
 
 const { slug } = Astro.params;
@@ -222,6 +228,7 @@ const seo = getSeoMeta(post, {
 
 const tags = await getEntryTerms("posts", post.data.id, "tag");
 ---
+
 <Base title={seo.title} description={seo.description}>
 	<article>
 		{post.data.featured_image && (
@@ -233,7 +240,9 @@ const tags = await getEntryTerms("posts", post.data.id, "tag");
 		<PortableText value={post.data.content} />
 		{tags.length > 0 && (
 			<div>
-				{tags.map(t => <a href={`/tag/${t.slug}`}>{t.label}</a>)}
+				{tags.map((t) => (
+					<a href={`/tag/${t.slug}`}>{t.label}</a>
+				))}
 			</div>
 		)}
 	</article>
@@ -245,6 +254,7 @@ const tags = await getEntryTerms("posts", post.data.id, "tag");
 ```astro
 ---
 import { getTerm, getEmDashCollection } from "emdash";
+
 import Base from "../../layouts/Base.astro";
 
 const { slug } = Astro.params;
@@ -256,9 +266,10 @@ const { entries: posts } = await getEmDashCollection("posts", {
 	orderBy: { published_at: "desc" },
 });
 ---
+
 <Base title={`${term.label} posts`}>
 	<h1>{term.label}</h1>
-	{posts.map(post => (
+	{posts.map((post) => (
 		<a href={`/posts/${post.id}`}>{post.data.title}</a>
 	))}
 </Base>
@@ -330,6 +341,7 @@ function escapeXml(s: string): string {
 ---
 import Base from "../layouts/Base.astro";
 ---
+
 <Base title="Not Found">
 	<h1>Page not found</h1>
 	<p>The page you're looking for doesn't exist.</p>
@@ -367,7 +379,8 @@ const { entries, nextCursor, cacheHint } = await getEmDashCollection("posts", {
 });
 Astro.cache.set(cacheHint);
 ---
-{entries.map(post => (
+
+{entries.map((post) => (
 	<a href={`/posts/${post.id}`}>{post.data.title}</a>
 ))}
 {nextCursor && <a href={`?cursor=${nextCursor}`}>Next page</a>}

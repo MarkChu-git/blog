@@ -1,5 +1,6 @@
-import * as stylex from "@stylexjs/stylex";
 import { colorVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
 import { formatDateShort } from "./format";
 
 const styles = stylex.create({
@@ -17,8 +18,10 @@ const styles = stylex.create({
 /** A date as quiet monospace meta text: 2026-12-20. */
 export function MonoDate({ date }: { date: Date | string | null | undefined }) {
 	const text = formatDateShort(date);
-	if (!text) return null;
-	const d = typeof date === "string" ? new Date(date) : (date as Date);
+	if (!text) {
+		return null;
+	}
+	const d = typeof date === "string" ? new Date(date) : (date ?? new Date(0));
 	return (
 		<time dateTime={d.toISOString()} {...stylex.props(styles.date)}>
 			{text}

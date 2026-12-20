@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { describe, expect, it } from "vitest";
+
+import { describe, expect, it } from "vite-plus/test";
 
 const SCRIPT = ".agents/hooks/check-no-js.ts";
 

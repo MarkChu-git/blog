@@ -1,8 +1,7 @@
 ---
 /**
- * Callout block: note/tip/warning/danger.
- * A soft wash tinted with the variant's status colour, a round icon, and a
- * mono label. Colours come from Astryx tokens (src/ui/theme/linear.ts).
+ * Callout block: note/tip/warning/danger. A soft wash tinted with the variant's status colour, a
+ * round icon, and a mono label. Colours come from Astryx tokens (src/ui/theme/linear.ts).
  */
 export interface Props {
 	node: {
@@ -31,10 +30,14 @@ const glyphs: Record<string, string> = {
 ---
 
 <aside class={`callout callout--${variant}`}>
-	<span class="callout-icon" aria-hidden="true">{glyphs[variant]}</span>
+	<span class="callout-icon" aria-hidden="true">
+		{glyphs[variant]}
+	</span>
 	<span class="callout-label">{node.title || labels[variant]}</span>
 	{node.body && <p class="callout-body">{node.body}</p>}
-	<div class="callout-extra"><slot /></div>
+	<div class="callout-extra">
+		<slot />
+	</div>
 </aside>
 
 <style>
@@ -42,7 +45,8 @@ const glyphs: Record<string, string> = {
 		--callout-tone: var(--color-accent);
 		position: relative;
 		margin: 2em 0;
-		padding: var(--spacing-4) var(--spacing-5) var(--spacing-4) calc(var(--spacing-5) + 1.25rem + var(--spacing-3));
+		padding: var(--spacing-4) var(--spacing-5) var(--spacing-4)
+			calc(var(--spacing-5) + 1.25rem + var(--spacing-3));
 		border-radius: var(--radius-element);
 		background: color-mix(in srgb, var(--callout-tone) 8%, transparent);
 		font-size: 0.95em;

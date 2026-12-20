@@ -4,9 +4,9 @@ import { d1, r2, sandbox } from "@emdash-cms/cloudflare";
 import { formsPlugin } from "@emdash-cms/plugin-forms";
 import webhookNotifier from "@emdash-cms/plugin-webhook-notifier";
 import { blogBlocksPlugin } from "@local/blog-blocks";
+import stylex from "@stylexjs/unplugin";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
-import stylex from "@stylexjs/unplugin";
 
 export default defineConfig({
 	output: "server",
@@ -23,6 +23,7 @@ export default defineConfig({
 			plugins: [formsPlugin(), blogBlocksPlugin()],
 			sandboxed: [webhookNotifier],
 			sandboxRunner: sandbox(),
+			// oxlint-disable-next-line typescript/no-deprecated -- the sandboxed webhook notifier is installed from the marketplace
 			marketplace: "https://marketplace.emdashcms.com",
 		}),
 	],

@@ -4,7 +4,7 @@ import { getEmDashCollection, getSiteSettings } from "emdash";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 export const GET: APIRoute = async ({ site, url }) => {
-	const siteUrl = site?.toString() || url.origin;
+	const siteUrl = site?.toString() ?? url.origin;
 	const { siteTitle, siteTagline } = resolveBlogSiteIdentity(await getSiteSettings());
 
 	const { entries: posts } = await getEmDashCollection("posts", {
@@ -14,12 +14,14 @@ export const GET: APIRoute = async ({ site, url }) => {
 
 	const items = posts
 		.map((post) => {
-			if (!post.data.publishedAt) return null;
+			if (!post.data.publishedAt) {
+				return null;
+			}
 			const pubDate = post.data.publishedAt.toUTCString();
 
 			const postUrl = `${siteUrl}/posts/${post.id}`;
 			const title = escapeXml(post.data.title || "Untitled");
-			const description = escapeXml(post.data.excerpt || "");
+			const description = escapeXml(post.data.excerpt ?? "");
 
 			return `    <item>
       <title>${title}</title>
@@ -54,11 +56,11 @@ ${items}
 };
 
 const XML_ESCAPE_PATTERNS = [
-	[/&/g, "&amp;"],
-	[/</g, "&lt;"],
-	[/>/g, "&gt;"],
-	[/"/g, "&quot;"],
-	[/'/g, "&apos;"],
+	[/&/gu, "&amp;"],
+	[/</gu, "&lt;"],
+	[/>/gu, "&gt;"],
+	[/"/gu, "&quot;"],
+	[/'/gu, "&apos;"],
 ] as const;
 
 function escapeXml(str: string): string {

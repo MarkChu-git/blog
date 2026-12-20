@@ -16,13 +16,8 @@
 		"tests/**/*.ts",
 		".agents/**/*.ts"
 	],
-	"ignore": [
-		"src/ui/vendor/**"
-	],
-	"ignoreDependencies": [
-		"@cloudflare/vite-plugin",
-		"@stylexjs/babel-plugin"
-	],
+	"ignore": ["src/ui/vendor/**"],
+	"ignoreDependencies": ["@cloudflare/vite-plugin", "@stylexjs/babel-plugin", "vite"],
 	"rules": {
 		"types": "off",
 		"duplicates": "off",

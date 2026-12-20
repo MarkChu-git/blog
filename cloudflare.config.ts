@@ -4,9 +4,7 @@ export default defineConfig({
 	worker: {
 		name: "my-emdash-site",
 		compatibilityDate: "2026-02-24",
-		compatibilityFlags: [
-			"nodejs_compat",
-		],
+		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "./src/worker.ts",
 		triggers: [
 			triggers.scheduled({

@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
-import * as stylex from "@stylexjs/stylex";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import type { ReactNode } from "react";
+
 import { TagChips } from "../TagChips";
 import type { ArticleMetaData } from "./types";
 

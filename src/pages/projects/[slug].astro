@@ -1,19 +1,26 @@
 ---
 import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
-import Base from "../../layouts/Base.astro";
+
 import Prose from "../../components/Prose.astro";
+import Base from "../../layouts/Base.astro";
+import { toImage } from "../../ui/showcase/media";
+import { ProjectDetail } from "../../ui/showcase/ProjectDetail";
 import { safeHref } from "../../utils/safe-href";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
-import { ProjectDetail } from "../../ui/showcase/ProjectDetail";
-import { toImage } from "../../ui/showcase/media";
 
 const slug = decodeSlug(Astro.params.slug);
-if (!slug) return Astro.redirect("/404");
+if (!slug) {
+	return Astro.redirect("/404");
+}
 
 const { entry: project, cacheHint } = await getEmDashEntry("projects", slug);
-if (!project) return Astro.redirect("/404");
+if (!project) {
+	return Astro.redirect("/404");
+}
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
 
 const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
 const seo = getSeoMeta(project, {

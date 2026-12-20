@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import * as stylex from "@stylexjs/stylex";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
 import BranchedMenu, { type BranchedMenuItem } from "../vendor/reactbits/BranchedMenu";
 
 const styles = stylex.create({
@@ -19,18 +20,19 @@ interface Heading {
 const SPY_OFFSET = 112;
 
 function scrollToHeading(h: Heading | undefined) {
-	if (!h) return;
-	const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	if (!h) {
+		return;
+	}
+	const reduce = globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	h.el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 	history.replaceState(null, "", `#${h.id}`);
 }
 
 /**
- * Table of contents for the post body, drawn as a branched tree (React Bits
- * "BranchedMenu"): each h2 is a section off the trunk, its h3s are the
- * branches. The rendered Portable Text headings carry no ids, so on mount
- * this collects the h2/h3 inside `.prose`, gives each an id, and follows the
- * scroll position to light the current branch. Hydrate with `client:idle`.
+ * Table of contents for the post body, drawn as a branched tree (React Bits "BranchedMenu"): each
+ * h2 is a section off the trunk, its h3s are the branches. The rendered Portable Text headings
+ * carry no ids, so on mount this collects the h2/h3 inside `.prose`, gives each an id, and follows
+ * the scroll position to light the current branch. Hydrate with `client:idle`.
  */
 export default function ArticleOutline({ selector = ".prose" }: { selector?: string }) {
 	const [headings, setHeadings] = useState<Heading[]>([]);
@@ -41,31 +43,45 @@ export default function ArticleOutline({ selector = ".prose" }: { selector?: str
 
 	useEffect(() => {
 		const root = document.querySelector(selector);
-		if (!root) return;
-		const found = Array.from(root.querySelectorAll<HTMLElement>("h2, h3")).flatMap((el, i) => {
-			if (!el.id) el.id = `heading-${i}`;
-			const label = el.textContent?.trim() ?? "";
-			return label ? [{ id: el.id, label, level: (el.tagName === "H2" ? 2 : 3) as 2 | 3, el }] : [];
+		if (!root) {
+			return;
+		}
+		const found = [...root.querySelectorAll<HTMLElement>("h2, h3")].flatMap((el, i) => {
+			if (!el.id) {
+				el.id = `heading-${i}`;
+			}
+			const label = el.textContent.trim();
+			const level: 2 | 3 = el.tagName === "H2" ? 2 : 3;
+			return label ? [{ id: el.id, label, level, el }] : [];
 		});
 		setHeadings(found);
 	}, [selector]);
 
 	// Scroll-spy: the last heading whose top has passed SPY_OFFSET.
 	useEffect(() => {
-		if (headings.length === 0) return;
+		if (headings.length === 0) {
+			return;
+		}
 		let raf = 0;
 		const update = () => {
 			raf = 0;
-			if (performance.now() < pinnedUntil.current) return;
-			let current = headings[0]!;
+			if (performance.now() < pinnedUntil.current) {
+				return;
+			}
+			let current = headings[0];
 			for (const h of headings) {
-				if (h.el.getBoundingClientRect().top - SPY_OFFSET <= 0) current = h;
-				else break;
+				if (h.el.getBoundingClientRect().top - SPY_OFFSET <= 0) {
+					current = h;
+				} else {
+					break;
+				}
 			}
 			setActive(current.id);
 		};
 		const onScroll = () => {
-			if (!raf) raf = requestAnimationFrame(update);
+			if (!raf) {
+				raf = requestAnimationFrame(update);
+			}
 		};
 		update();
 		window.addEventListener("scroll", onScroll, { passive: true });
@@ -73,7 +89,9 @@ export default function ArticleOutline({ selector = ".prose" }: { selector?: str
 		return () => {
 			window.removeEventListener("scroll", onScroll);
 			window.removeEventListener("resize", onScroll);
-			if (raf) cancelAnimationFrame(raf);
+			if (raf) {
+				cancelAnimationFrame(raf);
+			}
 		};
 	}, [headings]);
 
@@ -82,18 +100,24 @@ export default function ArticleOutline({ selector = ".prose" }: { selector?: str
 	const items = useMemo<BranchedMenuItem[]>(() => {
 		const out: BranchedMenuItem[] = [];
 		for (const h of headings) {
-			const last = out[out.length - 1];
-			if (h.level === 3 && last?.children) last.children.push({ value: h.id, label: h.label });
-			else if (h.level === 3) out.push({ value: h.id, label: h.label });
-			else out.push({ value: h.id, label: h.label, children: [] });
+			const last = out.at(-1);
+			if (h.level === 3 && last?.children) {
+				last.children.push({ value: h.id, label: h.label });
+			} else if (h.level === 3) {
+				out.push({ value: h.id, label: h.label });
+			} else {
+				out.push({ value: h.id, label: h.label, children: [] });
+			}
 		}
 		// Collapse h2s that ended up with no branches into plain rows.
-		return out.map((it) => (it.children && it.children.length === 0 ? { value: it.value, label: it.label } : it));
+		return out.map((it) => (it.children?.length === 0 ? { value: it.value, label: it.label } : it));
 	}, [headings]);
 
 	const byId = useCallback((id: string) => headings.find((h) => h.id === id), [headings]);
 
-	if (headings.length === 0) return null;
+	if (headings.length === 0) {
+		return null;
+	}
 	return (
 		<div {...stylex.props(styles.wrap)}>
 			<Text size="xsm" weight="medium" color="disabled">
@@ -110,7 +134,7 @@ export default function ArticleOutline({ selector = ".prose" }: { selector?: str
 				}}
 				onToggle={(index, open) => {
 					const item = items[index];
-					if (open && item?.value) {
+					if (open && item.value) {
 						pinnedUntil.current = performance.now() + 1000;
 						setActive(item.value);
 						scrollToHeading(byId(item.value));

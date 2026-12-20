@@ -1,5 +1,6 @@
 ---
 import { getEmDashCollection, getTaxonomyTerms, getTermsForEntries } from "emdash";
+
 import Base from "../../layouts/Base.astro";
 import { DocsIndex } from "../../ui/showcase/DocsIndex";
 
@@ -8,7 +9,9 @@ const [{ entries: docs, cacheHint }, sections] = await Promise.all([
 	getTaxonomyTerms("section"),
 ]);
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
 
 // One batched query for every doc's section, instead of N getEntryTerms calls.
 const termsByEntry = await getTermsForEntries(
@@ -33,9 +36,7 @@ const groups = [
 	...sections.map((section) => ({
 		label: section.label,
 		docs: toLinks(
-			docs.filter((d) =>
-				(termsByEntry.get(d.data.id) ?? []).some((t) => t.slug === section.slug),
-			),
+			docs.filter((d) => (termsByEntry.get(d.data.id) ?? []).some((t) => t.slug === section.slug)),
 		),
 	})),
 	{

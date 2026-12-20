@@ -1,12 +1,9 @@
-import * as stylex from "@stylexjs/stylex";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import {
-	colorVars,
-	radiusVars,
-	spacingVars,
-} from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
 import { formatDate } from "../format";
 import { TagChips, type Chip } from "../TagChips";
 import type { ResolvedImage } from "./image";

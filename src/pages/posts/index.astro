@@ -1,5 +1,6 @@
 ---
 import { getEmDashCollection, getTermsForEntries } from "emdash";
+
 import Base from "../../layouts/Base.astro";
 import { PostsPage } from "../../ui/home/PostsPage";
 
@@ -9,7 +10,9 @@ const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
 	orderBy: { published_at: "desc" },
 });
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
 
 // Single batched query for tags across all posts, instead of one
 // getEntryTerms() call per post (which would be N round-trips).

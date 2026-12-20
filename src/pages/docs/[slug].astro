@@ -8,18 +8,25 @@ import {
 	getSiteSettings,
 	decodeSlug,
 } from "emdash";
-import Base from "../../layouts/Base.astro";
+
 import Prose from "../../components/Prose.astro";
-import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+import Base from "../../layouts/Base.astro";
 import { DocsPage } from "../../ui/showcase/DocsPage";
+import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 
 const slug = decodeSlug(Astro.params.slug);
-if (!slug) return Astro.redirect("/404");
+if (!slug) {
+	return Astro.redirect("/404");
+}
 
 const { entry: doc, cacheHint } = await getEmDashEntry("docs", slug);
-if (!doc) return Astro.redirect("/404");
+if (!doc) {
+	return Astro.redirect("/404");
+}
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
 
 // Sidebar data: every doc, grouped by section.
 const [{ entries: allDocs, cacheHint: docsHint }, sections, settings] = await Promise.all([
@@ -50,9 +57,7 @@ const toLink = (d: (typeof allDocs)[number]) => ({
 const docsBySection = sections.map((section) => ({
 	section,
 	docs: sortDocs(
-		allDocs.filter((d) =>
-			(termsByEntry.get(d.data.id) ?? []).some((t) => t.slug === section.slug),
-		),
+		allDocs.filter((d) => (termsByEntry.get(d.data.id) ?? []).some((t) => t.slug === section.slug)),
 	),
 }));
 const uncategorized = sortDocs(
@@ -71,7 +76,7 @@ const siblings =
 	sortDocs(allDocs);
 const index = siblings.findIndex((d) => d.id === doc.id);
 const prev = index > 0 ? toLink(siblings[index - 1]) : null;
-const next = index >= 0 && index < siblings.length - 1 ? toLink(siblings[index + 1]) : null;
+const next = index !== -1 && index < siblings.length - 1 ? toLink(siblings[index + 1]) : null;
 
 const { siteTitle } = resolveBlogSiteIdentity(settings);
 const seo = getSeoMeta(doc, {

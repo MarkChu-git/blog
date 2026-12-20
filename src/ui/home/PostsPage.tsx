@@ -1,4 +1,5 @@
 import { Text } from "@astryxdesign/core/Text";
+
 import { Container, PageHeader } from "../Container";
 import type { Chip } from "../TagChips";
 import { PostIndex } from "./PostIndex";

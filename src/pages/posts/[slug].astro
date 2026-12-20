@@ -8,17 +8,19 @@ import {
 } from "emdash";
 import { Image } from "emdash/ui";
 import { Comments, CommentForm } from "emdash/ui/comments";
-import Base from "../../layouts/Base.astro";
+
 import Prose from "../../components/Prose.astro";
-import { resolveBlogSiteIdentity } from "../../utils/site-identity";
-import { getReadingTime } from "../../utils/reading-time";
-import { formatDate } from "../../ui/format";
-import { ArticleLayout } from "../../ui/article/ArticleLayout";
-import { ArticleHeader } from "../../ui/article/ArticleHeader";
+import Base from "../../layouts/Base.astro";
 import { ArticleFigure } from "../../ui/article/ArticleFigure";
 import { SeriesNav, PrevNext, CommentsSection } from "../../ui/article/ArticleFooter";
+import { ArticleHeader } from "../../ui/article/ArticleHeader";
+import { ArticleLayout } from "../../ui/article/ArticleLayout";
 import ArticleOutline from "../../ui/article/ArticleOutline";
 import type { ArticleMetaData } from "../../ui/article/types";
+import { formatDate } from "../../ui/format";
+import { getReadingTime } from "../../utils/reading-time";
+import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+
 import "../../ui/article/comments.css";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -33,18 +35,20 @@ if (!post) {
 	return Astro.redirect("/404");
 }
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
 
 // Get featured image URL for OG fallback
 // The image may have src (external) or meta.storageKey (local)
 function getImageUrl(img: unknown): string | undefined {
-	if (!img || typeof img !== "object") return undefined;
+	if (!img || typeof img !== "object") {
+		return undefined;
+	}
 	const image = img as Record<string, unknown>;
 	// Check for direct src
 	if (typeof image.src === "string" && image.src) {
-		return image.src.startsWith("http")
-			? image.src
-			: `${Astro.url.origin}${image.src}`;
+		return image.src.startsWith("http") ? image.src : `${Astro.url.origin}${image.src}`;
 	}
 	// Build from storageKey for local images
 	const meta = image.meta as Record<string, unknown> | undefined;
@@ -89,9 +93,7 @@ if (seriesTerm) {
 		Astro.cache.set(seriesHint);
 	}
 	seriesPosts = entries.toSorted((a, b) => {
-		const time =
-			(a.data.publishedAt?.getTime() ?? 0) -
-			(b.data.publishedAt?.getTime() ?? 0);
+		const time = (a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
 		return time !== 0 ? time : a.id.localeCompare(b.id);
 	});
 }
@@ -105,16 +107,13 @@ if (Astro.cache?.enabled) {
 	Astro.cache.set(allPostsHint);
 }
 const chronological = allPosts.toSorted((a, b) => {
-	const time =
-		(a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
+	const time = (a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
 	return time !== 0 ? time : a.id.localeCompare(b.id);
 });
 const postIndex = chronological.findIndex((p) => p.id === post.id);
 const prevPost = postIndex > 0 ? chronological[postIndex - 1] : null;
 const nextPost =
-	postIndex >= 0 && postIndex < chronological.length - 1
-		? chronological[postIndex + 1]
-		: null;
+	postIndex !== -1 && postIndex < chronological.length - 1 ? chronological[postIndex + 1] : null;
 
 const publishDate = formatDate(post.data.publishedAt) || null;
 const readingTime = getReadingTime(post.data.content);
@@ -133,7 +132,7 @@ const meta: ArticleMetaData = {
 	dateTime: post.data.publishedAt?.toISOString() ?? null,
 	readingTime,
 	series:
-		seriesTerm && seriesIndex >= 0
+		seriesTerm && seriesIndex !== -1
 			? {
 					label: seriesTerm.label,
 					href: `/series/${seriesTerm.slug}`,
@@ -158,7 +157,9 @@ const meta: ArticleMetaData = {
 	content={{ collection: "posts", id: post.data.id, slug }}
 >
 	<ArticleLayout meta={meta}>
-		<div slot="toc"><ArticleOutline client:idle /></div>
+		<div slot="toc">
+			<ArticleOutline client:idle />
+		</div>
 
 		<ArticleHeader
 			slug={slug}
@@ -171,28 +172,24 @@ const meta: ArticleMetaData = {
 			editExcerpt={post.edit.excerpt}
 		/>
 
-		{
-			post.data.featured_image && (
-				<ArticleFigure edit={post.edit.featured_image}>
-					<Image image={post.data.featured_image} />
-				</ArticleFigure>
-			)
-		}
+		{post.data.featured_image && (
+			<ArticleFigure edit={post.edit.featured_image}>
+				<Image image={post.data.featured_image} />
+			</ArticleFigure>
+		)}
 
 		<Prose value={post.data.content} />
 
-		{
-			seriesTerm && seriesPosts.length > 1 && (
-				<SeriesNav
-					series={{ label: seriesTerm.label, href: `/series/${seriesTerm.slug}` }}
-					parts={seriesPosts.map((p) => ({
-						title: p.data.title,
-						href: `/posts/${p.id}`,
-						isCurrent: p.id === post.id,
-					}))}
-				/>
-			)
-		}
+		{seriesTerm && seriesPosts.length > 1 && (
+			<SeriesNav
+				series={{ label: seriesTerm.label, href: `/series/${seriesTerm.slug}` }}
+				parts={seriesPosts.map((p) => ({
+					title: p.data.title,
+					href: `/posts/${p.id}`,
+					isCurrent: p.id === post.id,
+				}))}
+			/>
+		)}
 
 		<PrevNext
 			prev={prevPost ? { label: prevPost.data.title, href: `/posts/${prevPost.id}` } : null}

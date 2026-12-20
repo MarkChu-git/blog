@@ -1,7 +1,8 @@
 ---
 import { getEmDashEntry, decodeSlug } from "emdash";
-import Base from "../../layouts/Base.astro";
+
 import Prose from "../../components/Prose.astro";
+import Base from "../../layouts/Base.astro";
 import { PageArticle } from "../../ui/lists/PageArticle";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -16,13 +17,12 @@ if (!page) {
 	return Astro.redirect("/404");
 }
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
 ---
 
-<Base
-	title={page.data.title}
-	content={{ collection: "pages", id: page.data.id, slug }}
->
+<Base title={page.data.title} content={{ collection: "pages", id: page.data.id, slug }}>
 	<PageArticle title={page.data.title} titleEditProps={page.edit.title}>
 		<Prose value={page.data.content} />
 	</PageArticle>

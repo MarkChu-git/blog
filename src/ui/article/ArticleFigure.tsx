@@ -1,10 +1,7 @@
-import type { ReactNode } from "react";
+import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
-import {
-	colorVars,
-	radiusVars,
-	spacingVars,
-} from "@astryxdesign/core/theme/tokens.stylex";
+import type { ReactNode } from "react";
+
 import type { EditAttrs } from "./types";
 
 const styles = stylex.create({
@@ -20,9 +17,9 @@ const styles = stylex.create({
 });
 
 /**
- * Frame for the featured image. The image itself (emdash `Image`, which owns
- * srcset, dark variants and placeholders) is rendered by the page and passed
- * in as children; the frame clips it to the radius and hairline border.
+ * Frame for the featured image. The image itself (emdash `Image`, which owns srcset, dark variants
+ * and placeholders) is rendered by the page and passed in as children; the frame clips it to the
+ * radius and hairline border.
  */
 export function ArticleFigure({ edit, children }: { edit?: EditAttrs; children?: ReactNode }) {
 	return (
