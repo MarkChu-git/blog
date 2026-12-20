@@ -31,7 +31,7 @@ function countCjkCharacters(text: string): number {
 /**
  * Extract plain text from Portable Text blocks
  */
-export function extractText(blocks: PortableTextBlock[] | undefined): string {
+function extractText(blocks: PortableTextBlock[] | undefined): string {
 	if (!blocks || !Array.isArray(blocks)) return "";
 
 	return blocks
@@ -56,11 +56,4 @@ export function getReadingTime(content: PortableTextBlock[] | undefined): number
 		wordCount / WORDS_PER_MINUTE + cjkCharacterCount / CJK_CHARACTERS_PER_MINUTE,
 	);
 	return Math.max(1, minutes);
-}
-
-/**
- * Format reading time for display
- */
-export function formatReadingTime(minutes: number): string {
-	return `${minutes} min read`;
 }

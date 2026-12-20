@@ -1,7 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
-const MAX_DEG = 4.5;
-
 /**
  * Gentle 3D tilt that follows the pointer, plus a `--tx/--ty` (-1..1) pair
  * children can read for parallax. Mouse only (no hover on touch), and off with

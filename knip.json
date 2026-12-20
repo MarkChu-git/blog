@@ -1,0 +1,31 @@
+{
+	"$schema": "https://unpkg.com/knip@latest/schema.json",
+	"entry": [
+		"src/pages/**/*.{astro,ts,tsx}",
+		"src/layouts/**/*.astro",
+		"src/scripts/*.ts",
+		"src/ui/theme/linear.ts",
+		"plugins/blog-blocks/src/index.ts",
+		"plugins/blog-blocks/src/astro/index.ts",
+		"tests/**/*.ts",
+		".agents/hooks/*.ts"
+	],
+	"project": [
+		"src/**/*.{ts,tsx,astro}",
+		"plugins/**/*.{ts,astro}",
+		"tests/**/*.ts",
+		".agents/**/*.ts"
+	],
+	"ignore": [
+		"src/ui/vendor/**"
+	],
+	"ignoreDependencies": [
+		"@cloudflare/vite-plugin",
+		"@stylexjs/babel-plugin"
+	],
+	"rules": {
+		"types": "off",
+		"duplicates": "off",
+		"exports": "warn"
+	}
+}

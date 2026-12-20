@@ -1,0 +1,44 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["config:recommended", ":semanticCommitTypeAll(chore)", "helpers:pinGitHubActionDigestsToSemver"],
+	"timezone": "UTC",
+	"schedule": ["before 6am on monday"],
+	"lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on the first day of the month"] },
+	"prConcurrentLimit": 5,
+	"packageRules": [
+		{
+			"description": "Framework and CMS move together; review them as one PR.",
+			"matchPackageNames": ["astro", "/^@astrojs\\//", "emdash", "/^@emdash-cms\\//"],
+			"groupName": "astro and emdash"
+		},
+		{
+			"description": "React and its DOM renderer are pinned together.",
+			"matchPackageNames": ["react", "react-dom"],
+			"groupName": "react"
+		},
+		{
+			"description": "Design system and StyleX tooling.",
+			"matchPackageNames": ["/^@astryxdesign\\//", "/^@stylexjs\\//"],
+			"groupName": "astryx and stylex"
+		},
+		{
+			"description": "Test tooling.",
+			"matchPackageNames": ["vitest", "oxlint", "knip", "/^@playwright\\//", "/^@axe-core\\//"],
+			"groupName": "test and lint tooling",
+			"automerge": true,
+			"matchUpdateTypes": ["minor", "patch"]
+		},
+		{
+			"description": "Cloudflare tooling.",
+			"matchPackageNames": ["wrangler", "cf", "/^@cloudflare\\//"],
+			"groupName": "cloudflare"
+		},
+		{
+			"description": "GitHub Actions: minor and patch automerge once CI is green.",
+			"matchManagers": ["github-actions"],
+			"matchUpdateTypes": ["minor", "patch", "digest"],
+			"automerge": true
+		}
+	],
+	"vulnerabilityAlerts": { "labels": ["security"], "schedule": ["at any time"] }
+}

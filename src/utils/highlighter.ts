@@ -42,7 +42,7 @@ let promise: Promise<Highlighter> | null = null;
 export function getHighlighter(): Promise<Highlighter> {
 	if (!promise) {
 		promise = createHighlighter({
-			themes: ["github-light", "github-dark"],
+			themes: ["github-light", "github-dark-high-contrast"],
 			langs: [...LANGS],
 			engine: createJavaScriptRegexEngine(),
 		});

@@ -25,7 +25,7 @@ const highlighter = await getHighlighter();
 const lang = resolveLanguage(highlighter, node.language);
 const html = highlighter.codeToHtml(node.code ?? "", {
 	lang,
-	themes: { light: "github-light", dark: "github-dark" },
+	themes: { light: "github-light", dark: "github-dark-high-contrast" },
 	// Emit both palettes as CSS variables (--shiki-light / --shiki-dark).
 	// Without this Shiki writes the light colours inline, and inline styles
 	// beat the light-dark() rules below, so dark mode never gets its palette.
