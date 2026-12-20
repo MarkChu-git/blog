@@ -52,10 +52,10 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 Three layers, one direction of dependency: **pages → ui → theme**.
 
 1. **`src/pages/*.astro` -- thin shells.** Fetch content, call `Astro.cache.set(cacheHint)`, build SEO props, then render one React component from `src/ui/**`. No `<style>`, no `<script>`, no layout markup. Keep it that way.
-2. **`src/ui/**` -- React + Astryx + StyleX.** Grouped by area: `home/`, `article/`, `lists/`, `showcase/` (projects + docs), plus shared `Container`, `EntryList`, `TagChips`, `SiteShell`, `ThemeSwitcher`, `format.ts`. Style with `stylex.create` and Astryx tokens (`colorVars`, `spacingVars` -- the scale ends at `--spacing-12`, `radiusVars`, `sizeVars` from `@astryxdesign/core/theme/tokens.stylex`). Prefer Astryx components (`Heading`, `Text`, `Link`, `Badge`, `Token`, `ClickableCard`, `Outline`, ...) over hand-rolled markup. Never hard-code hex colours outside `src/ui/theme/`.
+2. **`src/ui/**` -- React + Astryx + StyleX.** Grouped by area: `home/`, `article/`, `lists/`, `showcase/` (projects + docs), plus shared `Container`, `EntryList`, `TagChips`, `SiteShell`, `Masthead`, `ThemeToggle`, `MonoDate`, `format.ts`. Style with `stylex.create` and Astryx tokens (`colorVars`, `spacingVars` -- the scale ends at `--spacing-12`, `radiusVars`, `sizeVars` from `@astryxdesign/core/theme/tokens.stylex`). Prefer Astryx components (`Heading`, `Text`, `Link`, `Badge`, `Token`, `ClickableCard`, `Outline`, ...) over hand-rolled markup. Never hard-code hex colours outside `src/ui/theme/`.
 3. **Astro-only content renderers.** `PortableText`, `Image`, `Comments`, `Prose.astro`, `CodeBlock.astro` and the plugin blocks exist only as Astro components, so they cannot be React. They are passed into React components as `children` or named slots. Their CSS is plain `<style>` using Astryx CSS variables (`--color-text-accent`, `--text-heading-2-size`, ...). Prose, code and comments CSS are the intended exceptions to "all StyleX".
 
-Hydration: `SiteShell` is `client:load` (mobile nav drawer, theme switcher); `ArticleOutline` is the only other island (`client:idle`). Everything else is server-rendered React with no client JS. Don't add `client:*` to a component unless it needs interactivity.
+Hydration: `SiteShell` is `client:load` (only for the theme toggle; the masthead nav is plain links that wrap on mobile, no drawer); `ArticleOutline` is the only other island (`client:idle`). Everything else is server-rendered React with no client JS. Don't add `client:*` to a component unless it needs interactivity.
 
 Theme mode: cookie `theme=light|dark|system`; an inline script in `Base.astro` `<head>` sets `<html data-theme>` before paint; no attribute = follow the system.
 
@@ -100,6 +100,8 @@ A writing + portfolio site: blog posts, short notes, docs, and projects, with fu
 ## Visual character
 
 Linear-style: near-black / white surfaces, a single indigo accent (`#5e6ad2` light, `#7c87f3` dark), Inter for text, JetBrains Mono for code, 4px base radius, short motion (100/200/400ms). All of it is defined in `src/ui/theme/linear.ts`.
+
+**Personal, not SaaS.** Linear's restraint, but it must read as one person's blog: the site title is the person's name and the header is a name + face (Avatar; falls back to initials) with plain text links, no pill nav, no app chrome (no `AppShell`/`TopNav`). Home opens in first person (name, tagline, About intro), lists are indexes (mono date in the margin, title, one line of excerpt), section labels are mono (`/writing`), dates in meta text are `MonoDate`. Keep copy in the first person; don't add dashboards, feature grids, pricing-style cards or marketing language.
 
 The article layout is the standout feature: three columns (180px meta | 680px body | 200px TOC gutter) from 1100px up. Don't flatten it on desktop.
 
