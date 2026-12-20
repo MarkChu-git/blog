@@ -5,6 +5,7 @@ This is an EmDash site -- a CMS built on Astro with a full admin UI. The UI laye
 ```bash
 bun run dev           # Start the Astro dev server
 bun run typecheck     # astro check -- must stay at 0 errors
+bun run check:no-js   # fails if any .js/.jsx/.mjs/.cjs file is tracked (pre-commit hook + CI)
 bun run build         # Production build (output in .cloudflare/output/)
 bun run preview       # Preview the production build
 bun run deploy        # astro build && cf deploy --prebuilt
@@ -111,6 +112,7 @@ The article layout is the standout feature: three columns (180px meta | 680px bo
 
 ## What not to do
 
+- **No JavaScript files.** TypeScript only (`.ts`, `.tsx`, `.astro`). Enforced by `scripts/check-no-js.ts`, the `.githooks/pre-commit` hook (activated by `bun install` via the `prepare` script) and `.github/workflows/ci.yml`. Generated JS (e.g. `src/ui/theme/linear.js`) must be gitignored.
 - Don't add a second accent colour or coloured section backgrounds.
 - Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX.
 - Don't hard-code colours outside `src/ui/theme/`. The exceptions are the accent literals that cannot read CSS variables: the inline favicon in `Base.astro`, the SSR fill of `ShinyName`, and the shader colours in `HeroBackdrop` and `Lab`; change those together with the theme.
