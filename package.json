@@ -27,7 +27,8 @@
 		"check:bundle": "bun scripts/check-bundle.ts",
 		"check:bundle:suggest": "bun scripts/check-bundle.ts --suggest",
 		"test:load": "bun scripts/load.ts",
-		"test:load:suggest": "bun scripts/load.ts --suggest"
+		"test:load:suggest": "bun scripts/load.ts --suggest",
+		"audit:gate": "bun scripts/audit-gate.ts"
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "^15.0.0",
