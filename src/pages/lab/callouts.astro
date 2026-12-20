@@ -1,0 +1,220 @@
+---
+import Base from "../../layouts/Base.astro";
+
+// Comparison sheet for callout designs. Not linked, not indexed.
+// Delete this page once one is chosen and applied to Callout.astro.
+const designs = [
+	{ id: "a", name: "A · Margin note", note: "Hairlines above and below, mono label with a status dot. (Current.)" },
+	{ id: "b", name: "B · Run-in", note: "No frame at all: the label runs into the first line, like a footnote." },
+	{ id: "c", name: "C · Marginalia", note: "Label hangs in the left margin column, body beside it. Editorial." },
+	{ id: "d", name: "D · Code comment", note: "A developer's `// note`, set in mono with a dashed rule." },
+	{ id: "e", name: "E · Viewfinder", note: "Four small corner brackets in the accent frame the text." },
+	{ id: "f", name: "F · Soft wash", note: "A faint tint and an icon. The most conventional; here as a baseline." },
+];
+const samples = [
+	{ variant: "note", label: "Note", text: "Plugin block types are merged automatically. The components prop is only for overriding built-in types or one-off custom types." },
+	{ variant: "warning", label: "Wasm and Workers", text: "If you add syntax highlighting, use Shiki's JavaScript regex engine. The default Oniguruma engine loads a WASM binary, which needs extra setup on Workers." },
+	{ variant: "danger", label: "Destructive", text: "Re-running the seed against a populated database overwrites content." },
+];
+---
+
+<Base title="Callout designs" robots="noindex, nofollow">
+	<div class="sheet">
+		<h1>Callout designs</h1>
+		<p class="lede">Six options, each with a note, a warning and a danger. Tell me a letter.</p>
+
+		{
+			designs.map((d) => (
+				<section class={`design d-${d.id}`}>
+					<h2>{d.name}</h2>
+					<p class="about">{d.note}</p>
+					{samples.map((s) => (
+						<aside class={`c c--${s.variant}`}>
+							<span class="c-label">{s.label}</span>
+							<p class="c-body">{s.text}</p>
+						</aside>
+					))}
+				</section>
+			))
+		}
+	</div>
+</Base>
+
+<style>
+	.sheet {
+		max-width: 680px;
+		margin-inline: auto;
+		padding: var(--spacing-6);
+	}
+	h1 {
+		font-size: 2rem;
+		letter-spacing: -0.03em;
+		margin: 0 0 var(--spacing-2);
+	}
+	.lede {
+		color: var(--color-text-secondary);
+		margin: 0 0 var(--spacing-10);
+	}
+	.design {
+		margin-bottom: var(--spacing-12);
+	}
+	h2 {
+		font-family: var(--font-family-code);
+		font-size: 0.8rem;
+		font-weight: 500;
+		letter-spacing: 0.04em;
+		margin: 0;
+	}
+	.about {
+		margin: var(--spacing-1) 0 var(--spacing-4);
+		font-size: 0.875rem;
+		color: var(--color-text-secondary);
+	}
+	.c {
+		--dot: var(--color-accent);
+		margin: 1.5em 0;
+		font-size: 0.95em;
+		line-height: 1.7;
+	}
+	.c--warning {
+		--dot: var(--color-text-warning);
+	}
+	.c--danger {
+		--dot: var(--color-text-error);
+	}
+	.c-body {
+		margin: 0;
+	}
+	.c-label {
+		font-family: var(--font-family-code);
+		font-size: 0.72rem;
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--color-text-secondary);
+	}
+
+	/* A · Margin note */
+	.d-a .c {
+		padding: var(--spacing-4) 0;
+		border-block: 1px solid var(--color-border);
+	}
+	.d-a .c-label {
+		display: flex;
+		align-items: center;
+		gap: 0.55em;
+		margin-bottom: var(--spacing-2);
+	}
+	.d-a .c-label::before {
+		content: "";
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+		background: var(--dot);
+	}
+
+	/* B · Run-in */
+	.d-b .c-label {
+		color: var(--dot);
+		font-weight: 600;
+		margin-inline-end: 0.5em;
+	}
+	.d-b .c-label::after {
+		content: " —";
+	}
+	.d-b .c-body {
+		display: inline;
+	}
+
+	/* C · Marginalia */
+	.d-c .c {
+		display: grid;
+		grid-template-columns: 7.5rem 1fr;
+		column-gap: var(--spacing-5);
+		padding-top: var(--spacing-3);
+		border-top: 1px solid var(--color-border);
+	}
+	.d-c .c-label {
+		line-height: 1.9;
+		color: var(--dot);
+	}
+
+	/* D · Code comment */
+	.d-d .c {
+		padding: var(--spacing-3) var(--spacing-4);
+		border: 1px dashed var(--color-border);
+		border-radius: var(--radius-element);
+		font-family: var(--font-family-code);
+		font-size: 0.85em;
+	}
+	.d-d .c-label {
+		display: block;
+		margin-bottom: var(--spacing-1);
+		text-transform: none;
+		letter-spacing: 0;
+		font-size: inherit;
+		color: var(--dot);
+	}
+	.d-d .c-label::before {
+		content: "// ";
+	}
+
+	/* E · Viewfinder */
+	.d-e .c {
+		position: relative;
+		padding: var(--spacing-5) var(--spacing-6);
+		--len: 0.9rem;
+	}
+	.d-e .c::before,
+	.d-e .c::after {
+		content: "";
+		position: absolute;
+		width: var(--len);
+		height: var(--len);
+		border: 0 solid var(--dot);
+	}
+	.d-e .c::before {
+		inset-block-start: 0;
+		inset-inline-start: 0;
+		border-top-width: 1.5px;
+		border-left-width: 1.5px;
+	}
+	.d-e .c::after {
+		inset-block-end: 0;
+		inset-inline-end: 0;
+		border-bottom-width: 1.5px;
+		border-right-width: 1.5px;
+	}
+	.d-e .c-label {
+		display: block;
+		margin-bottom: var(--spacing-1);
+	}
+
+	/* F · Soft wash */
+	.d-f .c {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		column-gap: var(--spacing-3);
+		padding: var(--spacing-4) var(--spacing-5);
+		border-radius: var(--radius-element);
+		background: color-mix(in srgb, var(--dot) 8%, transparent);
+	}
+	.d-f .c::before {
+		content: "i";
+		display: grid;
+		place-items: center;
+		width: 1.25rem;
+		height: 1.25rem;
+		margin-top: 0.15rem;
+		border-radius: 50%;
+		background: var(--dot);
+		color: var(--color-background-body);
+		font-size: 0.7rem;
+		font-weight: 700;
+		grid-row: span 2;
+	}
+	.d-f .c-label {
+		color: var(--dot);
+		font-weight: 600;
+	}
+</style>
