@@ -24,9 +24,8 @@
 		"check:no-coauthor": "bun .agents/hooks/check-no-coauthor.ts --tree",
 		"fmt": "vp fmt",
 		"semgrep": "./scripts/semgrep.sh",
-		"test:load": "bun scripts/load.ts",
-		"test:load:suggest": "bun scripts/load.ts --suggest",
-		"test:mutation": "stryker run"
+		"check:bundle": "bun scripts/check-bundle.ts",
+		"check:bundle:suggest": "bun scripts/check-bundle.ts --suggest"
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "^15.0.0",
