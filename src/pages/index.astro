@@ -164,8 +164,8 @@ function formatDate(date: Date | null | undefined) {
 	.intro-lead {
 		font-family: var(--font-heading);
 		font-size: var(--font-size-3xl);
-		font-weight: 400;
-		line-height: 1.2;
+		font-weight: var(--font-weight-display);
+		line-height: 1.15;
 		letter-spacing: var(--tracking-tight);
 		margin-bottom: var(--spacing-6);
 		text-wrap: balance;
@@ -182,7 +182,7 @@ function formatDate(date: Date | null | undefined) {
 	.home-section,
 	.empty {
 		animation: rise var(--dur-enter) var(--ease-settle) both;
-		animation-delay: calc(var(--i, 0) * 110ms);
+		animation-delay: calc(var(--i, 0) * 50ms);
 	}
 
 	.intro-lead {
@@ -204,7 +204,7 @@ function formatDate(date: Date | null | undefined) {
 
 	.entries--posts .entry {
 		animation: rise var(--dur-enter) var(--ease-settle) both;
-		animation-delay: calc(420ms + var(--j, 0) * 70ms);
+		animation-delay: calc(160ms + var(--j, 0) * 35ms);
 	}
 
 	.entries--posts .entry:nth-child(1) {
@@ -319,7 +319,7 @@ function formatDate(date: Date | null | undefined) {
 		background: var(--color-border);
 		transform-origin: left;
 		animation: rule-in var(--dur-enter) var(--ease-settle) both;
-		animation-delay: calc(var(--i, 0) * 110ms + 200ms);
+		animation-delay: calc(var(--i, 0) * 50ms + 80ms);
 	}
 
 	.entries {
@@ -367,9 +367,9 @@ function formatDate(date: Date | null | undefined) {
 		pointer-events: none;
 		will-change: transform, height;
 		transition:
-			transform 320ms var(--row-ease),
-			height 320ms var(--row-ease),
-			opacity 240ms var(--row-ease);
+			transform 160ms var(--row-ease),
+			height 160ms var(--row-ease),
+			opacity 120ms var(--row-ease);
 	}
 
 	.entries-highlight.is-visible {
@@ -379,7 +379,7 @@ function formatDate(date: Date | null | undefined) {
 	/* Entering the list from outside: nothing to glide from, so the
 	   highlight jumps into place and only fades in. */
 	.entries-highlight.is-instant {
-		transition: opacity 240ms var(--row-ease);
+		transition: opacity 120ms var(--row-ease);
 	}
 
 	.entries--posts {
@@ -395,7 +395,7 @@ function formatDate(date: Date | null | undefined) {
 		border-radius: var(--radius-lg);
 		color: inherit;
 		text-decoration: none;
-		transition: background-color 320ms var(--row-ease);
+		transition: background-color 120ms var(--row-ease);
 	}
 
 	/* No-JS / keyboard fallback: the row paints its own background.
@@ -421,8 +421,8 @@ function formatDate(date: Date | null | undefined) {
 		opacity: 0;
 		transform: translateX(8px);
 		transition:
-			opacity 320ms var(--row-ease),
-			transform 360ms var(--row-ease);
+			opacity 160ms var(--row-ease),
+			transform 200ms var(--row-ease);
 	}
 
 	/* The image settles from a slight zoom as the poster lands, and the
@@ -435,7 +435,7 @@ function formatDate(date: Date | null | undefined) {
 		object-fit: cover;
 		margin: 0;
 		transform: scale(1.08);
-		transition: transform 900ms var(--ease-settle);
+		transition: transform 400ms var(--ease-settle);
 	}
 
 	.entry-poster::after {
@@ -462,7 +462,7 @@ function formatDate(date: Date | null | undefined) {
 		display: block;
 		font-family: var(--font-heading);
 		font-size: var(--font-size-xl);
-		font-weight: 500;
+		font-weight: var(--font-weight-heading);
 		line-height: var(--leading-snug);
 		letter-spacing: var(--tracking-snug);
 		color: var(--color-text);
