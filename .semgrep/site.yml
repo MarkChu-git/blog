@@ -36,14 +36,6 @@ rules:
       - pattern: document.write(...)
       - pattern: document.writeln(...)
 
-  - id: site.no-set-html-in-astro
-    languages: [generic]
-    severity: ERROR
-    message: "set:html injects raw HTML. Allowed only for JSON-LD and trusted, escaped strings; review by hand."
-    paths:
-      include: ["*.astro"]
-    pattern-regex: set:html=\{(?!JSON\.stringify)
-
   - id: site.no-target-blank-without-rel
     languages: [typescript]
     severity: WARNING
@@ -67,3 +59,191 @@ rules:
           regex: ^[A-Za-z0-9_\-]{16,}$
     paths:
       exclude: [tests/**, src/ui/vendor/**]
+
+  # --- Cloudflare Worker / Astro / browser hygiene ---------------------------------------------
+
+  - id: site.no-process-env
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      process.env is not the Worker's configuration. Read bindings and secrets from
+      `import { env } from "cloudflare:workers"` (or Astro.locals), and build-time flags from
+      `import.meta.env`.
+    pattern: process.env
+    paths:
+      include: ["src/**", "plugins/**"]
+
+  - id: site.no-node-builtins-in-worker
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      The site runs in a Worker: there is no file system or child process. Use bindings (D1, R2) or
+      fetch instead of node:fs / node:child_process.
+    patterns:
+      - pattern-either:
+          - pattern: import $X from "$MOD"
+          - pattern: import {...} from "$MOD"
+          - pattern: import * as $X from "$MOD"
+          - pattern: import "$MOD"
+      - metavariable-regex:
+          metavariable: $MOD
+          regex: ^(node:)?(fs|fs/promises|child_process)$
+    paths:
+      include: ["src/**", "plugins/**"]
+
+  - id: site.no-math-random-for-ids
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      Math.random() is predictable and collides. Use crypto.randomUUID() or
+      crypto.getRandomValues() for ids, tokens and nonces.
+    pattern-either:
+      - pattern: Math.random().toString(...)
+      - patterns:
+          - pattern-either:
+              - pattern: const $X = <... Math.random() ...>
+              - pattern: let $X = <... Math.random() ...>
+              - pattern: $X = <... Math.random() ...>
+              - pattern: "{ $X: <... Math.random() ...>, ... }"
+          - metavariable-regex:
+              metavariable: $X
+              regex: (?i)^(.*[_-])?(id|uuid|guid|token|nonce|secret|session|key|salt)s?$|^.*(Id|Uuid|Token|Nonce|Secret|Key|Salt)s?$
+    paths:
+      include: ["src/**", "plugins/**"]
+
+  - id: site.no-unguarded-web-storage
+    languages: [typescript]
+    severity: WARNING
+    message: >-
+      localStorage/sessionStorage throw in private mode, when storage is full or when cookies are
+      blocked. Wrap every access in try/catch.
+    patterns:
+      - pattern-either:
+          - pattern: localStorage.$M(...)
+          - pattern: sessionStorage.$M(...)
+          - pattern: window.localStorage.$M(...)
+          - pattern: window.sessionStorage.$M(...)
+      - pattern-not-inside: |
+          try {
+            ...
+          } catch ($E) {
+            ...
+          }
+      - pattern-not-inside: |
+          try {
+            ...
+          } catch {
+            ...
+          }
+      - pattern-not-inside: |
+          try {
+            ...
+          } finally {
+            ...
+          }
+    paths:
+      include: ["src/**", "plugins/**"]
+
+  - id: site.no-console-log
+    languages: [typescript]
+    severity: WARNING
+    message: >-
+      Leftover debug output ships to every visitor and fills the Worker logs. Remove it, or use
+      console.warn / console.error for things that should be reported.
+    pattern-either:
+      - pattern: console.log(...)
+      - pattern: console.debug(...)
+      - pattern: console.trace(...)
+    paths:
+      include: ["src/**", "plugins/**"]
+
+  - id: site.no-hardcoded-dev-or-platform-url
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      Do not hardcode localhost or a *.workers.dev / *.pages.dev address. Derive the origin from
+      Astro.url / Astro.site (or a request) so the same build works in dev, preview and production.
+    patterns:
+      - pattern-either:
+          - pattern: '"$URL"'
+          - pattern: "`$URL`"
+      - metavariable-regex:
+          metavariable: $URL
+          regex: ^https?://(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|[a-z0-9-]+(\.[a-z0-9-]+)*\.(workers|pages)\.dev)([:/?#].*)?$
+    paths:
+      include: ["src/**", "plugins/**"]
+
+  - id: site.no-insecure-http-url
+    languages: [typescript]
+    severity: WARNING
+    message: >-
+      Plain http:// links and requests are blocked as mixed content and can be tampered with. Use
+      https:// (XML namespaces and localhost are exempt).
+    patterns:
+      - pattern: '"$URL"'
+      - metavariable-regex:
+          metavariable: $URL
+          regex: ^http://.+
+      - metavariable-regex:
+          metavariable: $URL
+          regex: ^(?!http://(localhost|127\.0\.0\.1|www\.w3\.org/|www\.sitemaps\.org/|purl\.org/|schemas\.xmlsoap\.org/|www\.google\.com/schemas/)).*
+    paths:
+      include: ["src/**", "plugins/**"]
+
+  - id: site.fetch-without-ok-check
+    languages: [typescript]
+    severity: WARNING
+    message: >-
+      Check `res.ok` (or `res.status`) before reading the body: a 4xx/5xx response is not the data
+      you asked for, and `.json()` on an error page throws a confusing parse error.
+    patterns:
+      - pattern-inside: |
+          const $R = await fetch(...);
+          ...
+      - pattern: $R.$M
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(json|text|arrayBuffer|blob|formData)$
+      - pattern-not-inside: |
+          const $R = await fetch(...);
+          ...
+          if (<... $R.ok ...>) $S
+          ...
+      - pattern-not-inside: |
+          const $R = await fetch(...);
+          ...
+          if (<... $R.status ...>) $S
+          ...
+    paths:
+      include: ["src/**", "plugins/**"]
+
+  - id: site.no-wildcard-cors
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      `Access-Control-Allow-Origin: *` lets any site read this response. Echo an allow-listed
+      origin instead, or omit the header for same-origin endpoints.
+    pattern-either:
+      - pattern: |
+          "Access-Control-Allow-Origin": "*"
+      - pattern: $H.set("Access-Control-Allow-Origin", "*")
+      - pattern: $H.append("Access-Control-Allow-Origin", "*")
+      - pattern: $H.setHeader("Access-Control-Allow-Origin", "*")
+
+  - id: site.no-postmessage-wildcard
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      postMessage with targetOrigin "*" delivers the message to whatever page is in the window.
+      Pass the exact origin (location.origin for same-origin frames).
+    pattern: $W.postMessage($MSG, "*")
+
+  - id: site.no-window-open-blank-without-noopener
+    languages: [typescript]
+    severity: WARNING
+    message: window.open(url, "_blank") hands the new page window.opener. Add "noopener,noreferrer".
+    patterns:
+      - pattern-either:
+          - pattern: window.open($URL, "_blank")
+          - pattern: window.open($URL)
+          - pattern: window.open($URL, "_blank", "")

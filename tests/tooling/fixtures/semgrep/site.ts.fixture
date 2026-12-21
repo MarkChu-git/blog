@@ -1,0 +1,257 @@
+// Fixture for .semgrep/site.yml (TypeScript rules). Run by tests/tooling/semgrep.test.ts, never
+// scanned by the repo-wide Semgrep run (see .semgrepignore). Every rule needs at least one
+// `ruleid` line (must fire) and one `ok` line (must stay quiet).
+
+// ---- site.no-inner-html -----------------------------------------------------------------------
+declare const el: HTMLElement;
+declare const html: string;
+// ruleid: site.no-inner-html
+el.innerHTML = html;
+// ruleid: site.no-inner-html
+el.outerHTML = "<p>x</p>";
+// ruleid: site.no-inner-html
+el.insertAdjacentHTML("beforeend", html);
+// ok: site.no-inner-html
+el.textContent = html;
+// ok: site.no-inner-html
+el.append(document.createTextNode(html));
+
+// ---- site.no-eval -----------------------------------------------------------------------------
+declare const code: string;
+// ruleid: site.no-eval
+eval(code);
+// ruleid: site.no-eval
+const dynamic = new Function("a", "return a + 1");
+// ruleid: site.no-eval
+const viaGlobal = eval?.(code);
+// ok: site.no-eval
+const parsed = JSON.parse(code);
+// ok: site.no-eval
+const evaluator = (value: string) => value.length;
+
+// ---- site.no-document-write -------------------------------------------------------------------
+// ruleid: site.no-document-write
+document.write("<p>x</p>");
+// ruleid: site.no-document-write
+document.writeln("x");
+// ok: site.no-document-write
+document.title = "x";
+// ok: site.no-document-write
+const writer = { write: (value: string) => value };
+writer.write("x");
+
+// ---- site.no-hardcoded-secret -----------------------------------------------------------------
+// ruleid: site.no-hardcoded-secret
+const apiToken = "xxxxxxxxxxxxxxxxxxxxxxxx";
+// ruleid: site.no-hardcoded-secret
+const clientSecret = "yyyyyyyyyyyyyyyyyyyyyyyy";
+// ruleid: site.no-hardcoded-secret
+const db_password = "zzzzzzzzzzzzzzzzzzzzzzzz";
+// ok: site.no-hardcoded-secret
+const shortToken = "abc";
+// ok: site.no-hardcoded-secret
+const tokenLabel = "this value has spaces so it is prose, not a key";
+// ok: site.no-hardcoded-secret
+const title = "xxxxxxxxxxxxxxxxxxxxxxxx";
+// ok: site.no-hardcoded-secret
+const fromEnv = import.meta.env.PUBLIC_SECRET_LABEL;
+
+// ---- site.no-process-env ----------------------------------------------------------------------
+// ruleid: site.no-process-env
+const nodeEnv = process.env.NODE_ENV;
+// ruleid: site.no-process-env
+const dynamicEnv = process.env["API_BASE"];
+// ruleid: site.no-process-env
+const allEnv = { ...process.env };
+// ok: site.no-process-env
+const mode = import.meta.env.MODE;
+// ok: site.no-process-env
+const processed = { env: "production" };
+
+// ---- site.no-node-builtins-in-worker ----------------------------------------------------------
+// ruleid: site.no-node-builtins-in-worker
+import { readFileSync } from "node:fs";
+// ruleid: site.no-node-builtins-in-worker
+import fs from "node:fs/promises";
+// ruleid: site.no-node-builtins-in-worker
+import { spawn } from "node:child_process";
+// ruleid: site.no-node-builtins-in-worker
+import * as legacyFs from "fs";
+// ok: site.no-node-builtins-in-worker
+import { env } from "cloudflare:workers";
+// ok: site.no-node-builtins-in-worker
+import { join } from "node:path";
+
+// ---- site.no-math-random-for-ids --------------------------------------------------------------
+// ruleid: site.no-math-random-for-ids
+const slug = Math.random().toString(36).slice(2);
+// ruleid: site.no-math-random-for-ids
+const userId = Math.floor(Math.random() * 1_000_000);
+// ruleid: site.no-math-random-for-ids
+const sessionToken = `t-${Math.random()}`;
+// ruleid: site.no-math-random-for-ids
+const record = { id: Math.random(), name: "x" };
+// ok: site.no-math-random-for-ids
+const jitter = Math.random() * 20;
+// ok: site.no-math-random-for-ids
+const angle = Math.random() * Math.PI;
+// ok: site.no-math-random-for-ids
+const safeId = crypto.randomUUID();
+// ok: site.no-math-random-for-ids
+const pick = items[Math.floor(Math.random() * items.length)];
+declare const items: string[];
+
+// ---- site.no-unguarded-web-storage ------------------------------------------------------------
+// ruleid: site.no-unguarded-web-storage
+localStorage.setItem("a", "b");
+// ruleid: site.no-unguarded-web-storage
+const saved = sessionStorage.getItem("a");
+// ruleid: site.no-unguarded-web-storage
+window.localStorage.removeItem("a");
+function readPref() {
+	// ruleid: site.no-unguarded-web-storage
+	return localStorage.getItem("pref");
+}
+try {
+	// ok: site.no-unguarded-web-storage
+	localStorage.setItem("a", "b");
+} catch {
+	// storage is unavailable
+}
+try {
+	// ok: site.no-unguarded-web-storage
+	const value = sessionStorage.getItem("a");
+} catch (error) {
+	console.warn(error);
+}
+try {
+	// ok: site.no-unguarded-web-storage
+	window.localStorage.clear();
+} finally {
+	readPref();
+}
+// ok: site.no-unguarded-web-storage
+const cache = new Map<string, string>();
+
+// ---- site.no-console-log ----------------------------------------------------------------------
+// ruleid: site.no-console-log
+console.log("debug");
+// ruleid: site.no-console-log
+console.debug({ a: 1 });
+// ruleid: site.no-console-log
+console.trace();
+// ok: site.no-console-log
+console.warn("careful");
+// ok: site.no-console-log
+console.error(new Error("x"));
+
+// ---- site.no-hardcoded-dev-or-platform-url ----------------------------------------------------
+// ruleid: site.no-hardcoded-dev-or-platform-url
+const dev = "http://localhost:4321/posts";
+// ruleid: site.no-hardcoded-dev-or-platform-url
+const loopback = "http://127.0.0.1:8787";
+// ruleid: site.no-hardcoded-dev-or-platform-url
+const worker = "https://my-site.example-account.workers.dev/rss.xml";
+// ruleid: site.no-hardcoded-dev-or-platform-url
+const pages = "https://preview.pages.dev";
+// ruleid: site.no-hardcoded-dev-or-platform-url
+const tpl = `http://localhost:4321/x`;
+// ok: site.no-hardcoded-dev-or-platform-url
+const cdn = "https://fonts.googleapis.com/css2";
+// ok: site.no-hardcoded-dev-or-platform-url
+const relative = "/posts/hello";
+// ok: site.no-hardcoded-dev-or-platform-url
+const prose = "run it on localhost to see";
+
+// ---- site.no-insecure-http-url ----------------------------------------------------------------
+// ruleid: site.no-insecure-http-url
+const plain = "http://example.com/a";
+// ruleid: site.no-insecure-http-url
+const asset = "http://cdn.example.org/x.png";
+// ok: site.no-insecure-http-url
+const secure = "https://example.com/a";
+// ok: site.no-insecure-http-url
+const xmlns = "http://www.w3.org/2005/Atom";
+// ok: site.no-insecure-http-url
+const sitemap = "http://www.sitemaps.org/schemas/sitemap/0.9";
+
+// ---- site.fetch-without-ok-check --------------------------------------------------------------
+async function unchecked() {
+	const res = await fetch("/api/a");
+	// ruleid: site.fetch-without-ok-check
+	return res.json();
+}
+async function uncheckedGeneric() {
+	const res = await fetch("/api/a", { method: "POST" });
+	// ruleid: site.fetch-without-ok-check
+	const data = await res.json<{ a: number }>();
+	return data;
+}
+async function uncheckedText() {
+	const response = await fetch("/api/a");
+	// ruleid: site.fetch-without-ok-check
+	return await response.text();
+}
+async function checked() {
+	const res = await fetch("/api/a");
+	if (!res.ok) {
+		throw new Error(`HTTP ${res.status}`);
+	}
+	// ok: site.fetch-without-ok-check
+	return res.json();
+}
+async function checkedOneLine() {
+	const res = await fetch("/api/a");
+	if (!res.ok) return null;
+	// ok: site.fetch-without-ok-check
+	return res.json();
+}
+async function checkedStatus() {
+	const res = await fetch("/api/a");
+	if (res.status === 404) {
+		return null;
+	}
+	// ok: site.fetch-without-ok-check
+	return res.text();
+}
+async function headersOnly() {
+	const res = await fetch("/api/a");
+	// ok: site.fetch-without-ok-check
+	return res.headers.get("etag");
+}
+
+// ---- site.no-wildcard-cors --------------------------------------------------------------------
+const headersObject = {
+	// ruleid: site.no-wildcard-cors
+	"Access-Control-Allow-Origin": "*",
+};
+declare const headers: Headers;
+// ruleid: site.no-wildcard-cors
+headers.set("Access-Control-Allow-Origin", "*");
+// ruleid: site.no-wildcard-cors
+headers.append("Access-Control-Allow-Origin", "*");
+// ok: site.no-wildcard-cors
+headers.set("Access-Control-Allow-Origin", "https://example.com");
+// ok: site.no-wildcard-cors
+headers.set("Cache-Control", "*");
+
+// ---- site.no-postmessage-wildcard -------------------------------------------------------------
+declare const frame: Window;
+// ruleid: site.no-postmessage-wildcard
+frame.postMessage({ type: "ready" }, "*");
+// ruleid: site.no-postmessage-wildcard
+window.parent.postMessage("hi", "*");
+// ok: site.no-postmessage-wildcard
+frame.postMessage({ type: "ready" }, location.origin);
+// ok: site.no-postmessage-wildcard
+frame.postMessage("hi", "https://example.com");
+
+// ---- site.no-window-open-blank-without-noopener -----------------------------------------------
+// ruleid: site.no-window-open-blank-without-noopener
+window.open("https://example.com", "_blank");
+// ruleid: site.no-window-open-blank-without-noopener
+window.open("https://example.com");
+// ok: site.no-window-open-blank-without-noopener
+window.open("https://example.com", "_blank", "noopener,noreferrer");
+// ok: site.no-window-open-blank-without-noopener
+window.open("https://example.com", "named-window", "noopener");

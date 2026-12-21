@@ -58,7 +58,7 @@ describe("vite.config.ts", () => {
 		expect(config.fmt).toMatchObject({ useTabs: true, sortImports: true, printWidth: 100 });
 	});
 
-	it("splits tests into node, jsdom, Astro Container, workerd, plugin, schema and property projects", () => {
+	it("splits tests into node, jsdom, Astro Container, workerd, plugin, schema, property, bench and tooling projects", () => {
 		const projects = (config.test as { projects: ({ test: Record<string, unknown> } | string)[] })
 			.projects;
 		const inline = projects.filter(
@@ -71,6 +71,7 @@ describe("vite.config.ts", () => {
 			"plugin",
 			"property",
 			"schema",
+			"tooling",
 			"unit",
 		]);
 		// The Astro Container and workerd projects live in their own config files.
@@ -84,6 +85,17 @@ describe("vite.config.ts", () => {
 		});
 		expect(byName.component).toMatchObject({ environment: "jsdom" });
 		expect(byName.property).toMatchObject({ environment: "node" });
+		// The tooling tests spawn git, semgrep, bun and actionlint, so they get their own project
+		// with long timeouts instead of widening the include or timeouts of every other project.
+		expect(byName.tooling).toMatchObject({
+			include: ["tests/tooling/**/*.test.ts"],
+			environment: "node",
+			testTimeout: 60_000,
+			hookTimeout: 60_000,
+		});
+		for (const name of Object.keys(byName).filter((n) => n !== "tooling")) {
+			expect(byName[name].testTimeout, name).toBeUndefined();
+		}
 	});
 
 	it("never ignores the sources it is supposed to lint", () => {
