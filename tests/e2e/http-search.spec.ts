@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { PATH, SLUG } from "../support/seed-content";
 import {
 	SITE,
 	attrValues,
@@ -68,7 +69,7 @@ test.describe("search API", () => {
 
 	test("ranks the best match first and orders by descending score", async ({ request }) => {
 		const { json } = await search(request, "static");
-		expect(json.data.items[0].slug).toBe("the-case-for-static");
+		expect(json.data.items[0].slug).toBe(SLUG.post);
 		const scores = json.data.items.map((i) => i.score);
 		expect(scores).toEqual([...scores].toSorted((a, b) => b - a));
 	});
@@ -246,7 +247,7 @@ test.describe("/search page", () => {
 	test("lists server-rendered results as links to the matching posts", async ({ request }) => {
 		const html = await bodyOf(request, "/search?q=static");
 		expect(titleOf(html)).toContain("Search: static");
-		expect(attrValues(html, "a", "href")).toContain("/posts/the-case-for-static");
+		expect(attrValues(html, "a", "href")).toContain(PATH.post);
 		expect(html).toMatch(/<input\b[^>]*value="static"/u);
 	});
 
@@ -309,7 +310,7 @@ test.describe("/search page", () => {
 		const res = await request.get("/search?q=%00static");
 		expect(res.status()).toBe(200);
 		const hrefs = attrValues(await res.text(), "a", "href").filter((h) => h.startsWith("/posts/"));
-		expect(hrefs).toContain("/posts/the-case-for-static");
+		expect(hrefs).toContain(PATH.post);
 	});
 
 	test("repeated and unknown query parameters are tolerated", async ({ request }) => {

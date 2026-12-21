@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { PATH } from "../support/seed-content";
 import { MENU, open, POSTS_WITH_TOC, PROJECTS } from "./interact-support";
 
 const VIEWPORTS = [
@@ -202,7 +203,7 @@ test.describe("a phone with a touch screen (Pixel 7 class)", () => {
 	test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
 
 	test("copy buttons are visible without hovering and a tap copies", async ({ page, context }) => {
-		await open(page, "/posts/emdash-from-scratch-part-3");
+		await open(page, PATH.article);
 		const copy = page.locator(".code-copy").first();
 		await copy.scrollIntoViewIfNeeded();
 		await expect(copy).toHaveCSS("opacity", "1");

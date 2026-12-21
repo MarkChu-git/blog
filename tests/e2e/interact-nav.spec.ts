@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { PATH } from "../support/seed-content";
 import { watchErrors } from "./helpers";
 import { MENU, open, POSTS, PROJECTS } from "./interact-support";
 
@@ -87,7 +88,7 @@ test.describe("footer", () => {
 			POSTS[0]?.path ?? "/posts",
 			"/projects",
 			"/docs",
-			"/pages/about",
+			PATH.page,
 		]) {
 			await open(page, path);
 			await expect(footer(page).getByRole("link"), path).toHaveText([
@@ -157,7 +158,7 @@ test.describe("pages that do not exist", () => {
 	});
 
 	test("a draft in the seed is not public", async ({ page }) => {
-		const res = await page.goto("/posts/work-in-progress");
+		const res = await page.goto(PATH.draft);
 		expect(res?.status()).toBe(404);
 		await expect(page.locator("main")).not.toContainText("Work in progress");
 	});
@@ -180,7 +181,7 @@ test.describe("pages that do not exist", () => {
 		await expect(page.getByRole("combobox", { name: "Search commands" })).toBeFocused();
 		await page.keyboard.type("static");
 		await page.getByRole("option", { name: /Case for Static/u }).click();
-		await expect(page).toHaveURL(/\/posts\/the-case-for-static$/u);
+		await expect(page).toHaveURL(PATH.post);
 	});
 });
 

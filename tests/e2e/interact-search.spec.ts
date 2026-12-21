@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { TITLE } from "../support/seed-content";
 import { watchErrors } from "./helpers";
 import { open, POSTS } from "./interact-support";
 
@@ -38,7 +39,7 @@ test.describe("the search page", () => {
 		await box(page).fill("static");
 		await page.getByRole("button", { name: "Search" }).click();
 		await expect(page).toHaveURL(/\/search\?q=static$/u);
-		await expect(results(page).first()).toContainText("The Case for Static");
+		await expect(results(page).first()).toContainText(TITLE.post);
 	});
 
 	test("the number in the summary matches the number of results shown", async ({ page }) => {

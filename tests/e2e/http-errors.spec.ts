@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { PATH, SLUG, TITLE } from "../support/seed-content";
 import {
 	drafts,
 	fetchPath,
@@ -87,10 +88,10 @@ test("case, extension and alias variants of real URLs are 404, not duplicates", 
 	request,
 }) => {
 	for (const path of [
-		"/notes/note-ship-small",
+		PATH.note,
 		"/index.html",
 		"/POSTS",
-		"/Posts/the-case-for-static",
+		`/Posts/${SLUG.post}`,
 		"/RSS.xml",
 		"/rss",
 		"/feed.xml",
@@ -125,7 +126,7 @@ test("traversal out of /_astro, /_emdash and via a null byte is refused", async 
 		"/_astro/..%2f..%2fpackage.json",
 		"/_astro/%2e%2e/%2e%2e/package.json",
 		"/_emdash/api/..%2f..%2fetc%2fpasswd",
-		"/posts/the-case-for-static%00.html",
+		`${PATH.post}%00.html`,
 	]) {
 		const res = await request.get(path, { maxRedirects: 0 });
 		expect.soft(res.status(), path).not.toBe(200);
@@ -144,7 +145,7 @@ test("a malformed percent escape is a 400 or 404 without a stack trace", async (
 });
 
 test.describe("URL variants of an existing post", () => {
-	const post = "/posts/the-case-for-static";
+	const post = PATH.post;
 
 	test("a trailing slash serves the same page with a slash-free canonical", async ({ request }) => {
 		const plain = await fetchPath(request, post);
@@ -165,7 +166,7 @@ test.describe("URL variants of an existing post", () => {
 	test("percent-encoded hyphens resolve to the same entry", async ({ request }) => {
 		const res = await request.get("/posts/the%2Dcase%2Dfor%2Dstatic", { maxRedirects: 0 });
 		expect(res.status()).toBe(200);
-		expect(titleOf(await res.text())).toContain("The Case for Static");
+		expect(titleOf(await res.text())).toContain(TITLE.post);
 	});
 
 	test("slugs are case-sensitive: upper-case is not found", async ({ request }) => {
@@ -174,7 +175,7 @@ test.describe("URL variants of an existing post", () => {
 	});
 
 	test("an encoded space or slash inside the slug is not found", async ({ request }) => {
-		for (const path of ["/posts/the%20case-for-static", "/posts/the-case-for-static%2Fextra"]) {
+		for (const path of [PATH.post.replace("-", "%20"), `${PATH.post}%2Fextra`]) {
 			expect.soft(await finalStatusOf(request, path), path).toBe(404);
 		}
 	});
@@ -203,13 +204,7 @@ test.describe("unsupported methods", () => {
 	test("pages reject POST, PUT, PATCH and DELETE with 405 and an Allow header", async ({
 		request,
 	}) => {
-		for (const path of [
-			"/",
-			"/posts",
-			"/posts/the-case-for-static",
-			"/search",
-			"/docs/installation",
-		]) {
+		for (const path of ["/", "/posts", PATH.post, "/search", PATH.doc]) {
 			const before = await bodyOf(request, path);
 			for (const method of ["POST", "PUT", "PATCH", "DELETE"] as const) {
 				const res = await request.fetch(path, { method, data: { title: "x" }, maxRedirects: 0 });

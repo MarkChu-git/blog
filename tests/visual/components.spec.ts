@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { ARTICLE } from "../e2e/helpers";
+import { TITLE } from "../support/seed-content";
 import { openPalette, openStable, THEMES, type Theme } from "../support/stabilize";
 
 const WIDE_ARTICLE = 1100;
@@ -130,7 +131,7 @@ for (const theme of THEMES) {
 				await openStable(page, "/", theme);
 				await openPalette(page);
 				await page.keyboard.type("static", { delay: 20 });
-				await expect(page.getByRole("option", { name: /The Case for Static/u })).toBeVisible();
+				await expect(page.getByRole("option", { name: TITLE.post })).toBeVisible();
 				await expect(page.getByRole("dialog")).toHaveScreenshot(`palette-results-${theme}.webp`);
 			});
 

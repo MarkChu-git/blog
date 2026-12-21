@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { PATH, TITLE } from "../support/seed-content";
 import { watchErrors } from "./helpers";
 import { hydrated, MENU, open, POSTS } from "./interact-support";
 
@@ -136,7 +137,7 @@ test.describe("opening and closing", () => {
 			"/posts",
 			POSTS[0]?.path ?? "/",
 			"/projects",
-			"/docs/installation",
+			PATH.doc,
 			"/notes",
 			"/search",
 			"/this-page-does-not-exist",
@@ -207,7 +208,7 @@ test.describe("typing filters the list", () => {
 		await page.keyboard.type("cloudflare");
 		await expect(
 			dialog(page).getByRole("group", { name: "Docs" }).getByRole("option", {
-				name: "Deploying to Cloudflare",
+				name: TITLE.docDeploy,
 			}),
 		).toBeVisible();
 		await expect(
@@ -215,7 +216,7 @@ test.describe("typing filters the list", () => {
 		).toBeVisible();
 		await expect(
 			dialog(page).getByRole("group", { name: "Projects" }).getByRole("option", {
-				name: "EmDash Blog Template",
+				name: TITLE.projectTemplate,
 			}),
 		).toBeVisible();
 		await input(page).fill("light-dark");
@@ -235,20 +236,22 @@ test.describe("typing filters the list", () => {
 		await searched;
 		await expect(
 			dialog(page).getByRole("group", { name: "Go to" }).getByRole("option", {
-				name: "About",
+				name: TITLE.page,
 				exact: true,
 			}),
 		).toBeVisible();
-		await expect(dialog(page).getByRole("option", { name: "About", exact: true })).toHaveCount(1);
+		await expect(dialog(page).getByRole("option", { name: TITLE.page, exact: true })).toHaveCount(
+			1,
+		);
 	});
 
 	test("local commands come before API results for the same query", async ({ page }) => {
 		await openPalette(page);
 		await page.keyboard.type("notes");
 		await expect(option(page, "Notes")).toBeVisible();
-		await expect(option(page, /Notes on Simplicity/u)).toBeVisible();
+		await expect(option(page, TITLE.postTwo)).toBeVisible();
 		const names = await options(page).allTextContents();
-		expect(names.indexOf("Notes")).toBeLessThan(names.indexOf("Notes on Simplicity"));
+		expect(names.indexOf("Notes")).toBeLessThan(names.indexOf(TITLE.postTwo));
 	});
 
 	test("the API is asked from two characters on, with the query URL-encoded", async ({ page }) => {

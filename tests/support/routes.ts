@@ -1,4 +1,5 @@
 import { ROUTES } from "../e2e/routes";
+import { PATH } from "./seed-content";
 
 /**
  * A small, representative slice of the route table for the heavier resilience scenarios: a list, an
@@ -7,14 +8,14 @@ import { ROUTES } from "../e2e/routes";
 export const SAMPLE_ROUTES: string[] = [
 	"/",
 	"/posts",
-	"/posts/emdash-from-scratch-part-3",
+	PATH.article,
 	"/notes",
 	"/projects",
-	"/projects/dotfiles",
-	"/docs/deploying-to-cloudflare",
+	PATH.project,
+	PATH.docDeploy,
 	"/search",
 	"/archive",
-	"/pages/about",
+	PATH.page,
 ];
 
 // A renamed or unpublished page must fail loudly here, not silently shrink the sample.

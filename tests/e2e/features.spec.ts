@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { PATH, TITLE } from "../support/seed-content";
 import { ARTICLE, watchErrors } from "./helpers";
 
 test.describe("article", () => {
@@ -59,10 +60,10 @@ test.describe("command palette (⌘K)", () => {
 		await expect(dialog).toBeVisible();
 
 		await page.keyboard.type("static", { delay: 30 });
-		const option = page.getByRole("option", { name: /The Case for Static/u });
+		const option = page.getByRole("option", { name: TITLE.post });
 		await expect(option).toBeVisible();
 		await option.click();
-		await expect(page).toHaveURL(/\/posts\/the-case-for-static/u);
+		await expect(page).toHaveURL(PATH.post);
 		await page.waitForLoadState("networkidle");
 
 		await page.keyboard.press("Control+k");

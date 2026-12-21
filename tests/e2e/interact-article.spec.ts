@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { PATH } from "../support/seed-content";
 import { watchErrors } from "./helpers";
 import {
 	CALLOUTS,
@@ -308,7 +309,7 @@ test.describe("code blocks", () => {
 	test("the button is hidden until the block is hovered or focused, then returns to Copy", async ({
 		page,
 	}) => {
-		await open(page, "/posts/emdash-from-scratch-part-3");
+		await open(page, PATH.article);
 		const block = page.locator(".code-block").first();
 		const copy = block.locator(".code-copy");
 		await block.scrollIntoViewIfNeeded();
@@ -324,7 +325,7 @@ test.describe("code blocks", () => {
 	});
 
 	test("keyboard focus alone reveals the button, and Enter copies", async ({ page }) => {
-		await open(page, "/posts/emdash-from-scratch-part-3");
+		await open(page, PATH.article);
 		const block = page.locator(".code-block").first();
 		const copy = block.locator(".code-copy");
 		await block.scrollIntoViewIfNeeded();
@@ -339,7 +340,7 @@ test.describe("code blocks", () => {
 	test("if the browser refuses clipboard access the button says what to do instead", async ({
 		page,
 	}) => {
-		await open(page, "/posts/emdash-from-scratch-part-3");
+		await open(page, PATH.article);
 		await page.evaluate(() => {
 			Object.defineProperty(navigator, "clipboard", {
 				value: { writeText: () => Promise.reject(new Error("denied")) },
@@ -358,7 +359,7 @@ test.describe("code blocks", () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 360, height: 740 });
-		await open(page, "/posts/emdash-from-scratch-part-3");
+		await open(page, PATH.article);
 		const pre = page.locator(".code-block pre").first();
 		await expect(pre).toHaveAttribute("tabindex", "0");
 		const overflowX = await pre.evaluate((el) => getComputedStyle(el).overflowX);
@@ -494,7 +495,7 @@ test.describe("moving between posts", () => {
 	});
 
 	test("the series list marks the current part and jumps to another", async ({ page }) => {
-		await open(page, "/posts/emdash-from-scratch-part-1");
+		await open(page, PATH.articleFirst);
 		const series = page.locator("nav:has(ol) ol").first();
 		await expect(series.locator("[aria-current='page']")).toContainText("Part 1");
 		await series.getByRole("link", { name: /Part 3/u }).click();

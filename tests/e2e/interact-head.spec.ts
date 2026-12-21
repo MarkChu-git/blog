@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { PATH, SLUG } from "../support/seed-content";
 import { open, POSTS, PROJECTS } from "./interact-support";
 
 const SAMPLE = [
@@ -10,11 +11,11 @@ const SAMPLE = [
 	"/projects",
 	PROJECTS[0]?.path ?? "/projects",
 	"/docs",
-	"/docs/installation",
+	PATH.doc,
 	"/search",
 	"/archive",
 	"/tag/webdev",
-	"/pages/about",
+	PATH.page,
 ];
 
 test.describe("feed discovery", () => {
@@ -47,7 +48,7 @@ test.describe("feed discovery", () => {
 		expect(links.map((l) => new URL(l).pathname).toSorted()).toEqual(
 			POSTS.map((p) => p.path).toSorted(),
 		);
-		expect(xml).not.toContain("work-in-progress");
+		expect(xml).not.toContain(SLUG.draft);
 		expect(xml).toMatch(/<atom:link [^>]*rel="self"/u);
 	});
 });
