@@ -5,7 +5,7 @@ import { must, REDUCED_MOTION, stubMatchMedia } from "./helpers";
 
 // src/scripts/cat.ts makes toys of the [data-cat-toy] elements present when it is imported.
 let cat: HTMLElement;
-const animate = vi.fn<() => void>();
+const animate = vi.fn<(frames: Keyframe[], options: KeyframeAnimationOptions) => void>();
 let calm = false;
 
 beforeAll(async () => {
@@ -51,7 +51,10 @@ describe("the cat", () => {
 	it("hops on a plain click", () => {
 		press();
 		fireEvent.pointerUp(cat);
-		expect(animate).toHaveBeenCalledOnce();
+		expect(animate).toHaveBeenCalledExactlyOnceWith(
+			expect.any(Array),
+			expect.objectContaining({ duration: 620 }),
+		);
 	});
 
 	it("stays put for people who prefer reduced motion", () => {
