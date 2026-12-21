@@ -184,10 +184,14 @@
   flex: none;
 }
 
+/* LOCAL PATCH: a branch label may take two lines before it is cut, instead of one. */
 .branched-menu__label {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .branched-menu__chevron {

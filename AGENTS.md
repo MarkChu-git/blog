@@ -144,7 +144,7 @@ One system, defined in `src/styles/global.css` ("Motion system") plus two small 
 
 ## Vendored ReactBits
 
-`src/ui/vendor/reactbits/` holds unmodified TS+CSS sources from reactbits.dev (`https://reactbits.dev/r/<Name>-TS-CSS.json`), licence MIT + Commons Clause (`LICENSE.md` sits next to them; keep it). Using them in this site is fine; don't redistribute them as a component library. Don't edit vendored files: wrap them (see `HeroBackdrop.tsx`, `ProjectCard.tsx`) and pass colours as `var(--color-accent)` or via `useColorScheme`. Re-fetch to update. Candidate effects are tried on a throwaway branch and only the one that ships stays in the tree; unused vendored files are deleted, not kept. Prefer components without gsap/three dependencies; add dependencies only deliberately.
+`src/ui/vendor/reactbits/` holds TS+CSS sources from reactbits.dev (unmodified apart from the documented `LOCAL PATCH` markers in `BranchedMenu`) (`https://reactbits.dev/r/<Name>-TS-CSS.json`), licence MIT + Commons Clause (`LICENSE.md` sits next to them; keep it). Using them in this site is fine; don't redistribute them as a component library. Don't edit vendored files: wrap them (see `HeroBackdrop.tsx`, `ProjectCard.tsx`) and pass colours as `var(--color-accent)` or via `useColorScheme`. Re-fetch to update. Candidate effects are tried on a throwaway branch and only the one that ships stays in the tree; unused vendored files are deleted, not kept. Prefer components without gsap/three dependencies; add dependencies only deliberately.
 
 ## CI
 
