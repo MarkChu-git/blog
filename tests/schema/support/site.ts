@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import nodePath from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,6 +8,15 @@ export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
 export function read(rel: string): string {
 	return readFileSync(nodePath.join(ROOT, rel), "utf8");
+}
+
+/** True when `href` (site-absolute) names a file that ships from `public/`, such as `/favicon.ico`. */
+export function isPublicFile(href: string): boolean {
+	const rel = (href.split(/[?#]/u)[0] ?? "").replace(/^\/+/u, "");
+	if (rel === "" || rel.split("/").includes("..")) {
+		return false;
+	}
+	return statSync(nodePath.join(ROOT, "public", rel), { throwIfNoEntry: false })?.isFile() ?? false;
 }
 
 /** Every file under `rel` (repo-relative, forward slashes, sorted) that `accept` keeps. */
