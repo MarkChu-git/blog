@@ -1,4 +1,4 @@
-# cf-emdash-template
+# blog
 
 A personal writing and portfolio site: posts, short notes, docs and projects, with full-text search, an RSS feed and a three-column reading view. Built on [EmDash](https://github.com/emdash-cms/emdash) (a CMS with a full admin UI) and [Astro](https://astro.build), rendered with React, [Astryx](https://www.npmjs.com/package/@astryxdesign/core) and StyleX, and deployed to Cloudflare Workers with D1 and R2.
 

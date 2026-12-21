@@ -5,7 +5,7 @@ import { bindings, defineConfig, triggers } from "cf/config";
 // names live here and the site's own fallbacks live in src/site.config.ts.
 export default defineConfig({
 	worker: {
-		name: "my-emdash-site",
+		name: "blog",
 		compatibilityDate: "2026-02-24",
 		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "./src/worker.ts",
@@ -16,10 +16,10 @@ export default defineConfig({
 		],
 		env: {
 			DB: bindings.d1({
-				name: "my-emdash-site",
+				name: "blog",
 			}),
 			MEDIA: bindings.r2({
-				name: "my-emdash-media",
+				name: "blog-media",
 			}),
 			LOADER: bindings.workerLoader(),
 		},
