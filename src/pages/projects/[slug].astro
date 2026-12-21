@@ -36,7 +36,7 @@ const repoHref = safeHref(project.data.repo);
 
 <Base
 	title={seo.title}
-	description={seo.description}
+	description={seo.description || project.data.summary}
 	canonical={seo.canonical}
 	content={{ collection: "projects", id: project.data.id, slug }}
 >
