@@ -7,6 +7,12 @@
 				"bash": "bun .agents/hooks/check-no-js.ts --hook",
 				"powershell": "bun .agents/hooks/check-no-js.ts --hook",
 				"timeoutSec": 10
+			},
+			{
+				"type": "command",
+				"bash": "bun .agents/hooks/check-no-coauthor.ts --hook",
+				"powershell": "bun .agents/hooks/check-no-coauthor.ts --hook",
+				"timeoutSec": 10
 			}
 		]
 	}

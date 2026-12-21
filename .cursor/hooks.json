@@ -4,6 +4,9 @@
 		"preToolUse": [
 			{
 				"command": "bun .agents/hooks/check-no-js.ts --hook"
+			},
+			{
+				"command": "bun .agents/hooks/check-no-coauthor.ts --hook"
 			}
 		]
 	}

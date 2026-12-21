@@ -9,6 +9,15 @@
 						"command": "bun \"$CLAUDE_PROJECT_DIR/.agents/hooks/check-no-js.ts\" --hook"
 					}
 				]
+			},
+			{
+				"matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "bun \"$CLAUDE_PROJECT_DIR/.agents/hooks/check-no-coauthor.ts\" --hook"
+					}
+				]
 			}
 		]
 	}

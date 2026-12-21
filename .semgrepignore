@@ -1,0 +1,9 @@
+node_modules/
+.cloudflare/
+.astro/
+.lighthouseci/
+playwright-report/
+test-results/
+# Vendored third-party source (ReactBits); reviewed on update, not on every scan.
+src/ui/vendor/
+bun.lock

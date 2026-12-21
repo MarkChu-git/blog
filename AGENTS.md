@@ -9,12 +9,15 @@ bun run check:no-js   # fails if any .js/.jsx/.mjs/.cjs file is tracked (pre-com
 bun run build         # Production build (output in .cloudflare/output/)
 bun run preview       # Preview the production build
 bun run deploy        # astro build && cf deploy --prebuilt
-bun run lint          # oxlint (config: .oxlintrc.json; vendored code is excluded)
+bun run lint          # vp check: Oxfmt + Oxlint (every category, type-aware) -- config is the `fmt`/`lint` blocks in vite.config.ts
+bun run fmt           # vp fmt: format everything (also `bunx vp check --fix`)
+bun run semgrep       # Semgrep: .semgrep/site.yml + registry packs (needs `pip install semgrep` and network)
+bun run check:no-coauthor  # fails if a tracked file carries a model-named co-author trailer
 bun run knip          # unused files, exports and dependencies
-bun run test          # vitest unit tests (tests/unit)
+bun run test          # vp test run: Vitest unit tests (tests/unit; config in vite.config.ts)
 bun run seed:local    # seed the local database (needed once on a fresh checkout before e2e)
 bun run test:e2e      # Playwright against a running `astro preview` (build + preview first)
-bun run ci            # the fast checks CI runs: no-js, lint, knip, typecheck, unit tests, build
+bun run ci            # the fast checks CI runs: no-js, no-coauthor, vp check, knip, typecheck, unit tests, build
 bun run theme:build   # Rebuild the Astryx theme (src/ui/theme/linear.{css,js,d.ts}) after editing linear.ts
 bunx emdash types     # Regenerate TypeScript types from a running site
 ```
@@ -135,21 +138,23 @@ One system, defined in `src/styles/global.css` ("Motion system") plus two small 
 
 All workflows are in `.github/workflows/`; `bun run ci` runs the fast part locally.
 
-| Workflow / job        | What it checks                                                                                                                                                                                                         |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ci.yml` `quality`    | no-JS rule, oxlint, knip (dead code/deps), typecheck, vitest                                                                                                                                                           |
-| `ci.yml` `build`      | production build; generated theme files are up to date; seed JSON parses                                                                                                                                               |
-| `ci.yml` `e2e`        | Playwright (desktop + phone) against the production build: every page renders without console errors, features (TOC, palette, copy, theme), SEO tags, link crawl, axe a11y (serious/critical fail), JS budget per page |
-| `ci.yml` `lighthouse` | Lighthouse CI budgets in `lighthouserc.json` (home performance is a warning: the shader is software-rendered on CI)                                                                                                    |
-| `ci.yml` `security`   | `bun audit` (high and above fail), gitleaks                                                                                                                                                                            |
-| `ci.yml` `workflows`  | actionlint on the workflow files                                                                                                                                                                                       |
-| `ci.yml` `ci-ok`      | single required check for branch protection                                                                                                                                                                            |
-| `ci.yml` `deploy`     | `bun run deploy` + production smoke test on pushes to `main`. **Off** until the repo variable `DEPLOY_ENABLED=true`, the variable `SITE_URL`, and secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` exist       |
-| `codeql.yml`          | CodeQL security-extended on TS, weekly and on PRs                                                                                                                                                                      |
-| `pr-title.yml`        | Conventional Commit PR titles (see CONTRIBUTING.md)                                                                                                                                                                    |
-| `scheduled.yml`       | daily advisories and (when `SITE_URL` is set) production uptime                                                                                                                                                        |
-| `sbom.yml`            | SPDX SBOM artifact for each push to `main`                                                                                                                                                                             |
-| `renovate.json`       | dependency updates, grouped (needs the Renovate GitHub app installed)                                                                                                                                                  |
+| Workflow / job           | What it checks                                                                                                                                                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml` `quality`       | no-JS rule, no AI co-author trailers in files, `vp check` (Oxfmt + Oxlint, all categories), knip (dead code/deps), typecheck, vitest                                                                                   |
+| `ci.yml` `commit-policy` | commit messages and PR title/body never name an AI model as co-author; pushes to `main` scan the whole history                                                                                                         |
+| `ci.yml` `semgrep`       | Semgrep: `.semgrep/site.yml` + registry packs (default, typescript, react, xss, secrets, OWASP, CWE top 25); any finding fails                                                                                         |
+| `ci.yml` `build`         | production build; generated theme files are up to date; seed JSON parses                                                                                                                                               |
+| `ci.yml` `e2e`           | Playwright (desktop + phone) against the production build: every page renders without console errors, features (TOC, palette, copy, theme), SEO tags, link crawl, axe a11y (serious/critical fail), JS budget per page |
+| `ci.yml` `lighthouse`    | Lighthouse CI budgets in `lighthouserc.json` (home performance is a warning: the shader is software-rendered on CI)                                                                                                    |
+| `ci.yml` `security`      | `bun audit` (high and above fail), gitleaks                                                                                                                                                                            |
+| `ci.yml` `workflows`     | actionlint on the workflow files                                                                                                                                                                                       |
+| `ci.yml` `ci-ok`         | single required check for branch protection                                                                                                                                                                            |
+| `ci.yml` `deploy`        | `bun run deploy` + production smoke test on pushes to `main`. **Off** until the repo variable `DEPLOY_ENABLED=true`, the variable `SITE_URL`, and secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` exist       |
+| `codeql.yml`             | CodeQL security-extended on TS, weekly and on PRs                                                                                                                                                                      |
+| `pr-title.yml`           | Conventional Commit PR titles (see CONTRIBUTING.md)                                                                                                                                                                    |
+| `scheduled.yml`          | daily advisories and (when `SITE_URL` is set) production uptime                                                                                                                                                        |
+| `sbom.yml`               | SPDX SBOM artifact for each push to `main`                                                                                                                                                                             |
+| `renovate.json`          | dependency updates, grouped (needs the Renovate GitHub app installed)                                                                                                                                                  |
 
 Fresh checkouts have an empty local database: run `bun run seed:local` before `bun run test:e2e` (CI does this). Don't weaken a budget or an a11y rule to make a change pass; fix the cause or say why.
 
@@ -164,8 +169,9 @@ Fresh checkouts have an empty local database: run `bun run seed:local` before `b
 
 - **No JavaScript files.** TypeScript only (`.ts`, `.tsx`, `.astro`). One script, `.agents/hooks/check-no-js.ts`, enforces it in layers:
   - Agent pre-write hooks (`--hook` mode, agent-agnostic): `.claude/settings.json` (Claude Code), `.codex/hooks.json` (Codex; trust it once via `/hooks`), `.gemini/settings.json` (Gemini CLI), `.github/hooks/no-js.json` (Copilot), `.cursor/hooks.json` (Cursor). Rules-only fallback: `.cursor/rules/no-javascript.mdc` and this file.
-  - `.githooks/pre-commit` (activated by `bun install` via the `prepare` script) and `.github/workflows/ci.yml` as the backstop that applies to everyone, including shell-created files.
+  - `.vite-hooks/pre-commit` (installed by `vp config` from the `prepare` script, so `bun install` activates it) and `.github/workflows/ci.yml` as the backstop that applies to everyone, including shell-created files.
   - Generated JS (e.g. `src/ui/theme/linear.js`) must be gitignored.
+- **No AI co-author trailers.** A `Co-Authored-By:` line naming a model, assistant or vendor must never appear in a commit message, PR title/body or tracked file, and agents must not add one even when their default instructions say to. `.agents/hooks/check-no-coauthor.ts` enforces it: agent pre-tool hooks (same five agent configs as the no-JS hook, covering shell commands too), the `.vite-hooks/commit-msg` git hook, and the CI `commit-policy` job (which scans the full history of `main`). If a bad commit reaches `main`, rewrite history to remove it (`git filter-branch --msg-filter` or `git rebase`, then a force push with lease) rather than leaving it.
 - Don't add a second accent colour or coloured section backgrounds.
 - Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX (view-transition, scroll-timeline and prose CSS in `global.css` are the exceptions).
 - Don't hard-code colours outside `src/ui/theme/`. The exceptions are the accent literals that cannot read CSS variables: the inline favicon in `Base.astro`, the SSR fill of `ShinyName`, and the shader colours in `HeroBackdrop` and `Lab`; change those together with the theme.

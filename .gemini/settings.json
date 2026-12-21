@@ -10,6 +10,16 @@
 						"command": "bun \"$GEMINI_PROJECT_DIR/.agents/hooks/check-no-js.ts\" --hook"
 					}
 				]
+			},
+			{
+				"matcher": "run_shell_command|write_file|replace",
+				"hooks": [
+					{
+						"type": "command",
+						"name": "no-ai-coauthor",
+						"command": "bun \"$GEMINI_PROJECT_DIR/.agents/hooks/check-no-coauthor.ts\" --hook"
+					}
+				]
 			}
 		]
 	}
