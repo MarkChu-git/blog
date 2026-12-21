@@ -58,11 +58,16 @@ describe("vite.config.ts", () => {
 		expect(config.fmt).toMatchObject({ useTabs: true, sortImports: true, printWidth: 100 });
 	});
 
-	it("runs only the unit tests, in node", () => {
-		expect(config.test).toMatchObject({
+	it("splits tests into unit (node), component (jsdom) and property (node) projects", () => {
+		const projects = (config.test as { projects: { test: Record<string, unknown> }[] }).projects;
+		const byName = Object.fromEntries(projects.map((p) => [p.test.name as string, p.test]));
+		expect(Object.keys(byName).toSorted()).toStrictEqual(["component", "property", "unit"]);
+		expect(byName.unit).toMatchObject({
 			include: ["tests/unit/**/*.test.ts"],
 			environment: "node",
 		});
+		expect(byName.component).toMatchObject({ environment: "jsdom" });
+		expect(byName.property).toMatchObject({ environment: "node" });
 	});
 
 	it("never ignores the sources it is supposed to lint", () => {
