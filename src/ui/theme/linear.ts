@@ -42,7 +42,8 @@ export const linearTheme = defineTheme({
 		// Ink: three quiet greys.
 		"--color-text-primary": ["#1b1c1e", "#f7f8f8"],
 		"--color-text-secondary": ["#52555b", "#d0d6e0"],
-		"--color-text-disabled": ["#8a8f98", "#62666d"],
+		// Used for meta text (dates, labels) too, so it must clear 4.5:1 on both surfaces.
+		"--color-text-disabled": ["#656a73", "#8a8f98"],
 		"--color-icon-primary": ["#1b1c1e", "#f7f8f8"],
 		"--color-icon-secondary": ["#62666d", "#8a8f98"],
 
@@ -54,7 +55,7 @@ export const linearTheme = defineTheme({
 		// One accent: Linear indigo.
 		"--color-accent": ["#5e6ad2", "#7c87f3"],
 		"--color-on-accent": ["#ffffff", "#08090a"],
-		"--color-text-accent": ["#5e6ad2", "#9aa3ff"],
+		"--color-text-accent": ["#4a55c0", "#9aa3ff"],
 		"--color-icon-accent": ["#5e6ad2", "#9aa3ff"],
 		"--color-accent-muted": ["#5e6ad21f", "#7c87f326"],
 		"--focus-outline-color": "var(--color-accent)",
