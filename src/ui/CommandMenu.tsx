@@ -2,6 +2,7 @@ import { CommandPalette } from "@astryxdesign/core/CommandPalette";
 import type { SearchableItem, SearchSource } from "@astryxdesign/core/Typeahead";
 import { useMemo } from "react";
 
+import { isFollowableHref, isInternalPath } from "../utils/internal-path";
 import type { NavItem } from "./Masthead";
 import type { ThemeMode } from "./theme-mode";
 
@@ -92,11 +93,13 @@ export default function CommandMenu({
 						return matches;
 					}
 					const json = await res.json<{ data?: { items?: ApiItem[] } }>();
-					const found: Item[] = (json.data?.items ?? []).map((r) => ({
-						id: `go:${r.url}`,
-						label: r.title,
-						auxiliaryData: { group: GROUP_LABEL[r.collection] ?? "Content", href: r.url },
-					}));
+					const found: Item[] = (json.data?.items ?? [])
+						.filter((r) => isInternalPath(r.url))
+						.map((r) => ({
+							id: `go:${r.url}`,
+							label: r.title,
+							auxiliaryData: { group: GROUP_LABEL[r.collection] ?? "Content", href: r.url },
+						}));
 					// A result can point at a page the menu already lists: keep one option per id.
 					const taken = new Set(matches.map((i) => i.id));
 					const fresh = found.filter((i) => !taken.has(i.id) && taken.add(i.id));
@@ -123,7 +126,7 @@ export default function CommandMenu({
 					return;
 				}
 				const href = id.slice("go:".length);
-				if (href) {
+				if (isFollowableHref(href)) {
 					location.assign(href);
 				}
 			}}

@@ -5,16 +5,29 @@ import { search } from "emdash";
 
 import Base from "../layouts/Base.astro";
 import { SearchPage } from "../ui/lists/SearchPage";
+import { cleanQuery, isQueryParseError } from "../utils/search-query";
 
-const query = Astro.url.searchParams.get("q")?.trim() || "";
+const query = cleanQuery(Astro.url.searchParams.get("q"));
 
 // Use the FTS-backed search() API instead of loading every post and
 // filtering in JS. FTS scales as the post count grows, returns ranked
 // results, and handles tokenization/stemming. Templates that grep all
 // post bodies in JS quickly become unusable past a few hundred posts.
-const { items: results } = query
-	? await search(query, { collections: ["posts"], limit: 30 })
-	: { items: [] };
+//
+// FTS can reject input it cannot parse. That is the visitor's typo, not a server fault, so it
+// shows "no results" instead of a 500. Any other failure (a locked database, a missing index
+// table) is a real fault and is not hidden behind an empty page.
+let results: Awaited<ReturnType<typeof search>>["items"] = [];
+if (query) {
+	try {
+		({ items: results } = await search(query, { collections: ["posts"], limit: 30 }));
+	} catch (error) {
+		if (!isQueryParseError(error)) {
+			throw error;
+		}
+		results = [];
+	}
+}
 
 const hits = results.map((r) => ({
 	href: `/posts/${r.slug ?? r.id}`,

@@ -87,8 +87,10 @@ describe("stryker.config.json", () => {
 				"src/ui/motion.ts",
 				"src/ui/theme-mode.ts",
 				"src/utils/highlighter.ts",
+				"src/utils/internal-path.ts",
 				"src/utils/reading-time.ts",
 				"src/utils/safe-href.ts",
+				"src/utils/search-query.ts",
 				"src/utils/site-identity.ts",
 			].toSorted(),
 		);

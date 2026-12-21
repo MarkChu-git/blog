@@ -283,6 +283,35 @@ test.describe("/search page", () => {
 		expect(long.status()).toBeLessThan(500);
 	});
 
+	test("a query the full-text index cannot parse shows no results instead of a 500", async ({
+		request,
+	}) => {
+		for (const q of [
+			"NEAR(a%20b,%20x)",
+			"NEAR(a%20b,%201e3)",
+			'"',
+			"%22%22%22",
+			"NEAR(",
+			"*",
+			"%EF%BF%BE",
+		]) {
+			const res = await request.get(`/search?q=${q}`);
+			expect.soft(res.status(), q).toBe(200);
+			const html = await res.text();
+			expect.soft(html, q).toContain("</html>");
+			expect.soft(attrValues(html, "a", "href").filter((h) => h.startsWith("/posts/"))).toEqual([]);
+		}
+	});
+
+	test("control characters are dropped from the query instead of reaching the index", async ({
+		request,
+	}) => {
+		const res = await request.get("/search?q=%00static");
+		expect(res.status()).toBe(200);
+		const hrefs = attrValues(await res.text(), "a", "href").filter((h) => h.startsWith("/posts/"));
+		expect(hrefs).toContain("/posts/the-case-for-static");
+	});
+
 	test("repeated and unknown query parameters are tolerated", async ({ request }) => {
 		const res = await request.get("/search?q=static&q=notes&foo=bar&page=999");
 		expect(res.status()).toBe(200);
