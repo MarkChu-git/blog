@@ -33,26 +33,36 @@ test.describe("security headers on every public page", () => {
 		}
 	});
 
-	test("gaps: CSP, HSTS and cross-origin isolation headers are not configured on public pages", async ({
+	test("a content security policy blocks plugins, <base>, foreign form posts and framing by others", async ({
 		request,
 	}) => {
+		for (const path of PAGE_ROUTES) {
+			const { headers } = await fetchPath(request, path);
+			const policy = headers["content-security-policy"] ?? "";
+			for (const directive of [
+				"base-uri 'self'",
+				"object-src 'none'",
+				"form-action 'self'",
+				"frame-ancestors 'self'",
+			]) {
+				expect.soft(policy, `${path} ${directive}`).toContain(directive);
+			}
+			expect.soft(policy, path).not.toContain("unsafe-eval");
+			expect.soft(headers["cross-origin-opener-policy"], path).toBeUndefined();
+		}
+	});
+
+	test("gaps: script-src and HSTS are not asserted on the preview", async ({ request }) => {
 		const { headers } = await fetchPath(request, "/");
-		const missing = [
-			"content-security-policy",
-			"strict-transport-security",
-			"cross-origin-opener-policy",
-			"cross-origin-resource-policy",
-		].filter((h) => headers[h] === undefined);
-		for (const header of missing) {
+		// script-src needs a hash per inline script (theme, speculation rules, islands): not set yet.
+		if (!/script-src/u.test(headers["content-security-policy"] ?? "")) {
 			test.info().annotations.push({
 				type: "finding",
-				description: `public pages do not send ${header} (admin and API do send CSP)`,
+				description: "public pages do not restrict script-src",
 			});
 		}
-		// Whatever is sent must not weaken the baseline.
-		if (headers["content-security-policy"]) {
-			expect(headers["content-security-policy"]).not.toContain("unsafe-eval");
-		}
+		// HSTS is only sent over https, which the local preview is not.
+		expect(headers["strict-transport-security"]).toBeUndefined();
 		expect(Object.keys(headers).filter((h) => h.startsWith("access-control-allow-origin"))).toEqual(
 			[],
 		);

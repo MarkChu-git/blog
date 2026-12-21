@@ -91,6 +91,7 @@ describe("stryker.config.json", () => {
 				"src/utils/reading-time.ts",
 				"src/utils/safe-href.ts",
 				"src/utils/search-query.ts",
+				"src/utils/security-headers.ts",
 				"src/utils/site-identity.ts",
 			].toSorted(),
 		);

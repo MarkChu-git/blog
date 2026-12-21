@@ -9,7 +9,7 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
 	test: {
 		include: [
-			"tests/unit/{format,motion,theme-mode,safe-href,internal-path,search-query,reading-time,site-identity,highlighter}{,-*}.test.ts",
+			"tests/unit/{format,motion,theme-mode,safe-href,internal-path,search-query,security-headers,reading-time,site-identity,highlighter}{,-*}.test.ts",
 		],
 		environment: "node",
 		testTimeout: 20_000,
