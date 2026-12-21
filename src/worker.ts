@@ -1,5 +1,7 @@
 import handler, { createScheduledHandler } from "@emdash-cms/cloudflare/worker";
 
+import { withSecurityHeaders } from "./utils/security-headers";
+
 export { PluginBridge } from "@emdash-cms/cloudflare/worker";
 
 /** Methods the public, server-rendered pages answer to. */
@@ -7,7 +9,7 @@ const PAGE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export default {
 	...handler,
-	fetch(request, env, ctx) {
+	async fetch(request, env, ctx) {
 		// Pages are read-only. Without this guard Astro answers a POST/PUT/DELETE to any page
 		// with the page itself and a 200. The EmDash admin and API (/_emdash/*) own their own
 		// methods (comments, forms, auth and the content API all write through there).
@@ -20,7 +22,7 @@ export default {
 				headers: { Allow: "GET, HEAD, OPTIONS", "Content-Type": "text/plain; charset=utf-8" },
 			});
 		}
-		return handler.fetch(request, env, ctx);
+		return withSecurityHeaders(request, await handler.fetch(request, env, ctx));
 	},
 	scheduled: createScheduledHandler(),
 } satisfies ExportedHandler;

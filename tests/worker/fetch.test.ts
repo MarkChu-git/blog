@@ -100,6 +100,24 @@ describe("fetch routing to the Astro handler", () => {
 		]);
 	});
 
+	it("adds the security headers to a public page and not to EmDash's own paths", async () => {
+		const page = await fetchThroughWorker(new Request("https://site.test/posts"));
+		expect(page.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'self'");
+		expect(page.headers.has("Cross-Origin-Opener-Policy")).toBe(false);
+		expect(page.headers.get("Strict-Transport-Security")).toContain("max-age=");
+		const admin = await fetchThroughWorker(new Request("https://site.test/_emdash/admin"));
+		expect(admin.headers.has("Content-Security-Policy")).toBe(false);
+		expect(admin.headers.has("Strict-Transport-Security")).toBe(false);
+	});
+
+	it("does not add them to a refused method", async () => {
+		const res = await fetchThroughWorker(
+			new Request("https://site.test/posts", { method: "POST", body: "{}" }),
+		);
+		expect(res.status).toBe(405);
+		expect(res.headers.has("Content-Security-Policy")).toBe(false);
+	});
+
 	it("handles many concurrent requests independently", async () => {
 		const paths = Array.from({ length: 30 }, (_, i) => `/posts/p${i}`);
 		const bodies = await Promise.all(

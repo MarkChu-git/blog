@@ -89,6 +89,7 @@ Dev note: StyleX CSS is linked from `/virtual:stylex.css` in dev (see `Base.astr
 - Always call `Astro.cache.set(cacheHint)` on pages that query content.
 - Taxonomy names in queries must match the seed's `"name"` field exactly (e.g., `"category"` not `"categories"`).
 - Shared helpers (`formatDate`, image normalisers) live in `src/ui`; don't copy them into pages.
+- Response headers: EmDash sets nosniff, framing, referrer and permissions policy; `src/worker.ts` adds the CSP (`base-uri`, `object-src`, `form-action`, `frame-ancestors`) and, over https, HSTS through `src/utils/security-headers.ts`. `script-src` is not restricted yet (each inline script would need a hash), and there is no COOP: the admin reuses its preview tab by name, which a COOP page would break. Don't add a header in a page; change that module and its tests.
 
 ## This Site
 
