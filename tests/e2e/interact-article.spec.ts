@@ -257,13 +257,19 @@ test.describe("table of contents", () => {
 		const kid = toc(page).locator(".branched-menu__item", { hasText: section?.kids[0] ?? "" });
 		await expect(head).toHaveAttribute("aria-expanded", "true");
 		await expect(kid).toHaveAttribute("tabindex", "0");
+		// The outline starts below the cover: bring it into view first, so the click itself must not.
+		await head.scrollIntoViewIfNeeded();
+		const before = await page.evaluate(() => window.scrollY);
 		await head.click();
 		await expect(head).toHaveAttribute("aria-expanded", "false");
 		await expect(kid).toHaveAttribute("tabindex", "-1");
-		expect(await page.evaluate(() => window.scrollY)).toBe(0);
+		expect(await page.evaluate(() => window.scrollY)).toBe(before);
 		await head.click();
 		await expect(head).toHaveAttribute("aria-expanded", "true");
-		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+		const heading = page.locator(".prose h2", { hasText: section?.label ?? "" }).first();
+		await expect
+			.poll(() => heading.evaluate((el) => Math.abs(el.getBoundingClientRect().top)))
+			.toBeLessThan(120);
 	});
 
 	test("when the page cannot scroll far enough, the clicked entry still stays current", async ({

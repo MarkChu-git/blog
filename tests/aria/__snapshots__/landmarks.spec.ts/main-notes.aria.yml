@@ -1,6 +1,6 @@
 - main:
   - heading "Notes" [level=1]
-  - text: Shorter than posts, rougher too. Thoughts that haven't earned a full article yet — some of them never will, and that's fine.
+  - paragraph: Shorter than posts, rougher too. Thoughts that haven't earned a full article yet — some of them never will, and that's fine.
   - article:
     - time: /June \d+, \d+/
     - text: Seedling

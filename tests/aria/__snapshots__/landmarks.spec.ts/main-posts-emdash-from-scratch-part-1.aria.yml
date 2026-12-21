@@ -1,5 +1,7 @@
 - main:
   - article:
+    - 'heading "EmDash from Scratch, Part 1: Content Models" [level=1]'
+    - paragraph: Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.
     - complementary "Post details":
       - text: Published
       - time: /June \d+, \d+/
@@ -9,8 +11,6 @@
       - text: Part 1 of 3 Tags
       - link "Web Development":
         - /url: /tag/webdev
-    - 'heading "EmDash from Scratch, Part 1: Content Models" [level=1]'
-    - paragraph: Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.
     - paragraph: This is the first part of a three-part series on building a site with EmDash. We'll go from an empty seed file to a deployed site, and I'll try to be honest about the parts that took me longer than they should have.
     - heading "Start with the schema" [level=2]
     - paragraph: "A collection is a content type: posts, pages, notes, whatever you need. Each field has a type, and the type determines both the database column and the editing UI. Here's the posts collection from this very site:"
@@ -50,11 +50,6 @@
         - listitem:
           - 'link "3. EmDash from Scratch, Part 3: Deploying to the Edge"':
             - /url: /posts/emdash-from-scratch-part-3
-    - navigation "More posts":
-      - link "Previous Notes on Simplicity":
-        - /url: /posts/notes-on-simplicity
-      - 'link "Next EmDash from Scratch, Part 2: Rendering Portable Text"':
-        - /url: /posts/emdash-from-scratch-part-2
     - heading "No comments yet" [level=3]
     - text: Name
     - textbox "Name" [required]
@@ -70,3 +65,8 @@
         - button "Taxonomies are not fields" [expanded]
         - button "The naming trap"
         - button "What I'd do differently"
+    - navigation "More posts":
+      - 'link "Next EmDash from Scratch, Part 2: Rendering Portable Text"':
+        - /url: /posts/emdash-from-scratch-part-2
+      - link "Previous Notes on Simplicity":
+        - /url: /posts/notes-on-simplicity

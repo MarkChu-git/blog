@@ -276,7 +276,7 @@ test.describe("CSS blocked", () => {
 			const all = [...document.querySelectorAll("main h1, main h2, main pre, main a[href]")];
 			return all.slice(0, 3).map((el) => el.tagName);
 		});
-		expect(order[0]).toBe("A"); // series / meta links come first in the DOM
+		expect(order[0]).toBe("H1"); // the title opens the page, before the meta column and the text
 		expect(await page.locator("main h1").count()).toBe(1);
 	});
 });

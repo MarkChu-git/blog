@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser } from "@playwright/test";
 
 import { SLUG } from "../support/seed-content";
 import { watchErrors } from "./helpers";
@@ -12,13 +12,6 @@ async function withMotion(browser: Browser, baseURL: string | undefined, reduce:
 	});
 	return { context, page: await context.newPage() };
 }
-
-const frame = async (page: Page) => {
-	const canvas = page.locator(".aurora-canvas");
-	await canvas.scrollIntoViewIfNeeded();
-	const shot = await canvas.screenshot();
-	return shot.toString("base64");
-};
 
 test.describe("prefers-reduced-motion", () => {
 	test("smooth scrolling follows the preference: on when motion is allowed, off when reduced", async ({
@@ -73,30 +66,86 @@ test.describe("prefers-reduced-motion", () => {
 		expect(transitionProps.true).toContain("opacity");
 	});
 
-	test("the aurora backdrop stands still with reduced motion and moves without it", async ({
+	test("a cover's blocks change places under the pointer, except with reduced motion", async ({
 		browser,
 		baseURL,
 	}) => {
-		const quiet = await withMotion(browser, baseURL, true);
-		await open(quiet.page, "/");
-		if ((await quiet.page.locator(".aurora-canvas").count()) === 0) {
-			await quiet.context.close();
-			test.skip(true, "this browser has no WebGL2, so the backdrop is not mounted");
-			return;
+		for (const reduce of [false, true]) {
+			const { context, page } = await withMotion(browser, baseURL, reduce);
+			await open(page, "/");
+			const row = page.locator("[data-cover-host]").first();
+			await row.scrollIntoViewIfNeeded();
+			const layout = () =>
+				row
+					.locator(".cover-block")
+					.evaluateAll((els) => els.map((el) => getComputedStyle(el).translate).join("|"));
+			const rest = await layout();
+			await row.hover();
+			if (reduce) {
+				await page.waitForTimeout(300);
+				expect(await layout()).toBe(rest);
+			} else {
+				await expect.poll(layout).not.toBe(rest);
+				await page.mouse.move(2, 2);
+				await expect.poll(layout).toBe(rest);
+			}
+			await context.close();
 		}
-		await quiet.page.waitForTimeout(800);
-		const a = await frame(quiet.page);
-		await quiet.page.waitForTimeout(1200);
-		expect(await frame(quiet.page)).toBe(a);
-		await quiet.context.close();
+	});
 
-		const lively = await withMotion(browser, baseURL, false);
-		await open(lively.page, "/");
-		const first = await frame(lively.page);
+	test("the cat can be thrown and comes back to its place, except with reduced motion", async ({
+		browser,
+		baseURL,
+	}) => {
+		for (const reduce of [false, true]) {
+			const { context, page } = await withMotion(browser, baseURL, reduce);
+			await open(page, "/");
+			const cat = page.locator("[data-cat-toy]");
+			// The load-in moves it; wait until it stands still. (Scroll-driven animations never finish.)
+			await page.evaluate(() =>
+				Promise.all(
+					document
+						.getAnimations()
+						.filter((a) => a.timeline === document.timeline)
+						.map((a) => a.finished),
+				),
+			);
+			const home = await cat.boundingBox();
+			const x = (home?.x ?? 0) + (home?.width ?? 0) / 2;
+			const y = (home?.y ?? 0) + (home?.height ?? 0) / 2;
+			await page.mouse.move(x, y);
+			await page.mouse.down();
+			await page.mouse.move(x + 120, y + 60, { steps: 6 });
+			const held = await cat.evaluate((el) => (el as HTMLElement).style.transform);
+			await page.mouse.up();
+			expect(held === "", `reduce=${reduce}`).toBe(reduce);
+			await expect.poll(() => cat.boundingBox()).toEqual(home);
+			await context.close();
+		}
+	});
+});
+
+test.describe("the wall on the home page", () => {
+	test("a key gives way under the pointer and the light follows it", async ({ page }) => {
+		await open(page, "/");
+		const face = page.locator(".wall-face");
+		await face.scrollIntoViewIfNeeded();
+		const box = await face.boundingBox();
+		const [x, y] = [(box?.x ?? 0) + 60, (box?.y ?? 0) + 30];
+		await page.mouse.move(x, y);
 		await expect
-			.poll(async () => (await frame(lively.page)) !== first, { timeout: 8000 })
-			.toBe(true);
-		await lively.context.close();
+			.poll(() =>
+				page.evaluate(
+					([px, py]) => {
+						const key = document.elementFromPoint(px, py)?.closest(".key");
+						return key ? Number(getComputedStyle(key).scale) : 1;
+					},
+					[x, y],
+				),
+			)
+			.toBeLessThan(1);
+		await expect(face).toHaveAttribute("data-near", "");
+		expect(await face.evaluate((el) => el.style.getPropertyValue("--lx"))).toBe("60px");
 	});
 });
 
@@ -143,7 +192,8 @@ test.describe("glide highlight on the home page", () => {
 			const p = await pill.boundingBox();
 			const r = await row.boundingBox();
 			expect(Math.abs((p?.height ?? 0) - (r?.height ?? 0))).toBeLessThan(2);
-			seen.push(Math.round(p?.y ?? 0));
+			// Place on the page, not in the window: the page scrolls between rows.
+			seen.push(Math.round((p?.y ?? 0) + (await page.evaluate(() => window.scrollY))));
 		}
 		expect(new Set(seen).size, "the pill moved to a different place each time").toBe(3);
 
@@ -200,7 +250,7 @@ test.describe("page transitions", () => {
 		).toBe("masthead");
 	});
 
-	test("a list row and its article share a title transition name, so the title can morph", async ({
+	test("a list row and its article share their title and cover names, so both can morph", async ({
 		page,
 	}) => {
 		const post = POSTS.find((p) => p.slug === SLUG.post) ?? POSTS[0];
@@ -222,6 +272,10 @@ test.describe("page transitions", () => {
 		expect(onList).toMatch(/^post-title-/u);
 		await open(page, post.path);
 		expect(await nameOf("h1")).toBe(onList);
+		const cover = onList.replace("title", "cover");
+		await expect(page.locator(`[style*="${cover}"]`)).toHaveCount(1);
+		await open(page, "/posts");
+		await expect(page.locator(`[style*="${cover}"]`)).toHaveCount(1);
 	});
 
 	test("every list row has its own transition name (no two rows collide)", async ({ page }) => {

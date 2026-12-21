@@ -84,23 +84,23 @@ describe("formatDate: time zones", () => {
 			expect(
 				inTimeZone(tz, () => formatDateShort(instant)),
 				`[${tz}]`,
-			).toBe("2026-12-20");
+			).toBe("Dec 20, 2026");
 		}
 	});
 });
 
-describe("formatDateShort: YYYY-MM-DD", () => {
-	it("formats the UTC calendar date, zero-padded", () => {
+describe("formatDateShort: short US dates", () => {
+	it("formats the UTC calendar date", () => {
 		const cases: [string, string][] = [
-			["2026-12-20T00:00:00Z", "2026-12-20"],
-			["2026-12-20T23:59:59.999Z", "2026-12-20"],
-			["2024-02-29T08:00:00Z", "2024-02-29"],
-			["1970-01-01T00:00:00Z", "1970-01-01"],
-			["0001-01-01T00:00:00Z", "0001-01-01"],
-			["9999-12-31T23:59:59Z", "9999-12-31"],
-			["2026-01-01T00:00:00+14:00", "2025-12-31"],
-			["2026-01-01T00:00:00-12:00", "2026-01-01"],
-			["2026-06-15", "2026-06-15"],
+			["2026-12-20T00:00:00Z", "Dec 20, 2026"],
+			["2026-12-20T23:59:59.999Z", "Dec 20, 2026"],
+			["2024-02-29T08:00:00Z", "Feb 29, 2024"],
+			["1970-01-01T00:00:00Z", "Jan 1, 1970"],
+			["0001-01-01T00:00:00Z", "Jan 1, 1"],
+			["9999-12-31T23:59:59Z", "Dec 31, 9999"],
+			["2026-01-01T00:00:00+14:00", "Dec 31, 2025"],
+			["2026-01-01T00:00:00-12:00", "Jan 1, 2026"],
+			["2026-06-15", "Jun 15, 2026"],
 		];
 		for (const [input, expected] of cases) {
 			expect(formatDateShort(input), `[${input}]`).toBe(expected);
@@ -109,8 +109,8 @@ describe("formatDateShort: YYYY-MM-DD", () => {
 
 	it("accepts a Date object", () => {
 		const noon = new Date(Date.UTC(2026, 11, 20, 12));
-		expect(formatDateShort(noon)).toBe("2026-12-20");
-		expect(formatDateShort(new Date(0))).toBe("1970-01-01");
+		expect(formatDateShort(noon)).toBe("Dec 20, 2026");
+		expect(formatDateShort(new Date(0))).toBe("Jan 1, 1970");
 	});
 
 	it("returns an empty string for unparseable input", () => {
@@ -122,13 +122,7 @@ describe("formatDateShort: YYYY-MM-DD", () => {
 	it("always matches the compact pattern for valid input", () => {
 		for (let day = 0; day < 400; day += 13) {
 			const out = formatDateShort(new Date(Date.UTC(2025, 0, 1 + day)));
-			expect(out).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
+			expect(out).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/u);
 		}
-	});
-
-	it("sorts lexicographically in chronological order", () => {
-		const dates = ["2026-12-20T00:00:00Z", "2025-01-02T00:00:00Z", "2026-02-03T00:00:00Z"];
-		const sorted = dates.map((d) => formatDateShort(d)).toSorted();
-		expect(sorted).toStrictEqual(["2025-01-02", "2026-02-03", "2026-12-20"]);
 	});
 });

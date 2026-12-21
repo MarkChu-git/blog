@@ -1,5 +1,8 @@
 import type { CSSProperties } from "react";
 
+/** A slug as part of a <custom-ident>. */
+const safe = (slug: string) => slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "_");
+
 /**
  * Shared-element name for a post title. The same name on the list row and on the article h1 makes
  * the browser morph one into the other during navigation (cross-document view transitions, see
@@ -7,7 +10,7 @@ import type { CSSProperties } from "react";
  * the slug.
  */
 export function postTitleName(slug: string): string {
-	return `post-title-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "_")}`;
+	return `post-title-${safe(slug)}`;
 }
 
 /** Slug of a /posts/<slug> href, or null for anything else. */
@@ -36,6 +39,14 @@ export function postTitleStyle(slug: string | null): CSSProperties | undefined {
 	};
 }
 
+/** Post cover: a row's thumbnail grows into the article's picture. */
+export function postCoverStyle(slug: string | null): CSSProperties | undefined {
+	if (!slug) {
+		return undefined;
+	}
+	return { viewTransitionName: `post-cover-${safe(slug)}`, viewTransitionClass: "cover" };
+}
+
 /** Stagger index for the load-in sequence: <div data-enter style={enter(2)}>. */
 export function enter(index: number): CSSProperties {
 	return { ["--i" as string]: index };
@@ -54,8 +65,6 @@ export function projectSlugFromHref(href: string | undefined): string | null {
 	}
 }
 
-const safe = (slug: string) => slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "_");
-
 /** Project title: morphs between the card title and the detail h1. */
 export function projectTitleStyle(slug: string | null): CSSProperties | undefined {
 	if (!slug) {
@@ -68,10 +77,10 @@ export function projectTitleStyle(slug: string | null): CSSProperties | undefine
 	};
 }
 
-/** Project image: the card's media box expands into the detail hero. */
+/** Project cover: the card's picture expands into the one on the project's page. */
 export function projectMediaStyle(slug: string | null): CSSProperties | undefined {
 	if (!slug) {
 		return undefined;
 	}
-	return { viewTransitionName: `project-media-${safe(slug)}` };
+	return { viewTransitionName: `project-media-${safe(slug)}`, viewTransitionClass: "cover" };
 }

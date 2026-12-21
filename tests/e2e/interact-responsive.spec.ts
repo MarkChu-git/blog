@@ -78,20 +78,20 @@ test.describe("article layout at each breakpoint", () => {
 	test("the contents column sticks to the screen while the article scrolls", async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page, ARTICLE);
-		const before = await box(page, ".branched-menu");
-		await page.evaluate(() => {
-			window.scrollTo({ top: 500, behavior: "instant" });
-		});
-		await expect
-			.poll(async () => {
-				const menu = await box(page, ".branched-menu");
-				return menu.y;
-			})
-			.toBeGreaterThan(0);
-		const after = await box(page, ".branched-menu");
-		expect(Math.abs(after.y - before.y)).toBeLessThan(260);
-		expect(after.y).toBeLessThan(300);
-		expect(after.y + after.height).toBeGreaterThan(0);
+		// The column starts level with the text, below the cover.
+		const { y: start } = await box(page, ".prose");
+		const at = async (top: number) => {
+			await page.evaluate((y) => {
+				window.scrollTo({ top: y, behavior: "instant" });
+			}, top);
+			const menu = await box(page, ".branched-menu");
+			return menu.y;
+		};
+		const early = await at(start + 200);
+		const late = await at(start + 700);
+		expect(early).toBeGreaterThan(0);
+		expect(early).toBeLessThan(200);
+		expect(late).toBeCloseTo(early, 0);
 	});
 });
 
@@ -183,7 +183,7 @@ test.describe("project grid at each breakpoint", () => {
 			await page.setViewportSize({ width: vp.width, height: vp.height });
 			await open(page, "/projects");
 			const cards = await page
-				.locator(".spotlight-card")
+				.locator("[data-project-card]")
 				.evaluateAll((els) =>
 					els
 						.map((el) => el.getBoundingClientRect())
@@ -215,9 +215,9 @@ test.describe("a phone with a touch screen (Pixel 7 class)", () => {
 	test("tapping a project card opens its page", async ({ page }) => {
 		await open(page, "/projects");
 		const media = await page
-			.locator(".spotlight-card")
+			.locator("[data-project-card]")
 			.first()
-			.locator("div[style*='view-transition-name']")
+			.locator(".cover")
 			.first()
 			.boundingBox();
 		await page.touchscreen.tap(

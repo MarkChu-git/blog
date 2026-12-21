@@ -10,7 +10,7 @@ export const THEMES: readonly Theme[] = ["light", "dark"];
  */
 export const FIXED = {
 	long: "June 15, 2025",
-	short: "2025-06-15",
+	short: "Jun 15, 2025",
 	year: "2025",
 	month: "June",
 	day: "15",
@@ -58,7 +58,10 @@ export async function freezeVolatileText(page: Page): Promise<void> {
 		const months =
 			"January|February|March|April|May|June|July|August|September|October|November|December";
 		const long = new RegExp(String.raw`\b(?:${months}) \d{1,2}, \d{4}\b`, "gu");
-		const short = /\b\d{4}-\d{2}-\d{2}\b/gu;
+		const short = new RegExp(
+			String.raw`\b(?:${months.replaceAll(/([A-Z][a-z]{2})[a-z]*/gu, "$1")}) \d{1,2}, \d{4}\b`,
+			"gu",
+		);
 		const copyright = /©\s*\d{4}/gu;
 		const archive = location.pathname === "/archive";
 		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -91,11 +94,10 @@ export async function freezeVolatileText(page: Page): Promise<void> {
 	}, FIXED);
 }
 
-/** Hides the one thing that is non-deterministic by design: the WebGL aurora backdrop. */
+/** Hides what depends on the scroll position or the blink of a caret. */
 export async function hideVolatileVisuals(page: Page): Promise<void> {
 	await page.addStyleTag({
 		content: `
-			canvas { visibility: hidden !important; }
 			.reading-progress { display: none !important; }
 			*, *::before, *::after { caret-color: transparent !important; scroll-behavior: auto !important; }
 		`,

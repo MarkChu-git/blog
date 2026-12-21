@@ -18,6 +18,7 @@ import { ArticleLayout } from "../../ui/article/ArticleLayout";
 import ArticleOutline from "../../ui/article/ArticleOutline";
 import type { ArticleMetaData } from "../../ui/article/types";
 import { formatDate } from "../../ui/format";
+import { toImage } from "../../ui/showcase/media";
 import { getReadingTime } from "../../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 
@@ -115,6 +116,15 @@ const prevPost = postIndex > 0 ? chronological[postIndex - 1] : null;
 const nextPost =
 	postIndex !== -1 && postIndex < chronological.length - 1 ? chronological[postIndex + 1] : null;
 
+const neighbour = (other: typeof post | null) =>
+	other
+		? {
+				label: other.data.title,
+				href: `/posts/${other.id}`,
+				image: toImage(other.data.featured_image),
+			}
+		: null;
+
 const publishDate = formatDate(post.data.publishedAt) || null;
 const readingTime = getReadingTime(post.data.content);
 
@@ -157,26 +167,28 @@ const meta: ArticleMetaData = {
 	content={{ collection: "posts", id: post.data.id, slug }}
 >
 	<ArticleLayout meta={meta}>
+		<Fragment slot="opening">
+			<ArticleHeader
+				slug={slug}
+				title={post.data.title}
+				excerpt={post.data.excerpt}
+				date={meta.date}
+				dateTime={meta.dateTime}
+				readingTime={readingTime}
+				editTitle={post.edit.title}
+				editExcerpt={post.edit.excerpt}
+			/>
+			{post.data.featured_image ? (
+				<ArticleFigure slug={slug} edit={post.edit.featured_image}>
+					<Image image={post.data.featured_image} />
+				</ArticleFigure>
+			) : (
+				<ArticleFigure slug={slug} />
+			)}
+		</Fragment>
 		<div slot="toc">
 			<ArticleOutline client:idle />
 		</div>
-
-		<ArticleHeader
-			slug={slug}
-			title={post.data.title}
-			excerpt={post.data.excerpt}
-			date={meta.date}
-			dateTime={meta.dateTime}
-			readingTime={readingTime}
-			editTitle={post.edit.title}
-			editExcerpt={post.edit.excerpt}
-		/>
-
-		{post.data.featured_image && (
-			<ArticleFigure edit={post.edit.featured_image}>
-				<Image image={post.data.featured_image} />
-			</ArticleFigure>
-		)}
 
 		<Prose value={post.data.content} />
 
@@ -191,14 +203,11 @@ const meta: ArticleMetaData = {
 			/>
 		)}
 
-		<PrevNext
-			prev={prevPost ? { label: prevPost.data.title, href: `/posts/${prevPost.id}` } : null}
-			next={nextPost ? { label: nextPost.data.title, href: `/posts/${nextPost.id}` } : null}
-		/>
-
 		<CommentsSection>
 			<Comments collection="posts" contentId={post.data.id} threaded />
 			<CommentForm collection="posts" contentId={post.data.id} />
 		</CommentsSection>
+
+		<PrevNext slot="ending" prev={neighbour(prevPost)} next={neighbour(nextPost)} />
 	</ArticleLayout>
 </Base>

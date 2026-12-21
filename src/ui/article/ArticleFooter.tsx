@@ -4,10 +4,14 @@ import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
+import { Cover, type CoverImage } from "../Cover";
+import { keepNumbers } from "../format";
+import { postCoverStyle, postSlugFromHref, postTitleStyle } from "../motion";
 import type { ArticleLink } from "./types";
 
 const styles = stylex.create({
 	section: {
+		position: "relative",
 		marginBlockStart: spacingVars["--spacing-12"],
 		paddingBlockStart: spacingVars["--spacing-6"],
 		borderTopWidth: "1px",
@@ -25,22 +29,44 @@ const styles = stylex.create({
 	},
 	pair: {
 		display: "grid",
-		gridTemplateColumns: "1fr 1fr",
-		gap: spacingVars["--spacing-4"],
+		gridTemplateColumns: {
+			default: "minmax(0, 1fr)",
+			"@media (min-width: 640px)": "repeat(2, minmax(0, 1fr))",
+		},
+		columnGap: spacingVars["--spacing-6"],
+		rowGap: spacingVars["--spacing-4"],
+		marginBlockStart: "7rem",
 	},
-	link: {
+	post: {
 		display: "flex",
 		flexDirection: "column",
-		gap: spacingVars["--spacing-1"],
-		textDecoration: "none",
 		minWidth: 0,
-		color: {
-			default: colorVars["--color-text-primary"],
-			":hover": colorVars["--color-text-accent"],
-			":focus-visible": colorVars["--color-text-accent"],
-		},
+		boxSizing: "border-box",
+		padding: spacingVars["--spacing-2"],
+		borderWidth: "1px",
+		borderStyle: "solid",
+		borderColor: colorVars["--color-border"],
+		borderRadius: "14px",
+		backgroundColor: colorVars["--color-background-card"],
+		boxShadow: "var(--shadow-low)",
+		color: colorVars["--color-text-primary"],
+		textDecoration: "none",
 	},
-	next: { gridColumn: 2, textAlign: "end" },
+	picture: { position: "relative", display: "block", aspectRatio: "5 / 2" },
+	words: {
+		display: "flex",
+		flexDirection: "column",
+		gap: spacingVars["--spacing-0-5"],
+		padding: spacingVars["--spacing-4"],
+	},
+	label: { fontSize: "0.8125rem", lineHeight: 1.5, color: colorVars["--color-text-disabled"] },
+	title: {
+		fontSize: "clamp(1.0625rem, 1rem + 0.4vw, 1.25rem)",
+		fontWeight: 570,
+		lineHeight: 1.35,
+		letterSpacing: "-0.018em",
+		textWrap: "balance",
+	},
 });
 
 export interface SeriesNavProps {
@@ -53,7 +79,7 @@ export interface SeriesNavProps {
 export function SeriesNav({ series, parts }: SeriesNavProps) {
 	return (
 		<nav aria-label="Series navigation" {...stylex.props(styles.section)}>
-			<Link href={series.href} color="secondary" size="xsm" weight="medium">
+			<Link href={series.href} color="secondary" weight="medium">
 				{series.label}
 			</Link>
 			<ol {...stylex.props(styles.list)}>
@@ -77,38 +103,43 @@ export function SeriesNav({ series, parts }: SeriesNavProps) {
 	);
 }
 
+export interface NextPost extends ArticleLink {
+	image?: CoverImage;
+}
 export interface PrevNextProps {
-	prev: ArticleLink | null;
-	next: ArticleLink | null;
+	prev: NextPost | null;
+	next: NextPost | null;
 }
 
-/** Previous / next post in publish order. */
+/** Previous / next post in publish order, each with its cover. */
 export function PrevNext({ prev, next }: PrevNextProps) {
 	if (!prev && !next) {
 		return null;
 	}
 	return (
-		<nav aria-label="More posts" {...stylex.props(styles.section, styles.pair)}>
-			{prev ? (
-				<a href={prev.href} {...stylex.props(styles.link)}>
-					<Text size="xsm" weight="medium" color="disabled">
-						Previous
-					</Text>
-					<Text weight="medium" color="inherit">
-						{prev.label}
-					</Text>
-				</a>
-			) : null}
-			{next ? (
-				<a href={next.href} {...stylex.props(styles.link, styles.next)}>
-					<Text size="xsm" weight="medium" color="disabled">
-						Next
-					</Text>
-					<Text weight="medium" color="inherit">
-						{next.label}
-					</Text>
-				</a>
-			) : null}
+		<nav aria-label="More posts" {...stylex.props(styles.pair)}>
+			{[
+				{ post: next, label: "Next" },
+				{ post: prev, label: "Previous" },
+			].map(({ post, label }) => {
+				if (!post) {
+					return null;
+				}
+				const slug = postSlugFromHref(post.href);
+				return (
+					<a key={label} href={post.href} data-cover-host data-lit {...stylex.props(styles.post)}>
+						<span {...stylex.props(styles.picture)}>
+							<Cover seed={slug ?? post.label} image={post.image} style={postCoverStyle(slug)} />
+						</span>
+						<span {...stylex.props(styles.words)}>
+							<span {...stylex.props(styles.label)}>{label}</span>
+							<span style={postTitleStyle(slug)} {...stylex.props(styles.title)}>
+								{keepNumbers(post.label)}
+							</span>
+						</span>
+					</a>
+				);
+			})}
 		</nav>
 	);
 }

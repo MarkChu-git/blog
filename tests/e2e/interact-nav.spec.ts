@@ -54,16 +54,23 @@ test.describe("masthead links", () => {
 		}
 	});
 
-	test("the current link is visually distinct (underlined) and the others are not", async ({
+	test("the current link is visually distinct (a mark under it) and the others are not", async ({
 		page,
 	}) => {
 		await open(page, "/notes");
-		const style = (name: string) =>
+		const item = (name: string) =>
 			primary(page)
-				.getByRole("link", { name, exact: true })
-				.evaluate((el) => getComputedStyle(el).textDecorationLine);
-		expect(await style("Notes")).toBe("underline");
-		expect(await style("Writing")).toBe("none");
+				.getByRole("listitem")
+				.filter({ has: page.getByRole("link", { name, exact: true }) });
+		const mark = item("Notes").locator("[aria-hidden]");
+		await expect(mark).toHaveCount(1);
+		const [markBox, linkBox] = [
+			await mark.boundingBox(),
+			await item("Notes").getByRole("link").boundingBox(),
+		];
+		expect(markBox?.height ?? 0).toBeGreaterThanOrEqual(2);
+		expect(markBox?.width).toBeCloseTo(linkBox?.width ?? 0, 0);
+		await expect(item("Writing").locator("[aria-hidden]")).toHaveCount(0);
 	});
 
 	test("the site name links home from deep inside the site, and is the name in every page title", async ({
@@ -151,7 +158,8 @@ test.describe("pages that do not exist", () => {
 		]) {
 			const res = await page.goto(path);
 			expect(res?.status(), path).toBe(404);
-			await expect(page.locator("h1"), path).toHaveText("404");
+			// The zero is a picture of the cat, so the name, not the text, reads 404.
+			await expect(page.locator("h1"), path).toHaveAccessibleName("404");
 			await expect(page.locator("main"), path).toContainText("doesn't exist");
 			await expect(page, path).toHaveTitle(/not found/iu);
 		}

@@ -72,30 +72,28 @@ describe("article footer and layout", () => {
 });
 
 describe("home sections", () => {
-	it("section staggers its load-in when given an index", () => {
-		const { container } = render(
-			<Section title="Writing" href="/posts" linkLabel="All writing" enterIndex={4}>
-				x
-			</Section>,
-		);
-		const section = container.querySelector("section");
-		expect(section?.dataset.enter).toBe("");
-		expect(section?.style.getPropertyValue("--i")).toBe("4");
-	});
-
-	it("section keeps an accessible h2 while showing a lowercase slashed label", () => {
+	it("a section has an h2 and a link to everything in it", () => {
 		render(
 			<Section title="Writing" href="/posts" linkLabel="All writing">
 				x
 			</Section>,
 		);
 		const h2 = screen.getByRole("heading", { level: 2, name: "Writing" });
-		expect(h2.textContent).toBe("/writing");
+		expect(h2.textContent).toBe("Writing");
 		expect(screen.getByRole("link", { name: /All writing/u }).getAttribute("href")).toBe("/posts");
 	});
 
 	it("homePage shows the empty-state prompt when nothing is published", () => {
-		render(<HomePage name="Mark" tagline="Writes things" hasAbout={false} posts={[]} notes={[]} />);
+		render(
+			<HomePage
+				projects={[]}
+				name="Mark"
+				tagline="Writes things"
+				hasAbout={false}
+				posts={[]}
+				notes={[]}
+			/>,
+		);
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mark");
 		expect(screen.getByRole("link", { name: "Write something." }).getAttribute("href")).toBe(
 			"/_emdash/admin",
@@ -105,6 +103,7 @@ describe("home sections", () => {
 	it("homePage renders sections only for content that exists, and the About link on demand", () => {
 		render(
 			<HomePage
+				projects={[]}
 				name="Mark"
 				tagline="t"
 				hasAbout

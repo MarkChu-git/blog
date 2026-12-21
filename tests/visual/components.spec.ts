@@ -103,17 +103,9 @@ for (const theme of THEMES) {
 		test.describe("project card", () => {
 			test("at rest", async ({ page }) => {
 				await openStable(page, "/projects", theme);
-				const card = page.locator(".spotlight-card").first();
+				const card = page.locator("[data-project-card]").first();
 				await page.mouse.move(0, 0);
 				await expect(card).toHaveScreenshot(`project-card-${theme}.webp`);
-			});
-
-			test("hovered: the spotlight follows the pointer", async ({ page, isMobile }) => {
-				test.skip(isMobile, "hover does not exist on touch devices");
-				await openStable(page, "/projects", theme);
-				const card = page.locator(".spotlight-card").first();
-				await card.hover({ position: { x: 120, y: 70 } });
-				await expect(card).toHaveScreenshot(`project-card-hover-${theme}.webp`);
 			});
 		});
 

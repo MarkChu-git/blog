@@ -6,7 +6,7 @@ import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tok
 import * as stylex from "@stylexjs/stylex";
 import { Fragment } from "react";
 
-import { Container, PageHeader } from "../Container";
+import { Container, PageHeader, Split } from "../Container";
 
 const styles = stylex.create({
 	form: {
@@ -90,47 +90,49 @@ export function SearchPage({ query, results }: { query: string; results: SearchH
 	return (
 		<Container>
 			<PageHeader title="Search" />
-			<form method="get" action="/search" role="search" {...stylex.props(styles.form)}>
-				<TextInput
-					type="search"
-					label="Search posts"
-					isLabelHidden
-					htmlName="q"
-					value={query}
-					placeholder="Search posts..."
-					startIcon="search"
-					hasAutoFocus
-					containerXstyle={styles.field}
-				/>
-				<div {...stylex.props(styles.action)}>
-					<Button type="submit" label="Search" variant="primary" />
-				</div>
-			</form>
+			<Split>
+				<form method="get" action="/search" role="search" {...stylex.props(styles.form)}>
+					<TextInput
+						type="search"
+						label="Search posts"
+						isLabelHidden
+						htmlName="q"
+						value={query}
+						placeholder="Search posts..."
+						startIcon="search"
+						hasAutoFocus
+						containerXstyle={styles.field}
+					/>
+					<div {...stylex.props(styles.action)}>
+						<Button type="submit" label="Search" variant="primary" />
+					</div>
+				</form>
 
-			{query ? (
-				<Text color="secondary" display="block" xstyle={styles.summary}>
-					{results.length === 0
-						? `No results for "${query}"`
-						: `${results.length} result${results.length === 1 ? "" : "s"} for "${query}"`}
-				</Text>
-			) : (
-				<Text color="secondary">Enter a search term to find posts.</Text>
-			)}
+				{query ? (
+					<Text color="secondary" display="block" xstyle={styles.summary}>
+						{results.length === 0
+							? `No results for "${query}"`
+							: `${results.length} result${results.length === 1 ? "" : "s"} for "${query}"`}
+					</Text>
+				) : (
+					<Text color="secondary">Enter a search term to find posts.</Text>
+				)}
 
-			{results.length > 0 ? (
-				<ol {...stylex.props(styles.list)}>
-					{results.map((r) => (
-						<li key={r.href}>
-							<a href={r.href} {...stylex.props(styles.link)}>
-								<Heading level={2} weight="semibold">
-									{r.title}
-								</Heading>
-								{r.snippet ? <Snippet html={r.snippet} /> : null}
-							</a>
-						</li>
-					))}
-				</ol>
-			) : null}
+				{results.length > 0 ? (
+					<ol {...stylex.props(styles.list)}>
+						{results.map((r) => (
+							<li key={r.href}>
+								<a href={r.href} {...stylex.props(styles.link)}>
+									<Heading level={2} weight="semibold">
+										{r.title}
+									</Heading>
+									{r.snippet ? <Snippet html={r.snippet} /> : null}
+								</a>
+							</li>
+						))}
+					</ol>
+				) : null}
+			</Split>
 		</Container>
 	);
 }

@@ -1,5 +1,7 @@
 - main:
   - article:
+    - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=1]'
+    - paragraph: D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.
     - complementary "Post details":
       - text: Published
       - time: /June \d+, \d+/
@@ -11,8 +13,6 @@
         - /url: /tag/tools
       - link "Web Development":
         - /url: /tag/webdev
-    - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=1]'
-    - paragraph: D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.
     - paragraph: The final part of the series. We have a schema and pages that render it. Time to put it on the internet — specifically on Cloudflare, where the database and the site run in the same data center.
     - heading "The moving pieces" [level=2]
     - paragraph: "Three services carry the whole site. D1 is the SQLite database that holds content and schema. R2 is object storage for uploaded media. The Worker is the site itself: Astro server-rendering pages at the edge, reading from D1 with essentially no network hop."
@@ -44,9 +44,6 @@
           - 'link "2. EmDash from Scratch, Part 2: Rendering Portable Text"':
             - /url: /posts/emdash-from-scratch-part-2
         - listitem: "3. EmDash from Scratch, Part 3: Deploying to the Edge"
-    - navigation "More posts":
-      - 'link "Previous EmDash from Scratch, Part 2: Rendering Portable Text"':
-        - /url: /posts/emdash-from-scratch-part-2
     - heading "No comments yet" [level=3]
     - text: Name
     - textbox "Name" [required]
@@ -63,3 +60,6 @@
         - button "The deploy"
         - button "Seeding production without regret"
         - button "Where this leaves us"
+    - navigation "More posts":
+      - 'link "Previous EmDash from Scratch, Part 2: Rendering Portable Text"':
+        - /url: /posts/emdash-from-scratch-part-2

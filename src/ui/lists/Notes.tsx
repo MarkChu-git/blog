@@ -1,58 +1,55 @@
-import { Badge } from "@astryxdesign/core/Badge";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
+import { Split } from "../Container";
 import { formatDate } from "../format";
+import { StatusMark, type Level } from "../StatusMark";
+
+const WIDE = "@media (min-width: 1100px)";
 
 const styles = stylex.create({
-	rail: {
-		display: "flex",
-		flexDirection: "column",
-		borderInlineStartWidth: 1,
-		borderInlineStartStyle: "solid",
-		borderInlineStartColor: colorVars["--color-border"],
-	},
+	list: { display: "flex", flexDirection: "column" },
 	note: {
-		position: "relative",
-		paddingBlock: spacingVars["--spacing-6"],
-		paddingInlineStart: spacingVars["--spacing-6"],
-		":hover::before": { backgroundColor: colorVars["--color-accent"] },
-		"::before": {
-			content: '""',
-			position: "absolute",
-			insetInlineStart: -1,
-			top: `calc(${spacingVars["--spacing-6"]} + 0.55em)`,
-			width: spacingVars["--spacing-4"],
-			height: 1,
-			backgroundColor: colorVars["--color-border-emphasized"],
-			transitionProperty: "background-color",
-			transitionDuration: "120ms",
-		},
+		borderTopWidth: "1px",
+		borderTopStyle: "solid",
+		borderTopColor: colorVars["--color-border"],
+		paddingBlockStart: spacingVars["--spacing-8"],
+		paddingBlockEnd: spacingVars["--spacing-10"],
 	},
 	meta: {
 		display: "flex",
-		alignItems: "center",
-		gap: spacingVars["--spacing-3"],
-		marginBlockEnd: spacingVars["--spacing-3"],
+		flexDirection: { default: "row", [WIDE]: "column" },
+		flexWrap: "wrap",
+		columnGap: spacingVars["--spacing-4"],
+		rowGap: spacingVars["--spacing-1"],
+		// The date stays beside a long note.
+		position: { default: "static", [WIDE]: "sticky" },
+		top: "5.5rem",
+		paddingBlockStart: { default: 0, [WIDE]: "0.35rem" },
 	},
-	title: { marginBlockEnd: spacingVars["--spacing-3"] },
+	date: { fontSize: "0.875rem", lineHeight: 1.5, color: colorVars["--color-text-secondary"] },
+	title: {
+		marginBlockEnd: spacingVars["--spacing-3"],
+		fontSize: "clamp(1.25rem, 1.2rem + 0.3vw, 1.5rem)",
+		lineHeight: 1.3,
+		letterSpacing: "-0.02em",
+	},
 });
 
-const growthLabels: Record<string, string> = {
-	seedling: "Seedling",
-	budding: "Budding",
-	evergreen: "Evergreen",
+const growthMarks: Record<string, { label: string; level: Level } | undefined> = {
+	seedling: { label: "Seedling", level: 1 },
+	budding: { label: "Budding", level: 2 },
+	evergreen: { label: "Evergreen", level: 3 },
 };
 
-/** Vertical rail that connects the notes. */
+/** The notes, one under the other. */
 export function NotesTimeline({ children }: { children?: ReactNode }) {
-	return <div {...stylex.props(styles.rail)}>{children}</div>;
+	return <div {...stylex.props(styles.list)}>{children}</div>;
 }
 
-/** One note: date, growth stage, optional title, then its body as children. */
+/** One note: date and growth stage in the margin, optional title, then its body as children. */
 export function NoteEntry({
 	title,
 	date,
@@ -68,29 +65,33 @@ export function NoteEntry({
 }) {
 	return (
 		<article {...stylex.props(styles.note)}>
-			{date || growth ? (
-				<header {...stylex.props(styles.meta)}>
-					{date ? (
-						<time dateTime={new Date(date).toISOString()}>
-							<Text size="sm" color="secondary" hasTabularNumbers>
-								{formatDate(date)}
-							</Text>
-						</time>
-					) : null}
-					{growth ? (
-						<Badge
-							label={growthLabels[growth] ?? growth}
-							variant={growth === "evergreen" ? "info" : "neutral"}
-						/>
-					) : null}
-				</header>
-			) : null}
-			{title ? (
-				<Heading level={2} weight="semibold" xstyle={styles.title}>
-					<span {...titleEditProps}>{title}</span>
-				</Heading>
-			) : null}
-			{children}
+			<Split
+				margin={
+					date || growth ? (
+						<header {...stylex.props(styles.meta)}>
+							{date ? (
+								<time dateTime={new Date(date).toISOString()} {...stylex.props(styles.date)}>
+									{formatDate(date)}
+								</time>
+							) : null}
+							{growth ? (
+								<StatusMark
+									label={growthMarks[growth]?.label ?? growth}
+									level={growthMarks[growth]?.level ?? 0}
+									accent={growth === "evergreen"}
+								/>
+							) : null}
+						</header>
+					) : null
+				}
+			>
+				{title ? (
+					<Heading level={2} weight="semibold" xstyle={styles.title}>
+						<span {...titleEditProps}>{title}</span>
+					</Heading>
+				) : null}
+				{children}
+			</Split>
 		</article>
 	);
 }

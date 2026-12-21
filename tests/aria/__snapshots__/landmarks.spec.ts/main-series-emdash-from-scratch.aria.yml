@@ -1,23 +1,29 @@
 - main:
   - text: Series
   - heading "EmDash from Scratch" [level=1]
-  - text: 3 parts — best read in order.
+  - paragraph: 3 parts — best read in order.
   - list:
     - listitem:
-      - 'link /1 June \d+, \d+ · 2 min read EmDash from Scratch, Part 1: Content Models Everything in EmDash starts with the seed file\. Here''s how to design collections, fields, and taxonomies that won''t fight you later\./':
-        - /url: /posts/emdash-from-scratch-part-1
-        - text: /1 June \d+, \d+ · 2 min read/
-        - 'heading "EmDash from Scratch, Part 1: Content Models" [level=2]'
-        - text: Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.
+      - 'heading "EmDash from Scratch, Part 1: Content Models" [level=2]':
+        - 'link "EmDash from Scratch, Part 1: Content Models"':
+          - /url: /posts/emdash-from-scratch-part-1
+      - paragraph: Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.
+      - text: Part 1
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - 'link /2 June \d+, \d+ · 2 min read EmDash from Scratch, Part 2: Rendering Portable Text Portable Text is structured JSON, not HTML\. That sounds like a hassle until you realize you can render any block as any component\./':
-        - /url: /posts/emdash-from-scratch-part-2
-        - text: /2 June \d+, \d+ · 2 min read/
-        - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=2]'
-        - text: Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.
+      - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=2]':
+        - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
+          - /url: /posts/emdash-from-scratch-part-2
+      - paragraph: Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.
+      - text: Part 2
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - 'link /3 June \d+, \d+ · 2 min read EmDash from Scratch, Part 3: Deploying to the Edge D1 for content, R2 for media, and a deploy command\. The whole site runs within a few milliseconds of your readers\./':
-        - /url: /posts/emdash-from-scratch-part-3
-        - text: ""
-        - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]'
-        - text: ""
+      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]':
+        - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
+          - /url: /posts/emdash-from-scratch-part-3
+      - paragraph: D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.
+      - text: Part 3
+      - time: /Jun \d+, \d+/
+      - text: 2 min

@@ -3,30 +3,33 @@ import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
 import { PortableText } from "emdash/ui";
 
 import Base from "../layouts/Base.astro";
-import HeroBackdrop from "../ui/home/HeroBackdrop";
 import { HomePage } from "../ui/home/HomePage";
-import ShinyName from "../ui/home/ShinyName";
+import { toImage } from "../ui/showcase/media";
+import { getReadingTime } from "../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
-// Home page: a short letter, not a landing page. It opens with a few
-// sentences about the person (pulled from the About page so it is
-// edited in one place), then recent writing and recent notes.
+// Home page: one person introducing themselves. It opens with a few
+// sentences about them (pulled from the About page so it is edited in
+// one place), then two projects, recent writing and recent notes.
 const [
 	{ entries: posts, cacheHint: postsHint },
 	{ entries: notes, cacheHint: notesHint },
+	{ entries: projects, cacheHint: projectsHint },
 	{ entry: about, cacheHint: aboutHint },
 	settings,
 ] = await Promise.all([
-	getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: 6 }),
+	getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: 5 }),
 	getEmDashCollection("notes", { orderBy: { published_at: "desc" }, limit: 3 }),
+	getEmDashCollection("projects", { orderBy: { published_at: "desc" }, limit: 2 }),
 	getEmDashEntry("pages", "about"),
 	getSiteSettings(),
 ]);
-const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(settings);
+const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(postsHint);
 	Astro.cache.set(notesHint);
+	Astro.cache.set(projectsHint);
 	Astro.cache.set(aboutHint);
 }
 
@@ -54,14 +57,22 @@ function firstText(content: unknown): string {
 <Base title={siteTitle} description={siteTagline}>
 	<HomePage
 		name={siteTitle}
-		logo={siteLogo?.url ? { url: siteLogo.url, alt: siteLogo.alt ?? siteTitle } : null}
 		tagline={siteTagline}
 		hasAbout={!!about}
+		projects={projects.map((project) => ({
+			title: project.data.title ?? "Untitled",
+			href: `/projects/${project.id}`,
+			summary: project.data.summary,
+			stage: project.data.stage,
+			image: toImage(project.data.featured_image),
+		}))}
 		posts={posts.map((post) => ({
 			href: `/posts/${post.id}`,
 			title: post.data.title ?? "Untitled",
 			summary: post.data.excerpt,
 			date: post.data.publishedAt,
+			image: toImage(post.data.featured_image),
+			readingTime: getReadingTime(post.data.content),
 		}))}
 		notes={notes.map((note) => ({
 			id: note.id,
@@ -70,8 +81,6 @@ function firstText(content: unknown): string {
 			date: note.data.publishedAt,
 		}))}
 	>
-		<HeroBackdrop slot="backdrop" client:idle />
-		<ShinyName slot="title" name={siteTitle} client:idle />
 		{introBlocks.length > 0 && <PortableText value={introBlocks} />}
 	</HomePage>
 </Base>

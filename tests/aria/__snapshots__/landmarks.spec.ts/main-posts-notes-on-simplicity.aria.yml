@@ -1,13 +1,13 @@
 - main:
   - article:
+    - heading "Notes on Simplicity" [level=1]
+    - paragraph: Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.
     - complementary "Post details":
       - text: Published
       - time: /June \d+, \d+/
       - text: Reading time 2 min read Tags
       - link "Opinion":
         - /url: /tag/opinion
-    - heading "Notes on Simplicity" [level=1]
-    - paragraph: Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.
     - paragraph: Every piece of software starts simple. A few files, a clear purpose, a small surface area. Then features get added, edge cases get handled, and before long you're looking at something that requires a diagram to understand. This isn't inevitable, but it takes discipline to prevent.
     - paragraph: The hard part of simplicity isn't the initial design. It's the ongoing resistance to complication. Every feature request, every bug fix, every refactor is an opportunity to add complexity. Saying no is the most important design skill, and the least celebrated.
     - heading "The complexity budget" [level=2]
@@ -20,11 +20,6 @@
     - paragraph: When I'm unsure whether something should be removed, I ask what would happen if it disappeared tomorrow. If the honest answer is "most users wouldn't notice for a month", it was never pulling its weight. The features that survive this test are the product. Everything else is inventory.
     - heading "A practice, not a destination" [level=2]
     - paragraph: "Simplicity is a practice, not a destination. You never arrive at simple. You just keep asking: is this necessary? Could this be clearer? Is there a way to solve this problem by removing something instead of adding something? The answer is yes more often than you'd expect."
-    - navigation "More posts":
-      - link "Previous A Weekend with a Side Project":
-        - /url: /posts/a-weekend-with-a-side-project
-      - 'link "Next EmDash from Scratch, Part 1: Content Models"':
-        - /url: /posts/emdash-from-scratch-part-1
     - heading "No comments yet" [level=3]
     - text: Name
     - textbox "Name" [required]
@@ -40,3 +35,8 @@
         - button "Removing as a feature" [expanded]
         - button "The graveyard test"
         - button "A practice, not a destination"
+    - navigation "More posts":
+      - 'link "Next EmDash from Scratch, Part 1: Content Models"':
+        - /url: /posts/emdash-from-scratch-part-1
+      - link "Previous A Weekend with a Side Project":
+        - /url: /posts/a-weekend-with-a-side-project

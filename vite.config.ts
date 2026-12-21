@@ -10,7 +10,7 @@ export default defineConfig({
 		astro: true,
 		ignorePatterns: [
 			"src/ui/vendor/**",
-			"src/ui/theme/linear.*",
+			"src/ui/theme/cat.*",
 			".cloudflare/**",
 			".astro/**",
 			".lighthouseci/**",
@@ -46,7 +46,7 @@ export default defineConfig({
 		},
 		ignorePatterns: [
 			"src/ui/vendor/**",
-			"src/ui/theme/linear.*",
+			"src/ui/theme/cat.*",
 			".cloudflare/**",
 			".astro/**",
 			"emdash-env.d.ts",

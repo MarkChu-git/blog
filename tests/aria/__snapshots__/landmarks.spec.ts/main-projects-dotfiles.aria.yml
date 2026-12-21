@@ -13,5 +13,4 @@
       - text: ""
       - status
     - text: Stage Maintained Repository github.com/example/dotfiles
-    - separator
     - paragraph: Every year the config gets shorter. The endgame is a setup script and fifty lines of zshrc.

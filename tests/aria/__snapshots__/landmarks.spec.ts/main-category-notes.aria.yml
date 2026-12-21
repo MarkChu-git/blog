@@ -1,21 +1,23 @@
 - main:
   - text: Category
   - heading "Notes" [level=1]
-  - text: 2 posts
+  - paragraph: 2 posts
   - list:
     - listitem:
-      - link "Notes on Simplicity":
-        - /url: /posts/notes-on-simplicity
-      - text: /June \d+, \d+ · 2 min/
-      - heading "Notes on Simplicity" [level=2]
-      - text: Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.
+      - heading "Notes on Simplicity" [level=2]:
+        - link "Notes on Simplicity":
+          - /url: /posts/notes-on-simplicity
+      - paragraph: Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.
       - link "Opinion":
         - /url: /tag/opinion
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - link "Learning in Public":
-        - /url: /posts/learning-in-public
-      - text: /June \d+, \d+ · 2 min/
-      - heading "Learning in Public" [level=2]
-      - text: Writing about what you're learning is the fastest way to find out what you don't actually understand.
+      - heading "Learning in Public" [level=2]:
+        - link "Learning in Public":
+          - /url: /posts/learning-in-public
+      - paragraph: Writing about what you're learning is the fastest way to find out what you don't actually understand.
       - link "Opinion":
         - /url: /tag/opinion
+      - time: /Jun \d+, \d+/
+      - text: 2 min

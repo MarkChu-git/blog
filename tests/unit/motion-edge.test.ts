@@ -129,7 +129,10 @@ describe("view-transition styles", () => {
 			inlineSize: "fit-content",
 			maxInlineSize: "100%",
 		});
-		expect(projectMediaStyle("p")).toStrictEqual({ viewTransitionName: "project-media-p" });
+		expect(projectMediaStyle("p")).toStrictEqual({
+			viewTransitionName: "project-media-p",
+			viewTransitionClass: "cover",
+		});
 	});
 
 	it("sanitises project slugs the same way as post slugs", () => {

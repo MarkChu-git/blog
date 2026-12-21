@@ -32,8 +32,12 @@ export default defineConfig({
 			provider: fontProviders.google(),
 			name: "Inter",
 			cssVariable: "--font-body",
-			weights: [400, 500, 600, 700],
+			// One variable file: any weight, and an optical size axis that gives titles their own,
+			// tighter letterforms.
+			weights: ["100 900"],
+			styles: ["normal", "italic"],
 			fallbacks: ["sans-serif"],
+			options: { experimental: { variableAxis: { opsz: [["14", "32"]] } } },
 		},
 		{
 			provider: fontProviders.google(),
@@ -44,10 +48,27 @@ export default defineConfig({
 		},
 	],
 	vite: {
+		build: {
+			rolldownOptions: {
+				output: {
+					// Name the chunk with the layout and the site's stylesheets after the layout. Otherwise it
+					// takes the name of whichever module it happens to hold, and the lines below (and
+					// scripts/check-bundle.ts) no longer find it.
+					codeSplitting: {
+						groups: [
+							{
+								name: "Base",
+								test: /\/src\/(?:layouts\/Base\.astro|styles\/.*\.css|ui\/theme\/.*\.css)/u,
+							},
+						],
+					},
+				},
+			},
+		},
 		plugins: [
 			stylex.vite({
 				// StyleX appends its rules to ONE css asset. By default that is "the first .css asset",
-				// which changes when a lazily loaded chunk imports CSS (the Aurora shader's), and the
+				// which changes when a lazily loaded chunk imports CSS, and the
 				// masthead then loses its styles until that chunk loads. Pin it to the layout's sheet.
 				cssInjectionTarget: (fileName) => /(^|\/)Base\.[\w-]+\.css$/u.test(fileName),
 			}),

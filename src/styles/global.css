@@ -1,7 +1,7 @@
 /*
   global.css -- the only global stylesheet.
 
-  The design system lives in the Astryx theme (src/ui/theme/linear.ts).
+  The design system lives in the Astryx theme (src/ui/theme/cat.ts).
   Everything else on the site is a StyleX style reading Astryx tokens.
   This file only carries what cannot be StyleX:
 
@@ -39,19 +39,21 @@ body {
 	background: var(--color-background-body);
 	color: var(--color-text-primary);
 	font-family: var(--font-family-body);
-	font-feature-settings: "cv11", "ss03";
+	/* A hair of space between Han characters and Latin words, where supported. */
+	text-autospace: normal;
+}
+
+::selection {
+	background: color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 
 /* Home intro: the opening paragraphs of About, set a little larger. Portable
    Text output is Astro-rendered, so this cannot be StyleX. */
-.home-lede {
-	max-width: 62ch;
-}
 .home-lede p {
-	margin: 0 0 1em;
-	font-size: 1.0625rem;
-	line-height: 1.7;
-	color: var(--color-text-primary);
+	margin: 0 0 0.8em;
+	font-size: 1rem;
+	line-height: 1.65;
+	color: var(--color-text-secondary);
 	text-wrap: pretty;
 }
 .home-lede p:last-child {
@@ -71,6 +73,9 @@ body {
 /*  3. Scroll            - [data-reveal] eases in; reading progress.   */
 /*  4. Pointer           - glide pill that follows hover (motion.ts).  */
 /*  5. Theme             - circular reveal (ThemeToggle.tsx).          */
+/*  6. Keys              - covers rearrange, the wall gives way.        */
+/*  7. Light             - follows the pointer over keys and panels.   */
+/*  8. The cat           - can be picked up and thrown (cat.ts).       */
 /* ------------------------------------------------------------------ */
 
 :root {
@@ -81,11 +86,14 @@ body {
 /* Glide pill: structure is always on, motion only when allowed. */
 .glide-pill {
 	position: absolute;
-	inset-inline: -0.75rem;
+	inset-inline: -1rem;
 	top: 0;
 	height: 0;
-	border-radius: 0.5rem;
-	background: var(--color-background-muted);
+	border-radius: var(--radius-container);
+	background: light-dark(#0f101808, #ffffff0a);
+	box-shadow:
+		inset 0 0 0 1px light-dark(#0f10180d, #ffffff0d),
+		inset 0 1px 0 light-dark(#ffffff, #ffffff14);
 	opacity: 0;
 	pointer-events: none;
 	z-index: 0;
@@ -114,7 +122,7 @@ body {
 @media (prefers-reduced-motion: no-preference) {
 	html {
 		scroll-behavior: smooth;
-		scroll-padding-block-start: 2rem;
+		scroll-padding-block-start: 6rem;
 	}
 
 	/* 1. Page transitions ------------------------------------------- */
@@ -136,8 +144,26 @@ body {
 		animation-duration: 520ms;
 		animation-timing-function: var(--ease-out);
 	}
+	/* A cover is the same blocks at every size, so its snapshots stretch with the box
+	   instead of keeping their own proportions. */
+	::view-transition-old(*.cover),
+	::view-transition-new(*.cover) {
+		block-size: 100%;
+		inline-size: 100%;
+	}
+	/* Titles and covers with no counterpart on the other page just leave or arrive. */
+	html:not([data-theme-vt])::view-transition-old(*):only-child {
+		animation: vt-out 140ms var(--ease-in-out) both;
+	}
+	html:not([data-theme-vt])::view-transition-new(*):only-child {
+		animation: vt-in 320ms var(--ease-out) both;
+	}
 	::view-transition-group(masthead) {
 		animation-duration: 0s;
+	}
+	/* The mark under the current nav item slides to the next one. */
+	::view-transition-group(nav-mark) {
+		animation-duration: 420ms;
 	}
 	@keyframes vt-out {
 		to {
@@ -217,11 +243,39 @@ body {
 	}
 }
 
-/* Keyboard focus for cards whose whole surface is one link (vendored
-   SpotlightCard has no focus style of its own). */
-.spotlight-card:has(a:focus-visible) {
-	outline: 2px solid var(--color-accent);
-	outline-offset: 2px;
+/* "Copy link to this passage" (src/scripts/quote.ts), and the passage such a link opens on. */
+.quote-link {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	z-index: 20;
+	padding: 0.35rem 0.7rem;
+	border: 0;
+	border-radius: var(--radius-element);
+	background: var(--color-text-primary);
+	color: var(--color-background-body);
+	box-shadow: var(--shadow-high);
+	font: 500 0.8125rem / 1.4 var(--font-family-body);
+	cursor: pointer;
+	white-space: nowrap;
+}
+.quote-link[hidden] {
+	display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.quote-link {
+		animation: quote-in 220ms var(--ease-out);
+	}
+	@keyframes quote-in {
+		from {
+			opacity: 0;
+			translate: 0 6px;
+		}
+	}
+}
+::target-text {
+	background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+	color: inherit;
 }
 
 /* Article niceties (src/scripts/article.ts): code copy button, image zoom. */
@@ -283,29 +337,296 @@ body {
 	animation-timing-function: var(--ease-out);
 }
 
-/* Project cards: pointer tilt + image parallax (src/ui/showcase/Tilt.tsx). */
-.tilt {
-	height: 100%;
-	transform: perspective(900px) rotateX(calc(var(--ty, 0) * -4.5deg))
-		rotateY(calc(var(--tx, 0) * 4.5deg));
-	transition: transform 520ms var(--ease-out);
-	will-change: transform;
+/* Keys: what covers and the wall on the home page are made of. The painted cat is a set of blocks;
+   these are the same blocks as matte caps in a frame. Each has a lit upper edge, a rim, and a
+   seam to the next one. Four tones, named after the parts of the painting. */
+:root {
+	--key-bed: light-dark(#e3e3ea, #000000);
+	--key-lit: light-dark(#ffffff, #ffffff1f);
+	--key-rim: light-dark(#0f10180d, #ffffff0a);
+	--key-drop: light-dark(#0f101824, #000000cc);
+	--fur-top: light-dark(#fdfdfe, #1c1d24);
+	--fur-end: light-dark(#f3f3f7, #131419);
+	--slate-top: light-dark(#ecedf2, #2b2d37);
+	--slate-end: light-dark(#dfe0e8, #20222a);
+	--milk-top: light-dark(#34363f, #f4f4f6);
+	--milk-end: light-dark(#1d1e25, #c6c8d1);
+	--nose-top: #fbabb4;
+	--nose-end: #ee7d8b;
 }
-.tilt[data-tilting] {
-	transition: transform 90ms linear;
+.key {
+	position: absolute;
+	top: 0;
+	left: 0;
+	background: linear-gradient(var(--key-top), var(--key-end));
+	box-shadow:
+		inset 0 1px 0 var(--key-lit),
+		inset 0 0 0 1px var(--key-rim),
+		0 1px 2px var(--key-drop);
 }
-.tilt-parallax {
-	transform: translate3d(calc(var(--tx, 0) * -10px), calc(var(--ty, 0) * -7px), 0) scale(1.08);
-	transition: transform 520ms var(--ease-out);
+.key--fur {
+	--key-top: var(--fur-top);
+	--key-end: var(--fur-end);
 }
-.tilt[data-tilting] .tilt-parallax {
-	transition: transform 90ms linear;
+.key--slate {
+	--key-top: var(--slate-top);
+	--key-end: var(--slate-end);
 }
-@media (prefers-reduced-motion: reduce) {
-	.tilt,
-	.tilt-parallax {
-		transform: none;
-		transition: none;
+.key--milk {
+	--key-top: var(--milk-top);
+	--key-end: var(--milk-end);
+	--key-lit: light-dark(#ffffff2e, #ffffff);
+}
+.key--nose {
+	--key-top: var(--nose-top);
+	--key-end: var(--nose-end);
+	--key-lit: #ffffff80;
+	z-index: 1;
+}
+
+/* The light: a soft spot over the keys that follows the pointer (src/scripts/motion.ts sets --lx and
+   --ly). Dodging makes it brighten edges more than faces and leaves the seams black. */
+@property --lx {
+	syntax: "<length-percentage>";
+	inherits: true;
+	initial-value: 50%;
+}
+@property --ly {
+	syntax: "<length-percentage>";
+	inherits: true;
+	initial-value: 0%;
+}
+[data-light]::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	background: radial-gradient(
+		26rem circle at var(--lx) var(--ly),
+		light-dark(#ffffff29, #ffffff57),
+		transparent 72%
+	);
+	mix-blend-mode: color-dodge;
+}
+
+/* A panel whose hairline lights up next to the pointer. */
+[data-lit] {
+	position: relative;
+}
+[data-lit]::before {
+	content: "";
+	position: absolute;
+	inset: -1px;
+	z-index: 2;
+	padding: 1px;
+	border-radius: inherit;
+	pointer-events: none;
+	background: radial-gradient(
+		18rem circle at var(--lx) var(--ly),
+		light-dark(#15161c80, #ffffff80),
+		transparent 70%
+	);
+	mask:
+		linear-gradient(#000 0 0) content-box exclude,
+		linear-gradient(#000 0 0);
+	opacity: 0;
+	transition: opacity 320ms ease-out;
+}
+[data-lit][data-near]::before {
+	opacity: 1;
+}
+
+/* Covers (src/ui/Cover.tsx): seven keys in percent of the box. On hover each moves to its other
+   place, one after the other. The position is a translate and not an inset: a moving inset counts
+   as layout shift. */
+.cover {
+	--gap: 2px;
+	position: absolute;
+	inset: 0;
+	display: block;
+	box-sizing: border-box;
+	overflow: hidden;
+	container-type: size;
+	padding: 0 var(--gap) var(--gap) 0;
+	border: var(--gap) solid transparent;
+	border-width: var(--gap) 0 0 var(--gap);
+	border-radius: 8px;
+	background: var(--key-bed) border-box;
+}
+.cover img {
+	position: absolute;
+	inset: calc(-1 * var(--gap)) 0 0 calc(-1 * var(--gap));
+	display: block;
+	inline-size: calc(100% + var(--gap));
+	block-size: calc(100% + var(--gap));
+	object-fit: cover;
+}
+.cover-block {
+	width: calc(var(--w) * 1cqw - var(--gap));
+	height: calc(var(--h) * 1cqh - var(--gap));
+	translate: calc(var(--x) * 1cqw) calc(var(--y) * 1cqh);
+	border-radius: clamp(3px, 1.2cqw, 8px);
+}
+/* On whole pixels, so every seam is as wide as the next. */
+@supports (width: round(1px, 1px)) {
+	.cover-block {
+		--left: round(calc(var(--x) * 1cqw), 1px);
+		--top: round(calc(var(--y) * 1cqh), 1px);
+		width: calc(round(calc((var(--x) + var(--w)) * 1cqw), 1px) - var(--left) - var(--gap));
+		height: calc(round(calc((var(--y) + var(--h)) * 1cqh), 1px) - var(--top) - var(--gap));
+		translate: var(--left) var(--top);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.cover-block {
+		transition-property: translate, width, height;
+		transition-duration: 620ms;
+		transition-timing-function: var(--ease-out);
+		transition-delay: calc(var(--i) * 18ms);
+	}
+	.cover img {
+		transition: scale 900ms var(--ease-out);
+	}
+	:is([data-cover-host], .cover):hover .cover-block,
+	[data-cover-host]:has(a:focus-visible) .cover-block {
+		width: calc(var(--to-w) * 1cqw - var(--gap));
+		height: calc(var(--to-h) * 1cqh - var(--gap));
+		translate: calc(var(--to-x) * 1cqw) calc(var(--to-y) * 1cqh);
+	}
+	:is([data-cover-host], .cover):hover img {
+		scale: 1.03;
+	}
+	/* At the top of a page the cover falls into place. It starts where the thumbnail's keys were
+	   under the pointer, so the two are one movement when it grows out of a list. */
+	.cover--arrive .cover-block {
+		animation: arrive 900ms var(--ease-out) backwards;
+		animation-delay: calc(var(--i) * 30ms + 140ms);
+	}
+	@keyframes arrive {
+		from {
+			width: calc(var(--to-w) * 1cqw - var(--gap));
+			height: calc(var(--to-h) * 1cqh - var(--gap));
+			translate: calc(var(--to-x) * 1cqw) calc(var(--to-y) * 1cqh);
+		}
+	}
+}
+
+/* The wall (src/ui/home/Wall.tsx): 24 by 8 cells. On a narrow screen the cells stop shrinking and
+   the picture is cropped around the cat instead. */
+.wall {
+	--gap: 3px;
+	position: relative;
+	container-type: inline-size;
+}
+.wall-face {
+	--cell: max(100cqw / 24, 1.9375rem);
+	--shift: min(0px, max(100cqw - 24 * var(--cell), 50cqw - 17 * var(--cell)));
+	position: relative;
+	height: calc(8 * var(--cell) + var(--gap));
+	overflow: hidden;
+	isolation: isolate;
+	border-radius: 12px;
+	background: var(--key-bed);
+	box-shadow:
+		0 0 0 1px var(--color-border),
+		0 40px 80px -40px light-dark(#0f101833, #000000);
+}
+.wall-key {
+	position: absolute;
+	inset-block-start: calc(var(--y) * var(--cell) + var(--gap));
+	inset-inline-start: calc(var(--x) * var(--cell) + var(--shift) + var(--gap));
+	width: calc(var(--w) * var(--cell) - var(--gap));
+	height: calc(var(--h) * var(--cell) - var(--gap));
+	border-radius: 6px;
+}
+/* The empty place shows when the cat is out of it. */
+.wall-seat {
+	border-radius: 8px;
+	background: light-dark(#d5d6de, #000000);
+	box-shadow:
+		inset 0 2px 6px light-dark(#0f101833, #000000),
+		inset 0 -1px 0 var(--key-lit);
+}
+.wall-cat {
+	--cell: max(100cqw / 24, 1.9375rem);
+	--shift: min(0px, max(100cqw - 24 * var(--cell), 50cqw - 17 * var(--cell)));
+	z-index: 3;
+	box-sizing: border-box;
+	padding: calc(var(--cell) * 0.4);
+}
+@media (prefers-reduced-motion: no-preference) {
+	[data-light],
+	[data-lit] {
+		transition:
+			--lx 260ms ease-out,
+			--ly 260ms ease-out;
+	}
+	/* A key gives way at once and comes back slowly, so the pointer leaves a trail. */
+	.wall .key {
+		transition:
+			scale 900ms var(--ease-out),
+			filter 900ms var(--ease-out);
+		animation: key-in 700ms var(--ease-out) backwards;
+		animation-delay: calc(var(--i) * 34ms + 160ms);
+	}
+	.wall .key:hover {
+		scale: 0.955;
+		filter: brightness(0.86);
+		transition-duration: 60ms;
+	}
+	@keyframes key-in {
+		from {
+			opacity: 0;
+			scale: 0.8;
+		}
+	}
+}
+
+/* The cat (src/ui/Cat.tsx, src/scripts/cat.ts): the painting itself, never redrawn. */
+.cat {
+	display: inline-block;
+	inline-size: var(--cat-size);
+	block-size: var(--cat-size);
+}
+.cat img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	transform-origin: 50% 100%;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+.cat--peek {
+	overflow: hidden;
+}
+.cat--peek img {
+	transform: translateY(38%);
+}
+@media (prefers-reduced-motion: no-preference) {
+	[data-cat-toy] {
+		position: relative;
+		z-index: 5;
+		cursor: grab;
+		touch-action: none;
+	}
+	[data-cat-toy][data-held] {
+		cursor: grabbing;
+	}
+	[data-cat-toy] img {
+		transition: scale 260ms var(--ease-out);
+	}
+	[data-cat-toy]:hover img {
+		scale: 1.05;
+	}
+	[data-cat-toy][data-held] img {
+		scale: 1.12;
+	}
+	.cat--peek img {
+		transition: transform 620ms var(--ease-out);
+	}
+	.cat--peek:hover img {
+		transform: translateY(6%);
 	}
 }
 
@@ -316,6 +637,13 @@ body {
 	.astryx-dialog {
 		outline: 1px solid CanvasText !important;
 		outline-offset: -1px !important;
+	}
+	/* Pictures made of backgrounds would vanish; cards made of them would lose their edge. */
+	.cover {
+		forced-color-adjust: none;
+	}
+	.wall {
+		forced-color-adjust: none;
 	}
 }
 
@@ -332,8 +660,10 @@ body {
 	.reading-progress,
 	.code-copy,
 	.glide-pill,
-	.ec-comment-form,
-	canvas {
+	.cat--peek,
+	.wall,
+	.quote-link,
+	.ec-comment-form {
 		display: none !important;
 	}
 }

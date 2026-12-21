@@ -1,21 +1,23 @@
 - main:
   - text: Tag
   - heading "Creativity" [level=1]
-  - text: 2 posts
+  - paragraph: 2 posts
   - list:
     - listitem:
-      - link "A Weekend with a Side Project":
-        - /url: /posts/a-weekend-with-a-side-project
-      - text: /June \d+, \d+ · 2 min/
-      - heading "A Weekend with a Side Project" [level=2]
-      - text: No stakeholders, no deadlines, no Jira tickets. Just you and a dumb idea that might turn into something.
+      - heading "A Weekend with a Side Project" [level=2]:
+        - link "A Weekend with a Side Project":
+          - /url: /posts/a-weekend-with-a-side-project
+      - paragraph: No stakeholders, no deadlines, no Jira tickets. Just you and a dumb idea that might turn into something.
       - link "Creativity":
         - /url: /tag/creativity
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - link "Designing with Constraints":
-        - /url: /posts/designing-with-constraints
-      - text: /June \d+, \d+ · 2 min/
-      - heading "Designing with Constraints" [level=2]
-      - text: Limitations aren't obstacles to creativity. They're the structure that makes creativity possible.
+      - heading "Designing with Constraints" [level=2]:
+        - link "Designing with Constraints":
+          - /url: /posts/designing-with-constraints
+      - paragraph: Limitations aren't obstacles to creativity. They're the structure that makes creativity possible.
       - link "Creativity":
         - /url: /tag/creativity
+      - time: /Jun \d+, \d+/
+      - text: 2 min

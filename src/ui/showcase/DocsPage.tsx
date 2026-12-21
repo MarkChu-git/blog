@@ -12,20 +12,26 @@ import type { DocGroup, DocLink } from "./docs-types";
 import type { EditAttrs } from "./media";
 
 const styles = stylex.create({
+	title: {
+		fontSize: "clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem)",
+		lineHeight: 1.12,
+		letterSpacing: "-0.034em",
+	},
 	layout: {
 		display: "grid",
 		gridTemplateColumns: {
 			default: "minmax(0, 1fr)",
-			"@media (min-width: 900px)": "220px minmax(0, 680px)",
+			"@media (min-width: 900px)": "196px minmax(0, 680px)",
+			"@media (min-width: 1100px)": "minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr)",
 		},
-		columnGap: spacingVars["--spacing-12"],
+		columnGap: spacingVars["--spacing-10"],
 		rowGap: spacingVars["--spacing-8"],
 		justifyContent: "center",
 	},
 	aside: {
 		alignSelf: "start",
 		position: { default: "static", "@media (min-width: 900px)": "sticky" },
-		top: `calc(${spacingVars["--spacing-12"]} + ${spacingVars["--spacing-6"]})`,
+		top: spacingVars["--spacing-8"],
 		display: "flex",
 		flexDirection: "column",
 		gap: spacingVars["--spacing-6"],
@@ -51,7 +57,7 @@ const styles = stylex.create({
 		paddingInline: spacingVars["--spacing-2"],
 		marginInline: `calc(-1 * ${spacingVars["--spacing-2"]})`,
 		borderRadius: radiusVars["--radius-element"],
-		fontSize: "0.875rem",
+		fontSize: "0.9375rem",
 		textDecoration: "none",
 		color: {
 			default: colorVars["--color-text-secondary"],
@@ -69,7 +75,7 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		gap: spacingVars["--spacing-3"],
-		marginBlockEnd: spacingVars["--spacing-8"],
+		marginBlockEnd: spacingVars["--spacing-10"],
 	},
 	footer: {
 		display: "flex",
@@ -113,7 +119,7 @@ export function DocsPage({
 	children,
 }: DocsPageProps) {
 	return (
-		<Container width="wide">
+		<Container>
 			<div {...stylex.props(styles.layout)}>
 				<aside {...stylex.props(styles.aside)}>
 					<a href="/docs" {...stylex.props(styles.home)}>
@@ -123,7 +129,7 @@ export function DocsPage({
 					</a>
 					{groups.map((group) => (
 						<nav key={group.label} aria-label={group.label} {...stylex.props(styles.navSection)}>
-							<Text size="xsm" weight="medium" color="secondary">
+							<Text size="sm" color="disabled">
 								{group.label}
 							</Text>
 							<ul {...stylex.props(styles.navList)}>
@@ -149,7 +155,7 @@ export function DocsPage({
 				<article {...stylex.props(styles.main)}>
 					<header {...stylex.props(styles.header)}>
 						<div {...edit?.title}>
-							<Heading level={1} type="display-2">
+							<Heading level={1} type="display-3" textWrap="balance" xstyle={styles.title}>
 								{title}
 							</Heading>
 						</div>
@@ -165,7 +171,7 @@ export function DocsPage({
 					{children}
 
 					<footer {...stylex.props(styles.footer)}>
-						<Text size="xsm" color="secondary">
+						<Text size="sm" color="disabled">
 							<time dateTime={updatedAt}>Last updated {formatDate(updatedAt)}</time>
 						</Text>
 						<Divider />
@@ -173,7 +179,7 @@ export function DocsPage({
 							{prev ? (
 								<ClickableCard label={`Previous: ${prev.title}`} href={prev.href} padding={4}>
 									<div {...stylex.props(styles.pagerText)}>
-										<Text size="xsm" color="secondary">
+										<Text size="sm" color="disabled">
 											Previous
 										</Text>
 										<Text weight="medium">{prev.title}</Text>
@@ -184,7 +190,7 @@ export function DocsPage({
 								<div {...stylex.props(styles.pagerNext)}>
 									<ClickableCard label={`Next: ${next.title}`} href={next.href} padding={4}>
 										<div {...stylex.props(styles.pagerText)}>
-											<Text size="xsm" color="secondary">
+											<Text size="sm" color="disabled">
 												Next
 											</Text>
 											<Text weight="medium">{next.title}</Text>

@@ -1,39 +1,43 @@
 - main:
   - text: Tag
   - heading "Opinion" [level=1]
-  - text: 4 posts
+  - paragraph: 4 posts
   - list:
     - listitem:
-      - link "Notes on Simplicity":
-        - /url: /posts/notes-on-simplicity
-      - text: /June \d+, \d+ · 2 min/
-      - heading "Notes on Simplicity" [level=2]
-      - text: Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.
+      - heading "Notes on Simplicity" [level=2]:
+        - link "Notes on Simplicity":
+          - /url: /posts/notes-on-simplicity
+      - paragraph: Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.
       - link "Opinion":
         - /url: /tag/opinion
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - link "Learning in Public":
-        - /url: /posts/learning-in-public
-      - text: /June \d+, \d+ · 2 min/
-      - heading "Learning in Public" [level=2]
-      - text: Writing about what you're learning is the fastest way to find out what you don't actually understand.
+      - heading "Learning in Public" [level=2]:
+        - link "Learning in Public":
+          - /url: /posts/learning-in-public
+      - paragraph: Writing about what you're learning is the fastest way to find out what you don't actually understand.
       - link "Opinion":
         - /url: /tag/opinion
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - link "The Case for Static":
-        - /url: /posts/the-case-for-static
-      - text: /June \d+, \d+ · 2 min/
-      - heading "The Case for Static" [level=2]
-      - text: Static sites aren't a step backwards. They're what you get when you take performance and simplicity seriously.
+      - heading "The Case for Static" [level=2]:
+        - link "The Case for Static":
+          - /url: /posts/the-case-for-static
+      - paragraph: Static sites aren't a step backwards. They're what you get when you take performance and simplicity seriously.
       - link "Opinion":
         - /url: /tag/opinion
       - link "Web Development":
         - /url: /tag/webdev
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - link "Building for the Long Term":
-        - /url: /posts/building-for-the-long-term
-      - text: /June \d+, \d+ · 3 min/
-      - heading "Building for the Long Term" [level=2]
-      - text: The frameworks will change. The databases will change. What survives is the clarity of your thinking.
+      - heading "Building for the Long Term" [level=2]:
+        - link "Building for the Long Term":
+          - /url: /posts/building-for-the-long-term
+      - paragraph: The frameworks will change. The databases will change. What survives is the clarity of your thinking.
       - link "Opinion":
         - /url: /tag/opinion
+      - time: /Jun \d+, \d+/
+      - text: 3 min

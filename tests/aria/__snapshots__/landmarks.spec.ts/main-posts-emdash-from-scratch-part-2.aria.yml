@@ -1,5 +1,7 @@
 - main:
   - article:
+    - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=1]'
+    - paragraph: Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.
     - complementary "Post details":
       - text: Published
       - time: /June \d+, \d+/
@@ -9,8 +11,6 @@
       - text: Part 2 of 3 Tags
       - link "Web Development":
         - /url: /tag/webdev
-    - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=1]'
-    - paragraph: Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.
     - paragraph: "In part 1 we designed the schema. Now the fun part: turning content into pages. EmDash stores rich text as Portable Text, an array of typed blocks, and ships a component that renders the standard ones."
     - heading "Why not just store HTML" [level=2]
     - paragraph:
@@ -43,11 +43,6 @@
         - listitem:
           - 'link "3. EmDash from Scratch, Part 3: Deploying to the Edge"':
             - /url: /posts/emdash-from-scratch-part-3
-    - navigation "More posts":
-      - 'link "Previous EmDash from Scratch, Part 1: Content Models"':
-        - /url: /posts/emdash-from-scratch-part-1
-      - 'link "Next EmDash from Scratch, Part 3: Deploying to the Edge"':
-        - /url: /posts/emdash-from-scratch-part-3
     - heading "No comments yet" [level=3]
     - text: Name
     - textbox "Name" [required]
@@ -63,3 +58,8 @@
         - button "Overriding a block type" [expanded]
         - button "Marks are the other half"
         - button "The awkward bits"
+    - navigation "More posts":
+      - 'link "Next EmDash from Scratch, Part 3: Deploying to the Edge"':
+        - /url: /posts/emdash-from-scratch-part-3
+      - 'link "Previous EmDash from Scratch, Part 1: Content Models"':
+        - /url: /posts/emdash-from-scratch-part-1

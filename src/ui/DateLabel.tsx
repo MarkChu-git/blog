@@ -5,18 +5,16 @@ import { formatDateShort } from "./format";
 
 const styles = stylex.create({
 	date: {
-		fontFamily: "var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)",
-		fontSize: "0.75rem",
-		lineHeight: 1.6,
-		letterSpacing: "0.01em",
+		fontSize: "0.875rem",
+		lineHeight: 1.5,
 		fontVariantNumeric: "tabular-nums",
 		color: colorVars["--color-text-disabled"],
 		whiteSpace: "nowrap",
 	},
 });
 
-/** A date as quiet monospace meta text: 2026-12-20. */
-export function MonoDate({ date }: { date: Date | string | null | undefined }) {
+/** A date as quiet meta text: Dec 20, 2026. */
+export function DateLabel({ date }: { date: Date | string | null | undefined }) {
 	const text = formatDateShort(date);
 	if (!text) {
 		return null;

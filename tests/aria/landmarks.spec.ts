@@ -48,20 +48,26 @@ for (const path of ROUTES) {
 			`);
 		});
 
-		test("the footer exposes copyright, feed, archive and the external credit", async ({
+		test("the footer exposes feed, archive, shortcuts, copyright and the external credit", async ({
 			page,
 		}) => {
 			await openStable(page, path, "light");
 			await expect(page.getByRole("contentinfo")).toMatchAriaSnapshot(`
 				- contentinfo:
 				  - /children: equal
-				  - text: /© \\d{4} My Blog/
-				  - link "RSS":
-				    - /url: /rss.xml
-				  - link "Archive":
-				    - /url: /archive
-				  - link "Built with EmDash (opens in new tab)":
-				    - /url: https://emdashcms.com
+				  - list:
+				    - listitem:
+				      - link "RSS":
+				        - /url: /rss.xml
+				    - listitem:
+				      - link "Archive":
+				        - /url: /archive
+				    - listitem:
+				      - button "Shortcuts"
+				  - paragraph:
+				    - text: /© \\d{4} My Blog/
+				    - link "Built with EmDash (opens in new tab)":
+				      - /url: https://emdashcms.com
 			`);
 		});
 

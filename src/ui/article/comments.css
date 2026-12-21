@@ -7,13 +7,13 @@
 .ec-comments,
 .ec-comment-form {
 	--ec-comment-border-color: var(--color-border);
-	--ec-form-bg: var(--color-background-body);
+	--ec-form-bg: var(--color-background-card);
 	--ec-form-border: var(--color-border-control);
 	--ec-form-color: var(--color-text-primary);
 	--ec-form-user-bg: var(--color-background-muted);
 	--ec-form-user-border: var(--color-border);
-	--ec-form-submit-bg: var(--color-accent);
-	--ec-form-submit-color: var(--color-on-accent);
+	--ec-form-submit-bg: var(--color-text-primary);
+	--ec-form-submit-color: var(--color-background-body);
 	--ec-form-success-color: var(--color-text-success);
 	--ec-form-error-color: var(--color-text-error);
 	font-size: var(--text-body-size);

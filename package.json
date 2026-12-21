@@ -13,7 +13,7 @@
 		"check:no-js": "bun .agents/hooks/check-no-js.ts",
 		"prepare": "vp config",
 		"generate-types": "cf workers types",
-		"theme:build": "astryx theme build src/ui/theme/linear.ts",
+		"theme:build": "astryx theme build src/ui/theme/cat.ts",
 		"lint": "vp check",
 		"test": "vp test run",
 		"test:coverage": "vp test run --coverage --project unit --project plugin --project schema --project astro",

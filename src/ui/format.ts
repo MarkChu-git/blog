@@ -10,7 +10,7 @@ export function formatDate(date: Date | string | null | undefined): string {
 	return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 }
 
-/** Compact numeric date for mono meta text: "2026-12-20". */
+/** Compact date for meta text, on the UTC calendar: "Dec 20, 2026". */
 export function formatDateShort(date: Date | string | null | undefined): string {
 	if (!date) {
 		return "";
@@ -19,5 +19,18 @@ export function formatDateShort(date: Date | string | null | undefined): string 
 	if (Number.isNaN(d.getTime())) {
 		return "";
 	}
-	return d.toISOString().slice(0, 10);
+	return d.toLocaleDateString("en-US", {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+		timeZone: "UTC",
+	});
+}
+
+/**
+ * Keeps a number on the same line as the word before it ("Part 3"), so a balanced title never
+ * starts a line with "3:".
+ */
+export function keepNumbers(title: string): string {
+	return title.replaceAll(/(?<=\p{L}) (?=\d+\b)/gu, "\u00A0");
 }

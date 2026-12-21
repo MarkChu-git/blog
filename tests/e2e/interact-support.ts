@@ -109,9 +109,7 @@ export const PROJECTS: { slug: string; path: string; title: string }[] = publish
 
 /**
  * Wait until the islands the tests depend on have hydrated: the site shell (`client:load`: key
- * handlers, theme toggle, palette) and the article outline (`client:idle`). The decorative home
- * backdrops are `client:idle` too, but under software WebGL their render loop can starve the idle
- * callback for tens of seconds, so waiting for them would make every home-page test flaky.
+ * handlers, theme toggle, palette) and the article outline (`client:idle`).
  */
 export async function hydrated(page: Page): Promise<void> {
 	await page.waitForLoadState("networkidle");

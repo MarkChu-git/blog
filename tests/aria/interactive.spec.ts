@@ -268,7 +268,7 @@ test.describe("lists, search and detail pages", () => {
 			- main:
 			  - text: Category
 			  - heading "Development" [level=1]
-			  - text: /\\d+ posts/
+			  - paragraph: /\\d+ posts/
 		`);
 	});
 

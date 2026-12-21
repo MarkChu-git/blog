@@ -1,11 +1,15 @@
-import { Text } from "@astryxdesign/core/Text";
-import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import BranchedMenu, { type BranchedMenuItem } from "../vendor/reactbits/BranchedMenu";
 
 const styles = stylex.create({
+	label: {
+		fontSize: "0.8125rem",
+		lineHeight: 1.5,
+		color: colorVars["--color-text-disabled"],
+	},
 	wrap: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-3"] },
 });
 
@@ -120,9 +124,7 @@ export default function ArticleOutline({ selector = ".prose" }: { selector?: str
 	}
 	return (
 		<div {...stylex.props(styles.wrap)}>
-			<Text size="xsm" weight="medium" color="disabled">
-				On this page
-			</Text>
+			<span {...stylex.props(styles.label)}>On this page</span>
 			<BranchedMenu
 				items={items}
 				active={active}
@@ -141,14 +143,14 @@ export default function ArticleOutline({ selector = ".prose" }: { selector?: str
 					}
 				}}
 				color="var(--color-text)"
-				accentColor="var(--color-accent)"
-				lineColor="var(--color-border)"
-				width={200}
+				accentColor="var(--color-text-accent)"
+				lineColor="var(--color-border-emphasized)"
+				width={196}
 				rowHeight={38}
 				indent={22}
 				trunk={8}
 				radius={8}
-				fontSize={13}
+				fontSize={14}
 			/>
 		</div>
 	);

@@ -783,7 +783,7 @@ describe("ci.yml: jobs wire the repo's scripts", () => {
 	it("checks the generated theme is committed", () => {
 		const step = CI.jobs.build.steps?.find((s) => s.name === "Generated theme is up to date");
 		expect(step?.run).toContain("git diff --exit-code");
-		for (const file of ["linear.css", "linear.d.ts", "linear.css.d.ts"]) {
+		for (const file of ["cat.css", "cat.d.ts", "cat.css.d.ts"]) {
 			expect(step?.run, file).toContain(file);
 		}
 	});

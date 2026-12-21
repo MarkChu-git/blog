@@ -2,8 +2,8 @@
 import { getTerm, getEmDashCollection, getTermsForEntries, decodeSlug } from "emdash";
 
 import Base from "../../layouts/Base.astro";
-import { resolveImage } from "../../ui/lists/image";
 import { TermPage } from "../../ui/lists/TermPage";
+import { toImage } from "../../ui/showcase/media";
 import { getReadingTime } from "../../utils/reading-time";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -33,8 +33,8 @@ const cards = posts.map((post) => ({
 	href: `/posts/${post.id}`,
 	title: post.data.title,
 	excerpt: post.data.excerpt,
-	image: resolveImage(post.data.featured_image),
 	date: post.data.publishedAt,
+	image: toImage(post.data.featured_image),
 	readingTime: getReadingTime(post.data.content),
 	tags: (tagsByEntry.get(post.data.id) ?? []).map((t) => ({
 		label: t.label,

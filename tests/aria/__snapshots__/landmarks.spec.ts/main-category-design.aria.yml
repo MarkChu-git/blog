@@ -1,13 +1,14 @@
 - main:
   - text: Category
   - heading "Design" [level=1]
-  - text: 1 post
+  - paragraph: 1 post
   - list:
     - listitem:
-      - link "Designing with Constraints":
-        - /url: /posts/designing-with-constraints
-      - text: /June \d+, \d+ · 2 min/
-      - heading "Designing with Constraints" [level=2]
-      - text: Limitations aren't obstacles to creativity. They're the structure that makes creativity possible.
+      - heading "Designing with Constraints" [level=2]:
+        - link "Designing with Constraints":
+          - /url: /posts/designing-with-constraints
+      - paragraph: Limitations aren't obstacles to creativity. They're the structure that makes creativity possible.
       - link "Creativity":
         - /url: /tag/creativity
+      - time: /Jun \d+, \d+/
+      - text: 2 min

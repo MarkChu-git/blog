@@ -10,20 +10,23 @@ const styles = stylex.create({
 		listStyle: "none",
 		margin: 0,
 		padding: 0,
-		display: "flex",
-		flexDirection: "column",
-		gap: spacingVars["--spacing-1"],
+		display: "grid",
+		gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 20rem), 1fr))",
+		gap: spacingVars["--spacing-3"],
 	},
 	link: {
 		display: "block",
+		boxSizing: "border-box",
+		height: "100%",
 		color: "inherit",
 		textDecoration: "none",
-		paddingBlock: spacingVars["--spacing-4"],
-		paddingInline: spacingVars["--spacing-5"],
-		marginInline: `calc(-1 * ${spacingVars["--spacing-5"]})`,
+		padding: spacingVars["--spacing-5"],
+		borderWidth: "1px",
+		borderStyle: "solid",
+		borderColor: colorVars["--color-border"],
 		borderRadius: radiusVars["--radius-container"],
 		backgroundColor: {
-			default: "transparent",
+			default: colorVars["--color-background-card"],
 			":hover": colorVars["--color-background-muted"],
 			":focus-visible": colorVars["--color-background-muted"],
 		},
@@ -40,7 +43,7 @@ export interface Entry {
 	date?: Date | string | null;
 }
 
-/** Plain-prose list of entries: title, summary, date. A row is one link. */
+/** Entries as plain cards: title, summary, date. A card is one link. */
 export function EntryList({ entries }: { entries: Entry[] }) {
 	return (
 		<ul {...stylex.props(styles.list)}>

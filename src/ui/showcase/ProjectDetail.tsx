@@ -1,59 +1,49 @@
 import { Breadcrumbs, BreadcrumbItem } from "@astryxdesign/core/Breadcrumbs";
 import { Button } from "@astryxdesign/core/Button";
-import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
-import { Container } from "../Container";
+import { Container, Split } from "../Container";
+import { Cover } from "../Cover";
 import { projectMediaStyle, projectTitleStyle } from "../motion";
 import type { EditAttrs, ShowcaseImage } from "./media";
 import { StageBadge } from "./StageBadge";
 
+const WIDE = "@media (min-width: 1100px)";
+
 const styles = stylex.create({
 	header: {
-		maxWidth: "680px",
-		marginInline: "auto",
 		display: "flex",
 		flexDirection: "column",
-		gap: spacingVars["--spacing-4"],
-		marginBlockEnd: spacingVars["--spacing-8"],
+		alignItems: "flex-start",
+		gap: spacingVars["--spacing-5"],
 	},
-	titleRow: {
-		display: "flex",
-		flexWrap: "wrap",
-		alignItems: "center",
-		gap: spacingVars["--spacing-4"],
-	},
+	title: { marginInlineStart: "-0.04em" },
+	summary: { maxWidth: "42rem" },
 	actions: { display: "flex", flexWrap: "wrap", gap: spacingVars["--spacing-3"] },
 	hero: {
+		position: "relative",
 		overflow: "hidden",
 		borderRadius: radiusVars["--radius-container"],
-		borderWidth: "1px",
-		borderStyle: "solid",
-		borderColor: colorVars["--color-border"],
-		backgroundColor: colorVars["--color-background-muted"],
-		marginBlockEnd: spacingVars["--spacing-10"],
+		marginBlockStart: { default: spacingVars["--spacing-8"], [WIDE]: "3.5rem" },
+		marginBlockEnd: { default: spacingVars["--spacing-10"], [WIDE]: "4.5rem" },
 	},
 	heroImg: { display: "block", width: "100%", height: "auto" },
-	body: {
-		maxWidth: "680px",
-		marginInline: "auto",
-		paddingBlockStart: spacingVars["--spacing-4"],
-	},
+	drawn: { aspectRatio: { default: "3 / 2", "@media (min-width: 800px)": "2 / 1" } },
 	meta: {
-		maxWidth: "680px",
-		marginInline: "auto",
-		display: "flex",
+		display: { default: "flex", ":empty": "none" },
+		flexDirection: { default: "row", [WIDE]: "column" },
 		flexWrap: "wrap",
 		columnGap: spacingVars["--spacing-10"],
-		rowGap: spacingVars["--spacing-4"],
-		marginBlockEnd: spacingVars["--spacing-8"],
+		rowGap: spacingVars["--spacing-5"],
+		marginBlockEnd: { default: spacingVars["--spacing-6"], [WIDE]: 0 },
 	},
-	rule: { maxWidth: "680px", marginInline: "auto" },
-	metaItem: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-1"] },
+	label: { fontSize: "0.8125rem", lineHeight: 1.5, color: colorVars["--color-text-disabled"] },
+	host: { overflowWrap: "anywhere" },
+	metaItem: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-0-5"] },
 });
 
 export interface ProjectDetailProps {
@@ -61,7 +51,7 @@ export interface ProjectDetailProps {
 	summary?: string | null;
 	stage?: string | null;
 	image?: ShowcaseImage;
-	/** Project slug: pairs this page's title and hero with the card they came from. */
+	/** Project slug: pairs this page's title and cover with the card they came from. */
 	slug?: string;
 	urlHref?: string;
 	repoHref?: string;
@@ -72,7 +62,57 @@ export interface ProjectDetailProps {
 
 const host = (href: string) => href.replace(/^https?:\/\//u, "").replace(/\/$/u, "");
 
-/** /projects/[slug]: hero, metadata, and the rendered body as children. */
+function MetaItem({ label, children }: { label: string; children: ReactNode }) {
+	return (
+		<div {...stylex.props(styles.metaItem)}>
+			<span {...stylex.props(styles.label)}>{label}</span>
+			{children}
+		</div>
+	);
+}
+
+type Links = Pick<ProjectDetailProps, "urlHref" | "repoHref">;
+
+function Actions({ urlHref, repoHref }: Links) {
+	if (!urlHref && !repoHref) {
+		return null;
+	}
+	const external = { target: "_blank", rel: "noopener noreferrer" };
+	return (
+		<div {...stylex.props(styles.actions)}>
+			{urlHref ? (
+				<Button label="Visit site" variant="primary" href={urlHref} {...external} />
+			) : null}
+			{repoHref ? (
+				<Button label="Source code" variant="secondary" href={repoHref} {...external} />
+			) : null}
+		</div>
+	);
+}
+
+function Facts({ stage, urlHref, repoHref }: Links & Pick<ProjectDetailProps, "stage">) {
+	return (
+		<div {...stylex.props(styles.meta)}>
+			{stage ? (
+				<MetaItem label="Stage">
+					<StageBadge stage={stage} />
+				</MetaItem>
+			) : null}
+			{urlHref ? (
+				<MetaItem label="Live site">
+					<Text xstyle={styles.host}>{host(urlHref)}</Text>
+				</MetaItem>
+			) : null}
+			{repoHref ? (
+				<MetaItem label="Repository">
+					<Text xstyle={styles.host}>{host(repoHref)}</Text>
+				</MetaItem>
+			) : null}
+		</div>
+	);
+}
+
+/** /projects/[slug]: title, cover, metadata, and the rendered body as children. */
 export function ProjectDetail({
 	title,
 	summary,
@@ -85,51 +125,28 @@ export function ProjectDetail({
 	children,
 }: ProjectDetailProps) {
 	return (
-		<Container width="wide">
+		<Container>
 			<article>
 				<header {...stylex.props(styles.header)}>
 					<Breadcrumbs variant="supporting">
 						<BreadcrumbItem href="/projects">Projects</BreadcrumbItem>
 						<BreadcrumbItem isCurrent>{title}</BreadcrumbItem>
 					</Breadcrumbs>
-					<div {...stylex.props(styles.titleRow)}>
-						<div {...edit?.title}>
-							<div style={projectTitleStyle(slug ?? null)}>
-								<Heading level={1} type="display-2">
-									{title}
-								</Heading>
-							</div>
+					<div {...stylex.props(styles.title)} {...edit?.title}>
+						<div style={projectTitleStyle(slug ?? null)}>
+							<Heading level={1} type="display-2" textWrap="balance">
+								{title}
+							</Heading>
 						</div>
 					</div>
 					{summary ? (
-						<div {...edit?.summary}>
+						<div {...stylex.props(styles.summary)} {...edit?.summary}>
 							<Text type="large" color="secondary" textWrap="pretty">
 								{summary}
 							</Text>
 						</div>
 					) : null}
-					{urlHref || repoHref ? (
-						<div {...stylex.props(styles.actions)}>
-							{urlHref ? (
-								<Button
-									label="Visit site"
-									variant="primary"
-									href={urlHref}
-									target="_blank"
-									rel="noopener noreferrer"
-								/>
-							) : null}
-							{repoHref ? (
-								<Button
-									label="Source code"
-									variant="secondary"
-									href={repoHref}
-									target="_blank"
-									rel="noopener noreferrer"
-								/>
-							) : null}
-						</div>
-					) : null}
+					<Actions urlHref={urlHref} repoHref={repoHref} />
 				</header>
 
 				{image ? (
@@ -147,43 +164,15 @@ export function ProjectDetail({
 							{...stylex.props(styles.heroImg)}
 						/>
 					</div>
-				) : null}
+				) : (
+					<div {...stylex.props(styles.hero, styles.drawn)} {...edit?.featured_image}>
+						<Cover seed={slug ?? title} arrive style={projectMediaStyle(slug ?? null)} />
+					</div>
+				)}
 
-				{urlHref || repoHref || stage ? (
-					<>
-						<div {...stylex.props(styles.meta)}>
-							{stage ? (
-								<div {...stylex.props(styles.metaItem)}>
-									<Text size="xsm" color="secondary" weight="medium">
-										Stage
-									</Text>
-									<StageBadge stage={stage} />
-								</div>
-							) : null}
-							{urlHref ? (
-								<div {...stylex.props(styles.metaItem)}>
-									<Text size="xsm" color="secondary" weight="medium">
-										Live site
-									</Text>
-									<Text size="sm">{host(urlHref)}</Text>
-								</div>
-							) : null}
-							{repoHref ? (
-								<div {...stylex.props(styles.metaItem)}>
-									<Text size="xsm" color="secondary" weight="medium">
-										Repository
-									</Text>
-									<Text size="sm">{host(repoHref)}</Text>
-								</div>
-							) : null}
-						</div>
-						<div {...stylex.props(styles.rule)}>
-							<Divider />
-						</div>
-					</>
-				) : null}
-
-				<div {...stylex.props(styles.body)}>{children}</div>
+				<Split margin={<Facts stage={stage} urlHref={urlHref} repoHref={repoHref} />}>
+					{children}
+				</Split>
 			</article>
 		</Container>
 	);

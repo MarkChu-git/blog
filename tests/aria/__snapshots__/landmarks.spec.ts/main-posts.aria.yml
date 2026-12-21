@@ -1,9 +1,8 @@
 - main:
   - heading "Writing" [level=1]
-  - text: /\d+ articles, newest first\./
+  - paragraph: /\d+ articles, newest first\./
   - list:
     - listitem:
-      - time: /\d+-\d+-\d+/
       - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]':
         - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
           - /url: /posts/emdash-from-scratch-part-3
@@ -12,64 +11,72 @@
         - /url: /tag/tools
       - link "Web Development":
         - /url: /tag/webdev
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=2]':
         - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
           - /url: /posts/emdash-from-scratch-part-2
       - paragraph: Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.
       - link "Web Development":
         - /url: /tag/webdev
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - 'heading "EmDash from Scratch, Part 1: Content Models" [level=2]':
         - 'link "EmDash from Scratch, Part 1: Content Models"':
           - /url: /posts/emdash-from-scratch-part-1
       - paragraph: Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.
       - link "Web Development":
         - /url: /tag/webdev
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - heading "Notes on Simplicity" [level=2]:
         - link "Notes on Simplicity":
           - /url: /posts/notes-on-simplicity
       - paragraph: Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.
       - link "Opinion":
         - /url: /tag/opinion
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - heading "A Weekend with a Side Project" [level=2]:
         - link "A Weekend with a Side Project":
           - /url: /posts/a-weekend-with-a-side-project
       - paragraph: No stakeholders, no deadlines, no Jira tickets. Just you and a dumb idea that might turn into something.
       - link "Creativity":
         - /url: /tag/creativity
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - heading "Designing with Constraints" [level=2]:
         - link "Designing with Constraints":
           - /url: /posts/designing-with-constraints
       - paragraph: Limitations aren't obstacles to creativity. They're the structure that makes creativity possible.
       - link "Creativity":
         - /url: /tag/creativity
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - heading "Small Tools, Big Impact" [level=2]:
         - link "Small Tools, Big Impact":
           - /url: /posts/small-tools-big-impact
       - paragraph: The best developer tools do one thing well and get out of your way. A love letter to focused software.
       - link "Tools":
         - /url: /tag/tools
+      - time: /Jun \d+, \d+/
+      - text: 3 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - heading "Learning in Public" [level=2]:
         - link "Learning in Public":
           - /url: /posts/learning-in-public
       - paragraph: Writing about what you're learning is the fastest way to find out what you don't actually understand.
       - link "Opinion":
         - /url: /tag/opinion
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - heading "The Case for Static" [level=2]:
         - link "The Case for Static":
           - /url: /posts/the-case-for-static
@@ -78,11 +85,14 @@
         - /url: /tag/opinion
       - link "Web Development":
         - /url: /tag/webdev
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - heading "Building for the Long Term" [level=2]:
         - link "Building for the Long Term":
           - /url: /posts/building-for-the-long-term
       - paragraph: The frameworks will change. The databases will change. What survives is the clarity of your thinking.
       - link "Opinion":
         - /url: /tag/opinion
+      - time: /Jun \d+, \d+/
+      - text: 3 min

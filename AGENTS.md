@@ -29,7 +29,7 @@ bun run test:visual   # Playwright pixel comparison (needs baselines recorded by
 bun run test:resilience  # Playwright resilience scenarios: offline/slow networks, blocked resources, hostile input, devices, preferences
 bun run test:cross-browser  # the smoke and SEO specs on Firefox and WebKit (opt-in: `BROWSERS=all`; run `bunx playwright install firefox webkit` once)
 bun run ci            # the fast checks CI runs: no-js, no-coauthor, vp check, knip, typecheck, unit tests, build
-bun run theme:build   # Rebuild the Astryx theme (src/ui/theme/linear.{css,js,d.ts}) after editing linear.ts
+bun run theme:build   # Rebuild the Astryx theme (src/ui/theme/cat.{css,js,d.ts}) after editing cat.ts
 bunx emdash types     # Regenerate TypeScript types from a running site
 ```
 
@@ -47,10 +47,11 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 | `src/layouts/Base.astro` | Only layout: EmDash wiring (menus, SEO, page contributions) + hydrates `SiteShell`                                                                                              |
 | `src/pages/`             | Astro pages -- all server-rendered, thin shells (see Architecture)                                                                                                              |
 | `src/ui/`                | All React UI (Astryx components + StyleX styles)                                                                                                                                |
-| `src/ui/theme/linear.ts` | The design tokens: Astryx `defineTheme` (Linear look). Single source of truth for colours                                                                                       |
+| `src/ui/theme/cat.ts`    | The design tokens: Astryx `defineTheme`: neutrals, hairlines, one accent. Single source of truth for colours                                                                    |
 | `config/`                | Tool configs that need not sit at the root (knip, Lighthouse CI, Stryker + its Vitest config, gitleaks) and the gate policies (audit waivers, bundle, licence and load budgets) |
 | `tsconfig.json`          | Extends `astro/tsconfigs/strict`; keep `bun run typecheck` at 0 errors                                                                                                          |
 | `src/styles/global.css`  | Only global CSS: html/body defaults + legacy token aliases for EmDash-owned markup                                                                                              |
+| `src/ui/cover.ts`        | Covers and the home page's wall of keys, drawn by rule from a slug or a name (rendered by `Cover.tsx` and `home/Wall.tsx`)                                                      |
 | `src/components/`        | Astro-only content renderers (`Prose.astro`, `CodeBlock.astro`)                                                                                                                 |
 | `plugins/blog-blocks/`   | Portable Text block plugin (Callout, YouTube, ButtonLink) -- Astro components                                                                                                   |
 
@@ -73,10 +74,10 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 Three layers, one direction of dependency: **pages → ui → theme**.
 
 1. **`src/pages/*.astro` -- thin shells.** Fetch content, call `Astro.cache.set(cacheHint)`, build SEO props, then render one React component from `src/ui/**`. No `<style>`, no `<script>`, no layout markup. Keep it that way.
-2. **`src/ui/**` -- React + Astryx + StyleX.** Grouped by area: `home/`, `article/`, `lists/`, `showcase/` (projects + docs), plus shared `Container`, `EntryList`, `TagChips`, `SiteShell`, `Masthead`, `ThemeToggle`, `MonoDate`, `format.ts`. Style with `stylex.create` and Astryx tokens (`colorVars`, `spacingVars` -- the scale ends at `--spacing-12`, `radiusVars`, `sizeVars` from `@astryxdesign/core/theme/tokens.stylex`). Prefer Astryx components (`Heading`, `Text`, `Link`, `Badge`, `Token`, `ClickableCard`, `Outline`, ...) over hand-rolled markup. Never hard-code hex colours outside `src/ui/theme/`.
+2. **`src/ui/**` -- React + Astryx + StyleX.** Grouped by area: `home/`, `article/`, `lists/`, `showcase/` (projects + docs), plus shared `Container`, `EntryList`, `TagChips`, `SiteShell`, `Masthead`, `Footer`, `ThemeToggle`, `Cat`, `Cover`, `StatusMark`, `DateLabel`, `format.ts`. Style with `stylex.create` and Astryx tokens (`colorVars`, `spacingVars` -- the scale ends at `--spacing-12`, `radiusVars`, `sizeVars` from `@astryxdesign/core/theme/tokens.stylex`). Prefer Astryx components (`Heading`, `Text`, `Link`, `Badge`, `Token`, `ClickableCard`, `Outline`, ...) over hand-rolled markup. Never hard-code hex colours outside `src/ui/theme/`.
 3. **Astro-only content renderers.** `PortableText`, `Image`, `Comments`, `Prose.astro`, `CodeBlock.astro` and the plugin blocks exist only as Astro components, so they cannot be React. They are passed into React components as `children` or named slots. Their CSS is plain `<style>` using Astryx CSS variables (`--color-text-accent`, `--text-heading-2-size`, ...). Prose, code and comments CSS are the intended exceptions to "all StyleX".
 
-Hydration: `SiteShell` is `client:load` (theme toggle and the lazy ⌘K palette; the masthead nav is plain links that wrap on mobile, no drawer). Other islands: `ArticleOutline` (`client:idle`), the home `HeroBackdrop` and `ShinyName` (`client:idle`), and `ProjectGrid` (`client:visible`). `src/scripts/article.ts` and `motion.ts` are small bundled scripts on every page. Everything else is server-rendered React with no client JS. Don't add `client:*` to a component unless it needs interactivity.
+Hydration: two islands only. `SiteShell` is `client:load` (theme toggle, keyboard shortcuts and the lazy ⌘K palette; the masthead nav is plain links that wrap on mobile, no drawer) and `ArticleOutline` is `client:idle`. `src/scripts/` (`article.ts`, `motion.ts`, `cat.ts`, `quote.ts`) are small bundled scripts on every page. Everything else is server-rendered React with no client JS. Don't add `client:*` to a component unless it needs interactivity.
 
 Theme mode: cookie `theme=light|dark|system`; an inline script in `Base.astro` `<head>` sets `<html data-theme>` before paint; no attribute = follow the system.
 
@@ -94,13 +95,13 @@ Dev note: StyleX CSS is linked from `/virtual:stylex.css` in dev (see `Base.astr
 
 ## This Site
 
-A writing + portfolio site: blog posts, short notes, docs, and projects, with full-text search and RSS. The home page leads with a short intro, then Writing and Notes lists; Projects is the portfolio surface.
+A writing + portfolio site: blog posts, short notes, docs, and projects, with full-text search and RSS. The home page leads with the name and a short intro, then two projects, the latest writing and notes.
 
 ## Pages
 
 | Page         | Path                              | What it shows                                                       |
 | ------------ | --------------------------------- | ------------------------------------------------------------------- |
-| Home         | `/`                               | Intro, latest writing, latest notes                                 |
+| Home         | `/`                               | Name, intro, the wall, projects, writing, notes                     |
 | All posts    | `/posts`                          | Full post list with excerpts and tag chips                          |
 | Post detail  | `/posts/[slug]`                   | Three-column reading view: meta (authors, date) / body / TOC gutter |
 | Series       | `/series/[slug]`                  | Posts in a series                                                   |
@@ -121,31 +122,41 @@ A writing + portfolio site: blog posts, short notes, docs, and projects, with fu
 
 ## Visual character
 
-Linear-style: near-black / white surfaces, a single indigo accent (`#5e6ad2` light, `#7c87f3` dark), Inter for text, JetBrains Mono for code, 4px base radius, short motion (100/200/400ms). All of it is defined in `src/ui/theme/linear.ts`.
+**The target is Linear's finish, on one person's site:** quiet, exact, lit from above, with a light touch of a product site (a line about the newest post, one solid button, framed panels). Depth comes from light and hairlines, not from colour or big shadows.
 
-**Personal, not SaaS.** Linear's restraint, but it must read as one person's blog: the site title is the person's name and the header is a name + face (Avatar; falls back to initials) with plain text links, no pill nav, no app chrome (no `AppShell`/`TopNav`). Home opens in first person (name, tagline, About intro), lists are indexes (mono date in the margin, title, one line of excerpt), section labels are mono (`/writing`), dates in meta text are `MonoDate`. Keep copy in the first person; don't add dashboards, feature grids, pricing-style cards or marketing language.
+- **Colour:** a near-neutral cool canvas (`#fbfbfd` / `#08090c`), three steps of ink, hairline borders. One accent, the pink nose of the painted cat in `public/favicon.png` (`#f5909b`): the mark under the current nav item, the underline of a link, one key in every cover. As text it is `--color-text-accent`, darkened or lightened until it is readable. The solid button is ink on the canvas, never pink.
+- **Type:** Inter, one variable file with its optical size axis, so large titles get their own tighter letterforms. Weights sit between the usual ones (510 and 570). Titles are tight and moderate in size. JetBrains Mono is for code and keyboard hints only.
+- **Panels:** a card is `--color-background-card`, a 1px border, a 12-14px radius and `--shadow-low`. Add `data-lit` and its hairline lights up near the pointer.
+- **Keys:** the site's one piece of illustration (`global.css`, "Keys"): matte caps with a lit upper edge in a dark bed, in four tones named after the painting (fur, slate, milk, nose; milk is the contrasting one in either theme). An entry without a picture gets a cover of seven keys drawn from its slug (`src/ui/cover.ts`), the smallest is always the nose; the same cover is the thumbnail in a list and the picture at the top of the page. Changing the rules in `cover.ts` redraws every cover.
+- **The wall** (`src/ui/home/Wall.tsx`): 24 by 8 cells of keys drawn from the site title, with the cat in one of the places.
+- **The painting is never redrawn.** No overlays, blinking, moving eyes, filters or recolouring: it may be moved, scaled and cropped, nothing else.
 
-The article layout is the standout feature: three columns (180px meta | 680px body | 200px TOC gutter) from 1100px up. Don't flatten it on desktop.
+A designer-engineer's site, and one person's: the site title is the person's name, it is the largest type on the home page, and copy is in the first person. No feature grids, logo rows, pricing-style cards, testimonials, marketing language or terminal styling (slashes, monospace labels, ISO dates).
+
+Layout: titles, covers and lists span 1200px and start at the masthead's left edge. Running text sits in the middle of three columns (meta | 680px | contents) from 1100px up. Don't flatten the article on desktop.
 
 ## Motion
 
-One system, defined in `src/styles/global.css` ("Motion system") plus two small helpers; all of it is progressive enhancement and off under `prefers-reduced-motion`. Easing is `--ease-out` (expo-out) and `--ease-in-out`; durations 140-600ms. Don't add new curves or decorative animation.
+One system, defined in `src/styles/global.css` ("Motion system") plus small helpers; all of it is progressive enhancement and off under `prefers-reduced-motion`. Easing is `--ease-out` (expo-out) and `--ease-in-out`; durations 140-900ms. Don't add new curves. Things that move on load or hover use transforms, not insets, so they never count as layout shift.
 
-- **Page transitions:** cross-document view transitions (`@view-transition { navigation: auto }`, no JS router). The masthead has `view-transition-name: masthead` so it stays put. A post title morphs between its list row and the article `h1`: both carry `postTitleStyle(slug)` from `src/ui/motion.ts` (same name on both pages). Any new list of posts should use `PostIndex` or apply that style to its title.
-- **Load-in:** `data-enter` + `style={enter(i)}` staggers elements in (home intro, article excerpt). Only for above-the-fold content.
+- **Page transitions:** cross-document view transitions (`@view-transition { navigation: auto }`, no JS router). The masthead (glass, sticky from 640px up) has `view-transition-name: masthead` so it stays put, and the pink mark under the current nav item slides (`nav-mark`). A title and a cover morph between a list and the page: both ends carry `postTitleStyle(slug)` / `postCoverStyle(slug)` (projects: `projectTitleStyle` / `projectMediaStyle`) from `src/ui/motion.ts`. Any new list of posts should use `PostIndex`.
+- **Covers:** on hover or focus of the nearest `[data-cover-host]` the keys change places. At the top of a page (`Cover arrive`) they start in that second arrangement and fall into the first, so a click on a hovered thumbnail is one continuous movement.
+- **Light:** one spot follows the pointer over every `[data-light]` surface (the wall) and along the hairline of every `[data-lit]` panel (`src/scripts/motion.ts` sets `--lx`/`--ly`; the rest is CSS).
+- **The wall:** a key gives way under the pointer at once and comes back slowly, so the pointer leaves a trail. CSS only. On load the keys appear outwards from the cat.
+- **The cat:** in the wall and on the 404 it is a toy (`[data-cat-toy]`, `src/scripts/cat.ts`): drag, throw, it springs back to its place; a click makes it hop. In the footer it looks over the edge and comes up on hover.
+- **Load-in:** `data-enter` + `style={enter(i)}` staggers elements in. Only for above-the-fold content.
 - **Scroll:** `data-reveal` eases elements in as they enter the viewport (CSS scroll-driven, no JS); `.reading-progress` is the article progress bar.
-- **Pointer:** `[data-glide]` container + `[data-glide-item]` children get a sliding highlight (`src/scripts/motion.ts`).
+- **Pointer:** `[data-glide]` container + `[data-glide-item]` children get a sliding highlight (`src/scripts/motion.ts`). The same items are what `j`/`k` step through (`src/ui/shortcuts.ts`).
 - **Theme:** `ThemeToggle` reveals the new theme as a growing circle (View Transitions API).
-- **Shader / WebGL:** two WebGL places and one text effect, all vendored from ReactBits (see below). The text effect is `ShinyName` (home `<h1>`, a slow accent sheen every ~5s, no WebGL). The WebGL places: the home hero `Aurora` (`src/ui/home/HeroBackdrop.tsx`, `client:idle`, masked to fade out, one accent hue, colour via `useColorScheme`) and `SpotlightCard` on project cards (cursor-following glow, `client:visible`). Never on article pages; don't add a third without removing one. WebGL2 via OGL/raw GL is enough for 2D shaders; three.js/WebGPU are not used.
-- **Project cards:** `Tilt` (pointer tilt + image parallax, mouse only) and shared-element morphs (`projectTitleStyle` / `projectMediaStyle`: card title and image become the detail page's h1 and hero).
-- **Article:** the TOC is `BranchedMenu` (`ArticleOutline`, scroll-spy); `src/scripts/article.ts` adds a copy button to code blocks and click-to-zoom on images (View Transitions morph).
-- **Callouts / quotes:** `plugins/blog-blocks/src/astro/Callout.astro` is a soft status-tinted wash with a round icon and mono label (the one place status colours appear as fills); blockquotes are pull quotes with a hanging accent quote mark (`Prose.astro`).
-- **⌘K:** `CommandMenu` (Astryx `CommandPalette`, lazy-loaded from `SiteShell`): pages, theme, and EmDash search results.
+- **Article:** the TOC is `BranchedMenu` (`ArticleOutline`, scroll-spy); `src/scripts/article.ts` adds a copy button to code blocks and click-to-zoom on images (View Transitions morph); `src/scripts/quote.ts` offers a text-fragment link to a selected passage.
+- **Callouts / quotes:** `plugins/blog-blocks/src/astro/Callout.astro` is a soft status-tinted wash with a square icon (the one place status colours appear as fills); blockquotes are pull quotes with a hanging accent quote mark (`Prose.astro`).
+- **⌘K:** `CommandMenu` (Astryx `CommandPalette`, lazy-loaded from `SiteShell`): pages, theme, and EmDash search results. Single keys (`/`, `j`, `k`, `t`, `?`) are listed in `ShortcutSheet` and can be switched off there (WCAG 2.1.4).
 - **Prefetch:** speculation rules in `Base.astro` prerender same-site links on hover (admin, feed and search excluded).
+- No WebGL, shaders or canvas.
 
 ## Vendored ReactBits
 
-`src/ui/vendor/reactbits/` holds TS+CSS sources from reactbits.dev (unmodified apart from the documented `LOCAL PATCH` markers in `BranchedMenu`) (`https://reactbits.dev/r/<Name>-TS-CSS.json`), licence MIT + Commons Clause (`LICENSE.md` sits next to them; keep it). Using them in this site is fine; don't redistribute them as a component library. Don't edit vendored files: wrap them (see `HeroBackdrop.tsx`, `ProjectCard.tsx`) and pass colours as `var(--color-accent)` or via `useColorScheme`. Re-fetch to update. Candidate effects are tried on a throwaway branch and only the one that ships stays in the tree; unused vendored files are deleted, not kept. Prefer components without gsap/three dependencies; add dependencies only deliberately.
+`src/ui/vendor/reactbits/` holds `BranchedMenu` (TS+CSS source from reactbits.dev, `https://reactbits.dev/r/<Name>-TS-CSS.json`, with `LOCAL PATCH` markers), licence MIT + Commons Clause (`LICENSE.md` sits next to it; keep it). Using it in this site is fine; don't redistribute it as a component library. Don't edit vendored files beyond the documented patches: wrap them (see `ArticleOutline.tsx`) and pass colours as CSS variables. Unused vendored files are deleted, not kept.
 
 ## CI
 
@@ -183,8 +194,8 @@ Fresh checkouts have an empty local database: run `bun run seed:local` before `b
 
 ## Customisation
 
-- **Colours, type, radius, motion:** edit `src/ui/theme/linear.ts`, then `bun run theme:build`. Colours are `[light, dark]` tuples, so both modes live in one token. Don't hand-edit the generated `linear.css/.js/.d.ts`.
-- **Fonts:** configured in `astro.config.ts` under `fonts:` (`--font-body`, `--font-mono`); the theme refers to them via `var(--font-body)` / `var(--font-mono)`.
+- **Colours, type, radius, motion:** edit `src/ui/theme/cat.ts`, then `bun run theme:build`. Colours are `[light, dark]` tuples, so both modes live in one token. Don't hand-edit the generated `cat.css/.js/.d.ts`.
+- **Fonts:** configured in `astro.config.ts` under `fonts:` (`--font-body`, `--font-mono`); the theme refers to them via those variables.
 - **Component look:** use Astryx component props and StyleX. If a one-off needs tokens, import them from `@astryxdesign/core/theme/tokens.stylex`.
 - **Legacy aliases:** `src/styles/global.css` maps old names (`--color-bg`, `--color-text`, `--color-muted`, `--color-brand`, `--emdash-search-*`) to Astryx tokens, only because EmDash-owned markup (search UI, comments, admin toolbar) still uses them. Don't use them in new code.
 
@@ -193,11 +204,11 @@ Fresh checkouts have an empty local database: run `bun run seed:local` before `b
 - **No JavaScript files.** TypeScript only (`.ts`, `.tsx`, `.astro`). One script, `.agents/hooks/check-no-js.ts`, enforces it in layers:
   - Agent pre-write hooks (`--hook` mode, agent-agnostic): `.claude/settings.json` (Claude Code), `.codex/hooks.json` (Codex; trust it once via `/hooks`), `.gemini/settings.json` (Gemini CLI), `.github/hooks/no-js.json` (Copilot), `.cursor/hooks.json` (Cursor). Rules-only fallback: `.cursor/rules/no-javascript.mdc` and this file.
   - `.vite-hooks/pre-commit` (installed by `vp config` from the `prepare` script, so `bun install` activates it) and `.github/workflows/ci.yml` as the backstop that applies to everyone, including shell-created files.
-  - Generated JS (e.g. `src/ui/theme/linear.js`) must be gitignored.
+  - Generated JS (e.g. `src/ui/theme/cat.js`) must be gitignored.
 - **No AI co-author trailers.** A `Co-Authored-By:` line naming a model, assistant or vendor must never appear in a commit message, PR title/body or tracked file, and agents must not add one even when their default instructions say to. `.agents/hooks/check-no-coauthor.ts` enforces it: agent pre-tool hooks (same five agent configs as the no-JS hook, covering shell commands too), the `.vite-hooks/commit-msg` git hook, and the CI `commit-policy` job (which scans the full history of `main`). If a bad commit reaches `main`, rewrite history to remove it (`git filter-branch --msg-filter` or `git rebase`, then a force push with lease) rather than leaving it.
-- Don't add a second accent colour or coloured section backgrounds.
+- Don't add a second accent colour, or tint the neutrals (code highlighting and callout statuses aside).
 - Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX (view-transition, scroll-timeline and prose CSS in `global.css` are the exceptions).
-- Don't hard-code colours outside `src/ui/theme/`. The exceptions are the accent literals that cannot read CSS variables: the SSR fill of `ShinyName` and the shader colours in `HeroBackdrop`; change those together with the theme. The favicon is a painted image in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`), linked from `Base.astro`.
+- Don't hard-code colours outside `src/ui/theme/`. The exception is the material of the keys and the light on them in `global.css`. The favicon is a painted image in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`), linked from `Base.astro`.
 - Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more").
 - Don't enable comments without a plan to moderate them.
 - Don't re-add `wrangler.jsonc` or a committed `worker-configuration.d.ts`; bindings live in `cloudflare.config.ts`.

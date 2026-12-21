@@ -6,51 +6,51 @@
 		"cssGzip": 63488
 	},
 	"site": {
-		"jsGzip": 243712,
+		"jsGzip": 187392,
 		"cssGzip": 70656
 	},
 	"routes": {
 		"/": {
-			"jsGzip": 200704,
+			"jsGzip": 175104,
 			"cssGzip": 66560,
-			"fontsRaw": 110592,
-			"requests": 22
+			"fontsRaw": 80896,
+			"requests": 17
 		},
 		"/posts": {
-			"jsGzip": 190464,
+			"jsGzip": 175104,
 			"cssGzip": 66560,
-			"fontsRaw": 110592,
-			"requests": 18
+			"fontsRaw": 80896,
+			"requests": 17
 		},
 		"/posts/*": {
-			"jsGzip": 197632,
+			"jsGzip": 182272,
 			"cssGzip": 69632,
-			"fontsRaw": 110592,
-			"requests": 20
+			"fontsRaw": 80896,
+			"requests": 19
 		},
 		"/projects": {
-			"jsGzip": 198656,
+			"jsGzip": 175104,
 			"cssGzip": 66560,
-			"fontsRaw": 110592,
-			"requests": 21
+			"fontsRaw": 80896,
+			"requests": 17
 		},
 		"/notes": {
-			"jsGzip": 190464,
+			"jsGzip": 175104,
 			"cssGzip": 66560,
-			"fontsRaw": 110592,
-			"requests": 18
+			"fontsRaw": 80896,
+			"requests": 17
 		},
 		"/archive": {
-			"jsGzip": 190464,
+			"jsGzip": 175104,
 			"cssGzip": 66560,
-			"fontsRaw": 110592,
-			"requests": 18
+			"fontsRaw": 80896,
+			"requests": 17
 		},
 		"/search": {
-			"jsGzip": 190464,
+			"jsGzip": 175104,
 			"cssGzip": 66560,
-			"fontsRaw": 110592,
-			"requests": 18
+			"fontsRaw": 80896,
+			"requests": 17
 		}
 	},
 	"forbidden": [

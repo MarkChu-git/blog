@@ -1,19 +1,8 @@
-import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
-import * as stylex from "@stylexjs/stylex";
 
-import { Container } from "../Container";
-import { PostGrid, type PostCardData } from "./PostGrid";
-
-const styles = stylex.create({
-	header: {
-		display: "flex",
-		flexDirection: "column",
-		gap: spacingVars["--spacing-2"],
-		marginBlockEnd: spacingVars["--spacing-10"],
-	},
-});
+import { Container, PageHeader } from "../Container";
+import { PostIndex } from "../home/PostIndex";
+import type { PostRow } from "../home/PostsPage";
 
 /** Posts filtered by a taxonomy term (category or tag). */
 export function TermPage({
@@ -24,26 +13,31 @@ export function TermPage({
 }: {
 	kind: "Category" | "Tag";
 	label: string;
-	posts: PostCardData[];
+	posts: PostRow[];
 	emptyMessage: string;
 }) {
 	return (
-		<Container width="wide">
-			<header {...stylex.props(styles.header)}>
-				<Text size="sm" weight="medium" color="accent">
-					{kind}
-				</Text>
-				<Heading level={1} type="display-3">
-					{label}
-				</Heading>
-				<Text color="secondary">
-					{posts.length} {posts.length === 1 ? "post" : "posts"}
-				</Text>
-			</header>
+		<Container>
+			<PageHeader
+				kicker={kind}
+				title={label}
+				description={`${posts.length} ${posts.length === 1 ? "post" : "posts"}`}
+			/>
 			{posts.length === 0 ? (
 				<Text color="secondary">{emptyMessage}</Text>
 			) : (
-				<PostGrid posts={posts} />
+				<PostIndex
+					level={2}
+					entries={posts.map((p) => ({
+						href: p.href,
+						title: p.title,
+						summary: p.excerpt,
+						date: p.date,
+						image: p.image,
+						readingTime: p.readingTime,
+						tags: p.tags,
+					}))}
+				/>
 			)}
 		</Container>
 	);

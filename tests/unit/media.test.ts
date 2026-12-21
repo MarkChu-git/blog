@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { resolveImage } from "../../src/ui/lists/image";
+import { toImage } from "../../src/ui/showcase/media";
 
-describe("resolveImage: no image", () => {
+describe("toImage: no image", () => {
 	it("is undefined for anything that is not a usable image object", () => {
 		const values: Record<string, unknown> = {
 			undefined,
@@ -18,14 +18,14 @@ describe("resolveImage: no image", () => {
 			"an empty id": { id: "" },
 		};
 		for (const [label, value] of Object.entries(values)) {
-			expect(resolveImage(value), `[${label}]`).toBeUndefined();
+			expect(toImage(value), `[${label}]`).toBeUndefined();
 		}
 	});
 });
 
-describe("resolveImage: explicit src", () => {
+describe("toImage: explicit src", () => {
 	it("returns the src with the alt text and no dimensions", () => {
-		expect(resolveImage({ src: "https://cdn.example/a.jpg", alt: "A cat" })).toStrictEqual({
+		expect(toImage({ src: "https://cdn.example/a.jpg", alt: "A cat" })).toStrictEqual({
 			src: "https://cdn.example/a.jpg",
 			alt: "A cat",
 			width: undefined,
@@ -34,7 +34,7 @@ describe("resolveImage: explicit src", () => {
 	});
 
 	it("prefers the explicit src over a storage key and id", () => {
-		const out = resolveImage({ src: "/x.jpg", id: "abc", meta: { storageKey: "key" } });
+		const out = toImage({ src: "/x.jpg", id: "abc", meta: { storageKey: "key" } });
 		expect(out?.src).toBe("/x.jpg");
 	});
 
@@ -47,37 +47,37 @@ describe("resolveImage: explicit src", () => {
 			["猫 🐈", "猫 🐈"],
 		];
 		for (const [alt, expected] of cases) {
-			expect(resolveImage({ src: "/a.jpg", alt })?.alt, `[${String(alt)}]`).toBe(expected);
+			expect(toImage({ src: "/a.jpg", alt })?.alt, `[${String(alt)}]`).toBe(expected);
 		}
 	});
 });
 
-describe("resolveImage: local media endpoint", () => {
+describe("toImage: local media endpoint", () => {
 	it("keys the endpoint by meta.storageKey first", () => {
-		expect(resolveImage({ id: "ULID", meta: { storageKey: "2026/a.jpg" } })?.src).toBe(
+		expect(toImage({ id: "ULID", meta: { storageKey: "2026/a.jpg" } })?.src).toBe(
 			"/_emdash/api/media/file/2026/a.jpg",
 		);
 	});
 
 	it("falls back to the id", () => {
-		expect(resolveImage({ id: "01HZ", alt: "x" })).toMatchObject({
+		expect(toImage({ id: "01HZ", alt: "x" })).toMatchObject({
 			src: "/_emdash/api/media/file/01HZ",
 			alt: "x",
 		});
 	});
 
 	it("uses the id when src is an empty string", () => {
-		expect(resolveImage({ src: "", id: "01HZ" })?.src).toBe("/_emdash/api/media/file/01HZ");
+		expect(toImage({ src: "", id: "01HZ" })?.src).toBe("/_emdash/api/media/file/01HZ");
 	});
 
 	it("uses the id when the storage key is not a string", () => {
-		expect(resolveImage({ id: "01HZ", meta: { storageKey: null } })?.src).toBe(
+		expect(toImage({ id: "01HZ", meta: { storageKey: null } })?.src).toBe(
 			"/_emdash/api/media/file/01HZ",
 		);
 	});
 });
 
-describe("resolveImage: dimensions", () => {
+describe("toImage: dimensions", () => {
 	it("keeps only finite positive numbers as dimensions", () => {
 		const cases: [unknown, number | undefined][] = [
 			[1200, 1200],
@@ -91,12 +91,12 @@ describe("resolveImage: dimensions", () => {
 			[null, undefined],
 		];
 		for (const [width, expected] of cases) {
-			expect(resolveImage({ src: "/a.jpg", width })?.width, `[${String(width)}]`).toBe(expected);
+			expect(toImage({ src: "/a.jpg", width })?.width, `[${String(width)}]`).toBe(expected);
 		}
 	});
 
 	it("validates width and height independently", () => {
-		const out = resolveImage({ src: "/a.jpg", width: 800, height: -1 });
+		const out = toImage({ src: "/a.jpg", width: 800, height: -1 });
 		expect(out?.width).toBe(800);
 		expect(out?.height).toBeUndefined();
 	});

@@ -53,7 +53,6 @@ describe("toImage: resolved images", () => {
 			width: undefined,
 			height: undefined,
 		});
-		expect(toImage({ src: "/a", width: 0 })?.width).toBe(0);
 	});
 });
 

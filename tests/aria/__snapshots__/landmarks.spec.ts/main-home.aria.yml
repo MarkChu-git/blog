@@ -1,62 +1,84 @@
 - main:
-  - img "My Blog"
+  - 'link "New: EmDash from Scratch, Part 3: Deploying to the Edge"':
+    - /url: /posts/emdash-from-scratch-part-3
   - heading "My Blog" [level=1]
-  - text: Thoughts on building for the web
-  - paragraph: A place for writing about software, design, and the occasional stray thought. No posting schedule, no newsletter funnel. Just things I wanted to write down.
-  - paragraph: Built with Astro and EmDash. The source is open if you want to see how it works.
+  - paragraph: Thoughts on building for the web
+  - link "Read my writing":
+    - /url: /posts
+    - text: ""
+    - status
   - link "More about me":
     - /url: /pages/about
-  - heading "Writing" [level=2]: writing
+    - text: ""
+    - status
+  - paragraph: A place for writing about software, design, and the occasional stray thought. No posting schedule, no newsletter funnel. Just things I wanted to write down.
+  - paragraph: Built with Astro and EmDash. The source is open if you want to see how it works.
+  - heading "Projects" [level=2]
+  - link "All projects":
+    - /url: /projects
+  - list:
+    - listitem:
+      - article:
+        - heading "Dotfiles" [level=3]:
+          - link "Dotfiles":
+            - /url: /projects/dotfiles
+        - text: Maintained Ten years of shell configuration, slowly converging on boring.
+    - listitem:
+      - article:
+        - heading "EmDash Blog Template" [level=3]:
+          - link "EmDash Blog Template":
+            - /url: /projects/emdash-blog-template
+        - text: Active The template this site is built from — posts, notes, docs, series, and projects on Astro + Cloudflare.
+  - heading "Writing" [level=2]
   - link "All writing":
     - /url: /posts
   - list:
     - listitem:
-      - time: /\d+-\d+-\d+/
       - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=3]':
         - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
           - /url: /posts/emdash-from-scratch-part-3
       - paragraph: D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=3]':
         - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
           - /url: /posts/emdash-from-scratch-part-2
       - paragraph: Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - 'heading "EmDash from Scratch, Part 1: Content Models" [level=3]':
         - 'link "EmDash from Scratch, Part 1: Content Models"':
           - /url: /posts/emdash-from-scratch-part-1
       - paragraph: Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - heading "Notes on Simplicity" [level=3]:
         - link "Notes on Simplicity":
           - /url: /posts/notes-on-simplicity
       - paragraph: Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.
+      - time: /Jun \d+, \d+/
+      - text: 2 min
     - listitem:
-      - time: /\d+-\d+-\d+/
       - heading "A Weekend with a Side Project" [level=3]:
         - link "A Weekend with a Side Project":
           - /url: /posts/a-weekend-with-a-side-project
       - paragraph: No stakeholders, no deadlines, no Jira tickets. Just you and a dumb idea that might turn into something.
-    - listitem:
-      - time: /\d+-\d+-\d+/
-      - heading "Designing with Constraints" [level=3]:
-        - link "Designing with Constraints":
-          - /url: /posts/designing-with-constraints
-      - paragraph: Limitations aren't obstacles to creativity. They're the structure that makes creativity possible.
-  - heading "Notes" [level=2]: notes
+      - time: /Jun \d+, \d+/
+      - text: 2 min
+  - heading "Notes" [level=2]
   - link "All notes":
     - /url: /notes
   - list:
     - listitem:
-      - text: "Weeks where I read more than I write feel unproductive but rarely are. The notes stream is for exactly this: thoughts that haven't earned a full post yet."
-      - time: /\d+-\d+-\d+/
+      - paragraph: "Weeks where I read more than I write feel unproductive but rarely are. The notes stream is for exactly this: thoughts that haven't earned a full post yet."
+      - time: /Jun \d+, \d+/
     - listitem:
       - 'heading "TIL: light-dark() removes most dark-mode CSS" [level=3]'
-      - text: "This site's colors are all light-dark(#light, #dark) pairs. One token, both modes. Override with a plain color and you change both at once; override with light-dark() to keep them distinct. No separate dark palette to maintain."
-      - time: /\d+-\d+-\d+/
+      - paragraph: "This site's colors are all light-dark(#light, #dark) pairs. One token, both modes. Override with a plain color and you change both at once; override with light-dark() to keep them distinct. No separate dark palette to maintain."
+      - time: /Jun \d+, \d+/
     - listitem:
-      - text: "Reminder to self: the version you ship embarrasses you slightly, and that's the correct amount of embarrassment. The version you never ship embarrasses you forever."
-      - time: /\d+-\d+-\d+/
+      - paragraph: "Reminder to self: the version you ship embarrasses you slightly, and that's the correct amount of embarrassment. The version you never ship embarrasses you forever."
+      - time: /Jun \d+, \d+/

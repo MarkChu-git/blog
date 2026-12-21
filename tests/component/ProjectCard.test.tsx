@@ -20,10 +20,12 @@ describe("projectCard", () => {
 		expect(link.closest("h2")).not.toBeNull();
 	});
 
-	it("shows the first letter of the title as a monogram without an image", () => {
-		const { container } = render(<ProjectCard title="  emdash" href="/projects/emdash" />);
+	it("draws a cover from the slug without an image", () => {
+		const { container } = render(<ProjectCard title="emdash" href="/projects/emdash" />);
 		expect(container.querySelector("img")).toBeNull();
-		expect(screen.getByText("E").getAttribute("aria-hidden")).toBe("true");
+		const cover = container.querySelector(".cover");
+		expect(cover?.getAttribute("aria-hidden")).toBe("true");
+		expect(cover?.querySelectorAll(".key--nose")).toHaveLength(1);
 	});
 
 	it("renders a decorative lazy image when one is provided", () => {

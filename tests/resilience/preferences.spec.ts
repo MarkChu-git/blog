@@ -63,11 +63,11 @@ test.describe("forced colors (Windows High Contrast)", () => {
 
 	test("the current nav item is still marked without relying on colour alone", async ({ page }) => {
 		await load(page, "/posts");
-		const deco = await page
-			.getByRole("link", { name: "Writing" })
-			.first()
-			.evaluate((a) => getComputedStyle(a).textDecorationLine);
-		expect(deco).toContain("underline");
+		// The mark is a border, which forced colours keep; a background would be dropped.
+		const mark = page.getByRole("navigation", { name: "Primary" }).locator("li [aria-hidden]");
+		await expect(mark).toHaveCount(1);
+		const border = await mark.evaluate((el) => getComputedStyle(el).borderBottomWidth);
+		expect(px(border)).toBeGreaterThanOrEqual(2);
 	});
 
 	test("callouts keep their label text, so tone is not carried by colour alone", async ({

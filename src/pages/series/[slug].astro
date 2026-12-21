@@ -3,6 +3,7 @@ import { getTerm, getEmDashCollection, decodeSlug } from "emdash";
 
 import Base from "../../layouts/Base.astro";
 import { SeriesPage } from "../../ui/article/SeriesPage";
+import { toImage } from "../../ui/showcase/media";
 import { getReadingTime } from "../../utils/reading-time";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -42,6 +43,7 @@ const posts = entries.toSorted((a, b) => {
 			title: post.data.title,
 			excerpt: post.data.excerpt,
 			date: post.data.publishedAt,
+			image: toImage(post.data.featured_image),
 			readingTime: getReadingTime(post.data.content),
 		}))}
 	/>

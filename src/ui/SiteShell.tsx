@@ -1,7 +1,5 @@
-import { Link } from "@astryxdesign/core/Link";
-import { Text } from "@astryxdesign/core/Text";
 import { Theme } from "@astryxdesign/core/theme";
-import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import {
 	useCallback,
@@ -13,9 +11,12 @@ import {
 } from "react";
 
 import type { CommandMenuProps } from "./CommandMenu";
+import { Footer } from "./Footer";
 import { Masthead, type NavItem } from "./Masthead";
+import { isTyping, shortcutsEnabled, stepRow } from "./shortcuts";
+import { ShortcutSheet } from "./ShortcutSheet";
 import { readThemeCookie, writeThemeCookie, type ThemeMode } from "./theme-mode";
-import { linearTheme } from "./theme/linear";
+import { catTheme } from "./theme/cat";
 
 export type { NavItem } from "./Masthead";
 
@@ -44,30 +45,13 @@ const styles = stylex.create({
 		flexDirection: "column",
 		minHeight: "100dvh",
 		backgroundColor: colorVars["--color-background-body"],
+		// A little cool light from above.
+		backgroundImage:
+			"radial-gradient(70rem 34rem at 50% -12rem, light-dark(#8a8cb82e, #8a8cb83d), transparent)",
+		backgroundRepeat: "no-repeat",
 		color: colorVars["--color-text-primary"],
 	},
-	// isolation: lets decorative backdrops sit at z-index -1 behind the content.
-	main: { flexGrow: 1, position: "relative", isolation: "isolate" },
-	footer: {
-		display: "flex",
-		flexWrap: "wrap",
-		alignItems: "center",
-		justifyContent: "space-between",
-		gap: spacingVars["--spacing-4"],
-		maxWidth: "1200px",
-		marginInline: "auto",
-		boxSizing: "border-box",
-		width: "100%",
-		paddingBlock: spacingVars["--spacing-8"],
-		paddingInline: spacingVars["--spacing-6"],
-		marginTop: `calc(${spacingVars["--spacing-12"]} + ${spacingVars["--spacing-4"]})`,
-	},
-	footerLine: {
-		display: "flex",
-		flexWrap: "wrap",
-		alignItems: "center",
-		gap: spacingVars["--spacing-4"],
-	},
+	main: { flexGrow: 1, paddingBlockEnd: { default: "3rem", "@media (min-width: 800px)": "4rem" } },
 });
 
 export default function SiteShell({
@@ -91,6 +75,7 @@ export default function SiteShell({
 	// failure only closes the palette; online it falls back to /search, and the next ⌘K retries.
 	const [palette, setPalette] = useState<PaletteComponent | null>(null);
 	const [paletteOpen, setPaletteOpen] = useState(false);
+	const [sheetOpen, setSheetOpen] = useState(false);
 	const loading = useRef(false);
 	const loaded = useRef(false);
 	// Mirrors `paletteOpen` for the callback below, which outlives the render that created it.
@@ -133,7 +118,23 @@ export default function SiteShell({
 				e.preventDefault();
 				void loadPalette();
 				setOpen(!wantsOpen.current);
+				return;
 			}
+			if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || !shortcutsEnabled()) {
+				return;
+			}
+			if (e.key === "/") {
+				void loadPalette();
+				setOpen(true);
+			} else if (e.key === "?") {
+				setSheetOpen(true);
+			} else if (e.key === "t") {
+				// Through the button, so the new theme grows out of it as it does on a click.
+				document.querySelector<HTMLElement>("button[aria-label^='Theme:']")?.click();
+			} else if ((e.key !== "j" && e.key !== "k") || !stepRow(e.key === "j" ? 1 : -1)) {
+				return;
+			}
+			e.preventDefault();
 		};
 		document.addEventListener("keydown", onKey);
 		return () => {
@@ -149,7 +150,7 @@ export default function SiteShell({
 	const Palette = palette;
 
 	return (
-		<Theme theme={linearTheme} mode={mode}>
+		<Theme theme={catTheme} mode={mode}>
 			<div {...stylex.props(styles.page)}>
 				<Masthead
 					siteTitle={siteTitle}
@@ -162,25 +163,21 @@ export default function SiteShell({
 					onSearch={openPalette}
 				/>
 				<main {...stylex.props(styles.main)}>{children}</main>
-				<footer {...stylex.props(styles.footer)}>
-					<Text size="sm" color="secondary">
-						&copy; {year} {siteTitle}
-					</Text>
-					<div {...stylex.props(styles.footerLine)}>
-						<Link href="/rss.xml" color="secondary" size="sm">
-							RSS
-						</Link>
-						<Link href="/archive" color="secondary" size="sm">
-							Archive
-						</Link>
-						{credit ? (
-							<Link href={credit.href} color="secondary" size="sm" isExternalLink>
-								{credit.label}
-							</Link>
-						) : null}
-					</div>
-				</footer>
+				<Footer
+					siteTitle={siteTitle}
+					year={year}
+					credit={credit}
+					onShortcuts={() => {
+						setSheetOpen(true);
+					}}
+				/>
 			</div>
+			<ShortcutSheet
+				isOpen={sheetOpen}
+				onClose={() => {
+					setSheetOpen(false);
+				}}
+			/>
 			{Palette ? (
 				<Palette
 					isOpen={paletteOpen}

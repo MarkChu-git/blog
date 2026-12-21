@@ -3,6 +3,8 @@ import { getEmDashCollection, getTermsForEntries } from "emdash";
 
 import Base from "../../layouts/Base.astro";
 import { PostsPage } from "../../ui/home/PostsPage";
+import { toImage } from "../../ui/showcase/media";
+import { getReadingTime } from "../../utils/reading-time";
 
 // Sort in the database rather than in JS — lets the DB use its index on
 // published_at and avoids a full-table scan on the client.
@@ -30,6 +32,8 @@ const tagsByEntry = await getTermsForEntries(
 			title: post.data.title,
 			excerpt: post.data.excerpt,
 			date: post.data.publishedAt,
+			image: toImage(post.data.featured_image),
+			readingTime: getReadingTime(post.data.content),
 			tags: (tagsByEntry.get(post.data.id) ?? [])
 				.slice(0, 3)
 				.map((t) => ({ label: t.label, href: `/tag/${t.slug}` })),

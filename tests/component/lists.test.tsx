@@ -6,59 +6,9 @@ import { PostIndex } from "../../src/ui/home/PostIndex";
 import { PostsPage } from "../../src/ui/home/PostsPage";
 import { NoteEntry } from "../../src/ui/lists/Notes";
 import { NotFound } from "../../src/ui/lists/NotFound";
-import { PostGrid, type PostCardData } from "../../src/ui/lists/PostGrid";
 import { TermPage } from "../../src/ui/lists/TermPage";
 
-const post = (over: Partial<PostCardData> = {}): PostCardData => ({
-	href: "/posts/hello",
-	title: "Hello",
-	...over,
-});
-
-describe("postGrid", () => {
-	it("renders one list item per post, linked", () => {
-		render(<PostGrid posts={[post(), post({ href: "/posts/b", title: "Bee" })]} />);
-		const items = screen.getAllByRole("listitem");
-		expect(items).toHaveLength(2);
-		expect(screen.getByRole("link", { name: "Bee" }).getAttribute("href")).toBe("/posts/b");
-	});
-
-	it("renders a lazy image with its alt text and size", () => {
-		const { container } = render(
-			<PostGrid
-				posts={[post({ image: { src: "/i.jpg", alt: "A view", width: 800, height: 500 } })]}
-			/>,
-		);
-		const img = container.querySelector("img");
-		expect(img?.getAttribute("alt")).toBe("A view");
-		expect(img?.getAttribute("loading")).toBe("lazy");
-		expect(img?.getAttribute("height")).toBe("500");
-	});
-
-	it("joins date and reading time with a middle dot", () => {
-		render(<PostGrid posts={[post({ date: "2026-12-20T12:00:00Z", readingTime: 4 })]} />);
-		expect(screen.getByText("December 20, 2026 · 4 min")).toBeInstanceOf(HTMLElement);
-	});
-
-	it("caps the visible tag chips at two", () => {
-		render(
-			<PostGrid
-				posts={[
-					post({
-						tags: [
-							{ label: "one", href: "/tag/one" },
-							{ label: "two", href: "/tag/two" },
-							{ label: "three", href: "/tag/three" },
-						],
-					}),
-				]}
-			/>,
-		);
-		expect(screen.getByText("one")).toBeInstanceOf(HTMLElement);
-		expect(screen.getByText("two")).toBeInstanceOf(HTMLElement);
-		expect(screen.queryByText("three")).toBeNull();
-	});
-});
+const post = { href: "/posts/hello", title: "Hello", tags: [] };
 
 describe("postIndex and PostsPage", () => {
 	it("renders date, linked title, summary and tags for a row", () => {
@@ -77,7 +27,7 @@ describe("postIndex and PostsPage", () => {
 		);
 		expect(screen.getByRole("link", { name: "Why X" }).getAttribute("href")).toBe("/posts/x");
 		expect(screen.getByText("Because.")).toBeInstanceOf(HTMLElement);
-		expect(screen.getByText("2026-02-03").tagName).toBe("TIME");
+		expect(screen.getByText("Feb 3, 2026").tagName).toBe("TIME");
 		expect(screen.getByRole("link", { name: "notes" })).toBeInstanceOf(HTMLElement);
 	});
 
@@ -85,6 +35,27 @@ describe("postIndex and PostsPage", () => {
 		render(<PostIndex entries={[{ href: "/posts/my-slug", title: "T" }]} />);
 		const heading = screen.getByRole("heading", { level: 3 });
 		expect(heading.style.getPropertyValue("view-transition-name")).toBe("post-title-my-slug");
+	});
+
+	it("draws a cover from the slug, or shows the post's own picture", () => {
+		const image = { src: "/i.jpg", alt: "A view", width: 800, height: 500 };
+		const { container } = render(
+			<PostIndex
+				entries={[
+					{ href: "/posts/drawn", title: "Drawn" },
+					{ href: "/posts/shot", title: "Shot", image },
+				]}
+			/>,
+		);
+		const covers = container.querySelectorAll<HTMLElement>(".cover");
+		expect(covers).toHaveLength(2);
+		expect(covers[0].querySelectorAll(".cover-block")).toHaveLength(7);
+		expect(covers[0].style.getPropertyValue("view-transition-name")).toBe("post-cover-drawn");
+		const img = covers[1].querySelector("img");
+		// Decorative: the title is right next to it.
+		expect(img?.getAttribute("alt")).toBe("");
+		expect(img?.getAttribute("loading")).toBe("lazy");
+		expect(img?.getAttribute("height")).toBe("500");
 	});
 
 	it("postsPage counts articles with correct pluralisation", () => {
@@ -125,12 +96,13 @@ describe("entryList and TagChips", () => {
 describe("notFound and TermPage", () => {
 	it("notFound explains and links home", () => {
 		render(<NotFound />);
-		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("404");
+		// The cat stands in for the zero, so the number is the heading's label.
+		expect(screen.getByRole("heading", { level: 1, name: "404" })).toBeInstanceOf(HTMLElement);
 		expect(screen.getByRole("link", { name: "Go back home" }).getAttribute("href")).toBe("/");
 	});
 
 	it("termPage shows the kind, the label and a pluralised count", () => {
-		render(<TermPage kind="Tag" label="astro" posts={[post()]} emptyMessage="none" />);
+		render(<TermPage kind="Tag" label="astro" posts={[post]} emptyMessage="none" />);
 		expect(screen.getByText("Tag")).toBeInstanceOf(HTMLElement);
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("astro");
 		expect(screen.getByText("1 post")).toBeInstanceOf(HTMLElement);

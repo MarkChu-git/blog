@@ -1,111 +1,186 @@
-import { Avatar } from "@astryxdesign/core/Avatar";
-import { Heading } from "@astryxdesign/core/Heading";
+import { Button } from "@astryxdesign/core/Button";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
-import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
 import { Container } from "../Container";
-import type { Entry } from "../EntryList";
 import { enter } from "../motion";
-import { NoteList, type Note } from "./NoteList";
-import { PostIndex } from "./PostIndex";
+import { ProjectCards, type ProjectCardProps } from "../showcase/ProjectCard";
+import { NoteCards, type Note } from "./NoteCards";
+import { PostIndex, type IndexEntry } from "./PostIndex";
 import { Section } from "./Section";
+import { Wall } from "./Wall";
+
+const MEDIUM = "@media (min-width: 800px)";
 
 const styles = stylex.create({
-	intro: {
-		display: "flex",
-		flexDirection: "column",
-		gap: spacingVars["--spacing-4"],
-		alignItems: "flex-start",
+	name: {
+		margin: 0,
+		fontSize: "clamp(2.75rem, 2.4rem + 2.9vw, 5.25rem)",
+		fontWeight: 580,
+		lineHeight: 1,
+		letterSpacing: "-0.044em",
+		// The first letter's side bearing, pulled back onto the margin line.
+		marginInlineStart: "-0.05em",
+		textWrap: "balance",
 	},
-	who: {
-		display: "flex",
-		flexDirection: "column",
+	// The newest post, one click from the top.
+	latest: {
+		position: "relative",
+		boxSizing: "border-box",
+		display: "inline-flex",
+		alignItems: "center",
 		gap: spacingVars["--spacing-2"],
+		maxWidth: "100%",
+		marginBlockEnd: spacingVars["--spacing-6"],
+		paddingBlock: "0.3125rem",
+		paddingInline: "0.625rem",
+		borderWidth: "1px",
+		borderStyle: "solid",
+		borderColor: colorVars["--color-border"],
+		borderRadius: radiusVars["--radius-element"],
+		backgroundColor: colorVars["--color-background-card"],
+		boxShadow: "var(--shadow-low)",
+		fontSize: "0.8125rem",
+		lineHeight: 1.4,
+		color: {
+			default: colorVars["--color-text-secondary"],
+			":hover": colorVars["--color-text-primary"],
+		},
+		textDecoration: "none",
+		transitionProperty: "color",
+		transitionDuration: "120ms",
 	},
+	dot: {
+		flexShrink: 0,
+		width: "0.4375rem",
+		height: "0.4375rem",
+		borderRadius: "2px",
+		backgroundColor: colorVars["--color-accent"],
+	},
+	latestTitle: {
+		overflow: "hidden",
+		textOverflow: "ellipsis",
+		whiteSpace: "nowrap",
+	},
+	lead: {
+		display: "flex",
+		flexDirection: "column",
+		alignItems: "flex-start",
+		gap: spacingVars["--spacing-6"],
+	},
+	actions: { display: "flex", flexWrap: "wrap", gap: spacingVars["--spacing-2"] },
+	intro: {
+		display: "grid",
+		gridTemplateColumns: {
+			default: "minmax(0, 1fr)",
+			[MEDIUM]: "minmax(0, 7fr) minmax(0, 5fr)",
+		},
+		columnGap: "4rem",
+		rowGap: spacingVars["--spacing-5"],
+		marginBlockStart: spacingVars["--spacing-5"],
+	},
+	tagline: {
+		margin: 0,
+		fontSize: "clamp(1.1875rem, 1.1rem + 0.5vw, 1.5rem)",
+		fontWeight: 450,
+		lineHeight: 1.35,
+		letterSpacing: "-0.018em",
+		color: colorVars["--color-text-secondary"],
+		textWrap: "balance",
+	},
+	words: {
+		display: "flex",
+		flexDirection: "column",
+		alignItems: "flex-start",
+		gap: spacingVars["--spacing-3"],
+		// Level with the tagline's first line.
+		paddingBlockStart: { default: 0, [MEDIUM]: "0.3rem" },
+	},
+	wall: { marginBlockStart: { default: spacingVars["--spacing-10"], [MEDIUM]: "3.5rem" } },
 });
 
 export interface HomePageProps {
 	/** The person's name: the site title. */
 	name: string;
-	logo?: { url: string; alt: string } | null;
 	tagline: string;
 	hasAbout: boolean;
-	posts: Entry[];
+	projects: ProjectCardProps[];
+	posts: IndexEntry[];
 	notes: Note[];
-	/** Decorative background island (hydrated by the page), if any. */
-	backdrop?: ReactNode;
-	/** Hydrated replacement for the plain name heading, if any. */
-	title?: ReactNode;
 	/** Rendered Portable Text of the About intro (Astro-only), if any. */
 	children?: ReactNode;
 }
 
-/** Home: one person introducing themselves, then what they wrote lately. */
+/** Home: a name, a few sentences and the wall, then the work, the writing and the notes. */
 export function HomePage({
 	name,
-	logo,
 	tagline,
 	hasAbout,
+	projects,
 	posts,
 	notes,
-	backdrop,
-	title,
 	children,
 }: HomePageProps) {
-	const isEmpty = posts.length === 0 && notes.length === 0;
+	const latest = posts.at(0);
+	const isEmpty = posts.length === 0 && notes.length === 0 && projects.length === 0;
 	return (
-		<>
-			{backdrop}
-			<Container>
-				<div {...stylex.props(styles.intro)}>
-					<div data-enter style={enter(0)}>
-						<Avatar name={name} src={logo?.url} size={64} tooltip={false} />
+		<Container>
+			{latest?.href && latest.title ? (
+				<a href={latest.href} data-enter data-lit style={enter(0)} {...stylex.props(styles.latest)}>
+					<span aria-hidden="true" {...stylex.props(styles.dot)} />
+					<span {...stylex.props(styles.latestTitle)}>New: {latest.title}</span>
+					<span aria-hidden="true">&rarr;</span>
+				</a>
+			) : null}
+			<h1 data-enter style={enter(1)} {...stylex.props(styles.name)}>
+				{name}
+			</h1>
+			<div {...stylex.props(styles.intro)}>
+				<div data-enter style={enter(2)} {...stylex.props(styles.lead)}>
+					<p {...stylex.props(styles.tagline)}>{tagline}</p>
+					<div {...stylex.props(styles.actions)}>
+						<Button label="Read my writing" href="/posts" variant="primary" />
+						{hasAbout ? (
+							<Button label="More about me" href="/pages/about" variant="secondary" />
+						) : null}
 					</div>
-					<div data-enter style={enter(1)} {...stylex.props(styles.who)}>
-						{title ?? (
-							<Heading level={1} type="display-2">
-								{name}
-							</Heading>
-						)}
-						<Text type="large" color="secondary" textWrap="balance">
-							{tagline}
-						</Text>
-					</div>
-					{children ? (
-						<div className="home-lede" data-enter style={enter(2)}>
-							{children}
-						</div>
-					) : null}
-					{hasAbout ? (
-						<div data-enter style={enter(3)}>
-							<Link href="/pages/about" size="sm" color="secondary">
-								More about me <span aria-hidden="true">&rarr;</span>
-							</Link>
-						</div>
-					) : null}
 				</div>
-
-				{posts.length > 0 ? (
-					<Section title="Writing" href="/posts" linkLabel="All writing" enterIndex={4}>
-						<PostIndex entries={posts} />
-					</Section>
+				{children ? (
+					<div data-enter style={enter(3)} {...stylex.props(styles.words)}>
+						<div className="home-lede">{children}</div>
+					</div>
 				) : null}
+			</div>
+			<div {...stylex.props(styles.wall)}>
+				<Wall seed={name} />
+			</div>
 
-				{notes.length > 0 ? (
-					<Section title="Notes" href="/notes" linkLabel="All notes">
-						<NoteList notes={notes} />
-					</Section>
-				) : null}
+			{projects.length > 0 ? (
+				<Section title="Projects" href="/projects" linkLabel="All projects">
+					<ProjectCards projects={projects} level={3} />
+				</Section>
+			) : null}
 
-				{isEmpty ? (
-					<Text color="secondary">
-						Nothing published yet. <Link href="/_emdash/admin">Write something.</Link>
-					</Text>
-				) : null}
-			</Container>
-		</>
+			{posts.length > 0 ? (
+				<Section title="Writing" href="/posts" linkLabel="All writing">
+					<PostIndex entries={posts} />
+				</Section>
+			) : null}
+
+			{notes.length > 0 ? (
+				<Section title="Notes" href="/notes" linkLabel="All notes">
+					<NoteCards notes={notes} />
+				</Section>
+			) : null}
+
+			{isEmpty ? (
+				<Text color="secondary">
+					Nothing published yet. <Link href="/_emdash/admin">Write something.</Link>
+				</Text>
+			) : null}
+		</Container>
 	);
 }

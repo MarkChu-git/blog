@@ -32,5 +32,5 @@ must be verified (reproduced or traced to `file:line`) before it counts. Nits ne
 ## Skip
 
 - `src/ui/vendor/**` (vendored ReactBits; reviewed when updated, see its README).
-- `bun.lock`, generated theme output (`src/ui/theme/linear.*`), snapshot images.
+- `bun.lock`, generated theme output (`src/ui/theme/cat.*`), snapshot images.
 - Formatting. `vp check` owns it.
