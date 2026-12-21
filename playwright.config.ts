@@ -15,6 +15,10 @@ const CHROMIUM_ARGS = [
 	"--ignore-gpu-blocklist",
 ];
 
+// No `{platform}` suffix: there is one baseline per screenshot, and it is only valid for the machine
+// class that recorded it (CI's ubuntu runners). Regenerate it there, never locally.
+const VISUAL_SNAPSHOT_PATH = "{testDir}/__screenshots__/{projectName}/{testFileName}/{arg}{ext}";
+
 /** The cheap, engine-sensitive specs that also run on Firefox and WebKit. */
 const CROSS_BROWSER_MATCH = /(smoke|matrix-seo)\.spec\.ts/u;
 
@@ -28,7 +32,17 @@ export default defineConfig({
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI ? [["github"], ["blob"]] : "list",
 	timeout: 45_000,
-	expect: { timeout: 10_000 },
+	expect: {
+		timeout: 10_000,
+		toHaveScreenshot: {
+			animations: "disabled",
+			caret: "hide",
+			scale: "css",
+			// 1% of the pixels: absorbs sub-pixel text noise between two runs on the same image,
+			// not a moved element, a changed colour or a missing glyph row.
+			maxDiffPixelRatio: 0.01,
+		},
+	},
 	use: {
 		baseURL: BASE_URL,
 		trace: "retain-on-failure",
@@ -48,6 +62,32 @@ export default defineConfig({
 			testMatch: /(responsive|smoke|matrix-seo|matrix-structure)\.spec\.ts/u,
 			use: {
 				...devices["Pixel 7"],
+				launchOptions: { executablePath: CHROMIUM_PATH },
+			},
+		},
+
+		// Visual regression: every route x light/dark once per viewport, plus key components. Motion
+		// is reduced and the WebGL backdrop and volatile text are neutralised by the specs, so the
+		// pixels are deterministic on one machine class. Baselines are NOT committed from a
+		// developer machine: see tests/visual/README.md.
+		{
+			name: "visual-desktop",
+			testDir: "tests/visual",
+			snapshotPathTemplate: VISUAL_SNAPSHOT_PATH,
+			use: {
+				...devices["Desktop Chrome"],
+				viewport: { width: 1440, height: 900 },
+				reducedMotion: "reduce",
+				launchOptions: { executablePath: CHROMIUM_PATH, args: CHROMIUM_ARGS },
+			},
+		},
+		{
+			name: "visual-phone",
+			testDir: "tests/visual",
+			snapshotPathTemplate: VISUAL_SNAPSHOT_PATH,
+			use: {
+				...devices["Pixel 7"],
+				reducedMotion: "reduce",
 				launchOptions: { executablePath: CHROMIUM_PATH },
 			},
 		},

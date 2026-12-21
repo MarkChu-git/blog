@@ -375,6 +375,7 @@ const PLAYWRIGHT_JOB_PROJECTS: Record<string, string> = {
 	e2e: "--project=desktop --project=mobile",
 	aria: "--project=aria",
 	resilience: "--project=resilience",
+	visual: "--project=visual-desktop --project=visual-phone",
 };
 const PLAYWRIGHT_JOBS = Object.keys(PLAYWRIGHT_JOB_PROJECTS);
 
@@ -431,6 +432,54 @@ describe("ci.yml: the sharded Playwright jobs", () => {
 	});
 });
 
+describe("ci.yml: the visual regression job", () => {
+	const shard = (CI.jobs.visual.steps ?? []).find((s) => s.name === "Run this shard");
+
+	it("compares when baselines are committed and records them, passing, when there are none", () => {
+		const script = shard?.run ?? "";
+		expect(script).toContain("find tests/visual/__screenshots__");
+		expect(script).toMatch(/mode=none/u);
+		expect(script).toMatch(/mode=all/u);
+		expect(script).toContain('--update-snapshots="${mode}"');
+	});
+
+	it("says loudly, in the log, that nothing is being compared while it records", () => {
+		expect(shard?.run).toMatch(/::warning title=Visual comparison is not enforced::/u);
+	});
+
+	it("never records a missing baseline once baselines are committed, so a new test cannot pass by recording itself", () => {
+		expect(shard?.run).not.toMatch(/--update-snapshots=missing|mode=missing/u);
+	});
+
+	it("still fails the job when a comparison fails", () => {
+		expect(shard?.run).toContain("|| status=$?");
+		expect(shard?.run).toContain('exit "${status}"');
+	});
+
+	it("uploads what it recorded and collects the shards into one visual-baselines artifact", () => {
+		const uploads = (CI.jobs.visual.steps ?? [])
+			.filter((s) => s.uses?.startsWith("actions/upload-artifact@"))
+			.map((s) => String(s.with?.name));
+		expect(uploads).toContain("visual-baselines-shard-${{ matrix.shard }}");
+
+		const collect = CI.jobs["visual-merge"];
+		expect(needsOf(collect)).toStrictEqual(["visual"]);
+		const download = collect.steps?.find((s) => s.uses?.startsWith("actions/download-artifact@"));
+		expect(download?.with).toMatchObject({
+			pattern: "visual-baselines-shard-*",
+			"merge-multiple": true,
+			path: "tests/visual/__screenshots__",
+		});
+		const upload = collect.steps?.find((s) => s.uses?.startsWith("actions/upload-artifact@"));
+		expect(upload?.with?.name).toBe("visual-baselines");
+	});
+
+	it("writes baselines where the config looks for them", () => {
+		const config = readFileSync(fromRoot("playwright.config.ts"), "utf8");
+		expect(config).toContain("{testDir}/__screenshots__/{projectName}/{testFileName}/{arg}{ext}");
+	});
+});
+
 describe("ci.yml: the required-check aggregator", () => {
 	const jobIds = Object.keys(CI.jobs);
 	const aggregator = CI.jobs["ci-ok"];
@@ -447,6 +496,7 @@ describe("ci.yml: the required-check aggregator", () => {
 	const COVERED_ELSEWHERE: Record<string, string> = {
 		deploy: "runs after ci-ok, on main only",
 		"e2e-report": "merges the shard reports; the verdict is the shards' own",
+		"visual-merge": "only repackages the visual shards' recordings; the verdict is theirs",
 	};
 
 	it("needs every other job except itself and the ones covered through another need", () => {
