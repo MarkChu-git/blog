@@ -1,9 +1,10 @@
 ---
 import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
 import { PortableText } from "emdash/ui";
+
 import Base from "../layouts/Base.astro";
-import { HomePage } from "../ui/home/HomePage";
 import HeroBackdrop from "../ui/home/HeroBackdrop";
+import { HomePage } from "../ui/home/HomePage";
 import ShinyName from "../ui/home/ShinyName";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
@@ -32,7 +33,11 @@ if (Astro.cache?.enabled) {
 // The intro is the opening paragraphs of the About page. Only plain
 // paragraphs are taken (no headings, images, or embeds) and at most two,
 // so the home page stays short even if About grows.
-type Block = { _type: string; style?: string; children?: { text?: string }[] };
+interface Block {
+	_type: string;
+	style?: string;
+	children?: { text?: string }[];
+}
 const aboutBlocks = (about?.data.content ?? []) as Block[];
 const introBlocks = aboutBlocks
 	.filter((b) => b._type === "block" && (b.style ?? "normal") === "normal")

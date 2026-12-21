@@ -25,18 +25,23 @@ export default defineConfig({
 				viewport: { width: 1440, height: 900 },
 				launchOptions: {
 					// CHROMIUM_PATH lets a machine with a pre-installed browser skip `playwright install`.
-					executablePath: process.env.CHROMIUM_PATH || undefined,
+					executablePath: process.env.CHROMIUM_PATH ?? undefined,
 					// Software WebGL so the shader backdrop can run in headless CI.
-					args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+					args: [
+						"--use-gl=angle",
+						"--use-angle=swiftshader",
+						"--enable-unsafe-swiftshader",
+						"--ignore-gpu-blocklist",
+					],
 				},
 			},
 		},
 		{
 			name: "mobile",
-			testMatch: /(responsive|smoke)\.spec\.ts/,
+			testMatch: /(responsive|smoke)\.spec\.ts/u,
 			use: {
 				...devices["Pixel 7"],
-				launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
+				launchOptions: { executablePath: process.env.CHROMIUM_PATH ?? undefined },
 			},
 		},
 	],

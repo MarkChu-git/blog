@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+
 import { ARTICLE } from "./helpers";
 
 // Only serious and critical issues fail the build; minor ones are reported.
@@ -10,9 +11,14 @@ for (const scheme of ["light", "dark"] as const) {
 			await page.goto(path);
 			await page.waitForLoadState("networkidle");
 			const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-			const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+			const serious = results.violations.filter(
+				(v) => v.impact === "serious" || v.impact === "critical",
+			);
 			expect(
-				serious.map((v) => `${v.id}: ${v.help} (${v.nodes.length} nodes, e.g. ${v.nodes[0]?.target.join(" ")})`),
+				serious.map(
+					(v) =>
+						`${v.id}: ${v.help} (${v.nodes.length} nodes, e.g. ${v.nodes[0]?.target.join(" ")})`,
+				),
 			).toEqual([]);
 		});
 	}

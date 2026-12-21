@@ -1,7 +1,8 @@
-import * as stylex from "@stylexjs/stylex";
-import { Text } from "@astryxdesign/core/Text";
 import { Divider } from "@astryxdesign/core/Divider";
+import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
 import { Container, PageHeader } from "../Container";
 import { EntryList } from "../EntryList";
 import type { DocGroup } from "./docs-types";

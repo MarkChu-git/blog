@@ -1,7 +1,8 @@
-import * as stylex from "@stylexjs/stylex";
 import { colorVars } from "@astryxdesign/core/theme/tokens.stylex";
-import Aurora from "../vendor/reactbits/Aurora";
+import * as stylex from "@stylexjs/stylex";
+
 import { useColorScheme } from "../useColorScheme";
+import Aurora from "../vendor/reactbits/Aurora";
 
 const MASK = "linear-gradient(to bottom, #000 0%, #000 40%, transparent 100%)";
 
@@ -26,9 +27,8 @@ const DARK = ["#2b3189", "#7c87f3", "#2b3189"];
 const LIGHT = ["#c7ccfa", "#7c87f3", "#c7ccfa"];
 
 /**
- * A calm aurora behind the home intro (React Bits "Aurora", WebGL2).
- * Decorative only: it pauses off-screen, stops with reduced motion, and the
- * page reads the same without it.
+ * A calm aurora behind the home intro (React Bits "Aurora", WebGL2). Decorative only: it pauses
+ * off-screen, stops with reduced motion, and the page reads the same without it.
  */
 export default function HeroBackdrop() {
 	const light = useColorScheme() === "light";

@@ -1,9 +1,17 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"extends": ["config:recommended", ":semanticCommitTypeAll(chore)", "helpers:pinGitHubActionDigestsToSemver"],
+	"extends": [
+		"config:recommended",
+		":semanticCommitTypeAll(chore)",
+		"helpers:pinGitHubActionDigestsToSemver",
+		"group:vitePlus"
+	],
 	"timezone": "UTC",
 	"schedule": ["before 6am on monday"],
-	"lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on the first day of the month"] },
+	"lockFileMaintenance": {
+		"enabled": true,
+		"schedule": ["before 6am on the first day of the month"]
+	},
 	"prConcurrentLimit": 5,
 	"packageRules": [
 		{

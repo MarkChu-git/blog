@@ -2,16 +2,16 @@
  * Blog Blocks — native EmDash plugin
  *
  * Adds custom Portable Text block types to the editor (slash menu):
- *   - callout  — highlighted note/tip/warning/danger box
- *   - youtube  — YouTube embed
- *   - button   — call-to-action link button
  *
- * Site-side rendering lives in ./astro (componentsEntry), which is
- * auto-wired into every <PortableText> on the site.
+ * - Callout — highlighted note/tip/warning/danger box
+ * - Youtube — YouTube embed
+ * - Button — call-to-action link button
+ *
+ * Site-side rendering lives in ./astro (componentsEntry), which is auto-wired into every
+ * <PortableText> on the site.
  */
 
-import type { PluginDescriptor, ResolvedPlugin } from "emdash";
-import { definePlugin } from "emdash";
+import { definePlugin, type PluginDescriptor, type ResolvedPlugin } from "emdash";
 
 export function blogBlocksPlugin(): PluginDescriptor {
 	return {

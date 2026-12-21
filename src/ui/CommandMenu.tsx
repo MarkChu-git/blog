@@ -1,6 +1,7 @@
-import { useMemo } from "react";
 import { CommandPalette } from "@astryxdesign/core/CommandPalette";
 import type { SearchableItem, SearchSource } from "@astryxdesign/core/Typeahead";
+import { useMemo } from "react";
+
 import type { NavItem } from "./Masthead";
 import type { ThemeMode } from "./theme-mode";
 
@@ -39,14 +40,23 @@ export interface CommandMenuProps {
 }
 
 /**
- * Real in-place command palette (⌘K): jump to a page, switch theme, or search
- * the site's content through EmDash's search API. Loaded lazily by SiteShell,
- * so it costs nothing until it is first opened.
+ * Real in-place command palette (⌘K): jump to a page, switch theme, or search the site's content
+ * through EmDash's search API. Loaded lazily by SiteShell, so it costs nothing until it is first
+ * opened.
  */
-export default function CommandMenu({ isOpen, onOpenChange, menu, onModeChange }: CommandMenuProps) {
+export default function CommandMenu({
+	isOpen,
+	onOpenChange,
+	menu,
+	onModeChange,
+}: CommandMenuProps) {
 	const source = useMemo<SearchSource<Item>>(() => {
 		const go: Item[] = [
-			...menu.map((m) => ({ id: `go:${m.url}`, label: m.label, auxiliaryData: { group: "Go to", href: m.url } })),
+			...menu.map((m) => ({
+				id: `go:${m.url}`,
+				label: m.label,
+				auxiliaryData: { group: "Go to", href: m.url },
+			})),
 			{ id: "go:/archive", label: "Archive", auxiliaryData: { group: "Go to", href: "/archive" } },
 			{ id: "go:/rss.xml", label: "RSS feed", auxiliaryData: { group: "Go to", href: "/rss.xml" } },
 		];
@@ -66,15 +76,22 @@ export default function CommandMenu({ isOpen, onOpenChange, menu, onModeChange }
 				const q = query.trim().toLowerCase();
 				const matches = local.filter((i) => i.label.toLowerCase().includes(q));
 				context?.update(matches);
-				if (q.length < 2) return matches;
+				if (q.length < 2) {
+					return matches;
+				}
 				controller?.abort();
 				controller = new AbortController();
 				try {
-					const res = await fetch(`/_emdash/api/search?q=${encodeURIComponent(query.trim())}&limit=8`, {
-						signal: controller.signal,
-					});
-					if (!res.ok) return matches;
-					const json = (await res.json()) as { data?: { items?: ApiItem[] } };
+					const res = await fetch(
+						`/_emdash/api/search?q=${encodeURIComponent(query.trim())}&limit=8`,
+						{
+							signal: controller.signal,
+						},
+					);
+					if (!res.ok) {
+						return matches;
+					}
+					const json = await res.json<{ data?: { items?: ApiItem[] } }>();
 					const found: Item[] = (json.data?.items ?? []).map((r) => ({
 						id: `go:${r.url}`,
 						label: r.title,
@@ -106,7 +123,9 @@ export default function CommandMenu({ isOpen, onOpenChange, menu, onModeChange }
 					return;
 				}
 				const href = id.slice("go:".length);
-				if (href) location.assign(href);
+				if (href) {
+					location.assign(href);
+				}
 			}}
 		/>
 	);

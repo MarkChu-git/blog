@@ -1,5 +1,6 @@
 ---
 import { getEmDashCollection } from "emdash";
+
 import Base from "../layouts/Base.astro";
 import { ArchivePage, type ArchiveYear } from "../ui/home/ArchivePage";
 
@@ -7,19 +8,27 @@ const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
 	orderBy: { published_at: "desc" },
 });
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(cacheHint);
+}
 
 // Group by year, then month — the blog's chronicle view. Posts arrive
 // newest first, so insertion order is already newest-first at every level.
 const years: ArchiveYear[] = [];
 for (const post of posts) {
 	const date = post.data.publishedAt;
-	if (!date) continue;
+	if (!date) {
+		continue;
+	}
 	const name = date.toLocaleDateString("en-US", { month: "long" });
 	let year = years.find((y) => y.year === date.getFullYear());
-	if (!year) years.push((year = { year: date.getFullYear(), months: [] }));
+	if (!year) {
+		years.push((year = { year: date.getFullYear(), months: [] }));
+	}
 	let month = year.months.find((m) => m.name === name);
-	if (!month) year.months.push((month = { name, posts: [] }));
+	if (!month) {
+		year.months.push((month = { name, posts: [] }));
+	}
 	month.posts.push({ href: `/posts/${post.id}`, title: post.data.title, day: date.getDate() });
 }
 ---

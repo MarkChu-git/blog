@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
+
 import {
 	enter,
 	postSlugFromHref,
@@ -19,7 +20,7 @@ describe("shared-element names", () => {
 		expect(postSlugFromHref("/posts/my-post")).toBe("my-post");
 		expect(postSlugFromHref("/posts/my-post?x=1#top")).toBe("my-post");
 		expect(postSlugFromHref("/notes/x")).toBeNull();
-		expect(postSlugFromHref(undefined)).toBeNull();
+		expect(postSlugFromHref(void 0)).toBeNull();
 		expect(projectSlugFromHref("/projects/dotfiles")).toBe("dotfiles");
 		expect(projectSlugFromHref("/posts/dotfiles")).toBeNull();
 	});

@@ -1,17 +1,15 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
-import * as stylex from "@stylexjs/stylex";
-import { Theme } from "@astryxdesign/core/theme";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
-import {
-	colorVars,
-	spacingVars,
-} from "@astryxdesign/core/theme/tokens.stylex";
-import { linearTheme } from "./theme/linear";
+import { Theme } from "@astryxdesign/core/theme";
+import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+
 import { Masthead, type NavItem } from "./Masthead";
 import { readThemeCookie, writeThemeCookie, type ThemeMode } from "./theme-mode";
+import { linearTheme } from "./theme/linear";
 
-export type { NavItem };
+export type { NavItem } from "./Masthead";
 
 // Loaded on first ⌘K / click, not with the page.
 const CommandMenu = lazy(() => import("./CommandMenu"));
@@ -88,7 +86,9 @@ export default function SiteShell({
 			}
 		};
 		document.addEventListener("keydown", onKey);
-		return () => document.removeEventListener("keydown", onKey);
+		return () => {
+			document.removeEventListener("keydown", onKey);
+		};
 	}, []);
 
 	const onModeChange = (next: ThemeMode) => {
@@ -115,8 +115,12 @@ export default function SiteShell({
 						&copy; {year} {siteTitle}
 					</Text>
 					<div {...stylex.props(styles.footerLine)}>
-						<Link href="/rss.xml" color="secondary" size="sm">RSS</Link>
-						<Link href="/archive" color="secondary" size="sm">Archive</Link>
+						<Link href="/rss.xml" color="secondary" size="sm">
+							RSS
+						</Link>
+						<Link href="/archive" color="secondary" size="sm">
+							Archive
+						</Link>
 						<Link href="https://emdashcms.com" color="secondary" size="sm" isExternalLink>
 							Built with EmDash
 						</Link>
@@ -125,7 +129,12 @@ export default function SiteShell({
 			</div>
 			{paletteWanted ? (
 				<Suspense fallback={null}>
-					<CommandMenu isOpen={paletteOpen} onOpenChange={setPaletteOpen} menu={menu} onModeChange={onModeChange} />
+					<CommandMenu
+						isOpen={paletteOpen}
+						onOpenChange={setPaletteOpen}
+						menu={menu}
+						onModeChange={onModeChange}
+					/>
 				</Suspense>
 			) : null}
 		</Theme>

@@ -1,14 +1,11 @@
-import type { ReactNode } from "react";
-import * as stylex from "@stylexjs/stylex";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { Divider } from "@astryxdesign/core/Divider";
-import { ClickableCard } from "@astryxdesign/core/ClickableCard";
-import {
-	colorVars,
-	radiusVars,
-	spacingVars,
-} from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import type { ReactNode } from "react";
+
 import { Container } from "../Container";
 import { formatDate } from "../format";
 import type { DocGroup, DocLink } from "./docs-types";

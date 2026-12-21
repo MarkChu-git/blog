@@ -1,8 +1,9 @@
-import * as stylex from "@stylexjs/stylex";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+
 import { Container } from "../Container";
 
 const styles = stylex.create({
@@ -24,7 +25,7 @@ export function NotFound() {
 				<Heading level={1} type="display-1" color="secondary">
 					404
 				</Heading>
-				<Text color="secondary">The page you're looking for doesn't exist.</Text>
+				<Text color="secondary">The page you&apos;re looking for doesn&apos;t exist.</Text>
 				<div {...stylex.props(styles.action)}>
 					<Button label="Go back home" href="/" />
 				</div>

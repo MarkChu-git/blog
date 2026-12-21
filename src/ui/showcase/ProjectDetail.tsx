@@ -1,15 +1,12 @@
-import type { ReactNode } from "react";
-import * as stylex from "@stylexjs/stylex";
+import { Breadcrumbs, BreadcrumbItem } from "@astryxdesign/core/Breadcrumbs";
+import { Button } from "@astryxdesign/core/Button";
+import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { Button } from "@astryxdesign/core/Button";
-import { Breadcrumbs, BreadcrumbItem } from "@astryxdesign/core/Breadcrumbs";
-import { Divider } from "@astryxdesign/core/Divider";
-import {
-	colorVars,
-	radiusVars,
-	spacingVars,
-} from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import type { ReactNode } from "react";
+
 import { Container } from "../Container";
 import { projectMediaStyle, projectTitleStyle } from "../motion";
 import type { EditAttrs, ShowcaseImage } from "./media";
@@ -30,7 +27,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		gap: spacingVars["--spacing-4"],
 	},
-		actions: { display: "flex", flexWrap: "wrap", gap: spacingVars["--spacing-3"] },
+	actions: { display: "flex", flexWrap: "wrap", gap: spacingVars["--spacing-3"] },
 	hero: {
 		overflow: "hidden",
 		borderRadius: radiusVars["--radius-container"],
@@ -73,6 +70,8 @@ export interface ProjectDetailProps {
 	children?: ReactNode;
 }
 
+const host = (href: string) => href.replace(/^https?:\/\//u, "").replace(/\/$/u, "");
+
 /** /projects/[slug]: hero, metadata, and the rendered body as children. */
 export function ProjectDetail({
 	title,
@@ -85,7 +84,6 @@ export function ProjectDetail({
 	edit,
 	children,
 }: ProjectDetailProps) {
-	const host = (href: string) => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
 	return (
 		<Container width="wide">
 			<article>
@@ -135,7 +133,11 @@ export function ProjectDetail({
 				</header>
 
 				{image ? (
-					<div style={projectMediaStyle(slug ?? null)} {...stylex.props(styles.hero)} {...edit?.featured_image}>
+					<div
+						style={projectMediaStyle(slug ?? null)}
+						{...stylex.props(styles.hero)}
+						{...edit?.featured_image}
+					>
 						<img
 							src={image.src}
 							alt={image.alt}

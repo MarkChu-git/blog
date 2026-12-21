@@ -7,9 +7,9 @@ Plugins extend the admin panel with React pages and dashboard widgets.
 Export pages and widgets from `src/admin.tsx`:
 
 ```typescript
+import { ReportsPage } from "./components/ReportsPage";
 // src/admin.tsx
 import { SettingsPage } from "./components/SettingsPage";
-import { ReportsPage } from "./components/ReportsPage";
 import { StatusWidget } from "./components/StatusWidget";
 
 // Pages keyed by path (trailing slash optional, so /settings and /settings/ both resolve)

@@ -1,18 +1,15 @@
-import type * as React from "react";
-import * as stylex from "@stylexjs/stylex";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
-import {
-	colorVars,
-	radiusVars,
-	spacingVars,
-} from "@astryxdesign/core/theme/tokens.stylex";
-import SpotlightCard from "../vendor/reactbits/SpotlightCard";
+import { Text } from "@astryxdesign/core/Text";
+import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import type * as React from "react";
+
 import { projectMediaStyle, projectSlugFromHref, projectTitleStyle } from "../motion";
-import { Tilt } from "./Tilt";
+import SpotlightCard from "../vendor/reactbits/SpotlightCard";
 import type { ShowcaseImage } from "./media";
 import { StageBadge } from "./StageBadge";
+import { Tilt } from "./Tilt";
 
 const styles = stylex.create({
 	card: { height: "100%" },
@@ -94,78 +91,78 @@ export function ProjectCard({
 	const slug = projectSlugFromHref(href);
 	return (
 		<Tilt>
-		<SpotlightCard
-			{...stylex.props(styles.card)}
-			spotlightColor="var(--color-accent)"
-			intensity={0.2}
-			spotlightSize={280}
-			softness={0.85}
-			borderGlow={0.9}
-			style={
-				{
-					...stylex.props(styles.card).style,
-					padding: 0,
-					borderRadius: "var(--radius-element)",
-					// Use the theme's tokens instead of the component's built-in palette.
-					"--spotlight-card-surface": "var(--color-background-card)",
-					"--spotlight-card-border": "var(--color-border)",
-					"--spotlight-card-shadow": "none",
-				} as React.CSSProperties
-			}
-		>
-			<div {...stylex.props(styles.inner)}>
-				<div style={projectMediaStyle(slug)} {...stylex.props(styles.media)}>
-					<div {...stylex.props(styles.badge)}>
-						<StageBadge stage={stage} />
-					</div>
-					{image ? (
-						<img
-							src={image.src}
-							alt=""
-							aria-hidden="true"
-							width={image.width}
-							height={image.height}
-							loading="lazy"
-							decoding="async"
-							className="tilt-parallax"
-							{...stylex.props(styles.img)}
-						/>
-					) : (
-						<span {...stylex.props(styles.monogram)} aria-hidden="true">
-							{title.trim().charAt(0).toUpperCase()}
-						</span>
-					)}
-				</div>
-				<div {...stylex.props(styles.body)}>
-					<div style={projectTitleStyle(slug)}>
-						<Heading level={2} type="display-3" weight="semibold">
-							<a href={href} {...stylex.props(styles.titleLink)}>
-								{title}
-							</a>
-						</Heading>
-					</div>
-					{summary ? (
-						<Text color="secondary" textWrap="pretty">
-							{summary}
-						</Text>
-					) : null}
-					{urlHref || repoHref ? (
-						<div {...stylex.props(styles.links, styles.raised)}>
-							{urlHref ? (
-								<Link href={urlHref} isExternalLink size="sm">
-									Visit
-								</Link>
-							) : null}
-							{repoHref ? (
-								<Link href={repoHref} isExternalLink size="sm">
-									Source
-								</Link>
-							) : null}
+			<SpotlightCard
+				{...stylex.props(styles.card)}
+				spotlightColor="var(--color-accent)"
+				intensity={0.2}
+				spotlightSize={280}
+				softness={0.85}
+				borderGlow={0.9}
+				style={
+					{
+						...stylex.props(styles.card).style,
+						padding: 0,
+						borderRadius: "var(--radius-element)",
+						// Use the theme's tokens instead of the component's built-in palette.
+						"--spotlight-card-surface": "var(--color-background-card)",
+						"--spotlight-card-border": "var(--color-border)",
+						"--spotlight-card-shadow": "none",
+					} as React.CSSProperties
+				}
+			>
+				<div {...stylex.props(styles.inner)}>
+					<div style={projectMediaStyle(slug)} {...stylex.props(styles.media)}>
+						<div {...stylex.props(styles.badge)}>
+							<StageBadge stage={stage} />
 						</div>
-					) : null}
+						{image ? (
+							<img
+								src={image.src}
+								alt=""
+								aria-hidden="true"
+								width={image.width}
+								height={image.height}
+								loading="lazy"
+								decoding="async"
+								className="tilt-parallax"
+								{...stylex.props(styles.img)}
+							/>
+						) : (
+							<span {...stylex.props(styles.monogram)} aria-hidden="true">
+								{title.trim().charAt(0).toUpperCase()}
+							</span>
+						)}
+					</div>
+					<div {...stylex.props(styles.body)}>
+						<div style={projectTitleStyle(slug)}>
+							<Heading level={2} type="display-3" weight="semibold">
+								<a href={href} {...stylex.props(styles.titleLink)}>
+									{title}
+								</a>
+							</Heading>
+						</div>
+						{summary ? (
+							<Text color="secondary" textWrap="pretty">
+								{summary}
+							</Text>
+						) : null}
+						{urlHref || repoHref ? (
+							<div {...stylex.props(styles.links, styles.raised)}>
+								{urlHref ? (
+									<Link href={urlHref} isExternalLink size="sm">
+										Visit
+									</Link>
+								) : null}
+								{repoHref ? (
+									<Link href={repoHref} isExternalLink size="sm">
+										Source
+									</Link>
+								) : null}
+							</div>
+						) : null}
+					</div>
 				</div>
-			</div>
-		</SpotlightCard>
+			</SpotlightCard>
 		</Tilt>
 	);
 }

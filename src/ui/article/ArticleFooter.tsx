@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
-import * as stylex from "@stylexjs/stylex";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import type { ReactNode } from "react";
+
 import type { ArticleLink } from "./types";
 
 const styles = stylex.create({
@@ -83,7 +84,9 @@ export interface PrevNextProps {
 
 /** Previous / next post in publish order. */
 export function PrevNext({ prev, next }: PrevNextProps) {
-	if (!prev && !next) return null;
+	if (!prev && !next) {
+		return null;
+	}
 	return (
 		<nav aria-label="More posts" {...stylex.props(styles.section, styles.pair)}>
 			{prev ? (

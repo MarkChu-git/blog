@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
-import * as stylex from "@stylexjs/stylex";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import * as stylex from "@stylexjs/stylex";
+import type { ReactNode } from "react";
+
 import { ArticleMeta } from "./ArticleMeta";
 import type { ArticleMetaData } from "./types";
 
@@ -47,8 +48,8 @@ export interface ArticleLayoutProps {
 }
 
 /**
- * Three-column reading view: meta column, 680px body, table-of-contents
- * gutter. The side columns fold away below 1100px.
+ * Three-column reading view: meta column, 680px body, table-of-contents gutter. The side columns
+ * fold away below 1100px.
  */
 export function ArticleLayout({ meta, toc, children }: ArticleLayoutProps) {
 	return (

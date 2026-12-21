@@ -1,7 +1,5 @@
 ---
-/**
- * Button block — call-to-action link.
- */
+/** Button block — call-to-action link. */
 import { sanitizeHref } from "emdash";
 
 export interface Props {
@@ -22,20 +20,18 @@ const href = sanitizeHref(node.url);
 const external = href.startsWith("http");
 ---
 
-{
-	href !== "#" && (
-		<p class="button-block">
-			<a
-				href={href}
-				class={`button-link button-link--${variant}`}
-				target={external ? "_blank" : undefined}
-				rel={external ? "noopener noreferrer" : undefined}
-			>
-				{node.label || href}
-			</a>
-		</p>
-	)
-}
+{href !== "#" && (
+	<p class="button-block">
+		<a
+			href={href}
+			class={`button-link button-link--${variant}`}
+			target={external ? "_blank" : undefined}
+			rel={external ? "noopener noreferrer" : undefined}
+		>
+			{node.label || href}
+		</a>
+	</p>
+)}
 
 <style>
 	.button-block {
