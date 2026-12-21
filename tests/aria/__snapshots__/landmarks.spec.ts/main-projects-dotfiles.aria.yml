@@ -1,0 +1,17 @@
+- main:
+  - article:
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Projects":
+            - /url: /projects
+        - listitem: Dotfiles
+    - heading "Dotfiles" [level=1]
+    - text: Ten years of shell configuration, slowly converging on boring.
+    - link "Source code":
+      - /url: https://github.com/example/dotfiles
+      - text: ""
+      - status
+    - text: Stage Maintained Repository github.com/example/dotfiles
+    - separator
+    - paragraph: Every year the config gets shorter. The endgame is a setup script and fifty lines of zshrc.

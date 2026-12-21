@@ -1,0 +1,72 @@
+- main:
+  - article:
+    - complementary "Post details":
+      - text: Published
+      - time: /June \d+, \d+/
+      - text: Reading time 2 min read Series
+      - link "EmDash from Scratch":
+        - /url: /series/emdash-from-scratch
+      - text: Part 1 of 3 Tags
+      - link "Web Development":
+        - /url: /tag/webdev
+    - 'heading "EmDash from Scratch, Part 1: Content Models" [level=1]'
+    - paragraph: Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.
+    - paragraph: This is the first part of a three-part series on building a site with EmDash. We'll go from an empty seed file to a deployed site, and I'll try to be honest about the parts that took me longer than they should have.
+    - heading "Start with the schema" [level=2]
+    - paragraph: "A collection is a content type: posts, pages, notes, whatever you need. Each field has a type, and the type determines both the database column and the editing UI. Here's the posts collection from this very site:"
+    - text: json
+    - code: "{ \"slug\": \"posts\", \"label\": \"Posts\", \"supports\": [\"drafts\", \"revisions\", \"search\", \"seo\"], \"fields\": [ { \"slug\": \"title\", \"label\": \"Title\", \"type\": \"string\", \"required\": true }, { \"slug\": \"featured_image\", \"label\": \"Featured Image\", \"type\": \"image\" }, { \"slug\": \"content\", \"label\": \"Content\", \"type\": \"portableText\" }, { \"slug\": \"excerpt\", \"label\": \"Excerpt\", \"type\": \"text\" } ] }"
+    - button "Copy code to clipboard"
+    - paragraph:
+      - text: The
+      - code: supports
+      - text: array is easy to overlook and expensive to change your mind about later. Turning on
+      - code: revisions
+      - text: after six months of writing means six months of content with no history. Decide early, even if you don't need it yet.
+    - heading "Taxonomies are not fields" [level=2]
+    - paragraph: My first instinct was to model tags as a multi-select field on the post. That works until you want an archive page per tag, or a count of posts per category, or to rename a tag without touching every post that uses it.
+    - paragraph: "Taxonomies in EmDash are first-class: terms get their own slugs, their own pages, their own queries. A field stores a value; a taxonomy expresses a relationship. If you'll ever want to list \"everything filed under X\", X is a taxonomy."
+    - complementary:
+      - text: Name taxonomies carefully
+      - paragraph: The taxonomy "name" is what you query in code. If the seed says "category", you query getTerm("category", slug) — not "categories". Wrong name, empty results, no error.
+    - heading "The naming trap" [level=3]
+    - paragraph:
+      - text: That callout isn't hypothetical. I spent twenty minutes staring at an empty archive page before realizing I'd seeded
+      - code: category
+      - text: and queried
+      - code: categories
+      - text: . The failure is silent because an unknown taxonomy name is just an empty result set. Now I keep the names short, singular, and identical everywhere.
+    - heading "What I'd do differently" [level=2]
+    - paragraph: I'd write the seed file in one sitting instead of growing it field by field. Schema changes on an empty database are free; schema changes after you've entered real content are migrations. Sketch every collection you think you'll need, delete the ones that feel like resume padding, and only then start the server.
+    - paragraph: In part 2 we'll render this content with Portable Text, including custom block types like the callout above.
+    - navigation "Series navigation":
+      - link "EmDash from Scratch":
+        - /url: /series/emdash-from-scratch
+      - list:
+        - listitem: "1. EmDash from Scratch, Part 1: Content Models"
+        - listitem:
+          - 'link "2. EmDash from Scratch, Part 2: Rendering Portable Text"':
+            - /url: /posts/emdash-from-scratch-part-2
+        - listitem:
+          - 'link "3. EmDash from Scratch, Part 3: Deploying to the Edge"':
+            - /url: /posts/emdash-from-scratch-part-3
+    - navigation "More posts":
+      - link "Previous Notes on Simplicity":
+        - /url: /posts/notes-on-simplicity
+      - 'link "Next EmDash from Scratch, Part 2: Rendering Portable Text"':
+        - /url: /posts/emdash-from-scratch-part-2
+    - heading "No comments yet" [level=3]
+    - text: Name
+    - textbox "Name" [required]
+    - text: Email
+    - textbox "Email" [required]
+    - text: Comment
+    - textbox "Comment" [required]
+    - button "Post Comment"
+    - complementary:
+      - text: On this page
+      - navigation:
+        - button "Start with the schema"
+        - button "Taxonomies are not fields" [expanded]
+        - button "The naming trap"
+        - button "What I'd do differently"

@@ -1,0 +1,9 @@
+- main:
+  - heading "Search" [level=1]
+  - search:
+    - text: Search posts
+    - searchbox "Search posts"
+    - button "Search":
+      - text: ""
+      - status
+  - text: Enter a search term to find posts.

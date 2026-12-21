@@ -1,0 +1,46 @@
+- main:
+  - heading "Archive" [level=1]
+  - text: /\d+ posts total\./
+  - heading /\d+/ [level=2]
+  - heading "June" [level=3]
+  - list:
+    - listitem:
+      - text: /\d+/
+      - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
+        - /url: /posts/emdash-from-scratch-part-3
+    - listitem:
+      - text: /\d+/
+      - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
+        - /url: /posts/emdash-from-scratch-part-2
+    - listitem:
+      - text: /\d+/
+      - 'link "EmDash from Scratch, Part 1: Content Models"':
+        - /url: /posts/emdash-from-scratch-part-1
+    - listitem:
+      - text: /\d+/
+      - link "Notes on Simplicity":
+        - /url: /posts/notes-on-simplicity
+    - listitem:
+      - text: /\d+/
+      - link "A Weekend with a Side Project":
+        - /url: /posts/a-weekend-with-a-side-project
+    - listitem:
+      - text: /\d+/
+      - link "Designing with Constraints":
+        - /url: /posts/designing-with-constraints
+    - listitem:
+      - text: /\d+/
+      - link "Small Tools, Big Impact":
+        - /url: /posts/small-tools-big-impact
+    - listitem:
+      - text: /\d+/
+      - link "Learning in Public":
+        - /url: /posts/learning-in-public
+    - listitem:
+      - text: /\d+/
+      - link "The Case for Static":
+        - /url: /posts/the-case-for-static
+    - listitem:
+      - text: /\d+/
+      - link "Building for the Long Term":
+        - /url: /posts/building-for-the-long-term

@@ -1,0 +1,30 @@
+- main:
+  - complementary:
+    - link "Docs":
+      - /url: /docs
+    - navigation "Getting Started":
+      - text: ""
+      - list:
+        - listitem:
+          - link "Installation":
+            - /url: /docs/installation
+        - listitem:
+          - link "Configuration":
+            - /url: /docs/configuration
+    - navigation "Guides":
+      - text: ""
+      - list:
+        - listitem:
+          - link "Deploying to Cloudflare":
+            - /url: /docs/deploying-to-cloudflare
+  - article:
+    - heading "Deploying to Cloudflare" [level=1]
+    - text: D1 for the database, R2 for media, one command to deploy.
+    - paragraph: "Create the D1 database and R2 bucket, put their IDs in wrangler.jsonc, then deploy:"
+    - text: bash
+    - code: bunx wrangler d1 create my-site-db bunx wrangler r2 bucket create my-site-media bun run deploy
+    - button "Copy code to clipboard"
+    - paragraph: The seed applies automatically on the first request to an empty database. After that, manage content through the admin UI or the CLI.
+    - time: /Last updated June \d+, \d+/
+    - separator
+    - navigation "More docs"

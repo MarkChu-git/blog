@@ -26,6 +26,8 @@ export interface Job {
 	concurrency?: { group: string; "cancel-in-progress"?: boolean };
 	environment?: string | { name: string; url?: string };
 	env?: Record<string, string>;
+	outputs?: Record<string, string>;
+	strategy?: { "fail-fast"?: boolean; matrix?: Record<string, unknown> };
 	steps?: Step[];
 }
 

@@ -1,0 +1,35 @@
+- main:
+  - complementary:
+    - link "Docs":
+      - /url: /docs
+    - navigation "Getting Started":
+      - text: ""
+      - list:
+        - listitem:
+          - link "Installation":
+            - /url: /docs/installation
+        - listitem:
+          - link "Configuration":
+            - /url: /docs/configuration
+    - navigation "Guides":
+      - text: ""
+      - list:
+        - listitem:
+          - link "Deploying to Cloudflare":
+            - /url: /docs/deploying-to-cloudflare
+  - article:
+    - heading "Configuration" [level=1]
+    - text: "The three files that control everything: astro.config.mjs, seed.json, and theme.css."
+    - paragraph: Most customization touches one of three files. The Astro config wires the database, storage, and plugins. The seed defines the schema. The theme file overrides design tokens.
+    - text: src/styles/theme.css css
+    - code: "/* Unlayered declarations always beat the @layer base defaults */ :root { --color-brand: light-dark(#0f766e, #2dd4bf); --font-heading: Georgia, serif; }"
+    - button "Copy code to clipboard"
+    - complementary:
+      - text: Don't edit tokens.css
+      - paragraph: Design tokens live in tokens.css with their defaults. Override them in theme.css instead — unlayered styles always win, and upgrades stay painless.
+    - time: /Last updated June \d+, \d+/
+    - separator
+    - navigation "More docs":
+      - 'link "Previous: Installation"':
+        - /url: /docs/installation
+      - text: Previous Installation

@@ -124,7 +124,7 @@ jobs:
       - name: Seed content is valid JSON
         run: bun -e 'JSON.parse(await Bun.file("seed/seed.json").text())'
 
-  # Decides how many Playwright shards to run: one runner per TESTS_PER_SHARD tests, capped at
+  # Decides how many Playwright shards each browser job runs: one runner per `per` tests, capped at
   # GitHub's 256 matrix jobs. Concurrency is bounded by the plan (20 jobs on Free, 40 Pro, 60 Team),
   # so extra shards queue rather than fail.
   plan:
@@ -132,8 +132,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      shards: ${{ steps.plan.outputs.shards }}
-      total: ${{ steps.plan.outputs.total }}
+      e2e_shards: ${{ steps.plan.outputs.e2e_shards }}
+      aria_shards: ${{ steps.plan.outputs.aria_shards }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -149,16 +149,20 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Count Playwright tests and compute shards
         id: plan
-        env:
-          TESTS_PER_SHARD: "40"
         run: |
-          total=$(bunx playwright test --list | grep -oE 'Total: [0-9]+' | grep -oE '[0-9]+')
-          shards=$(( (total + TESTS_PER_SHARD - 1) / TESTS_PER_SHARD ))
-          [ "$shards" -gt 256 ] && shards=256
-          [ "$shards" -lt 1 ] && shards=1
-          echo "total=$total" >> "$GITHUB_OUTPUT"
-          echo "shards=$(seq -s, 1 "$shards" | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
-          echo "$total Playwright tests -> $shards shards" | tee -a "$GITHUB_STEP_SUMMARY"
+          # plan <group> <tests per shard> <playwright --project flags...>
+          plan() {
+            local group=$1 per=$2 total shards
+            shift 2
+            total=$(bunx playwright test --list "$@" | grep -oE 'Total: [0-9]+' | grep -oE '[0-9]+')
+            shards=$(( (total + per - 1) / per ))
+            [ "$shards" -gt 256 ] && shards=256
+            [ "$shards" -lt 1 ] && shards=1
+            echo "${group}_shards=$(seq -s, 1 "$shards" | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
+            echo "${group}: ${total} Playwright tests -> ${shards} shards" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          plan e2e 40 --project=desktop --project=mobile
+          plan aria 100 --project=aria
 
   # Real browser against the production build, one slice of the suite per runner.
   e2e:
@@ -169,7 +173,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+        shard: ${{ fromJSON(needs.plan.outputs.e2e_shards) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -208,7 +212,8 @@ jobs:
       - name: Run this shard
         env:
           TOTAL_SHARDS: ${{ strategy.job-total }}
-        run: bunx playwright test --shard="${{ matrix.shard }}/${TOTAL_SHARDS}"
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-e2e-${{ matrix.shard }}.zip
+        run: bunx playwright test --project=desktop --project=mobile --shard="${{ matrix.shard }}/${TOTAL_SHARDS}"
       - name: Preview server log (on failure)
         if: failure()
         run: bunx astro preview logs | tail -n 200 || true
@@ -219,14 +224,86 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: blob-report-${{ matrix.shard }}
+          name: blob-report-e2e-${{ matrix.shard }}
           path: blob-report/
           retention-days: 3
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: failures-${{ matrix.shard }}
+          name: failures-e2e-${{ matrix.shard }}
+          path: test-results/
+          retention-days: 7
+
+  # Accessibility-tree snapshots of every route and of the interactive widgets (landmarks, names,
+  # roles, structure), against the same production build.
+  aria:
+    name: ARIA snapshots shard ${{ matrix.shard }}
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.aria_shards) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - name: Cache Playwright browsers
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Download the built site
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+      - run: tar -xzf site.tgz
+      - name: Start the site
+        run: |
+          bunx astro preview --background
+          for _ in $(seq 1 60); do
+            curl -fsS -o /dev/null http://localhost:4321/ && exit 0
+            sleep 2
+          done
+          echo "::error::The preview server did not start"
+          bunx astro preview logs || true
+          exit 1
+      - name: Run this shard
+        env:
+          TOTAL_SHARDS: ${{ strategy.job-total }}
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: report-aria-${{ matrix.shard }}.zip
+        run: bunx playwright test --project=aria --shard="${{ matrix.shard }}/${TOTAL_SHARDS}"
+      - name: Preview server log (on failure)
+        if: failure()
+        run: bunx astro preview logs | tail -n 200 || true
+      - name: Stop the site
+        if: always()
+        run: bunx astro preview stop || true
+      - name: Upload shard report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: blob-report-aria-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 3
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: failures-aria-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
 
@@ -234,7 +311,7 @@ jobs:
   e2e-report:
     name: Merge Playwright reports
     if: always() && needs.plan.result == 'success'
-    needs: [plan, e2e]
+    needs: [plan, e2e, aria]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -434,7 +511,19 @@ jobs:
     if: always()
     timeout-minutes: 5
     needs:
-      [quality, commit-policy, build, plan, e2e, lighthouse, security, semgrep, tooling, workflows]
+      [
+        quality,
+        commit-policy,
+        build,
+        plan,
+        e2e,
+        aria,
+        lighthouse,
+        security,
+        semgrep,
+        tooling,
+        workflows,
+      ]
     runs-on: ubuntu-latest
     steps:
       - name: All required jobs succeeded

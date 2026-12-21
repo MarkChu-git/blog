@@ -1,0 +1,47 @@
+- main:
+  - article:
+    - complementary "Post details":
+      - text: Published
+      - time: /June \d+, \d+/
+      - text: Reading time 2 min read Tags
+      - link "Opinion":
+        - /url: /tag/opinion
+      - link "Web Development":
+        - /url: /tag/webdev
+    - heading "The Case for Static" [level=1]
+    - paragraph: Static sites aren't a step backwards. They're what you get when you take performance and simplicity seriously.
+    - paragraph: /There's a certain irony in the fact that the web started static, went dynamic, and is now swinging back toward static again\. But the static sites of today aren't the hand-coded HTML pages of \d+\. They're generated, optimized, and deployed to edge networks that serve them in milliseconds\./
+    - paragraph: "The pitch for server-rendered everything was compelling: dynamic content, personalization, real-time data. But most sites don't need most of that most of the time. A blog post doesn't need to be rendered on every request. A product page doesn't change every second."
+    - heading "What static actually buys you" [level=2]
+    - paragraph:
+      - text: The obvious win is speed, but the quieter wins compound. A static site has no database to breach, no server process to patch at 2am, no runtime to deprecate out from under you. The attack surface is a directory of files. The hosting bill rounds to zero. The backup strategy is
+      - code: git clone
+      - text: .
+    - paragraph: /There's also a durability argument\. A static site from \d+ still works\. A server-rendered app from \d+ needs its framework, its runtime version, its database, and the patience to resurrect all three\. HTML files just sit there, being correct\./
+    - heading "The performance argument" [level=2]
+    - paragraph: A static file served from a CDN is as fast as the web gets. No cold starts, no database queries, no server-side rendering overhead. The Time to First Byte is essentially the network latency to your nearest edge node. You can't beat physics.
+    - paragraph: And when you do need dynamic behavior, you can add it surgically. An island of interactivity in a sea of static HTML. The best of both worlds, without paying the cost of either at all times.
+    - heading "Dynamic where it counts" [level=3]
+    - paragraph: "The honest version of this argument admits the exceptions. Search, comments, personalization, auth — these want a server. The modern answer isn't to abandon static, it's to draw the boundary carefully: static by default, dynamic at the edges, and no apology for the mix. This site does exactly that; the pages are served fast, and the CMS behind them only wakes up when an editor does."
+    - heading "The real reason" [level=2]
+    - paragraph: Strip away the benchmarks and the case for static is mostly about ownership. Files you can see, in a format that will outlive every framework, deployable anywhere that serves bytes. The web's oldest architecture turns out to be its most durable one.
+    - navigation "More posts":
+      - link "Previous Building for the Long Term":
+        - /url: /posts/building-for-the-long-term
+      - link "Next Learning in Public":
+        - /url: /posts/learning-in-public
+    - heading "No comments yet" [level=3]
+    - text: Name
+    - textbox "Name" [required]
+    - text: Email
+    - textbox "Email" [required]
+    - text: Comment
+    - textbox "Comment" [required]
+    - button "Post Comment"
+    - complementary:
+      - text: On this page
+      - navigation:
+        - button "What static actually buys you"
+        - button "The performance argument" [expanded]
+        - button "Dynamic where it counts"
+        - button "The real reason"

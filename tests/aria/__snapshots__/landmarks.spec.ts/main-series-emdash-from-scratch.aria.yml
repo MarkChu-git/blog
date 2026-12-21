@@ -1,0 +1,23 @@
+- main:
+  - text: Series
+  - heading "EmDash from Scratch" [level=1]
+  - text: 3 parts — best read in order.
+  - list:
+    - listitem:
+      - 'link /1 June \d+, \d+ · 2 min read EmDash from Scratch, Part 1: Content Models Everything in EmDash starts with the seed file\. Here''s how to design collections, fields, and taxonomies that won''t fight you later\./':
+        - /url: /posts/emdash-from-scratch-part-1
+        - text: /1 June \d+, \d+ · 2 min read/
+        - 'heading "EmDash from Scratch, Part 1: Content Models" [level=2]'
+        - text: Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.
+    - listitem:
+      - 'link /2 June \d+, \d+ · 2 min read EmDash from Scratch, Part 2: Rendering Portable Text Portable Text is structured JSON, not HTML\. That sounds like a hassle until you realize you can render any block as any component\./':
+        - /url: /posts/emdash-from-scratch-part-2
+        - text: /2 June \d+, \d+ · 2 min read/
+        - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=2]'
+        - text: Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.
+    - listitem:
+      - 'link /3 June \d+, \d+ · 2 min read EmDash from Scratch, Part 3: Deploying to the Edge D1 for content, R2 for media, and a deploy command\. The whole site runs within a few milliseconds of your readers\./':
+        - /url: /posts/emdash-from-scratch-part-3
+        - text: ""
+        - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]'
+        - text: ""

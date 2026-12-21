@@ -21,8 +21,10 @@ const SCRIPT_NAMES = Object.keys(PKG.scripts);
 /** Commands that are not installed under node_modules/.bin. */
 const BUILTIN_COMMANDS = new Set(["bun", "bunx", "node", "sh", "bash"]);
 
+/** The program a script runs, after any leading `NAME=value` environment assignments. */
 function firstCommand(script: string): string {
-	return script.trim().split(/\s+/u)[0];
+	const words = script.trim().split(/\s+/u);
+	return words.find((word) => !/^[A-Z_][A-Z0-9_]*=/u.test(word)) ?? "";
 }
 
 /** Repository paths mentioned in a script body (`scripts/x.ts`, `.agents/hooks/y.ts`, ...). */
