@@ -1,5 +1,5 @@
 {
-	"name": "@emdash-cms/template-blog-cloudflare",
+	"name": "my-emdash-site",
 	"version": "0.0.3",
 	"private": true,
 	"type": "module",

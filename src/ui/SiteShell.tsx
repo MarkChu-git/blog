@@ -33,6 +33,8 @@ export interface SiteShellProps {
 	pathname: string;
 	isLoggedIn: boolean;
 	year: number;
+	/** Footer link ("Built with ..."); omit for none. */
+	credit?: { label: string; href: string } | null;
 	children?: ReactNode;
 }
 
@@ -75,6 +77,7 @@ export default function SiteShell({
 	pathname,
 	isLoggedIn,
 	year,
+	credit,
 	children,
 }: SiteShellProps) {
 	// The inline script in <head> has already applied the stored choice to
@@ -170,9 +173,11 @@ export default function SiteShell({
 						<Link href="/archive" color="secondary" size="sm">
 							Archive
 						</Link>
-						<Link href="https://emdashcms.com" color="secondary" size="sm" isExternalLink>
-							Built with EmDash
-						</Link>
+						{credit ? (
+							<Link href={credit.href} color="secondary" size="sm" isExternalLink>
+								{credit.label}
+							</Link>
+						) : null}
 					</div>
 				</footer>
 			</div>
