@@ -17,7 +17,8 @@
 		"tests/**/*.ts",
 		".agents/**/*.ts",
 		"scripts/**/*.ts",
-		"*.config.ts"
+		"*.config.ts",
+		"config/*.ts"
 	],
 	"ignore": ["src/ui/vendor/**"],
 	"ignoreDependencies": ["@cloudflare/vite-plugin", "@stylexjs/babel-plugin", "vite"],

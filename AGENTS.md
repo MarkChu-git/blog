@@ -16,12 +16,12 @@ bun run check:no-coauthor  # fails if a tracked file carries a model-named co-au
 bun run knip          # unused files, exports and dependencies
 bun run test          # vp test run: every Vitest project (unit, component, property, plugin, schema, astro, worker, tooling; config in vite.config.ts)
 bunx vp test run --project tooling  # only the repository-tooling tests (hooks, workflows, scanners, gates); needs semgrep, gitleaks, actionlint, shellcheck or skips with a warning
-bun run check:bundle  # JS/CSS budgets for the built site (run after `bun run build`; scripts/bundle-budget.json)
-bun run audit:gate    # bun audit with expiring, reasoned waivers in scripts/audit-exceptions.json (needs network)
-bun run check:licenses  # production dependency licences against scripts/license-policy.json
+bun run check:bundle  # JS/CSS budgets for the built site (run after `bun run build`; config/bundle-budget.json)
+bun run audit:gate    # bun audit with expiring, reasoned waivers in config/audit-exceptions.json (needs network)
+bun run check:licenses  # production dependency licences against config/license-policy.json
 bun run test:mutation # Stryker mutation testing of src/utils and the pure UI modules (slow; scheduled in CI)
-bun run test:load     # autocannon smoke against a running preview (LOAD_URL), thresholds in scripts/load-budget.json
-bun run check:renovate  # renovate-config-validator on renovate.json (downloads renovate)
+bun run test:load     # autocannon smoke against a running preview (LOAD_URL), thresholds in config/load-budget.json
+bun run check:renovate  # renovate-config-validator on .github/renovate.json (downloads renovate)
 bun run seed:local    # seed the local database (needed once on a fresh checkout before e2e)
 bun run test:e2e      # Playwright (desktop + phone projects) against a running `astro preview` (build + preview first)
 bun run test:aria     # Playwright ARIA snapshots of every route and widget; accept a change with `-- --update-snapshots=changed`
@@ -37,21 +37,22 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 
 ## Key Files
 
-| File                     | Purpose                                                                                   |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| `astro.config.ts`        | Astro config: `emdash()`, React, `stylex.vite()`, fonts                                   |
-| `cloudflare.config.ts`   | Worker name, compat flags, D1 / R2 / Worker Loader bindings (replaces `wrangler.jsonc`)   |
-| `src/live.config.ts`     | EmDash loader registration (boilerplate -- don't modify)                                  |
-| `seed/seed.json`         | Schema definition + demo content (collections, fields, taxonomies, menus, widgets)        |
-| `emdash-env.d.ts`        | Generated types for collections (auto-regenerated on dev server start)                    |
-| `src/layouts/Base.astro` | Only layout: EmDash wiring (menus, SEO, page contributions) + hydrates `SiteShell`        |
-| `src/pages/`             | Astro pages -- all server-rendered, thin shells (see Architecture)                        |
-| `src/ui/`                | All React UI (Astryx components + StyleX styles)                                          |
-| `src/ui/theme/linear.ts` | The design tokens: Astryx `defineTheme` (Linear look). Single source of truth for colours |
-| `tsconfig.json`          | Extends `astro/tsconfigs/strict`; keep `bun run typecheck` at 0 errors                    |
-| `src/styles/global.css`  | Only global CSS: html/body defaults + legacy token aliases for EmDash-owned markup        |
-| `src/components/`        | Astro-only content renderers (`Prose.astro`, `CodeBlock.astro`)                           |
-| `plugins/blog-blocks/`   | Portable Text block plugin (Callout, YouTube, ButtonLink) -- Astro components             |
+| File                     | Purpose                                                                                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `astro.config.ts`        | Astro config: `emdash()`, React, `stylex.vite()`, fonts                                                                                                                         |
+| `cloudflare.config.ts`   | Worker name, compat flags, D1 / R2 / Worker Loader bindings (replaces `wrangler.jsonc`)                                                                                         |
+| `src/live.config.ts`     | EmDash loader registration (boilerplate -- don't modify)                                                                                                                        |
+| `seed/seed.json`         | Schema definition + demo content (collections, fields, taxonomies, menus, widgets)                                                                                              |
+| `emdash-env.d.ts`        | Generated types for collections (auto-regenerated on dev server start)                                                                                                          |
+| `src/layouts/Base.astro` | Only layout: EmDash wiring (menus, SEO, page contributions) + hydrates `SiteShell`                                                                                              |
+| `src/pages/`             | Astro pages -- all server-rendered, thin shells (see Architecture)                                                                                                              |
+| `src/ui/`                | All React UI (Astryx components + StyleX styles)                                                                                                                                |
+| `src/ui/theme/linear.ts` | The design tokens: Astryx `defineTheme` (Linear look). Single source of truth for colours                                                                                       |
+| `config/`                | Tool configs that need not sit at the root (knip, Lighthouse CI, Stryker + its Vitest config, gitleaks) and the gate policies (audit waivers, bundle, licence and load budgets) |
+| `tsconfig.json`          | Extends `astro/tsconfigs/strict`; keep `bun run typecheck` at 0 errors                                                                                                          |
+| `src/styles/global.css`  | Only global CSS: html/body defaults + legacy token aliases for EmDash-owned markup                                                                                              |
+| `src/components/`        | Astro-only content renderers (`Prose.astro`, `CodeBlock.astro`)                                                                                                                 |
+| `plugins/blog-blocks/`   | Portable Text block plugin (Callout, YouTube, ButtonLink) -- Astro components                                                                                                   |
 
 ## Skills
 
@@ -164,17 +165,17 @@ All workflows are in `.github/workflows/`; `bun run ci` runs the fast part local
 | `ci.yml` `visual`        | Playwright screenshots of every route (light/dark, desktop/phone) and key components. **Not enforced until baselines recorded by CI are committed**: until then it records, passes and uploads them (`tests/visual/README.md`)                |
 | `ci.yml` `visual-merge`  | merges the shards' recordings into the single `visual-baselines` artifact to download and commit                                                                                                                                              |
 | `ci.yml` `e2e-report`    | merges the shard reports of every Playwright job into one HTML report                                                                                                                                                                         |
-| `ci.yml` `lighthouse`    | Lighthouse CI budgets in `lighthouserc.json`, run through `scripts/lighthouse-edge.ts` (a compressing stand-in for Cloudflare's edge)                                                                                                         |
+| `ci.yml` `lighthouse`    | Lighthouse CI budgets in `config/lighthouserc.json`, run through `scripts/lighthouse-edge.ts` (a compressing stand-in for Cloudflare's edge)                                                                                                  |
 | `ci.yml` `security`      | `audit:gate` (`bun audit`, high and above fail unless waived with a reason and an expiry), `check:licenses`, gitleaks                                                                                                                         |
 | `ci.yml` `workflows`     | actionlint (pinned release, checksum verified) on the workflow files                                                                                                                                                                          |
 | `ci.yml` `ci-ok`         | single required check for branch protection                                                                                                                                                                                                   |
 | `ci.yml` `deploy`        | `bun run deploy` + production smoke test on pushes to `main`. **Off** until the repo variable `DEPLOY_ENABLED=true`, the variable `SITE_URL`, and secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` exist                              |
 | `claude-code-review.yml` | multi-agent PR review following `REVIEW.md`. **Off** until the repo variable `CLAUDE_REVIEW_ENABLED=true` and the secret `ANTHROPIC_API_KEY` exist                                                                                            |
 | `codeql.yml`             | CodeQL security-extended on TS, weekly and on PRs                                                                                                                                                                                             |
-| `pr-title.yml`           | Conventional Commit PR titles (see CONTRIBUTING.md)                                                                                                                                                                                           |
+| `pr-title.yml`           | Conventional Commit PR titles (see .github/CONTRIBUTING.md)                                                                                                                                                                                   |
 | `scheduled.yml`          | daily advisories and licences, new Semgrep registry rules, Stryker mutation testing, the Renovate config validator and (when `SITE_URL` is set) production uptime                                                                             |
 | `sbom.yml`               | SPDX SBOM artifact for each push to `main`                                                                                                                                                                                                    |
-| `renovate.json`          | dependency updates, grouped (needs the Renovate GitHub app installed)                                                                                                                                                                         |
+| `.github/renovate.json`  | dependency updates, grouped (needs the Renovate GitHub app installed)                                                                                                                                                                         |
 
 Tooling tests that need a scanner (`semgrep`, `gitleaks`, `actionlint`, `shellcheck`) skip with a warning on a machine without it; CI sets `TOOLING_REQUIRE_BINARIES=1` so a missing scanner fails there instead. Opt-in tests that need the network or a long run (`AUDIT_LIVE=1`, `RENOVATE_VALIDATE=1`, `MUTATION=1`, `LOAD_URL`, `BUNDLE_URL`) are switched on by the CI job that runs them.
 
@@ -196,7 +197,7 @@ Fresh checkouts have an empty local database: run `bun run seed:local` before `b
 - **No AI co-author trailers.** A `Co-Authored-By:` line naming a model, assistant or vendor must never appear in a commit message, PR title/body or tracked file, and agents must not add one even when their default instructions say to. `.agents/hooks/check-no-coauthor.ts` enforces it: agent pre-tool hooks (same five agent configs as the no-JS hook, covering shell commands too), the `.vite-hooks/commit-msg` git hook, and the CI `commit-policy` job (which scans the full history of `main`). If a bad commit reaches `main`, rewrite history to remove it (`git filter-branch --msg-filter` or `git rebase`, then a force push with lease) rather than leaving it.
 - Don't add a second accent colour or coloured section backgrounds.
 - Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX (view-transition, scroll-timeline and prose CSS in `global.css` are the exceptions).
-- Don't hard-code colours outside `src/ui/theme/`. The exceptions are the accent literals that cannot read CSS variables: the inline favicon in `Base.astro`, the SSR fill of `ShinyName`, and the shader colours in `HeroBackdrop`; change those together with the theme.
+- Don't hard-code colours outside `src/ui/theme/`. The exceptions are the accent literals that cannot read CSS variables: the SSR fill of `ShinyName` and the shader colours in `HeroBackdrop`; change those together with the theme. The favicon is a painted image in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`), linked from `Base.astro`.
 - Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more").
 - Don't enable comments without a plan to moderate them.
 - Don't re-add `wrangler.jsonc` or a committed `worker-configuration.d.ts`; bindings live in `cloudflare.config.ts`.

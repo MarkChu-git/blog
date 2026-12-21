@@ -2,7 +2,7 @@
  * Licence gate for production dependencies.
  *
  * Bun scripts/check-licenses.ts check the closure of `dependencies` against
- * scripts/license-policy.json bun scripts/check-licenses.ts --list print every package and licence
+ * config/license-policy.json bun scripts/check-licenses.ts --list print every package and licence
  *
  * Packages are read from node_modules (run `bun install` first), following `dependencies` and
  * installed `optionalDependencies` transitively with Node's resolution rules. Exit codes: 0 ok, 1
@@ -255,7 +255,7 @@ export function evaluate(
 
 function main(): number {
 	const root = process.cwd();
-	const policyFile = path.join(root, "scripts/license-policy.json");
+	const policyFile = path.join(root, "config/license-policy.json");
 	let policy: Policy;
 	try {
 		policy = JSON.parse(readFileSync(policyFile, "utf8")) as Policy;

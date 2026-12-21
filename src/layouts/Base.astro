@@ -78,12 +78,6 @@ const pageCtx = createPublicPageContext({
 	siteName: siteTitle,
 });
 
-// An inline icon in the accent colour: the browser never asks for /favicon.ico
-// (a 404 there is a console error), and there is no extra request.
-const FAVICON = `data:image/svg+xml,${encodeURIComponent(
-	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#5e6ad2"/><circle cx="16" cy="16" r="6" fill="#fff"/></svg>',
-)}`;
-
 // Check if user is logged in (for showing admin link)
 const isLoggedIn = !!Astro.locals.user;
 ---
@@ -93,7 +87,9 @@ const isLoggedIn = !!Astro.locals.user;
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<link rel="icon" href={FAVICON} type="image/svg+xml" />
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<Font cssVariable="--font-body" preload />
 		<Font cssVariable="--font-mono" />
 		<title>{fullTitle}</title>

@@ -13,7 +13,7 @@
  * neighbour on a shared CI runner) hits one run; a real slowdown hits both. Errors and non-2xx
  * responses are never retried.
  *
- * Thresholds live in scripts/load-budget.json. Exit codes: 0 ok, 1 threshold violated, 2 the target
+ * Thresholds live in config/load-budget.json. Exit codes: 0 ok, 1 threshold violated, 2 the target
  * could not be reached or the config is invalid.
  */
 import { readFileSync } from "node:fs";
@@ -56,7 +56,7 @@ const ACCEPT = "text/html,application/xml";
 export const DEFAULT_URL = "http://localhost:4321";
 
 export function loadBudget(root: string): LoadBudget {
-	const file = path.join(root, "scripts/load-budget.json");
+	const file = path.join(root, "config/load-budget.json");
 	return JSON.parse(readFileSync(file, "utf8")) as LoadBudget;
 }
 
@@ -133,7 +133,7 @@ export function evaluate(summaries: Summary[], budget: LoadBudget): LoadViolatio
 			out.push({
 				route: s.route,
 				rule: "no-threshold",
-				message: `${s.route}: no p99 threshold in scripts/load-budget.json (run bun run test:load:suggest)`,
+				message: `${s.route}: no p99 threshold in config/load-budget.json (run bun run test:load:suggest)`,
 			});
 		} else if (s.p99 > limit.p99Ms) {
 			out.push({

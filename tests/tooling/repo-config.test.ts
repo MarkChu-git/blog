@@ -369,7 +369,7 @@ describe("tsconfig.json", () => {
 			"astro.config.ts",
 			"playwright.config.ts",
 			"cloudflare.config.ts",
-			"vitest.mutation.config.ts",
+			"config/vitest.mutation.config.ts",
 		]) {
 			expect(listed.has(fromRoot(file)), file).toBe(true);
 		}

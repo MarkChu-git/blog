@@ -11,7 +11,7 @@
  * pages load, found either by crawling pages (`--url`) or, offline, from the island components the
  * source renders with a `client:` directive plus everything those import statically.
  *
- * Budgets live in scripts/bundle-budget.json (gzip level 9 bytes: measured size + 10% headroom).
+ * Budgets live in config/bundle-budget.json (gzip level 9 bytes: measured size + 10% headroom).
  * Exit codes: 0 ok, 1 budget or hygiene violation, 2 the gate could not run (no build, bad
  * config).
  */
@@ -501,7 +501,7 @@ export function withHeadroom(value: number, headroom: number): number {
 	return Math.ceil((value * (1 + headroom)) / 1024) * 1024;
 }
 
-const BUDGET_FILE = "scripts/bundle-budget.json";
+const BUDGET_FILE = "config/bundle-budget.json";
 
 function loadBudget(root: string): Budget {
 	return JSON.parse(readFileSync(path.join(root, BUDGET_FILE), "utf8")) as Budget;

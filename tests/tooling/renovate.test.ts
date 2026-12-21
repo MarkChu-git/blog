@@ -29,7 +29,7 @@ interface RenovateConfig {
 	[key: string]: unknown;
 }
 
-const CONFIG = readJson("renovate.json") as RenovateConfig;
+const CONFIG = readJson(".github/renovate.json") as RenovateConfig;
 const RULES = CONFIG.packageRules;
 
 /** Renovate's own matching: `*` matches all, `/re/` is a regular expression, else exact name. */
@@ -64,7 +64,7 @@ const NAMED_PATTERNS = RULES.flatMap((rule) =>
 	(rule.matchPackageNames ?? []).map((pattern) => ({ rule, pattern })),
 ).filter(({ pattern }) => pattern !== "*");
 
-describe("renovate.json: shape", () => {
+describe(".github/renovate.json: shape", () => {
 	it("declares the schema so editors validate it", () => {
 		expect(CONFIG.$schema).toBe("https://docs.renovatebot.com/renovate-schema.json");
 	});
@@ -144,7 +144,7 @@ describe("renovate.json: shape", () => {
 	});
 });
 
-describe("renovate.json: package rules", () => {
+describe(".github/renovate.json: package rules", () => {
 	it("has rules", () => {
 		expect(RULES.length).toBeGreaterThanOrEqual(5);
 	});
@@ -285,7 +285,7 @@ describe("renovate.json: package rules", () => {
 	});
 });
 
-describe("renovate.json: consistency with the repository", () => {
+describe(".github/renovate.json: consistency with the repository", () => {
 	it("agrees with CI that GitHub Actions are pinned to full SHAs (so the pin helper has work to do)", () => {
 		const pinned = loadWorkflows()
 			.flatMap((wf) => wf.text.split("\n"))
@@ -314,10 +314,10 @@ if (!VALIDATE) {
 }
 
 describe.skipIf(!VALIDATE || !hasBinary("bunx"))("renovate-config-validator", () => {
-	it("accepts renovate.json", () => {
+	it("accepts .github/renovate.json", () => {
 		const result = run(
 			"bunx",
-			["--package", "renovate", "renovate-config-validator", "renovate.json"],
+			["--package", "renovate", "renovate-config-validator", ".github/renovate.json"],
 			{
 				cwd: fromRoot(),
 				timeout: 170_000,

@@ -52,9 +52,7 @@ afterEach(() => {
 	}
 });
 
-const BUDGET = JSON.parse(
-	readFileSync(fromRoot("scripts/bundle-budget.json"), "utf8"),
-) as Budget & {
+const BUDGET = JSON.parse(readFileSync(fromRoot("config/bundle-budget.json"), "utf8")) as Budget & {
 	_doc: string;
 };
 
@@ -769,7 +767,7 @@ describe("the check:bundle command on a synthetic build", () => {
 		expect(suggested.status, suggested.stderr).toBe(0);
 		const budget = JSON.parse(suggested.stdout) as Budget;
 		expect(budget.headroom).toBe(0.1);
-		p.write("scripts/bundle-budget.json", suggested.stdout);
+		p.write("config/bundle-budget.json", suggested.stdout);
 		expect(gate(p).status).toBe(0);
 	});
 });

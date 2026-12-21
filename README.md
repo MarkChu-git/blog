@@ -54,7 +54,7 @@ To deploy from CI on every push to `main`, set the repository variables `DEPLOY_
 | `bun run typecheck`                 | `astro check`, kept at 0 errors                                                             |
 | `bun run ci`                        | the fast checks CI runs                                                                     |
 
-More in [AGENTS.md](AGENTS.md), which is also the instruction file for coding agents; `CLAUDE.md` is a symlink to it. Contribution workflow: [CONTRIBUTING.md](CONTRIBUTING.md).
+More in [AGENTS.md](AGENTS.md), which is also the instruction file for coding agents; `CLAUDE.md` is a symlink to it. Contribution workflow: [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 ## Layout
 

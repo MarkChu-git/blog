@@ -1,6 +1,6 @@
 name: PR title
 
-# CONTRIBUTING.md uses Conventional Commits; the squash-merge title is the commit.
+# .github/CONTRIBUTING.md uses Conventional Commits; the squash-merge title is the commit.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]

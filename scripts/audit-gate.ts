@@ -6,7 +6,7 @@
  * saved report instead of running bun audit
  *
  * Why not `bun audit --audit-level=high` alone: an advisory with no fix yet would block every PR
- * forever. Here a finding can be waived in scripts/audit-exceptions.json, but only with a written
+ * forever. Here a finding can be waived in config/audit-exceptions.json, but only with a written
  * reason and an expiry date. An expired waiver fails the gate again; a waiver that matches nothing
  * is reported as stale so the list shrinks.
  *
@@ -229,7 +229,7 @@ function main(): number {
 		? new Date(`${process.env.AUDIT_TODAY}T00:00:00Z`)
 		: new Date();
 	const exceptionsFile =
-		argValue(args, "--exceptions") ?? path.join(root, "scripts/audit-exceptions.json");
+		argValue(args, "--exceptions") ?? path.join(root, "config/audit-exceptions.json");
 	let exceptions: unknown;
 	try {
 		exceptions = readExceptions(exceptionsFile);

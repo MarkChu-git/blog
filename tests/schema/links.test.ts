@@ -3,7 +3,15 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { ROUTES } from "../e2e/routes";
 import { allEntries, collectionOf, portableTextOf, seed } from "./support/seed";
-import { collectLinks, collectNodes, pageRoutes, read, resolvesToPage, walk } from "./support/site";
+import {
+	collectLinks,
+	collectNodes,
+	isPublicFile,
+	pageRoutes,
+	read,
+	resolvesToPage,
+	walk,
+} from "./support/site";
 
 const pages = pageRoutes();
 const isInternal = (href: string) => href.startsWith("/") && !href.startsWith("//");
@@ -168,17 +176,25 @@ describe("literal internal links in the source", () => {
 
 	it("resolves every hard-coded href to a page, a dynamic route, or an EmDash route", () => {
 		for (const { file, href } of found.filter((f) => !f.href.startsWith("/virtual:"))) {
-			expect(resolvesToPage(href, pages), `${file}: ${href}`).toBe(true);
+			expect(resolvesToPage(href, pages) || isPublicFile(href), `${file}: ${href}`).toBe(true);
 		}
 	});
 
 	it("only links to routes that tests/e2e/routes.ts also knows (static ones)", () => {
 		const staticLinks = found.map((f) => f.href).filter((h) => !h.includes("__PARAM__"));
 		for (const href of staticLinks.filter(
-			(h) => !h.startsWith("/_emdash") && !h.startsWith("/virtual:"),
+			(h) => !h.startsWith("/_emdash") && !h.startsWith("/virtual:") && !isPublicFile(h),
 		)) {
 			expect(ROUTES.includes(href) || ["/rss.xml", "/404"].includes(href), href).toBe(true);
 		}
+	});
+
+	it("accepts a file in public/ and rejects one that is missing (mutation)", () => {
+		expect(isPublicFile("/favicon.ico")).toBe(true);
+		expect(isPublicFile("/favicon.ico?v=2")).toBe(true);
+		expect(isPublicFile("/no-such-icon.png")).toBe(false);
+		expect(isPublicFile("/../package.json")).toBe(false);
+		expect(isPublicFile("/")).toBe(false);
 	});
 
 	it("never hard-codes an absolute URL to the site's own pages", () => {

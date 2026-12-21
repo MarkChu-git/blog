@@ -39,7 +39,7 @@ describe("documentation entry points", () => {
 	it("has the standard project documents", () => {
 		for (const file of [
 			"README.md",
-			"CONTRIBUTING.md",
+			".github/CONTRIBUTING.md",
 			"AGENTS.md",
 			".github/pull_request_template.md",
 		]) {
@@ -247,7 +247,7 @@ describe("the MCP and editor configuration", () => {
 });
 
 describe("commit conventions", () => {
-	const template = read(".gitmessage");
+	const template = read(".github/.gitmessage");
 	const CONVENTIONAL = new Set([
 		"feat",
 		"fix",
@@ -287,11 +287,13 @@ describe("commit conventions", () => {
 	});
 
 	it("cONTRIBUTING.md tells contributors how to enable the template", () => {
-		expect(read("CONTRIBUTING.md")).toContain("git config commit.template .gitmessage");
+		expect(read(".github/CONTRIBUTING.md")).toContain(
+			"git config commit.template .github/.gitmessage",
+		);
 	});
 
 	it("the PR-title workflow comment points at the document that defines the convention", () => {
-		expect(read(".github/workflows/pr-title.yml")).toContain("CONTRIBUTING.md");
-		expect(read("CONTRIBUTING.md")).toMatch(/Conventional Commits/u);
+		expect(read(".github/workflows/pr-title.yml")).toContain(".github/CONTRIBUTING.md");
+		expect(read(".github/CONTRIBUTING.md")).toMatch(/Conventional Commits/u);
 	});
 });

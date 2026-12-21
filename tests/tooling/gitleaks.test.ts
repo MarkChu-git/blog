@@ -16,10 +16,10 @@ const HAVE_GITLEAKS = requireBinaryOrSkip(
 	"not on PATH and GITLEAKS is not set; https://github.com/gitleaks/gitleaks",
 );
 
-const CONFIG_TEXT = readFileSync(fromRoot(".gitleaks.toml"), "utf8");
-const CONFIG_PATH = fromRoot(".gitleaks.toml");
+const CONFIG_TEXT = readFileSync(fromRoot("config/gitleaks.toml"), "utf8");
+const CONFIG_PATH = fromRoot("config/gitleaks.toml");
 
-describe(".gitleaks.toml: structure", () => {
+describe("config/gitleaks.toml: structure", () => {
 	it("extends the default ruleset instead of replacing it", () => {
 		expect(CONFIG_TEXT).toMatch(/\[extend\]\s+useDefault = true/u);
 	});
@@ -48,13 +48,13 @@ describe(".gitleaks.toml: structure", () => {
 		expect(CONFIG_TEXT).toMatch(/description = ".{20,}"/u);
 	});
 
-	it("is the config the CI secret scan runs with (the action picks up .gitleaks.toml at the root)", () => {
+	it("is the config the CI secret scan runs with (the action reads GITLEAKS_CONFIG)", () => {
 		const security = workflow("ci.yml").jobs.security;
 		const action = (security.steps ?? []).find((s) =>
 			s.uses?.startsWith("gitleaks/gitleaks-action@"),
 		);
 		expect(action).toBeDefined();
-		expect(action?.with?.config ?? ".gitleaks.toml").toBe(".gitleaks.toml");
+		expect(action?.env?.GITLEAKS_CONFIG).toBe("config/gitleaks.toml");
 	});
 });
 
