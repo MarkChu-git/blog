@@ -24,9 +24,14 @@
 		"check:no-coauthor": "bun .agents/hooks/check-no-coauthor.ts --tree",
 		"fmt": "vp fmt",
 		"semgrep": "./scripts/semgrep.sh",
+		"check:bundle": "bun scripts/check-bundle.ts",
+		"check:bundle:suggest": "bun scripts/check-bundle.ts --suggest",
 		"test:load": "bun scripts/load.ts",
 		"test:load:suggest": "bun scripts/load.ts --suggest",
-		"test:mutation": "stryker run"
+		"audit:gate": "bun scripts/audit-gate.ts",
+		"check:licenses": "bun scripts/check-licenses.ts",
+		"test:mutation": "stryker run",
+		"check:renovate": "bunx --package renovate renovate-config-validator renovate.json"
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "^15.0.0",
