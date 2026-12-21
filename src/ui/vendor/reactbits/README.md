@@ -27,6 +27,7 @@ Rules for this folder:
 
 Marked `LOCAL PATCH` in the source; re-apply after re-fetching.
 
+- `BranchedMenu.css`: the branch label wraps to two lines (line clamp) instead of cutting at one line with an ellipsis.
 - `BranchedMenu.tsx`: optional controlled `active` prop (for scroll-spy); a
   section opens when the active value moves into it; a section head (also a plain
   row) counts as active when `active` equals its own `value`, and gets the marker.

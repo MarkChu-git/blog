@@ -4,7 +4,7 @@ This repository is licensed under the [Apache License 2.0](LICENSE). It contains
 
 ## Vendored source: React Bits (MIT + Commons Clause)
 
-`src/ui/vendor/reactbits/` holds TypeScript and CSS from [React Bits](https://reactbits.dev) (Copyright (c) 2026 David Haz), copied from its TS-CSS registry; only `BranchedMenu.tsx` carries a local patch, marked `LOCAL PATCH` in the source. Its licence text is kept next to the code in [`src/ui/vendor/reactbits/LICENSE.md`](src/ui/vendor/reactbits/LICENSE.md).
+`src/ui/vendor/reactbits/` holds TypeScript and CSS from [React Bits](https://reactbits.dev) (Copyright (c) 2026 David Haz), copied from its TS-CSS registry; only `BranchedMenu.tsx` and `BranchedMenu.css` carry local patches, marked `LOCAL PATCH` in the source. Its licence text is kept next to the code in [`src/ui/vendor/reactbits/LICENSE.md`](src/ui/vendor/reactbits/LICENSE.md).
 
 | File                                                                | Used by                |
 | ------------------------------------------------------------------- | ---------------------- |
