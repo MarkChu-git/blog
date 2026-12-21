@@ -374,6 +374,7 @@ describe("job hygiene", () => {
 const PLAYWRIGHT_JOB_PROJECTS: Record<string, string> = {
 	e2e: "--project=desktop --project=mobile",
 	aria: "--project=aria",
+	resilience: "--project=resilience",
 };
 const PLAYWRIGHT_JOBS = Object.keys(PLAYWRIGHT_JOB_PROJECTS);
 

@@ -129,3 +129,69 @@ export async function openPalette(page: Page): Promise<void> {
 	await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "combobox");
 	await page.getByRole("status").filter({ hasText: "Loading" }).waitFor({ state: "detached" });
 }
+
+/** Uncaught exceptions only. Blocked-resource scenarios log "Failed to load resource" on purpose. */
+export function watchUncaught(page: Page): string[] {
+	const errors: string[] = [];
+	page.on("pageerror", (e) => errors.push(e.message));
+	return errors;
+}
+
+/** How far the document is wider than the window, in CSS px (0 means no sideways scroll). */
+export function horizontalOverflow(page: Page): Promise<number> {
+	return page.evaluate(() => {
+		const doc = document.documentElement;
+		return doc.scrollWidth - doc.clientWidth;
+	});
+}
+
+/**
+ * Elements poking out of the right edge of the viewport, outside any scroll container. Used to make
+ * an overflow failure say WHAT overflowed.
+ */
+export function overflowingElements(page: Page): Promise<string[]> {
+	return page.evaluate(() => {
+		const limit = document.documentElement.clientWidth;
+		const out: string[] = [];
+		for (const el of document.body.querySelectorAll<HTMLElement>("*")) {
+			const rect = el.getBoundingClientRect();
+			if (rect.width === 0 || rect.right <= limit + 1) {
+				continue;
+			}
+			let clipped = false;
+			for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+				const overflowX = getComputedStyle(p).overflowX;
+				if (overflowX !== "visible") {
+					clipped = true;
+					break;
+				}
+			}
+			if (!clipped) {
+				const cls = typeof el.className === "string" ? el.className.split(" ")[0] : "";
+				out.push(
+					`${el.tagName.toLowerCase()}${cls ? `.${cls}` : ""} right=${Math.round(rect.right)}`,
+				);
+			}
+		}
+		return out.slice(0, 8);
+	});
+}
+
+/** Pause inside a route handler or a test, without a `new Promise` per call site. */
+export { setTimeout as sleep } from "node:timers/promises";
+
+/** For `.catch(ignore)`: the failure is expected and irrelevant to what the test asserts. */
+export function ignore(): void {
+	// Intentionally empty: navigation or fulfilment may legitimately fail mid-test.
+}
+
+/** `"12.5px"` -> `12.5`. */
+export function px(value: string): number {
+	return Number(value.replace("px", ""));
+}
+
+/** Text of the overflow culprits, for assertion messages. */
+export async function describeOverflow(page: Page): Promise<string> {
+	const culprits = await overflowingElements(page);
+	return culprits.join(", ");
+}
