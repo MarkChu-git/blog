@@ -24,7 +24,7 @@
     - text: bash
     - code: git clone <your-fork> my-site cd my-site bun install bun run dev
     - button "Copy code to clipboard"
-    - paragraph: On the first request, EmDash runs migrations and applies the bundled seed. The admin UI is at /_emdash/admin — create your account there before anyone else does.
+    - paragraph: "On the first request, EmDash runs its migrations. Open /_emdash/admin: the setup wizard asks for the site title and tagline and whether to start with the sample content, then you create your account. Do it before anyone else does."
     - time: /Last updated June \d+, \d+/
     - separator
     - navigation "More docs":

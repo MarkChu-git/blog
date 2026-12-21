@@ -2553,7 +2553,7 @@
                 {
                   "_type": "span",
                   "_key": "kf",
-                  "text": "The bundled seed applies automatically when the database is empty, which is exactly what you want on first deploy and exactly what you don't want to re-run later. Treat the seed as a starting snapshot, not a sync mechanism. After the first boot, content flows one direction: you edit in the admin UI, and the CLI is for scripted changes and backups.",
+                  "text": "The bundled seed defines the schema and menus on an empty database, and the setup wizard can load its sample content, which is exactly what you want on first deploy and exactly what you don't want to re-run later. Treat the seed as a starting snapshot, not a sync mechanism. After the first boot, content flows one direction: you edit in the admin UI, and the CLI is for scripted changes and backups.",
                   "marks": []
                 }
               ]
@@ -2744,7 +2744,7 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "On the first request, EmDash runs migrations and applies the bundled seed. The admin UI is at /_emdash/admin — create your account there before anyone else does.",
+                  "text": "On the first request, EmDash runs its migrations. Open /_emdash/admin: the setup wizard asks for the site title and tagline and whether to start with the sample content, then you create your account. Do it before anyone else does.",
                   "_key": "k4"
                 }
               ],
@@ -2816,7 +2816,7 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "Create the D1 database and R2 bucket, put their IDs in wrangler.jsonc, then deploy:",
+                  "text": "Sign in to Cloudflare, then deploy. The first deploy creates the D1 database and R2 bucket that cloudflare.config.ts declares:",
                   "_key": "k1"
                 }
               ],
@@ -2825,7 +2825,7 @@
             {
               "_type": "code",
               "language": "bash",
-              "code": "bunx wrangler d1 create my-site-db\nbunx wrangler r2 bucket create my-site-media\nbun run deploy",
+              "code": "bunx cf auth login\nbun run deploy",
               "_key": "k2"
             },
             {
@@ -2834,7 +2834,7 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "The seed applies automatically on the first request to an empty database. After that, manage content through the admin UI or the CLI.",
+                  "text": "The first visit to /_emdash/admin on the deployed site runs the same setup wizard, so open it right away and create your admin account. After that, manage content through the admin UI or the CLI.",
                   "_key": "k4"
                 }
               ],
