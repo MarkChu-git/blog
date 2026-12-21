@@ -1,0 +1,164 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`structure snapshots > collections and their fields 1`] = `
+[
+  {
+    "fields": [
+      "title:string!",
+      "featured_image:image",
+      "content:portableText",
+      "excerpt:text",
+    ],
+    "slug": "posts",
+    "supports": [
+      "drafts",
+      "revisions",
+      "search",
+      "seo",
+    ],
+  },
+  {
+    "fields": [
+      "title:string!",
+      "content:portableText",
+    ],
+    "slug": "pages",
+    "supports": [
+      "drafts",
+      "revisions",
+      "search",
+    ],
+  },
+  {
+    "fields": [
+      "title:string",
+      "content:portableText!",
+      "growth:select",
+    ],
+    "slug": "notes",
+    "supports": [
+      "drafts",
+      "search",
+    ],
+  },
+  {
+    "fields": [
+      "title:string!",
+      "summary:text",
+      "content:portableText",
+      "order:integer",
+    ],
+    "slug": "docs",
+    "supports": [
+      "drafts",
+      "revisions",
+      "search",
+      "seo",
+    ],
+  },
+  {
+    "fields": [
+      "title:string!",
+      "summary:text",
+      "url:string",
+      "repo:string",
+      "stage:select",
+      "featured_image:image",
+      "content:portableText",
+    ],
+    "slug": "projects",
+    "supports": [
+      "drafts",
+      "search",
+      "seo",
+    ],
+  },
+]
+`;
+
+exports[`structure snapshots > taxonomies and their terms 1`] = `
+[
+  {
+    "collections": [
+      "posts",
+    ],
+    "hierarchical": true,
+    "name": "category",
+    "terms": [
+      "development",
+      "design",
+      "notes",
+    ],
+  },
+  {
+    "collections": [
+      "posts",
+    ],
+    "hierarchical": false,
+    "name": "tag",
+    "terms": [
+      "webdev",
+      "opinion",
+      "tools",
+      "creativity",
+    ],
+  },
+  {
+    "collections": [
+      "posts",
+    ],
+    "hierarchical": false,
+    "name": "series",
+    "terms": [
+      "emdash-from-scratch",
+    ],
+  },
+  {
+    "collections": [
+      "docs",
+    ],
+    "hierarchical": true,
+    "name": "section",
+    "terms": [
+      "getting-started",
+      "guides",
+    ],
+  },
+]
+`;
+
+exports[`structure snapshots > the e2e route matrix 1`] = `
+[
+  "/",
+  "/posts",
+  "/notes",
+  "/projects",
+  "/docs",
+  "/search",
+  "/archive",
+  "/pages/about",
+  "/posts/building-for-the-long-term",
+  "/posts/the-case-for-static",
+  "/posts/learning-in-public",
+  "/posts/small-tools-big-impact",
+  "/posts/designing-with-constraints",
+  "/posts/a-weekend-with-a-side-project",
+  "/posts/notes-on-simplicity",
+  "/posts/emdash-from-scratch-part-1",
+  "/posts/emdash-from-scratch-part-2",
+  "/posts/emdash-from-scratch-part-3",
+  "/projects/emdash-blog-template",
+  "/projects/dotfiles",
+  "/docs/installation",
+  "/docs/configuration",
+  "/docs/deploying-to-cloudflare",
+  "/category/development",
+  "/category/design",
+  "/category/notes",
+  "/tag/webdev",
+  "/tag/opinion",
+  "/tag/tools",
+  "/tag/creativity",
+  "/series/emdash-from-scratch",
+]
+`;

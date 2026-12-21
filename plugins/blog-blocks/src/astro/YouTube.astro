@@ -9,7 +9,12 @@ export interface Props {
 }
 
 const { node } = Astro.props;
-const videoId = node.id?.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{6,})/u)?.[1] ?? node.id;
+// The id comes from free text in the block editor. Only a bare id or a recognised URL shape yields
+// one, so a stray path, query string or foreign URL can never end up inside the embed address.
+const raw = node.id?.trim() ?? "";
+const videoId =
+	/(?:[?&]v=|youtu\.be\/|\/(?:embed|shorts|live|v)\/)([\w-]{6,})/u.exec(raw)?.[1] ??
+	(/^[\w-]{6,}$/u.test(raw) ? raw : undefined);
 ---
 
 {videoId && (

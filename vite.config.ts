@@ -171,6 +171,33 @@ export default defineConfig({
 				files: ["tests/**"],
 				rules: { "vitest/prefer-to-be-truthy": "off", "vitest/prefer-to-be-falsy": "off" },
 			},
+			{
+				// Same limitation for tests that import `.astro` components to render them.
+				files: ["tests/astro/**/*.ts"],
+				rules: {
+					"typescript/no-unsafe-argument": "off",
+					"typescript/no-unsafe-assignment": "off",
+				},
+			},
+			{
+				// Payload fixtures are the point of the security tests, and assertions nest helper calls.
+				files: ["tests/**/*.ts"],
+				rules: {
+					"eslint/no-script-url": "off",
+					"unicorn/max-nested-calls": "off",
+					// Data-driven checks loop over every entry, so a failure must say which one.
+					"vitest/valid-expect": ["error", { maxArgs: 2 }],
+					// These two contradict prefer-strict-boolean-matchers, which is the stricter rule.
+					"vitest/prefer-to-be-truthy": "off",
+					"vitest/prefer-to-be-falsy": "off",
+					// Fixtures are known-shaped; a `!` on seed data is clearer than a guard that cannot fire.
+					"typescript/no-non-null-assertion": "off",
+					// Loops over seed entries assert once per entry; there is no single unconditional assertion.
+					"vitest/no-conditional-expect": "off",
+					// Indexed access on fixtures is not typed as possibly-undefined (no noUncheckedIndexedAccess).
+					"typescript/no-unnecessary-condition": "off",
+				},
+			},
 		],
 		options: {
 			typeAware: true,
@@ -183,6 +210,8 @@ export default defineConfig({
 	// tsconfig says jsx: preserve (Astro's React integration compiles JSX in the build); tests compile it themselves.
 	oxc: { jsx: { runtime: "automatic", importSource: "react" } },
 	test: {
+		// One project per layer so each gets the environment it needs: plain Node for pure logic, the
+		// Astro Vite pipeline for `.astro` components, and workerd for the Worker entry.
 		projects: [
 			{
 				extends: true,
@@ -201,7 +230,47 @@ export default defineConfig({
 				extends: true,
 				test: { name: "property", include: ["tests/property/**/*.test.ts"], environment: "node" },
 			},
+			{
+				extends: true,
+				test: { name: "plugin", include: ["tests/plugin/**/*.test.ts"], environment: "node" },
+			},
+			{
+				extends: true,
+				test: { name: "schema", include: ["tests/schema/**/*.test.ts"], environment: "node" },
+			},
+			{
+				// Selected by `bun run bench`; `vp test run` finds no tests in it.
+				extends: true,
+				test: {
+					name: "bench",
+					include: [],
+					environment: "node",
+					benchmark: { include: ["tests/bench/**/*.bench.ts"] },
+				},
+			},
+			"tests/astro/vite.config.ts",
+			"tests/worker/vite.config.ts",
 		],
+		coverage: {
+			provider: "v8",
+			// The logic that Node-side tests can reach: helpers, the Prose/CodeBlock/blog-blocks
+			// components, the RSS endpoint and the Worker entry. Pages, layouts and React islands are
+			// presentation shells exercised by the Playwright matrix, not by this report. The Worker
+			// project is left out of the coverage run because workerd cannot report v8 coverage.
+			include: [
+				"src/utils/**/*.ts",
+				"src/components/**/*.astro",
+				"src/ui/*.ts",
+				"src/pages/rss.xml.ts",
+				"src/worker.ts",
+				"plugins/*/src/**/*.{ts,astro}",
+			],
+			exclude: ["**/*.d.ts"],
+			reporter: ["text-summary", "lcov"],
+			reportsDirectory: "coverage",
+			// Set just under what this scope measures today, so a drop fails the run.
+			thresholds: { statements: 70, branches: 78, functions: 55, lines: 70 },
+		},
 	},
 	staged: {
 		"*.{ts,tsx}": "vp check --fix",

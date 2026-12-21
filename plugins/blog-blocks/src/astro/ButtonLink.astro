@@ -17,7 +17,7 @@ const variant = node.variant ?? "primary";
 // so it can hold a `javascript:` or `data:` link. sanitizeHref() maps those
 // (and an empty URL) to "#"; render no button in that case.
 const href = sanitizeHref(node.url);
-const external = href.startsWith("http");
+const external = /^https?:/iu.test(href);
 ---
 
 {href !== "#" && (
