@@ -20,11 +20,11 @@
   - article:
     - heading "Deploying to Cloudflare" [level=1]
     - text: D1 for the database, R2 for media, one command to deploy.
-    - paragraph: "Create the D1 database and R2 bucket, put their IDs in wrangler.jsonc, then deploy:"
+    - paragraph: "Sign in to Cloudflare, then deploy. The first deploy creates the D1 database and R2 bucket that cloudflare.config.ts declares:"
     - text: bash
-    - code: bunx wrangler d1 create my-site-db bunx wrangler r2 bucket create my-site-media bun run deploy
+    - code: bunx cf auth login bun run deploy
     - button "Copy code to clipboard"
-    - paragraph: The seed applies automatically on the first request to an empty database. After that, manage content through the admin UI or the CLI.
+    - paragraph: The first visit to /_emdash/admin on the deployed site runs the same setup wizard, so open it right away and create your admin account. After that, manage content through the admin UI or the CLI.
     - time: /Last updated June \d+, \d+/
     - separator
     - navigation "More docs"

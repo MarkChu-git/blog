@@ -26,7 +26,7 @@
       - text: WASM and Workers
       - paragraph: If you add syntax highlighting, use Shiki's JavaScript regex engine. The default Oniguruma engine loads a WASM binary, which needs extra setup on Workers. The JS engine is slightly slower and works everywhere.
     - heading "Seeding production without regret" [level=2]
-    - paragraph: "The bundled seed applies automatically when the database is empty, which is exactly what you want on first deploy and exactly what you don't want to re-run later. Treat the seed as a starting snapshot, not a sync mechanism. After the first boot, content flows one direction: you edit in the admin UI, and the CLI is for scripted changes and backups."
+    - paragraph: "The bundled seed defines the schema and menus on an empty database, and the setup wizard can load its sample content, which is exactly what you want on first deploy and exactly what you don't want to re-run later. Treat the seed as a starting snapshot, not a sync mechanism. After the first boot, content flows one direction: you edit in the admin UI, and the CLI is for scripted changes and backups."
     - paragraph:
       - text: "One habit worth forming early: export the database before any schema experiment."
       - code: emdash export-seed --with-content
