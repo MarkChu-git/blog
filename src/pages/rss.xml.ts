@@ -4,7 +4,8 @@ import { getEmDashCollection, getSiteSettings } from "emdash";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 export const GET: APIRoute = async ({ site, url }) => {
-	const siteUrl = site?.toString() ?? url.origin;
+	// `site` stringifies with a trailing slash ("https://x.com/"); the links below add their own.
+	const siteUrl = (site?.toString() ?? url.origin).replace(/\/+$/u, "");
 	const { siteTitle, siteTagline } = resolveBlogSiteIdentity(await getSiteSettings());
 
 	const { entries: posts } = await getEmDashCollection("posts", {

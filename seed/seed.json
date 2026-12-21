@@ -2320,7 +2320,7 @@
               "_type": "callout",
               "variant": "note",
               "body": "Plugin block types (like callouts) are merged automatically — no components prop needed. The components prop is only for overriding built-in types or one-off custom types.",
-              "_key": "k7"
+              "_key": "callout-note"
             },
             {
               "_type": "block",
@@ -2528,7 +2528,7 @@
               "variant": "warning",
               "title": "WASM and Workers",
               "body": "If you add syntax highlighting, use Shiki's JavaScript regex engine. The default Oniguruma engine loads a WASM binary, which needs extra setup on Workers. The JS engine is slightly slower and works everywhere.",
-              "_key": "k5"
+              "_key": "callout-wasm"
             },
             {
               "_type": "block",

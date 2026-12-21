@@ -116,7 +116,7 @@ const isLoggedIn = !!Astro.locals.user;
 			// <html data-theme> to color-scheme; with no attribute the page
 			// follows the OS.
 			{
-				const m = /(?:^|;\s*)theme=(light|dark)/u.exec(document.cookie);
+				const m = /(?:^|;\s*)theme=(light|dark)(?=;|$)/u.exec(document.cookie);
 				if (m) {
 					document.documentElement.dataset.theme = m[1];
 				}

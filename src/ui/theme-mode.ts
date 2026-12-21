@@ -6,7 +6,7 @@ export function readThemeCookie(): ThemeMode {
 	if (typeof document === "undefined") {
 		return "system";
 	}
-	const m = /(?:^|;\s*)theme=(light|dark|system)/u.exec(document.cookie);
+	const m = /(?:^|;\s*)theme=(light|dark|system)(?=;|$)/u.exec(document.cookie);
 	return (m?.[1] as ThemeMode | undefined) ?? "system";
 }
 
