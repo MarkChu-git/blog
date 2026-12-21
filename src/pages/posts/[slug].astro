@@ -6,14 +6,20 @@ import {
 	decodeSlug,
 	getSiteSettings,
 } from "emdash";
-import {
-	Image,
-	PortableText,
-} from "emdash/ui";
+import { Image } from "emdash/ui";
 import { Comments, CommentForm } from "emdash/ui/comments";
 import Base from "../../layouts/Base.astro";
-import CodeBlock from "../../components/CodeBlock.astro";
+import Prose from "../../components/Prose.astro";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+import { getReadingTime } from "../../utils/reading-time";
+import { formatDate } from "../../ui/format";
+import { ArticleLayout } from "../../ui/article/ArticleLayout";
+import { ArticleHeader } from "../../ui/article/ArticleHeader";
+import { ArticleFigure } from "../../ui/article/ArticleFigure";
+import { SeriesNav, PrevNext, CommentsSection } from "../../ui/article/ArticleFooter";
+import ArticleOutline from "../../ui/article/ArticleOutline";
+import type { ArticleMetaData } from "../../ui/article/types";
+import "../../ui/article/comments.css";
 
 const slug = decodeSlug(Astro.params.slug);
 
@@ -110,12 +116,33 @@ const nextPost =
 		? chronological[postIndex + 1]
 		: null;
 
-const publishDate =
-	post.data.publishedAt?.toLocaleDateString("en-US", {
-		year: "numeric",
-		month: "long",
-		day: "numeric",
-	}) ?? null;
+const publishDate = formatDate(post.data.publishedAt) || null;
+const readingTime = getReadingTime(post.data.content);
+
+const meta: ArticleMetaData = {
+	bylines: showBylines
+		? bylines.map((credit) => ({
+				name: credit.byline.displayName,
+				role: credit.roleLabel,
+				avatarUrl: credit.byline.avatarMediaId
+					? `/_emdash/api/media/file/${credit.byline.avatarMediaId}`
+					: null,
+			}))
+		: [],
+	date: publishDate,
+	dateTime: post.data.publishedAt?.toISOString() ?? null,
+	readingTime,
+	series:
+		seriesTerm && seriesIndex >= 0
+			? {
+					label: seriesTerm.label,
+					href: `/series/${seriesTerm.slug}`,
+					part: seriesIndex + 1,
+					total: seriesPosts.length,
+				}
+			: null,
+	tags: tags.map((t) => ({ label: t.label, href: `/tag/${t.slug}` })),
+};
 ---
 
 <Base
@@ -130,717 +157,50 @@ const publishDate =
 	modifiedTime={post.data.updatedAt.toISOString()}
 	content={{ collection: "posts", id: post.data.id, slug }}
 >
-	<article class="article">
-		{/* Three-column layout */}
-		<div class="article-grid">
-			{/* Left gutter: Meta information */}
-			<aside class="article-meta-col">
-				<div class="meta-sticky">
-					{
-						showBylines && (
-							<div class="meta-block byline-block">
-								<span class="meta-label">Written with</span>
-								<div class="bylines">
-									{bylines.map((credit) => (
-										<div class="byline">
-											{credit.byline.avatarMediaId && (
-												<img
-													src={`/_emdash/api/media/file/${credit.byline.avatarMediaId}`}
-													alt={credit.byline.displayName}
-													class="byline-avatar"
-												/>
-											)}
-											<div class="byline-info">
-												<span class="byline-name">
-													{credit.byline.displayName}
-												</span>
-												{credit.roleLabel && (
-													<span class="byline-role">{credit.roleLabel}</span>
-												)}
-											</div>
-										</div>
-									))}
-								</div>
-							</div>
-						)
-					}
-					{
-						publishDate && (
-							<div class="meta-block">
-								<span class="meta-label">Published</span>
-								<time class="meta-value">{publishDate}</time>
-							</div>
-						)
-					}
-					{
-						seriesTerm && seriesIndex >= 0 && (
-							<div class="meta-block">
-								<span class="meta-label">Series</span>
-								<a href={`/series/${seriesTerm.slug}`} class="meta-series">
-									{seriesTerm.label}
-								</a>
-								<span class="meta-series-part">
-									Part {seriesIndex + 1} of {seriesPosts.length}
-								</span>
-							</div>
-						)
-					}
-					{
-						tags.length > 0 && (
-							<div class="meta-block">
-								<span class="meta-label">Tags</span>
-								<div class="meta-tags">
-									{tags.map((t) => (
-										<a href={`/tag/${t.slug}`} class="meta-tag">
-											{t.label}
-										</a>
-									))}
-								</div>
-							</div>
-						)
-					}
-				</div>
-			</aside>
+	<ArticleLayout meta={meta}>
+		<div slot="toc"><ArticleOutline client:idle /></div>
 
-			{/* Main content */}
-			<div class="article-main">
-				<header class="article-header">
-					{publishDate && <time class="article-date">{publishDate}</time>}
-					<h1 class="article-title" {...post.edit.title}>{post.data.title}</h1>
-					{
-						post.data.excerpt && (
-							<p class="article-excerpt" {...post.edit.excerpt}>{post.data.excerpt}</p>
-						)
-					}
-				</header>
+		<ArticleHeader
+			title={post.data.title}
+			excerpt={post.data.excerpt}
+			date={meta.date}
+			dateTime={meta.dateTime}
+			readingTime={readingTime}
+			editTitle={post.edit.title}
+			editExcerpt={post.edit.excerpt}
+		/>
 
-				{/* Featured image sits inside the reading column, like a figure,
-				    rather than as a full-width banner above the article. */}
-				{
-					post.data.featured_image && (
-						<figure class="article-figure" {...post.edit.featured_image}>
-							<Image image={post.data.featured_image} />
-						</figure>
-					)
-				}
-
-				<div class="article-content">
-					<PortableText
-						value={post.data.content}
-						components={{ type: { code: CodeBlock } }}
-					/>
-				</div>
-
-				{
-					seriesTerm && seriesPosts.length > 1 && (
-						<nav class="series-nav" aria-label="Series navigation">
-							<a href={`/series/${seriesTerm.slug}`} class="series-nav-title">
-								{seriesTerm.label}
-							</a>
-							<ol class="series-nav-list">
-								{seriesPosts.map((p, i) => (
-									<li>
-										{p.id === post.id ? (
-											<span class="series-nav-current" aria-current="page">
-												{i + 1}. {p.data.title}
-											</span>
-										) : (
-											<a href={`/posts/${p.id}`}>
-												{i + 1}. {p.data.title}
-											</a>
-										)}
-									</li>
-								))}
-							</ol>
-						</nav>
-					)
-				}
-
-				{
-					(prevPost || nextPost) && (
-						<nav class="post-prevnext" aria-label="More posts">
-							{prevPost ? (
-								<a href={`/posts/${prevPost.id}`} class="post-prevnext-link">
-									<span class="post-prevnext-label">Previous</span>
-									<span class="post-prevnext-title">{prevPost.data.title}</span>
-								</a>
-							) : (
-								<span />
-							)}
-							{nextPost && (
-								<a
-									href={`/posts/${nextPost.id}`}
-									class="post-prevnext-link post-prevnext-link--next"
-								>
-									<span class="post-prevnext-label">Next</span>
-									<span class="post-prevnext-title">{nextPost.data.title}</span>
-								</a>
-							)}
-						</nav>
-					)
-				}
-
-				<div class="article-comments">
-					<Comments collection="posts" contentId={post.data.id} threaded />
-					<CommentForm collection="posts" contentId={post.data.id} />
-				</div>
-			</div>
-
-			{/* Right gutter: TOC only */}
-			<aside class="article-sidebar">
-				<div class="sidebar-sticky">
-					<nav class="toc" aria-label="Table of contents">
-						<h4 class="toc-title">On this page</h4>
-						<div class="toc-content" id="toc-content">
-							<!-- Populated by JS -->
-						</div>
-					</nav>
-				</div>
-			</aside>
-		</div>
-	</article>
-
-	<script>
-		// Build table of contents from h2/h3 headings
-		function buildToc() {
-			const content = document.querySelector(".article-content");
-			const tocContainer = document.getElementById("toc-content");
-			if (!content || !tocContainer) return;
-
-			const headings = content.querySelectorAll("h2, h3");
-			if (headings.length === 0) {
-				// Hide TOC if no headings
-				const toc = document.querySelector(".toc") as HTMLElement | null;
-				if (toc) toc.style.display = "none";
-				return;
-			}
-
-			const list = document.createElement("ul");
-			list.className = "toc-list";
-
-			headings.forEach((heading, index) => {
-				// Add ID if missing
-				if (!heading.id) {
-					heading.id = `heading-${index}`;
-				}
-
-				const li = document.createElement("li");
-				li.className =
-					heading.tagName === "H3" ? "toc-item toc-item--nested" : "toc-item";
-
-				const link = document.createElement("a");
-				link.href = `#${heading.id}`;
-				link.className = "toc-link";
-				link.textContent = heading.textContent;
-
-				li.appendChild(link);
-				list.appendChild(li);
-			});
-
-			tocContainer.appendChild(list);
-
-			// Highlight current section on scroll
-			const observer = new IntersectionObserver(
-				(entries) => {
-					entries.forEach((entry) => {
-						const id = entry.target.id;
-						const link = tocContainer.querySelector(`a[href="#${id}"]`);
-						if (link) {
-							if (entry.isIntersecting) {
-								tocContainer
-									.querySelectorAll(".toc-link")
-									.forEach((l) => l.classList.remove("active"));
-								link.classList.add("active");
-							}
-						}
-					});
-				},
-				{ rootMargin: "-80px 0px -80% 0px" }
-			);
-
-			headings.forEach((heading) => observer.observe(heading));
+		{
+			post.data.featured_image && (
+				<ArticleFigure edit={post.edit.featured_image}>
+					<Image image={post.data.featured_image} />
+				</ArticleFigure>
+			)
 		}
 
-		buildToc();
-	</script>
+		<Prose value={post.data.content} />
+
+		{
+			seriesTerm && seriesPosts.length > 1 && (
+				<SeriesNav
+					series={{ label: seriesTerm.label, href: `/series/${seriesTerm.slug}` }}
+					parts={seriesPosts.map((p) => ({
+						title: p.data.title,
+						href: `/posts/${p.id}`,
+						isCurrent: p.id === post.id,
+					}))}
+				/>
+			)
+		}
+
+		<PrevNext
+			prev={prevPost ? { label: prevPost.data.title, href: `/posts/${prevPost.id}` } : null}
+			next={nextPost ? { label: nextPost.data.title, href: `/posts/${nextPost.id}` } : null}
+		/>
+
+		<CommentsSection>
+			<Comments collection="posts" contentId={post.data.id} threaded />
+			<CommentForm collection="posts" contentId={post.data.id} />
+		</CommentsSection>
+	</ArticleLayout>
 </Base>
-
-<style>
-	/* Article container */
-	.article {
-		max-width: var(--wide-width);
-		margin: 0 auto;
-	}
-
-	/* Featured image as a figure inside the reading column */
-	.article-figure {
-		margin: 0 0 var(--spacing-10);
-	}
-
-	.article-figure img {
-		width: 100%;
-		height: auto;
-		border-radius: var(--radius);
-	}
-
-	/* Three-column grid */
-	.article-grid {
-		display: grid;
-		grid-template-columns:
-			var(--meta-col-width) minmax(0, var(--content-width))
-			var(--gutter-width);
-		gap: var(--spacing-10);
-		justify-content: center;
-		padding: 0 var(--spacing-6);
-		margin: var(--spacing-16) 0;
-	}
-
-	/* Left column: Meta */
-	.article-meta-col {
-		display: block;
-	}
-
-	.meta-sticky {
-		position: sticky;
-		top: calc(var(--nav-height) + var(--spacing-8));
-	}
-
-	.meta-block {
-		margin-bottom: var(--spacing-6);
-	}
-
-	.meta-label {
-		display: block;
-		font-size: var(--font-size-xs);
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-wide);
-		color: var(--color-muted);
-		margin-bottom: var(--spacing-1);
-	}
-
-	.meta-value {
-		display: block;
-		font-size: var(--font-size-sm);
-		color: var(--color-text-secondary);
-	}
-
-	.meta-tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-1);
-	}
-
-	.meta-tag {
-		display: inline-block;
-		padding: var(--tag-padding-y) var(--spacing-2);
-		font-size: var(--font-size-xs);
-		color: var(--color-text-secondary);
-		background: var(--color-surface);
-		border-radius: var(--radius);
-		text-decoration: none;
-		transition:
-			color var(--transition-fast),
-			background var(--transition-fast);
-	}
-
-	.meta-tag:hover {
-		color: var(--color-text);
-		background: var(--color-border);
-	}
-
-	/* Byline styles */
-	.bylines {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-1);
-	}
-
-	.byline {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-2);
-	}
-
-	.byline-avatar {
-		width: var(--avatar-size-lg);
-		height: var(--avatar-size-lg);
-		border-radius: 50%;
-		object-fit: cover;
-	}
-
-	.byline-info {
-		display: flex;
-		flex-direction: column;
-	}
-
-	.byline-name {
-		font-size: var(--font-size-sm);
-		font-weight: 500;
-		color: var(--color-text);
-	}
-
-	.byline-role {
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-	}
-
-	/* Main content column */
-	.article-main {
-		min-width: 0;
-	}
-
-	.article-header {
-		margin-bottom: var(--spacing-10);
-	}
-
-	/* Date above the title; hidden on desktop where the meta column
-	   already shows it, visible once the columns collapse. */
-	.article-date {
-		display: none;
-		font-family: var(--font-mono);
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-		margin-bottom: var(--spacing-4);
-	}
-
-	/* A large-but-not-shouting title: an essay heading, not a landing
-	   page headline. */
-	.article-title {
-		font-size: clamp(1.75rem, 3.5vw, var(--font-size-3xl));
-		font-weight: var(--font-weight-display);
-		line-height: var(--leading-tight);
-		letter-spacing: var(--tracking-tight);
-		margin-bottom: var(--spacing-4);
-	}
-
-	.article-excerpt {
-		font-size: var(--font-size-lg);
-		line-height: var(--leading-relaxed);
-		color: var(--color-text-secondary);
-	}
-
-	/* Article content typography */
-	.article-content {
-		font-size: var(--font-size-lg);
-		line-height: var(--leading-relaxed);
-	}
-
-	.article-content :global(p) {
-		margin-bottom: 1.5em;
-	}
-
-	.article-content :global(h2) {
-		font-size: var(--font-size-2xl);
-		margin-top: 2.5em;
-		margin-bottom: 0.75em;
-		scroll-margin-top: calc(var(--nav-height) + var(--spacing-4));
-	}
-
-	.article-content :global(h3) {
-		font-size: var(--font-size-xl);
-		margin-top: 2em;
-		margin-bottom: 0.5em;
-		scroll-margin-top: calc(var(--nav-height) + var(--spacing-4));
-	}
-
-	.article-content :global(blockquote) {
-		margin: 2em 0;
-		padding: var(--spacing-4) var(--spacing-6);
-		border-left: 3px solid var(--color-border);
-		background: var(--color-bg-subtle);
-		border-radius: 0 var(--radius) var(--radius) 0;
-		color: var(--color-text-secondary);
-		font-style: italic;
-	}
-
-	.article-content :global(pre) {
-		margin: 2em 0;
-		padding: var(--spacing-5);
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-lg);
-		overflow-x: auto;
-		font-family: var(--font-mono);
-		font-size: var(--font-size-sm);
-		line-height: 1.6;
-	}
-
-	.article-content :global(code) {
-		font-family: var(--font-mono);
-		font-size: 0.9em;
-		background: var(--color-surface);
-		padding: 0.2em 0.4em;
-		border-radius: var(--radius);
-	}
-
-	.article-content :global(pre code) {
-		background: none;
-		padding: 0;
-	}
-
-	.article-content :global(ul),
-	.article-content :global(ol) {
-		margin-bottom: 1.5em;
-		padding-left: 1.5em;
-	}
-
-	.article-content :global(li) {
-		margin-bottom: 0.5em;
-	}
-
-	.article-content :global(img) {
-		margin: 2em 0;
-		border-radius: var(--radius-lg);
-	}
-
-	.article-content :global(hr) {
-		margin: 3em 0;
-		border: none;
-		border-top: 1px solid var(--color-border);
-	}
-
-	.article-content :global(a) {
-		color: var(--color-brand);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-		text-decoration-thickness: 1px;
-	}
-
-	.article-content :global(a:hover) {
-		text-decoration-thickness: 2px;
-	}
-
-	/* Right column: TOC + Sidebar */
-	.article-sidebar {
-		display: block;
-	}
-
-	.sidebar-sticky {
-		position: sticky;
-		top: calc(var(--nav-height) + var(--spacing-8));
-	}
-
-	.toc {
-		margin-bottom: var(--spacing-8);
-		padding-bottom: var(--spacing-6);
-		border-bottom: 1px solid var(--color-border-subtle);
-	}
-
-	.toc-title {
-		font-size: var(--font-size-xs);
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-wide);
-		color: var(--color-muted);
-		margin-bottom: var(--spacing-3);
-	}
-
-	.toc-content :global(.toc-list) {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-	}
-
-	.toc-content :global(.toc-item) {
-		margin-bottom: var(--spacing-1);
-	}
-
-	.toc-content :global(.toc-item--nested) {
-		padding-left: var(--spacing-3);
-	}
-
-	.toc-content :global(.toc-link) {
-		display: block;
-		font-size: var(--font-size-sm);
-		color: var(--color-muted);
-		text-decoration: none;
-		padding: var(--spacing-1) 0;
-		transition: color var(--transition-fast);
-		line-height: var(--leading-snug);
-	}
-
-	.toc-content :global(.toc-link:hover),
-	.toc-content :global(.toc-link.active) {
-		color: var(--color-text);
-	}
-
-	/* Series navigation */
-	.series-nav {
-		margin-top: var(--spacing-12);
-		padding-top: var(--spacing-6);
-		border-top: 1px solid var(--color-border-subtle);
-	}
-
-	.series-nav-title {
-		display: block;
-		font-size: var(--font-size-xs);
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-wider);
-		color: var(--color-muted);
-		text-decoration: none;
-		margin-bottom: var(--spacing-3);
-	}
-
-	.series-nav-title:hover {
-		color: var(--color-brand);
-	}
-
-	.series-nav-list {
-		list-style: none;
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-2);
-	}
-
-	.series-nav-list a {
-		color: var(--color-text-secondary);
-		text-decoration: none;
-		transition: color var(--transition-fast);
-	}
-
-	.series-nav-list a:hover {
-		color: var(--color-brand);
-	}
-
-	.series-nav-current {
-		color: var(--color-text);
-		font-weight: 500;
-	}
-
-	/* Previous / next post */
-	.post-prevnext {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: var(--spacing-4);
-		margin-top: var(--spacing-10);
-		border-top: 1px solid var(--color-border-subtle);
-		padding-top: var(--spacing-6);
-	}
-
-	.post-prevnext-link {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-1);
-		text-decoration: none;
-	}
-
-	.post-prevnext-link--next {
-		text-align: right;
-	}
-
-	.post-prevnext-label {
-		font-size: var(--font-size-xs);
-		text-transform: uppercase;
-		letter-spacing: var(--tracking-wide);
-		color: var(--color-muted);
-	}
-
-	.post-prevnext-title {
-		font-weight: 500;
-		color: var(--color-text);
-		transition: color var(--transition-fast);
-	}
-
-	.post-prevnext-link:hover .post-prevnext-title {
-		color: var(--color-brand);
-	}
-
-	.meta-series {
-		display: block;
-		font-size: var(--font-size-sm);
-		color: var(--color-text-secondary);
-		text-decoration: none;
-	}
-
-	.meta-series:hover {
-		color: var(--color-brand);
-	}
-
-	.meta-series-part {
-		display: block;
-		font-size: var(--font-size-xs);
-		color: var(--color-muted);
-		margin-top: var(--spacing-1);
-	}
-
-	/* Comments section */
-	.article-comments {
-		margin-top: var(--spacing-16);
-		padding-top: var(--spacing-10);
-		border-top: 1px solid var(--color-border-subtle);
-	}
-
-	.article-comments :global(.ec-comments) {
-		--ec-comment-border: 1px solid var(--color-border);
-	}
-
-	.article-comments :global(.ec-comments-heading) {
-		font-size: var(--font-size-lg);
-		font-weight: var(--font-weight-heading);
-		margin-bottom: var(--spacing-6);
-	}
-
-	.article-comments :global(.ec-comment-author) {
-		color: var(--color-text);
-	}
-
-	.article-comments :global(.ec-comment-date) {
-		font-family: var(--font-mono);
-		color: var(--color-muted);
-	}
-
-	.article-comments :global(.ec-comment-body) {
-		color: var(--color-text);
-	}
-
-	.article-comments :global(.ec-comment-form-field input),
-	.article-comments :global(.ec-comment-form-field textarea) {
-		background: var(--color-surface) !important;
-		border-color: var(--color-border) !important;
-		color: var(--color-text) !important;
-	}
-
-	.article-comments :global(.ec-comment-user-info) {
-		background: var(--color-surface) !important;
-		border-color: var(--color-border) !important;
-	}
-
-	/* Submit as a quiet outlined button rather than a filled call to action */
-	.article-comments :global(.ec-comment-form-submit) {
-		background: transparent !important;
-		color: var(--color-text) !important;
-		border: 1px solid var(--color-border) !important;
-		border-radius: var(--radius) !important;
-		font-weight: 500 !important;
-	}
-
-	.article-comments :global(.ec-comment-form-submit:hover) {
-		border-color: var(--color-text) !important;
-	}
-
-	/* Responsive */
-	@media (max-width: 1100px) {
-		.article-grid {
-			grid-template-columns: minmax(0, var(--content-width));
-			gap: 0;
-		}
-
-		.article-meta-col,
-		.article-sidebar {
-			display: none;
-		}
-
-		.article-date {
-			display: block;
-		}
-	}
-
-	@media (max-width: 900px) {
-		.article-grid {
-			padding: 0 var(--spacing-4);
-			margin: var(--spacing-10) 0;
-		}
-	}
-</style>

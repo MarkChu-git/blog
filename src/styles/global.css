@@ -1,0 +1,43 @@
+/*
+  global.css -- the only global stylesheet.
+
+  The design system lives in the Astryx theme (src/ui/theme/linear.ts).
+  Everything else on the site is a StyleX style reading Astryx tokens.
+  This file only carries what cannot be StyleX:
+
+  1. The legacy variable names EmDash's own components read
+     (--color-text, --emdash-search-*, ...), aliased to Astryx tokens so
+     there is still a single source of truth.
+  2. Page-level defaults.
+*/
+
+:root {
+	/* Legacy aliases used by EmDash's built-in components. */
+	--color-bg: var(--color-background-body);
+	--color-bg-subtle: var(--color-background-surface);
+	--color-surface: var(--color-background-muted);
+	--color-text: var(--color-text-primary);
+	--color-muted: var(--color-text-disabled);
+	--color-brand: var(--color-accent);
+
+	--emdash-search-bg: var(--color-background-body);
+	--emdash-search-text: var(--color-text-primary);
+	--emdash-search-muted: var(--color-text-disabled);
+	--emdash-search-border: var(--color-border);
+	--emdash-search-hover: var(--color-background-muted);
+	--emdash-search-highlight: var(--color-text-primary);
+}
+
+html {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+}
+
+body {
+	margin: 0;
+	background: var(--color-background-body);
+	color: var(--color-text-primary);
+	font-family: var(--font-family-body);
+	font-feature-settings: "cv11", "ss03";
+}

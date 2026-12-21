@@ -6,6 +6,7 @@ import webhookNotifier from "@emdash-cms/plugin-webhook-notifier";
 import { blogBlocksPlugin } from "@local/blog-blocks";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
+import stylex from "@stylexjs/unplugin";
 
 export default defineConfig({
 	output: "server",
@@ -35,23 +36,15 @@ export default defineConfig({
 		},
 		{
 			provider: fontProviders.google(),
-			// Display face for headings, the home lead, and post titles: a
-			// text serif with real italics, so the type reads like ink on
-			// paper against the parchment ground set in theme.css.
-			name: "Newsreader",
-			cssVariable: "--font-display",
-			weights: [400, 500, 600],
-			styles: ["normal", "italic"],
-			fallbacks: ["Iowan Old Style", "Palatino", "Georgia", "serif"],
-		},
-		{
-			provider: fontProviders.google(),
 			name: "JetBrains Mono",
 			cssVariable: "--font-mono",
 			weights: [400, 500],
 			fallbacks: ["monospace"],
 		},
 	],
+	vite: {
+		plugins: [stylex.vite()],
+	},
 	devToolbar: { enabled: false },
 	server: {
 		// Bind dual-stack (IPv4 + IPv6). Without this the dev server can
