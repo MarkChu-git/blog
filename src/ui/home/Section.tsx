@@ -1,13 +1,21 @@
 import type { ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
 import { Link } from "@astryxdesign/core/Link";
-import { Text } from "@astryxdesign/core/Text";
+import { enter } from "../motion";
 import {
 	colorVars,
 	spacingVars,
 } from "@astryxdesign/core/theme/tokens.stylex";
 
 const styles = stylex.create({
+	label: {
+		margin: 0,
+		fontFamily: "var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)",
+		fontSize: "0.8125rem",
+		fontWeight: 500,
+		letterSpacing: "0.01em",
+		color: colorVars["--color-text-secondary"],
+	},
 	section: {
 		display: "flex",
 		flexDirection: "column",
@@ -31,19 +39,26 @@ export function Section({
 	title,
 	href,
 	linkLabel,
+	enterIndex,
 	children,
 }: {
 	title: string;
 	href: string;
 	linkLabel: string;
+	/** Stagger slot for the load-in sequence; omit for sections below the fold. */
+	enterIndex?: number;
 	children?: ReactNode;
 }) {
 	return (
-		<section {...stylex.props(styles.section)}>
+		<section
+			{...(enterIndex === undefined ? { "data-reveal": "" } : { "data-enter": "", style: enter(enterIndex) })}
+			{...stylex.props(styles.section)}
+		>
 			<div {...stylex.props(styles.head)}>
-				<Text as="h2" size="sm" weight="medium" color="secondary" display="block">
-					{title}
-				</Text>
+				<h2 aria-label={title} {...stylex.props(styles.label)}>
+					<span aria-hidden="true">/</span>
+					{title.toLowerCase()}
+				</h2>
 				<Link href={href} size="sm" color="secondary">
 					{linkLabel} <span aria-hidden="true">&rarr;</span>
 				</Link>

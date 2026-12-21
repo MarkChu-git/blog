@@ -52,10 +52,10 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 Three layers, one direction of dependency: **pages → ui → theme**.
 
 1. **`src/pages/*.astro` -- thin shells.** Fetch content, call `Astro.cache.set(cacheHint)`, build SEO props, then render one React component from `src/ui/**`. No `<style>`, no `<script>`, no layout markup. Keep it that way.
-2. **`src/ui/**` -- React + Astryx + StyleX.** Grouped by area: `home/`, `article/`, `lists/`, `showcase/` (projects + docs), plus shared `Container`, `EntryList`, `TagChips`, `SiteShell`, `ThemeSwitcher`, `format.ts`. Style with `stylex.create` and Astryx tokens (`colorVars`, `spacingVars` -- the scale ends at `--spacing-12`, `radiusVars`, `sizeVars` from `@astryxdesign/core/theme/tokens.stylex`). Prefer Astryx components (`Heading`, `Text`, `Link`, `Badge`, `Token`, `ClickableCard`, `Outline`, ...) over hand-rolled markup. Never hard-code hex colours outside `src/ui/theme/`.
+2. **`src/ui/**` -- React + Astryx + StyleX.** Grouped by area: `home/`, `article/`, `lists/`, `showcase/` (projects + docs), plus shared `Container`, `EntryList`, `TagChips`, `SiteShell`, `Masthead`, `ThemeToggle`, `MonoDate`, `format.ts`. Style with `stylex.create` and Astryx tokens (`colorVars`, `spacingVars` -- the scale ends at `--spacing-12`, `radiusVars`, `sizeVars` from `@astryxdesign/core/theme/tokens.stylex`). Prefer Astryx components (`Heading`, `Text`, `Link`, `Badge`, `Token`, `ClickableCard`, `Outline`, ...) over hand-rolled markup. Never hard-code hex colours outside `src/ui/theme/`.
 3. **Astro-only content renderers.** `PortableText`, `Image`, `Comments`, `Prose.astro`, `CodeBlock.astro` and the plugin blocks exist only as Astro components, so they cannot be React. They are passed into React components as `children` or named slots. Their CSS is plain `<style>` using Astryx CSS variables (`--color-text-accent`, `--text-heading-2-size`, ...). Prose, code and comments CSS are the intended exceptions to "all StyleX".
 
-Hydration: `SiteShell` is `client:load` (mobile nav drawer, theme switcher); `ArticleOutline` is the only other island (`client:idle`). Everything else is server-rendered React with no client JS. Don't add `client:*` to a component unless it needs interactivity.
+Hydration: `SiteShell` is `client:load` (theme toggle and the lazy ⌘K palette; the masthead nav is plain links that wrap on mobile, no drawer). Other islands: `ArticleOutline` (`client:idle`), the home `HeroBackdrop` and `ShinyName` (`client:idle`), and `ProjectGrid` and `Lab` (`client:visible`). `src/scripts/article.ts` and `motion.ts` are small bundled scripts on every page. Everything else is server-rendered React with no client JS. Don't add `client:*` to a component unless it needs interactivity.
 
 Theme mode: cookie `theme=light|dark|system`; an inline script in `Base.astro` `<head>` sets `<html data-theme>` before paint; no attribute = follow the system.
 
@@ -101,7 +101,20 @@ A writing + portfolio site: blog posts, short notes, docs, and projects, with fu
 
 Linear-style: near-black / white surfaces, a single indigo accent (`#5e6ad2` light, `#7c87f3` dark), Inter for text, JetBrains Mono for code, 4px base radius, short motion (100/200/400ms). All of it is defined in `src/ui/theme/linear.ts`.
 
+**Personal, not SaaS.** Linear's restraint, but it must read as one person's blog: the site title is the person's name and the header is a name + face (Avatar; falls back to initials) with plain text links, no pill nav, no app chrome (no `AppShell`/`TopNav`). Home opens in first person (name, tagline, About intro), lists are indexes (mono date in the margin, title, one line of excerpt), section labels are mono (`/writing`), dates in meta text are `MonoDate`. Keep copy in the first person; don't add dashboards, feature grids, pricing-style cards or marketing language.
+
 The article layout is the standout feature: three columns (180px meta | 680px body | 200px TOC gutter) from 1100px up. Don't flatten it on desktop.
+
+## Motion
+
+One system, defined in `src/styles/global.css` ("Motion system") plus two small helpers; all of it is progressive enhancement and off under `prefers-reduced-motion`. Easing is `--ease-out` (expo-out) and `--ease-in-out`; durations 140-600ms. Don't add new curves or decorative animation.
+
+- **Page transitions:** cross-document view transitions (`@view-transition { navigation: auto }`, no JS router). The masthead has `view-transition-name: masthead` so it stays put. A post title morphs between its list row and the article `h1`: both carry `postTitleStyle(slug)` from `src/ui/motion.ts` (same name on both pages). Any new list of posts should use `PostIndex` or apply that style to its title.
+- **Load-in:** `data-enter` + `style={enter(i)}` staggers elements in (home intro, article excerpt). Only for above-the-fold content.
+- **Scroll:** `data-reveal` eases elements in as they enter the viewport (CSS scroll-driven, no JS); `.reading-progress` is the article progress bar.
+- **Pointer:** `[data-glide]` container + `[data-glide-item]` children get a sliding highlight (`src/scripts/motion.ts`).
+- **Theme:** `ThemeToggle` reveals the new theme as a growing circle (View Transitions API).
+- **Prefetch:** speculation rules in `Base.astro` prerender same-site links on hover (admin, feed and search excluded).
 
 ## Customisation
 
@@ -117,7 +130,7 @@ The article layout is the standout feature: three columns (180px meta | 680px bo
   - `.githooks/pre-commit` (activated by `bun install` via the `prepare` script) and `.github/workflows/ci.yml` as the backstop that applies to everyone, including shell-created files.
   - Generated JS (e.g. `src/ui/theme/linear.js`) must be gitignored.
 - Don't add a second accent colour or coloured section backgrounds.
-- Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX.
+- Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX (view-transition, scroll-timeline and prose CSS in `global.css` are the exceptions).
 - Don't hard-code colours outside `src/ui/theme/`. The exceptions are the accent literals that cannot read CSS variables: the inline favicon in `Base.astro`, the SSR fill of `ShinyName`, and the shader colours in `HeroBackdrop` and `Lab`; change those together with the theme.
 - Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more").
 - Don't enable comments without a plan to moderate them.

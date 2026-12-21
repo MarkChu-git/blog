@@ -19,7 +19,7 @@ const [
 	getEmDashEntry("pages", "about"),
 	getSiteSettings(),
 ]);
-const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
+const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(settings);
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(postsHint);
@@ -46,6 +46,8 @@ function firstText(content: unknown): string {
 
 <Base title={siteTitle} description={siteTagline}>
 	<HomePage
+		name={siteTitle}
+		logo={siteLogo?.url ? { url: siteLogo.url, alt: siteLogo.alt ?? siteTitle } : null}
 		tagline={siteTagline}
 		hasAbout={!!about}
 		posts={posts.map((post) => ({

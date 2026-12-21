@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
-import { formatDate } from "../format";
+import { MonoDate } from "../MonoDate";
 
 const styles = stylex.create({
 	list: {
@@ -32,7 +32,7 @@ export function NoteList({ notes }: { notes: Note[] }) {
 	return (
 		<ul {...stylex.props(styles.list)}>
 			{notes.map((n) => (
-				<li key={n.id} {...stylex.props(styles.item)}>
+				<li key={n.id} data-reveal {...stylex.props(styles.item)}>
 					{n.title ? (
 						<Heading level={3} weight="semibold">
 							{n.title}
@@ -43,11 +43,7 @@ export function NoteList({ notes }: { notes: Note[] }) {
 							{n.text}
 						</Text>
 					) : null}
-					{n.date ? (
-						<Text size="sm" color="disabled">
-							{formatDate(n.date)}
-						</Text>
-					) : null}
+					<MonoDate date={n.date} />
 				</li>
 			))}
 		</ul>
