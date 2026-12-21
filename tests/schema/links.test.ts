@@ -177,7 +177,7 @@ describe("literal internal links in the source", () => {
 		for (const href of staticLinks.filter(
 			(h) => !h.startsWith("/_emdash") && !h.startsWith("/virtual:"),
 		)) {
-			expect(ROUTES.includes(href) || ["/rss.xml", "/lab", "/404"].includes(href), href).toBe(true);
+			expect(ROUTES.includes(href) || ["/rss.xml", "/404"].includes(href), href).toBe(true);
 		}
 	});
 

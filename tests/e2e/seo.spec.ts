@@ -18,8 +18,3 @@ test("the article has Open Graph tags", async ({ page }) => {
 	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /.+/u);
 	await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
 });
-
-test("the comparison sheet is not indexable", async ({ page }) => {
-	await page.goto("/lab");
-	await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/u);
-});

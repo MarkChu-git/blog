@@ -51,12 +51,6 @@
 			"cssGzip": 66560,
 			"fontsRaw": 110592,
 			"requests": 18
-		},
-		"/lab": {
-			"jsGzip": 217088,
-			"cssGzip": 68608,
-			"fontsRaw": 110592,
-			"requests": 24
 		}
 	},
 	"forbidden": [

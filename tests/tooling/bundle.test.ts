@@ -619,7 +619,6 @@ describe("the committed budget file", () => {
 			"/notes": "src/pages/notes/index.astro",
 			"/archive": "src/pages/archive.astro",
 			"/search": "src/pages/search.astro",
-			"/lab": "src/pages/lab.astro",
 		};
 		expect(Object.keys(BUDGET.routes).toSorted()).toStrictEqual(Object.keys(pages).toSorted());
 		for (const page of Object.values(pages)) {
@@ -880,7 +879,7 @@ describe.skipIf(!BUNDLE_URL || !REAL_BUILD)("crawling a running preview", () => 
 		const dir = required(REAL_BUILD);
 		const assets = readAssets(dir);
 		const { graph } = closure(dir, islandRoots(fromRoot(), assets), assets);
-		for (const route of ["/", "/posts", "/projects", "/notes", "/lab"]) {
+		for (const route of ["/", "/posts", "/projects", "/notes"]) {
 			const res = await fetch(new URL(route, base));
 			expect(res.ok, route).toBe(true);
 			const measure = measureRoute(route, await res.text(), dir, assets);
