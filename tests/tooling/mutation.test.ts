@@ -93,6 +93,7 @@ describe("config/stryker.config.json", () => {
 				"src/utils/search-query.ts",
 				"src/utils/security-headers.ts",
 				"src/utils/site-identity.ts",
+				"src/utils/snippet.ts",
 			].toSorted(),
 		);
 	});

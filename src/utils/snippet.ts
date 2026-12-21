@@ -19,7 +19,6 @@ export function snippetLine(html: string, max = 72): string {
 	if (text.length <= max) {
 		return text;
 	}
-	const cut = text.slice(0, max);
-	const space = cut.lastIndexOf(" ");
-	return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s.,;:]+$/u, "")}…`;
+	const words = text.slice(0, max + 1).replace(/\s\S*$/u, "");
+	return `${words.slice(0, max).replace(/[\s.,;:]+$/u, "")}…`;
 }
