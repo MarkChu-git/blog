@@ -95,7 +95,6 @@ describe("structure snapshots", () => {
 			  "/docs/[slug]",
 			  "/docs",
 			  "/",
-			  "/lab",
 			  "/notes",
 			  "/pages/[slug]",
 			  "/posts/[slug]",

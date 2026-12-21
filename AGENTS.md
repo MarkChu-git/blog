@@ -75,7 +75,7 @@ Three layers, one direction of dependency: **pages → ui → theme**.
 2. **`src/ui/**` -- React + Astryx + StyleX.** Grouped by area: `home/`, `article/`, `lists/`, `showcase/` (projects + docs), plus shared `Container`, `EntryList`, `TagChips`, `SiteShell`, `Masthead`, `ThemeToggle`, `MonoDate`, `format.ts`. Style with `stylex.create` and Astryx tokens (`colorVars`, `spacingVars` -- the scale ends at `--spacing-12`, `radiusVars`, `sizeVars` from `@astryxdesign/core/theme/tokens.stylex`). Prefer Astryx components (`Heading`, `Text`, `Link`, `Badge`, `Token`, `ClickableCard`, `Outline`, ...) over hand-rolled markup. Never hard-code hex colours outside `src/ui/theme/`.
 3. **Astro-only content renderers.** `PortableText`, `Image`, `Comments`, `Prose.astro`, `CodeBlock.astro` and the plugin blocks exist only as Astro components, so they cannot be React. They are passed into React components as `children` or named slots. Their CSS is plain `<style>` using Astryx CSS variables (`--color-text-accent`, `--text-heading-2-size`, ...). Prose, code and comments CSS are the intended exceptions to "all StyleX".
 
-Hydration: `SiteShell` is `client:load` (theme toggle and the lazy ⌘K palette; the masthead nav is plain links that wrap on mobile, no drawer). Other islands: `ArticleOutline` (`client:idle`), the home `HeroBackdrop` and `ShinyName` (`client:idle`), and `ProjectGrid` and `Lab` (`client:visible`). `src/scripts/article.ts` and `motion.ts` are small bundled scripts on every page. Everything else is server-rendered React with no client JS. Don't add `client:*` to a component unless it needs interactivity.
+Hydration: `SiteShell` is `client:load` (theme toggle and the lazy ⌘K palette; the masthead nav is plain links that wrap on mobile, no drawer). Other islands: `ArticleOutline` (`client:idle`), the home `HeroBackdrop` and `ShinyName` (`client:idle`), and `ProjectGrid` (`client:visible`). `src/scripts/article.ts` and `motion.ts` are small bundled scripts on every page. Everything else is server-rendered React with no client JS. Don't add `client:*` to a component unless it needs interactivity.
 
 Theme mode: cookie `theme=light|dark|system`; an inline script in `Base.astro` `<head>` sets `<html data-theme>` before paint; no attribute = follow the system.
 
@@ -109,7 +109,6 @@ A writing + portfolio site: blog posts, short notes, docs, and projects, with fu
 | Search       | `/search`                         | Full-text search (SSR GET form, no JS)                              |
 | Page         | `/pages/[slug]`                   | Static page content (Portable Text), e.g. About                     |
 | Category/Tag | `/category/[slug]`, `/tag/[slug]` | Posts filtered by taxonomy term                                     |
-| Lab          | `/lab`                            | Not linked, noindex: comparison sheet for candidate effects         |
 | RSS          | `/rss.xml`                        | Generated feed                                                      |
 
 ## Schema
@@ -144,7 +143,7 @@ One system, defined in `src/styles/global.css` ("Motion system") plus two small 
 
 ## Vendored ReactBits
 
-`src/ui/vendor/reactbits/` holds unmodified TS+CSS sources from reactbits.dev (`https://reactbits.dev/r/<Name>-TS-CSS.json`), licence MIT + Commons Clause (`LICENSE.md` sits next to them; keep it). Using them in this site is fine; don't redistribute them as a component library. Don't edit vendored files: wrap them (see `HeroBackdrop.tsx`, `ProjectCard.tsx`) and pass colours as `var(--color-accent)` or via `useColorScheme`. Re-fetch to update. `/lab` (not linked, noindex) is a comparison sheet for candidate effects (LightRays, Grainient, DarkVeil, BorderGlow, GlareHover); delete a candidate's vendored files with its tile once decided. Prefer components without gsap/three dependencies; add dependencies only deliberately.
+`src/ui/vendor/reactbits/` holds unmodified TS+CSS sources from reactbits.dev (`https://reactbits.dev/r/<Name>-TS-CSS.json`), licence MIT + Commons Clause (`LICENSE.md` sits next to them; keep it). Using them in this site is fine; don't redistribute them as a component library. Don't edit vendored files: wrap them (see `HeroBackdrop.tsx`, `ProjectCard.tsx`) and pass colours as `var(--color-accent)` or via `useColorScheme`. Re-fetch to update. Candidate effects are tried on a throwaway branch and only the one that ships stays in the tree; unused vendored files are deleted, not kept. Prefer components without gsap/three dependencies; add dependencies only deliberately.
 
 ## CI
 
@@ -196,7 +195,7 @@ Fresh checkouts have an empty local database: run `bun run seed:local` before `b
 - **No AI co-author trailers.** A `Co-Authored-By:` line naming a model, assistant or vendor must never appear in a commit message, PR title/body or tracked file, and agents must not add one even when their default instructions say to. `.agents/hooks/check-no-coauthor.ts` enforces it: agent pre-tool hooks (same five agent configs as the no-JS hook, covering shell commands too), the `.vite-hooks/commit-msg` git hook, and the CI `commit-policy` job (which scans the full history of `main`). If a bad commit reaches `main`, rewrite history to remove it (`git filter-branch --msg-filter` or `git rebase`, then a force push with lease) rather than leaving it.
 - Don't add a second accent colour or coloured section backgrounds.
 - Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX (view-transition, scroll-timeline and prose CSS in `global.css` are the exceptions).
-- Don't hard-code colours outside `src/ui/theme/`. The exceptions are the accent literals that cannot read CSS variables: the inline favicon in `Base.astro`, the SSR fill of `ShinyName`, and the shader colours in `HeroBackdrop` and `Lab`; change those together with the theme.
+- Don't hard-code colours outside `src/ui/theme/`. The exceptions are the accent literals that cannot read CSS variables: the inline favicon in `Base.astro`, the SSR fill of `ShinyName`, and the shader colours in `HeroBackdrop`; change those together with the theme.
 - Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more").
 - Don't enable comments without a plan to moderate them.
 - Don't re-add `wrangler.jsonc` or a committed `worker-configuration.d.ts`; bindings live in `cloudflare.config.ts`.

@@ -8,7 +8,6 @@ Source: https://reactbits.dev (https://github.com/DavidHDev/react-bits), the
 | `Aurora.tsx` / `Aurora.css` | Aurora (WebGL2, no dependencies) |
 | `ShinyText.tsx` / `ShinyText.css` | ShinyText (no dependencies) |
 | `BranchedMenu.tsx` / `BranchedMenu.css` | BranchedMenu (needs `@hugeicons/*`), **locally patched**, see below |
-| `LightRays`, `Grainient`, `DarkVeil` (WebGL), `BorderGlow`, `GlareHover` | Only used on the `/lab` comparison page; see below |
 | `SpotlightCard.tsx` / `SpotlightCard.css` | SpotlightCard (no dependencies) |
 
 License: MIT + Commons Clause, see `LICENSE.md` (Copyright (c) 2026 David Haz).

@@ -28,11 +28,6 @@ const EXEMPT: Record<string, { reason: string; coveredBy: string; mention: RegEx
 		coveredBy: "tests/e2e/smoke.spec.ts",
 		mention: /\/rss\.xml/u,
 	},
-	"/lab": {
-		reason: "design playground, noindex and not part of the public matrix",
-		coveredBy: "tests/e2e/seo.spec.ts",
-		mention: /\/lab/u,
-	},
 };
 
 /**
