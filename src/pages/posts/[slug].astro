@@ -76,9 +76,12 @@ const tags = post.data.terms?.tag ?? [];
 const seriesTerm = post.data.terms?.series?.[0] ?? null;
 let seriesPosts: (typeof post)[] = [];
 if (seriesTerm) {
-	const { entries } = await getEmDashCollection("posts", {
+	const { entries, cacheHint: seriesHint } = await getEmDashCollection("posts", {
 		where: { series: seriesTerm.slug },
 	});
+	if (Astro.cache?.enabled) {
+		Astro.cache.set(seriesHint);
+	}
 	seriesPosts = entries.toSorted((a, b) => {
 		const time =
 			(a.data.publishedAt?.getTime() ?? 0) -
@@ -89,9 +92,12 @@ if (seriesTerm) {
 const seriesIndex = seriesPosts.findIndex((p) => p.id === post.id);
 
 // Previous / next post in chronological order.
-const { entries: allPosts } = await getEmDashCollection("posts", {
+const { entries: allPosts, cacheHint: allPostsHint } = await getEmDashCollection("posts", {
 	orderBy: { published_at: "asc" },
 });
+if (Astro.cache?.enabled) {
+	Astro.cache.set(allPostsHint);
+}
 const chronological = allPosts.toSorted((a, b) => {
 	const time =
 		(a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
