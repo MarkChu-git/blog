@@ -175,7 +175,7 @@ test.describe("URL variants of an existing post", () => {
 	});
 
 	test("an encoded space or slash inside the slug is not found", async ({ request }) => {
-		for (const path of [PATH.post.replace("-", "%20"), `${PATH.post}%2Fextra`]) {
+		for (const path of [PATH.post.replaceAll("-", "%20"), `${PATH.post}%2Fextra`]) {
 			expect.soft(await finalStatusOf(request, path), path).toBe(404);
 		}
 	});
