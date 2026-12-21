@@ -18,7 +18,7 @@ import { fromRoot } from "./helpers/paths";
 import { PKG, readJson } from "./helpers/pkg";
 import { run } from "./helpers/spawn";
 
-const POLICY = readJson("scripts/license-policy.json") as Policy & { _doc: string };
+const POLICY = readJson("config/license-policy.json") as Policy & { _doc: string };
 const ALLOWED = new Set(POLICY.allowed);
 
 function installed(name: string, license: string, version = "1.0.0"): Installed {
@@ -410,14 +410,14 @@ describe("production dependencies of this repository", () => {
 	it("fails (exit 1) when the policy is tightened to exclude a licence in use", () => {
 		const dir = mkdtempSync(path.join(tmpdir(), "licenses-policy-"));
 		dirs.push(dir);
-		mkdirSync(path.join(dir, "scripts"));
+		mkdirSync(path.join(dir, "config"));
 		writeFileSync(
 			path.join(dir, "package.json"),
 			JSON.stringify({ name: "p", dependencies: { a: "1" } }),
 		);
 		manifest(dir, "a", { license: "WTFPL" });
 		writeFileSync(
-			path.join(dir, "scripts/license-policy.json"),
+			path.join(dir, "config/license-policy.json"),
 			JSON.stringify({ allowed: ["MIT"], denied: [], exemptPackages: [], reviewed: [] }),
 		);
 		const result = run("bun", [fromRoot("scripts/check-licenses.ts")], { cwd: dir });

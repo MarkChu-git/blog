@@ -37,7 +37,7 @@ export function createFakeProject(budget: unknown = TINY_BUDGET): FakeProject {
 		mkdirSync(path.dirname(full), { recursive: true });
 		writeFileSync(full, content);
 	};
-	write("scripts/bundle-budget.json", JSON.stringify(budget));
+	write("config/bundle-budget.json", JSON.stringify(budget));
 	write("src/layouts/Base.astro", "<html><slot /></html>\n");
 	write(
 		"src/pages/index.astro",

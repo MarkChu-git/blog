@@ -23,7 +23,7 @@
 		"test:visual": "playwright test --project=visual-desktop --project=visual-phone",
 		"test:resilience": "playwright test --project=resilience",
 		"test:cross-browser": "BROWSERS=all playwright test --project=firefox --project=webkit",
-		"knip": "knip",
+		"knip": "knip --config config/knip.json",
 		"ci": "bun run check:no-js && bun run check:no-coauthor && vp check && bun run knip && bun run typecheck && bun run test && bun run build",
 		"seed:local": "bun scripts/seed-local.ts",
 		"check:no-coauthor": "bun .agents/hooks/check-no-coauthor.ts --tree",
@@ -35,8 +35,8 @@
 		"test:load:suggest": "bun scripts/load.ts --suggest",
 		"audit:gate": "bun scripts/audit-gate.ts",
 		"check:licenses": "bun scripts/check-licenses.ts",
-		"test:mutation": "stryker run",
-		"check:renovate": "bunx --package renovate renovate-config-validator renovate.json"
+		"test:mutation": "stryker run config/stryker.config.json",
+		"check:renovate": "bunx --package renovate renovate-config-validator .github/renovate.json"
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "^15.0.0",

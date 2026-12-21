@@ -10,8 +10,8 @@ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
  * server and adds only that one thing: it compresses the same text types, with the same
  * `Accept-Encoding` negotiation. Nothing else is changed.
  *
- * Used by lighthouserc.json (`collect.startServerCommand`). Start `astro preview` on port 4321
- * first (see the Lighthouse job in .github/workflows/ci.yml); this listens on 4322.
+ * Used by config/lighthouserc.json (`collect.startServerCommand`). Start `astro preview` on port
+ * 4321 first (see the Lighthouse job in .github/workflows/ci.yml); this listens on 4322.
  *
  * Environment: LH_UPSTREAM (default http://localhost:4321), LH_PORT (default 4322).
  */

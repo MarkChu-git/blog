@@ -24,7 +24,7 @@ What that means for you:
 
 ## Runtime dependencies
 
-Production dependencies are checked against an allowlist by `bun run check:licenses` (policy in `scripts/license-policy.json`, run in CI). The allowed licences are permissive ones (MIT, Apache-2.0, BSD, ISC, and similar). Two exceptions are reviewed by hand and explained in that file:
+Production dependencies are checked against an allowlist by `bun run check:licenses` (policy in `config/license-policy.json`, run in CI). The allowed licences are permissive ones (MIT, Apache-2.0, BSD, ISC, and similar). Two exceptions are reviewed by hand and explained in that file:
 
 - `@img/sharp-libvips-*` (LGPL-3.0-or-later): prebuilt libvips loaded by `sharp` for image processing at build time, dynamically linked and not part of the Worker bundle.
 - `@wordpress/block-serialization-default-parser` (GPL-2.0-or-later): pulled in by EmDash's WordPress import. The site is served, not distributed, so conveyance does not apply; revisit it if you redistribute a build that includes that import.

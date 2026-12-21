@@ -4,7 +4,7 @@ Everything runs through `bun run test` (Vitest projects: unit, component, proper
 
 ## Replacing the demo content
 
-The specs do not know your posts. They know _roles_ ("the long article", "a draft", "a doc"), and `tests/support/seed-content.ts` is the one place that maps a role to a slug in `seed/seed.json`. Most specs use it; the ARIA specs, the series pages and a few URL-encoding cases, `lighthouserc.json` and `tests/tooling/lighthouse.test.ts` (the article URL) still name a slug or title directly, and fail with that literal in the message if the seed no longer has it.
+The specs do not know your posts. They know _roles_ ("the long article", "a draft", "a doc"), and `tests/support/seed-content.ts` is the one place that maps a role to a slug in `seed/seed.json`. Most specs use it; the ARIA specs, the series pages and a few URL-encoding cases, `config/lighthouserc.json` and `tests/tooling/lighthouse.test.ts` (the article URL) still name a slug or title directly, and fail with that literal in the message if the seed no longer has it.
 
 After you replace the seed:
 

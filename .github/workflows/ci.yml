@@ -534,7 +534,7 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # Lab scores for the three page types. Budgets live in lighthouserc.json.
+  # Lab scores for the three page types. Budgets live in config/lighthouserc.json.
   lighthouse:
     name: Lighthouse
     needs: [build]
@@ -580,7 +580,7 @@ jobs:
       - name: Lighthouse
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
-        run: bunx @lhci/cli@0.15.1 autorun
+        run: bunx @lhci/cli@0.15.1 autorun --config=config/lighthouserc.json
       - name: Stop the site
         if: always()
         run: bunx astro preview stop || true
@@ -616,6 +616,7 @@ jobs:
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: config/gitleaks.toml
 
   # Static analysis: our rules in .semgrep/site.yml plus Semgrep's registry packs.
   semgrep:

@@ -22,7 +22,7 @@ interface StrykerConfig {
 	concurrency: number;
 }
 
-const CONFIG = readJson("stryker.config.json") as StrykerConfig;
+const CONFIG = readJson("config/stryker.config.json") as StrykerConfig;
 const TRACKED = run("git", ["ls-files"], { cwd: fromRoot() }).stdout.split("\n");
 
 /** Minimal glob support for the patterns used in `mutate` (`dir/*.ts` and exact files). */
@@ -51,7 +51,7 @@ function untested(files: string[]): string[] {
 	});
 }
 
-describe("stryker.config.json", () => {
+describe("config/stryker.config.json", () => {
 	it("uses the vitest runner through the installed plugin", () => {
 		expect(CONFIG.testRunner).toBe("vitest");
 		expect(CONFIG.plugins).toContain("@stryker-mutator/vitest-runner");
@@ -159,7 +159,7 @@ describe("stryker.config.json", () => {
 
 describe("mutation testing is opt-in", () => {
 	it("is exposed as `test:mutation`", () => {
-		expect(PKG.scripts["test:mutation"]).toBe("stryker run");
+		expect(PKG.scripts["test:mutation"]).toBe("stryker run config/stryker.config.json");
 	});
 
 	it("is not part of `test` or `ci` (it takes minutes)", () => {
@@ -176,7 +176,7 @@ describe("mutation testing is opt-in", () => {
 	});
 
 	it("the mutation Vitest config only runs unit tests, named after the modules they cover", () => {
-		const text = run("cat", ["vitest.mutation.config.ts"], { cwd: fromRoot() }).stdout;
+		const text = run("cat", ["config/vitest.mutation.config.ts"], { cwd: fromRoot() }).stdout;
 		expect(text).toContain("tests/unit/");
 		expect(text).not.toContain("tests/tooling");
 		expect(text).not.toContain("tests/e2e");

@@ -45,7 +45,7 @@ jobs:
       - run: ./scripts/semgrep.sh
 
   # Mutation testing is too slow for every push: Stryker mutates src/utils and the pure UI
-  # modules and runs the unit tests against each mutant (see stryker.config.json). The break
+  # modules and runs the unit tests against each mutant (see config/stryker.config.json). The break
   # threshold fails the job when tests stop catching mutants.
   mutation:
     name: Mutation testing (Stryker)
@@ -76,7 +76,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # Renovate's own validator is the only authority on renovate.json; it downloads the renovate
+  # Renovate's own validator is the only authority on .github/renovate.json; it downloads the renovate
   # package, so it runs here rather than on every push.
   renovate:
     name: Renovate configuration
@@ -90,7 +90,7 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - name: Validate renovate.json
+      - name: Validate .github/renovate.json
         run: bun run check:renovate
       - name: Validator behaviour tests
         env:

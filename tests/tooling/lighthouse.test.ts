@@ -26,7 +26,7 @@ interface Lighthouserc {
 	};
 }
 
-const RC = readJson("lighthouserc.json") as Lighthouserc;
+const RC = readJson("config/lighthouserc.json") as Lighthouserc;
 const { collect, assert: assertConfig, upload } = RC.ci;
 const ASSERTIONS = assertConfig.assertions;
 const SEED = readJson("seed/seed.json") as { content: Record<string, { slug: string }[]> };
@@ -50,7 +50,7 @@ function urlPath(url: string): string {
 	return new URL(url).pathname;
 }
 
-describe("lighthouserc.json: collection", () => {
+describe("config/lighthouserc.json: collection", () => {
 	it("audits the home page, an article and the projects list", () => {
 		expect(collect.url.map(urlPath)).toStrictEqual([
 			"/",
@@ -107,7 +107,7 @@ describe("lighthouserc.json: collection", () => {
 	});
 });
 
-describe("lighthouserc.json: assertions", () => {
+describe("config/lighthouserc.json: assertions", () => {
 	it("lists explicit assertions only, with no preset and no per-URL matrix", () => {
 		expect(assertConfig.preset).toBeUndefined();
 		expect(assertConfig.assertMatrix).toBeUndefined();
@@ -172,7 +172,7 @@ describe("lighthouserc.json: assertions", () => {
 	});
 });
 
-describe("lighthouserc.json: output and CI", () => {
+describe("config/lighthouserc.json: output and CI", () => {
 	it("writes reports to the filesystem, not to a public storage service", () => {
 		expect(upload.target).toBe("filesystem");
 		expect(upload.outputDir).toBe(".lighthouseci");
@@ -190,7 +190,9 @@ describe("lighthouserc.json: output and CI", () => {
 		const command = (lighthouse.steps ?? [])
 			.map((s) => s.run ?? "")
 			.find((r) => r.includes("lhci"));
-		expect(command).toMatch(/^bunx @lhci\/cli@\d+\.\d+\.\d+ autorun$/u);
+		expect(command).toMatch(
+			/^bunx @lhci\/cli@\d+\.\d+\.\d+ autorun --config=config\/lighthouserc\.json$/u,
+		);
 	});
 
 	it("uploads the reports from the directory the config writes to", () => {
@@ -207,7 +209,7 @@ describe("lighthouserc.json: output and CI", () => {
 	});
 
 	it("is valid JSON formatted with tabs", () => {
-		const text = readFileSync(fromRoot("lighthouserc.json"), "utf8");
+		const text = readFileSync(fromRoot("config/lighthouserc.json"), "utf8");
 		expect(text).toMatch(/^\{\n\t"ci"/u);
 		expect(text).not.toMatch(/^ +"/mu);
 	});

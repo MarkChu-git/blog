@@ -89,7 +89,7 @@ describe("licensing files", () => {
 	});
 
 	it("explains every reviewed licence exception in the notices", () => {
-		const policy = JSON.parse(read("scripts/license-policy.json")) as {
+		const policy = JSON.parse(read("config/license-policy.json")) as {
 			reviewed: { package: string }[];
 		};
 		for (const { package: name } of policy.reviewed) {

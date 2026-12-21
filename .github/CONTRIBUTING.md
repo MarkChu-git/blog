@@ -86,7 +86,7 @@ Closes #123"
 To use the repo commit template locally:
 
 ```bash
-git config commit.template .gitmessage
+git config commit.template .github/.gitmessage
 ```
 
 ## Pull requests

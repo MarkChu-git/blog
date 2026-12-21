@@ -431,7 +431,7 @@ describe("the audit:gate command with a saved report", () => {
 describe("the committed exceptions file", () => {
 	it("is a valid list with no expired or open-ended waivers", () => {
 		const list = JSON.parse(
-			readFileSync(fromRoot("scripts/audit-exceptions.json"), "utf8"),
+			readFileSync(fromRoot("config/audit-exceptions.json"), "utf8"),
 		) as Exception[];
 		expect(validateExceptions(list, new Date())).toStrictEqual([]);
 		const today = new Date().toISOString().slice(0, 10);

@@ -18,7 +18,7 @@ interface KnipConfig {
 	rules: Record<string, string>;
 }
 
-const CONFIG = readJson("knip.json") as KnipConfig;
+const CONFIG = readJson("config/knip.json") as KnipConfig;
 const TRACKED = run("git", ["ls-files"], { cwd: fromRoot() }).stdout.split("\n").filter(Boolean);
 const KNIP = fromRoot("node_modules/.bin/knip");
 
@@ -26,7 +26,7 @@ function files(pattern: string): string[] {
 	return TRACKED.filter((file) => matchesGlob(file, pattern));
 }
 
-describe("knip.json: configuration", () => {
+describe("config/knip.json: configuration", () => {
 	it("is a knip config with a schema", () => {
 		expect(CONFIG.$schema).toContain("knip");
 	});
@@ -108,26 +108,35 @@ describe("knip.json: configuration", () => {
 	});
 
 	it("is wired into the local gate and CI", () => {
-		expect(PKG.scripts.knip).toBe("knip");
+		expect(PKG.scripts.knip).toBe("knip --config config/knip.json");
 		expect(PKG.scripts.ci).toContain("bun run knip");
 	});
 });
 
 describe("knip on this repository", () => {
 	it("finds no unused files, dependencies or unresolved imports", () => {
-		const result = run(KNIP, [], { cwd: fromRoot(), timeout: 120_000 });
+		const result = run(KNIP, ["--config", "config/knip.json"], {
+			cwd: fromRoot(),
+			timeout: 120_000,
+		});
 		expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
 	});
 
 	it("reports in JSON for tooling", () => {
-		const result = run(KNIP, ["--reporter", "json"], { cwd: fromRoot(), timeout: 120_000 });
+		const result = run(KNIP, ["--config", "config/knip.json", "--reporter", "json"], {
+			cwd: fromRoot(),
+			timeout: 120_000,
+		});
 		expect(result.status).toBe(0);
 		const report = JSON.parse(result.stdout) as { issues: unknown[] };
 		expect(Array.isArray(report.issues)).toBe(true);
 	});
 
 	it("has no configuration hints (stale or redundant patterns)", () => {
-		const result = run(KNIP, [], { cwd: fromRoot(), timeout: 120_000 });
+		const result = run(KNIP, ["--config", "config/knip.json"], {
+			cwd: fromRoot(),
+			timeout: 120_000,
+		});
 		expect(result.stdout).not.toContain("Configuration hints");
 		expect(result.stderr).not.toContain("Configuration hints");
 	});
