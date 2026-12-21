@@ -10,9 +10,11 @@ import {
 	concreteRoutes,
 	DEFAULT_URL,
 	evaluate,
+	isTailOnlyViolation,
 	type LoadBudget,
 	loadBudget,
 	ROUTES,
+	steadier,
 	suggest,
 	type Summary,
 	targetUrl,
@@ -134,6 +136,44 @@ describe("evaluate", () => {
 	it("does not match a route by prefix", () => {
 		const violations = evaluate([summary({ route: "/posts" })], budgetWith());
 		expect(violations.map((v) => v.rule)).toStrictEqual(["no-threshold"]);
+	});
+});
+
+describe("isTailOnlyViolation", () => {
+	it("is true for a p99 over the threshold and nothing else", () => {
+		expect(isTailOnlyViolation(summary({ p99: 501 }), budgetWith())).toBe(true);
+	});
+
+	it("is false for a healthy measurement", () => {
+		expect(isTailOnlyViolation(GOOD, budgetWith())).toBe(false);
+	});
+
+	it.each([
+		["an error", { p99: 900, errors: 1 }],
+		["a timeout", { p99: 900, timeouts: 1 }],
+		["a non-2xx response", { p99: 900, non2xx: 1 }],
+		["too few requests", { p99: 900, requests: 10 }],
+	])("is false when %s is also wrong, so those are never retried", (_name, over) => {
+		expect(isTailOnlyViolation(summary(over), budgetWith())).toBe(false);
+	});
+
+	it("is false for a route with no threshold", () => {
+		expect(isTailOnlyViolation(summary({ route: "/nope" }), budgetWith())).toBe(false);
+	});
+});
+
+describe("steadier", () => {
+	it("keeps the run with the lower p99", () => {
+		const slow = summary({ p99: 3000 });
+		const fast = summary({ p99: 90 });
+		expect(steadier(slow, fast)).toBe(fast);
+		expect(steadier(fast, slow)).toBe(fast);
+	});
+
+	it("keeps the first run on a tie", () => {
+		const a = summary({ p99: 100, max: 1 });
+		const b = summary({ p99: 100, max: 2 });
+		expect(steadier(a, b)).toBe(a);
 	});
 });
 
@@ -336,6 +376,51 @@ describe("the test:load command against a local stand-in server", () => {
 		servers.push(server);
 		const result = await cli(url);
 		expect(result.status).toBe(1);
+		expect(result.stderr).toMatch(/\[p99\] \/rss\.xml: p99 \d+ ms exceeds 544 ms/u);
+	});
+
+	it("passes when one run of a route stalls once and the second run is steady", async () => {
+		let rssRequests = 0;
+		let stallUntil = 0;
+		const { url, server } = await listen((req, res) => {
+			let wait = 0;
+			if (req.url === "/rss.xml") {
+				rssRequests += 1;
+				// Request 6 is the first of the measured run (the probe is "/", then 5 warm-ups): from
+				// there the server freezes for most of the 1 s run, once.
+				if (rssRequests === 6) {
+					stallUntil = Date.now() + 950;
+				}
+				wait = Math.max(0, stallUntil - Date.now());
+			}
+			setTimeout(() => {
+				res.writeHead(200).end("ok");
+			}, wait);
+		});
+		servers.push(server);
+		const result = await cli(url);
+		expect(result.status, result.stderr).toBe(0);
+		expect(result.stdout).toContain("measuring again");
+		expect(result.stdout).toContain("test:load ok");
+	});
+
+	it("still fails when the second run has a slow tail as well", async () => {
+		let rssRequests = 0;
+		const { url, server } = await listen((req, res) => {
+			let wait = 0;
+			if (req.url === "/rss.xml") {
+				rssRequests += 1;
+				// Every 20th request takes 700 ms in every run: a steady tail, not a one-off stall.
+				wait = rssRequests % 20 === 0 ? 700 : 0;
+			}
+			setTimeout(() => {
+				res.writeHead(200).end("ok");
+			}, wait);
+		});
+		servers.push(server);
+		const result = await cli(url);
+		expect(result.status).toBe(1);
+		expect(result.stdout).toContain("measuring again");
 		expect(result.stderr).toMatch(/\[p99\] \/rss\.xml: p99 \d+ ms exceeds 544 ms/u);
 	});
 
