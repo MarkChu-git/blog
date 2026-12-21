@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "my-emdash-site",
+      "name": "blog",
       "dependencies": {
         "@astrojs/cloudflare": "^15.0.0",
         "@astrojs/react": "^7.1.10",
