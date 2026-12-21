@@ -28,6 +28,7 @@ if (Astro.cache?.enabled) {
 			<NotesTimeline>
 				{notes.map((note) => (
 					<NoteEntry
+						id={note.id}
 						title={note.data.title}
 						date={note.data.publishedAt}
 						growth={note.data.growth}

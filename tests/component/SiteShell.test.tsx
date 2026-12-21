@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -102,6 +102,32 @@ describe("siteShell command palette", () => {
 		await expect(
 			screen.findByRole("dialog", { name: "Search and commands" }),
 		).resolves.toBeInstanceOf(HTMLElement);
+	});
+
+	it("keeps what is typed while the palette loads, and runs none of it as a shortcut", async () => {
+		renderShell();
+		fireEvent.keyDown(document, { key: "k", metaKey: true });
+		for (const key of ["t", "a", "Backspace", "h", "e", "m", "e"]) {
+			expect(fireEvent.keyDown(document, { key })).toBe(false);
+		}
+		const input = await screen.findByRole("combobox");
+		await vi.waitFor(() => {
+			expect(input).toHaveProperty("value", "theme");
+		});
+		expect(document.cookie).not.toContain("theme=");
+	});
+
+	it("gives up on Escape while the palette loads", async () => {
+		renderShell();
+		fireEvent.keyDown(document, { key: "k", metaKey: true });
+		fireEvent.keyDown(document, { key: "x" });
+		fireEvent.keyDown(document, { key: "Escape" });
+		await act(async () => {
+			await vi.dynamicImportSettled();
+		});
+		expect(document.querySelector("dialog[open]")).toBeNull();
+		fireEvent.keyDown(document, { key: "k", metaKey: true });
+		await expect(screen.findByRole("combobox")).resolves.toHaveProperty("value", "");
 	});
 
 	it("applies a theme picked in the palette to the page", async () => {

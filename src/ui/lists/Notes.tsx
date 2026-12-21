@@ -17,6 +17,8 @@ const styles = stylex.create({
 		borderTopColor: colorVars["--color-border"],
 		paddingBlockStart: spacingVars["--spacing-8"],
 		paddingBlockEnd: spacingVars["--spacing-10"],
+		// Clear of the sticky masthead when a link points here.
+		scrollMarginBlockStart: "4.5rem",
 	},
 	meta: {
 		display: "flex",
@@ -51,12 +53,15 @@ export function NotesTimeline({ children }: { children?: ReactNode }) {
 
 /** One note: date and growth stage in the margin, optional title, then its body as children. */
 export function NoteEntry({
+	id,
 	title,
 	date,
 	growth,
 	titleEditProps,
 	children,
 }: {
+	/** The note's slug: notes have no page of their own, so links go to `/notes#slug`. */
+	id?: string;
 	title?: string | null;
 	date?: Date | string | null;
 	growth?: string | null;
@@ -64,7 +69,7 @@ export function NoteEntry({
 	children?: ReactNode;
 }) {
 	return (
-		<article {...stylex.props(styles.note)}>
+		<article id={id} {...stylex.props(styles.note)}>
 			<Split
 				margin={
 					date || growth ? (

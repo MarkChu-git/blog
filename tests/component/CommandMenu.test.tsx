@@ -11,8 +11,15 @@ const MENU = [
 	{ label: "Writing", url: "/posts" },
 ];
 
-const apiResponse = (items: { url: string; collection: string; title: string }[]) =>
-	Response.json({ data: { items } });
+interface Hit {
+	url: string;
+	collection: string;
+	title: string | null;
+	slug?: string;
+	snippet?: string;
+}
+
+const apiResponse = (items: Hit[]) => Response.json({ data: { items } });
 
 let fetchMock: Mock<(url: string) => Promise<Response>>;
 let assign: Mock<(url: string) => void>;
@@ -131,6 +138,49 @@ describe("commandMenu filtering", () => {
 		});
 		expect(optionLabels().filter((label) => label === "Writing")).toHaveLength(1);
 		expect(optionLabels().filter((label) => label.startsWith("Writing A"))).toHaveLength(1);
+	});
+
+	it("lists a note, which has no title, by its text and opens it on the notes page", async () => {
+		const hit = {
+			url: "/notes/ship-small",
+			collection: "notes",
+			slug: "ship-small",
+			title: null,
+			snippet: "The version you <mark>ship</mark> embarrasses you, and that&#39;s fine.",
+		};
+		// Every key press asks again, and a Response can be read once.
+		fetchMock.mockImplementation((url) =>
+			Promise.resolve(apiResponse(url.includes("q=ship") ? [hit] : [])),
+		);
+		setup();
+		await userEvent.setup().type(input(), "ship");
+		const note = await screen.findByRole("option", {
+			name: "The version you ship embarrasses you, and that's fine.",
+		});
+		// Typing on filters the previous results by label, which must be there.
+		await userEvent.setup().type(input(), " e");
+		await userEvent.setup().click(note);
+		expect(assign).toHaveBeenCalledExactlyOnceWith("/notes#ship-small");
+	});
+
+	it("survives a hit with neither title nor text", async () => {
+		const hit = { url: "/posts/draft", collection: "posts", title: null };
+		fetchMock.mockImplementation((url) =>
+			Promise.resolve(apiResponse(url.includes("q=draft") ? [hit] : [])),
+		);
+		setup();
+		await userEvent.setup().type(input(), "draft");
+		await expect(screen.findByRole("option", { name: "Untitled" })).resolves.toBeInstanceOf(
+			HTMLElement,
+		);
+	});
+
+	it("starts with what was typed before it loaded", async () => {
+		setup({ takeTyped: () => "dark" });
+		await waitFor(() => {
+			expect(optionLabels()).toStrictEqual(["Theme: Dark"]);
+		});
+		expect(input()).toHaveProperty("value", "dark");
 	});
 
 	it("drops search hits that are not site paths", async () => {

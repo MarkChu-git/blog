@@ -6,6 +6,7 @@ import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tok
 import * as stylex from "@stylexjs/stylex";
 import { Fragment } from "react";
 
+import { decodeSnippet, MARK_TAG } from "../../utils/snippet";
 import { Container, PageHeader, Split } from "../Container";
 
 const styles = stylex.create({
@@ -59,26 +60,19 @@ export interface SearchHit {
 	snippet?: string | null;
 }
 
-const ENTITIES: Record<string, string> = {
-	"&amp;": "&",
-	"&lt;": "<",
-	"&gt;": ">",
-	"&quot;": '"',
-	"&#39;": "'",
-	"&#x27;": "'",
-};
-const decode = (s: string) =>
-	s.replaceAll(/&(?:amp|lt|gt|quot|#39|#x27);/gu, (m) => ENTITIES[m] ?? m);
-
 /** Render an FTS snippet without innerHTML: even segments plain, odd segments marked. */
 function Snippet({ html }: { html: string }) {
-	const parts = html.split(/<\/?mark>/u);
+	const parts = html.split(MARK_TAG);
 	return (
 		<Text color="secondary" textWrap="pretty">
 			{parts.map((part, i) => (
 				// oxlint-disable-next-line react/no-array-index-key -- positional segments of one string, never reordered
 				<Fragment key={i}>
-					{i % 2 === 1 ? <mark {...stylex.props(styles.mark)}>{decode(part)}</mark> : decode(part)}
+					{i % 2 === 1 ? (
+						<mark {...stylex.props(styles.mark)}>{decodeSnippet(part)}</mark>
+					) : (
+						decodeSnippet(part)
+					)}
 				</Fragment>
 			))}
 		</Text>

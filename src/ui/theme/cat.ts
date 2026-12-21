@@ -46,6 +46,14 @@ export const catTheme = defineTheme({
 				fontWeight: "var(--font-weight-medium)",
 			},
 		},
+		// The command palette floats a step above the page, with a hairline of its own.
+		dialog: {
+			base: {
+				"--color-background-surface": "var(--color-background-popover)",
+				"--shadow-high":
+					"0 0 0 1px var(--color-border-emphasized), 0 2px 4px light-dark(#0f10180a, #00000066), 0 24px 64px -8px light-dark(#0f101833, #000000b3)",
+			},
+		},
 		// Large type is set tight.
 		heading: {
 			"type:display-1": { letterSpacing: "-0.04em" },

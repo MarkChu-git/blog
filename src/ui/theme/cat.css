@@ -351,6 +351,11 @@
     font-weight: var(--font-weight-medium);
   }
 
+  .astryx-dialog {
+    --color-background-surface: var(--color-background-popover);
+    --shadow-high: 0 0 0 1px var(--color-border-emphasized), 0 2px 4px light-dark(#0f10180a, #00000066), 0 24px 64px -8px light-dark(#0f101833, #000000b3);
+  }
+
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }
 
   .astryx-heading[data-color="primary"] { color: var(--color-text-primary); }

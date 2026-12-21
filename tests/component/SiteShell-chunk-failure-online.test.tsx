@@ -55,6 +55,18 @@ describe("siteShell when the palette chunk fails to load while online", () => {
 		expect(screen.queryByRole("dialog")).toBeNull();
 	});
 
+	it("takes what was already typed along to /search", async () => {
+		setOnline(true);
+		renderShell();
+		fireEvent.keyDown(document, { key: "k", metaKey: true });
+		for (const key of ["a", "&", "b"]) {
+			fireEvent.keyDown(document, { key });
+		}
+		await waitFor(() => {
+			expect(assign).toHaveBeenCalledExactlyOnceWith("/search?q=a%26b");
+		});
+	});
+
 	it("stays put when the visitor already closed the palette before the load failed", async () => {
 		setOnline(true);
 		renderShell();

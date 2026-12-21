@@ -1,4 +1,5 @@
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import * as stylex from "@stylexjs/stylex";
 
 import { Cat } from "./Cat";
@@ -128,6 +129,7 @@ export function Footer({
 							{...stylex.props(styles.credit)}
 						>
 							{credit.label}
+							<VisuallyHidden> (opens in new tab)</VisuallyHidden>
 						</a>
 					) : null}
 				</p>

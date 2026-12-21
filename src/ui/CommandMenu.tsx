@@ -1,8 +1,13 @@
-import { CommandPalette } from "@astryxdesign/core/CommandPalette";
+import {
+	CommandPalette,
+	CommandPaletteInput,
+	useCommandPaletteContext,
+} from "@astryxdesign/core/CommandPalette";
 import type { SearchableItem, SearchSource } from "@astryxdesign/core/Typeahead";
-import { useMemo } from "react";
+import { useEffect, useEffectEvent, useMemo } from "react";
 
 import { isFollowableHref, isInternalPath } from "../utils/internal-path";
+import { snippetLine } from "../utils/snippet";
 import type { NavItem } from "./Masthead";
 import type { ThemeMode } from "./theme-mode";
 
@@ -16,7 +21,10 @@ type Item = SearchableItem<Aux>;
 interface ApiItem {
 	url: string;
 	collection: string;
-	title: string;
+	slug?: string | null;
+	/** Notes have none. */
+	title?: string | null;
+	snippet?: string | null;
 }
 
 const GROUP_LABEL: Record<string, string> = {
@@ -33,11 +41,42 @@ const THEMES: { mode: ThemeMode; label: string }[] = [
 	{ mode: "system", label: "Theme: System" },
 ];
 
+/** Notes share one page, so a note is a place on it. */
+const hitUrl = (r: ApiItem) =>
+	r.collection === "notes" && r.slug ? `/notes#${encodeURIComponent(r.slug)}` : r.url;
+
+/** Never empty: the palette filters by label and throws on a missing one. */
+const hitLabel = (r: ApiItem) =>
+	[r.title, snippetLine(r.snippet ?? "")].find(Boolean) ?? "Untitled";
+
 export interface CommandMenuProps {
 	isOpen: boolean;
 	onOpenChange: (open: boolean) => void;
 	menu: NavItem[];
 	onModeChange: (mode: ThemeMode) => void;
+	/** What was typed while this chunk was loading. Called once, when the input can take it. */
+	takeTyped?: () => string;
+}
+
+/** The palette's input, starting with what was typed before it existed. */
+function Input({ takeTyped }: Pick<CommandMenuProps, "takeTyped">) {
+	const palette = useCommandPaletteContext();
+	const take = useEffectEvent(() => {
+		const typed = takeTyped?.();
+		if (typed) {
+			palette?.setSearch(typed);
+		}
+	});
+	useEffect(() => {
+		// A frame later: the palette's own first (empty) search runs after this effect and would win.
+		const frame = requestAnimationFrame(() => {
+			take();
+		});
+		return () => {
+			cancelAnimationFrame(frame);
+		};
+	}, []);
+	return <CommandPaletteInput />;
 }
 
 /**
@@ -50,6 +89,7 @@ export default function CommandMenu({
 	onOpenChange,
 	menu,
 	onModeChange,
+	takeTyped,
 }: CommandMenuProps) {
 	const source = useMemo<SearchSource<Item>>(() => {
 		const go: Item[] = [
@@ -96,9 +136,9 @@ export default function CommandMenu({
 					const found: Item[] = (json.data?.items ?? [])
 						.filter((r) => isInternalPath(r.url))
 						.map((r) => ({
-							id: `go:${r.url}`,
-							label: r.title,
-							auxiliaryData: { group: GROUP_LABEL[r.collection] ?? "Content", href: r.url },
+							id: `go:${hitUrl(r)}`,
+							label: hitLabel(r),
+							auxiliaryData: { group: GROUP_LABEL[r.collection] ?? "Content", href: hitUrl(r) },
 						}));
 					// A result can point at a page the menu already lists: keep one option per id.
 					const taken = new Set(matches.map((i) => i.id));
@@ -116,6 +156,7 @@ export default function CommandMenu({
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
 			searchSource={source}
+			input={<Input takeTyped={takeTyped} />}
 			label="Search and commands"
 			emptySearchText="Nothing found"
 			emptyBootstrapText="Type to search"

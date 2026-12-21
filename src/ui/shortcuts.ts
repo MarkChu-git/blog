@@ -39,6 +39,17 @@ export function isTyping(target: EventTarget | null): boolean {
 	);
 }
 
+/** The text after a key press, for a field that is not there yet; null for a key that is not ours. */
+export function typeInto(text: string, key: string): string | null {
+	if (key === "Backspace") {
+		return text.slice(0, -1);
+	}
+	if (key === "Enter" || key === "Escape") {
+		return text;
+	}
+	return key.length === 1 ? text + key : null;
+}
+
 /** Moves focus to the next (1) or previous (-1) row of the page's lists; false without any. */
 export function stepRow(direction: 1 | -1): boolean {
 	const links = [...document.querySelectorAll<HTMLElement>("[data-glide-item]")].flatMap((row) => {

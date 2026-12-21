@@ -278,6 +278,16 @@ body {
 	color: inherit;
 }
 
+/* The palette's field is the only thing in it that takes focus, and it always has it: the caret says
+   so, a ring around the text would only repeat it. Forced colours keep the ring. */
+@media (forced-colors: none) {
+	.astryx-command-palette-input input {
+		/* StyleX output wins on specificity, so !important is required. */
+		outline: none !important;
+		caret-color: var(--color-accent);
+	}
+}
+
 /* Article niceties (src/scripts/article.ts): code copy button, image zoom. */
 .code-block {
 	position: relative;

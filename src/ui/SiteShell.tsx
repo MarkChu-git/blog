@@ -13,7 +13,7 @@ import {
 import type { CommandMenuProps } from "./CommandMenu";
 import { Footer } from "./Footer";
 import { Masthead, type NavItem } from "./Masthead";
-import { isTyping, shortcutsEnabled, stepRow } from "./shortcuts";
+import { isTyping, shortcutsEnabled, stepRow, typeInto } from "./shortcuts";
 import { ShortcutSheet } from "./ShortcutSheet";
 import { readThemeCookie, writeThemeCookie, type ThemeMode } from "./theme-mode";
 import { catTheme } from "./theme/cat";
@@ -80,9 +80,14 @@ export default function SiteShell({
 	const loaded = useRef(false);
 	// Mirrors `paletteOpen` for the callback below, which outlives the render that created it.
 	const wantsOpen = useRef(false);
+	// What was typed after ⌘K but before the palette could take it; null once it can.
+	const typed = useRef<string | null>("");
 
 	const setOpen = useCallback((next: boolean) => {
 		wantsOpen.current = next;
+		if (!next && typed.current !== null) {
+			typed.current = "";
+		}
 		setPaletteOpen(next);
 	}, []);
 
@@ -100,12 +105,19 @@ export default function SiteShell({
 			loading.current = false;
 			// Only send the visitor to /search if they are still waiting for the palette.
 			const stillWanted = wantsOpen.current;
+			const query = typed.current?.trim();
 			setOpen(false);
 			if (stillWanted && navigator.onLine) {
-				location.assign("/search");
+				location.assign(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
 			}
 		}
 	}, [setOpen]);
+
+	const takeTyped = () => {
+		const text = typed.current ?? "";
+		typed.current = null;
+		return text;
+	};
 
 	const openPalette = () => {
 		void loadPalette();
@@ -113,6 +125,32 @@ export default function SiteShell({
 	};
 
 	useEffect(() => {
+		/** Runs a single-key shortcut; false when the key is not one, or has nothing to act on. */
+		const runShortcut = (key: string): boolean => {
+			switch (key) {
+				case "/": {
+					void loadPalette();
+					setOpen(true);
+					return true;
+				}
+				case "?": {
+					setSheetOpen(true);
+					return true;
+				}
+				case "t": {
+					// Through the button, so the new theme grows out of it as it does on a click.
+					document.querySelector<HTMLElement>("button[aria-label^='Theme:']")?.click();
+					return true;
+				}
+				case "j":
+				case "k": {
+					return stepRow(key === "j" ? 1 : -1);
+				}
+				default: {
+					return false;
+				}
+			}
+		};
 		const onKey = (e: KeyboardEvent) => {
 			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
 				e.preventDefault();
@@ -120,21 +158,25 @@ export default function SiteShell({
 				setOpen(!wantsOpen.current);
 				return;
 			}
-			if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || !shortcutsEnabled()) {
+			if (e.metaKey || e.ctrlKey || e.altKey) {
 				return;
 			}
-			if (e.key === "/") {
-				void loadPalette();
-				setOpen(true);
-			} else if (e.key === "?") {
-				setSheetOpen(true);
-			} else if (e.key === "t") {
-				// Through the button, so the new theme grows out of it as it does on a click.
-				document.querySelector<HTMLElement>("button[aria-label^='Theme:']")?.click();
-			} else if ((e.key !== "j" && e.key !== "k") || !stepRow(e.key === "j" ? 1 : -1)) {
+			// The palette is on its way: keep the keys for it instead of losing them or running them
+			// as shortcuts.
+			if (wantsOpen.current && typed.current !== null) {
+				const next = typeInto(typed.current, e.key);
+				if (next !== null) {
+					e.preventDefault();
+					typed.current = next;
+				}
+				if (e.key === "Escape") {
+					setOpen(false);
+				}
 				return;
 			}
-			e.preventDefault();
+			if (!isTyping(e.target) && shortcutsEnabled() && runShortcut(e.key)) {
+				e.preventDefault();
+			}
 		};
 		document.addEventListener("keydown", onKey);
 		return () => {
@@ -184,6 +226,7 @@ export default function SiteShell({
 					onOpenChange={setOpen}
 					menu={menu}
 					onModeChange={onModeChange}
+					takeTyped={takeTyped}
 				/>
 			) : null}
 		</Theme>
