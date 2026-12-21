@@ -44,7 +44,14 @@ export default defineConfig({
 		},
 	],
 	vite: {
-		plugins: [stylex.vite()],
+		plugins: [
+			stylex.vite({
+				// StyleX appends its rules to ONE css asset. By default that is "the first .css asset",
+				// which changes when a lazily loaded chunk imports CSS (the Aurora shader's), and the
+				// masthead then loses its styles until that chunk loads. Pin it to the layout's sheet.
+				cssInjectionTarget: (fileName) => /(^|\/)Base\.[\w-]+\.css$/u.test(fileName),
+			}),
+		],
 	},
 	devToolbar: { enabled: false },
 	server: {
