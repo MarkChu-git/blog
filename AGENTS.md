@@ -114,7 +114,15 @@ One system, defined in `src/styles/global.css` ("Motion system") plus two small 
 - **Scroll:** `data-reveal` eases elements in as they enter the viewport (CSS scroll-driven, no JS); `.reading-progress` is the article progress bar.
 - **Pointer:** `[data-glide]` container + `[data-glide-item]` children get a sliding highlight (`src/scripts/motion.ts`).
 - **Theme:** `ThemeToggle` reveals the new theme as a growing circle (View Transitions API).
+- **Shader / WebGL:** two WebGL places and one text effect, all vendored from ReactBits (see below). The text effect is `ShinyName` (home `<h1>`, a slow accent sheen every ~5s, no WebGL). The WebGL places: the home hero `Aurora` (`src/ui/home/HeroBackdrop.tsx`, `client:idle`, masked to fade out, one accent hue, colour via `useColorScheme`) and `SpotlightCard` on project cards (cursor-following glow, `client:visible`). Never on article pages; don't add a third without removing one. WebGL2 via OGL/raw GL is enough for 2D shaders; three.js/WebGPU are not used.
+- **Project cards:** `Tilt` (pointer tilt + image parallax, mouse only) and shared-element morphs (`projectTitleStyle` / `projectMediaStyle`: card title and image become the detail page's h1 and hero).
+- **Article:** the TOC is `BranchedMenu` (`ArticleOutline`, scroll-spy); `src/scripts/article.ts` adds a copy button to code blocks and click-to-zoom on images (View Transitions morph).
+- **⌘K:** `CommandMenu` (Astryx `CommandPalette`, lazy-loaded from `SiteShell`): pages, theme, and EmDash search results.
 - **Prefetch:** speculation rules in `Base.astro` prerender same-site links on hover (admin, feed and search excluded).
+
+## Vendored ReactBits
+
+`src/ui/vendor/reactbits/` holds unmodified TS+CSS sources from reactbits.dev (`https://reactbits.dev/r/<Name>-TS-CSS.json`), licence MIT + Commons Clause (`LICENSE.md` sits next to them; keep it). Using them in this site is fine; don't redistribute them as a component library. Don't edit vendored files: wrap them (see `HeroBackdrop.tsx`, `ProjectCard.tsx`) and pass colours as `var(--color-accent)` or via `useColorScheme`. Re-fetch to update. `/lab` (not linked, noindex) is a comparison sheet for candidate effects (LightRays, Grainient, DarkVeil, BorderGlow, GlareHover); delete a candidate's vendored files with its tile once decided. Prefer components without gsap/three dependencies; add dependencies only deliberately.
 
 ## Customisation
 

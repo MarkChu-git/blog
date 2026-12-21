@@ -124,17 +124,7 @@ const isLoggedIn = !!Astro.locals.user;
 
 		<script>
 			import "../scripts/motion";
-		</script>
-		<script>
-			// ⌘K / Ctrl+K jumps to the search page
-			document.addEventListener("keydown", (e) => {
-				if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-					e.preventDefault();
-					if (location.pathname !== "/search") {
-						location.href = "/search";
-					}
-				}
-			});
+			import "../scripts/article";
 		</script>
 	</body>
 </html>

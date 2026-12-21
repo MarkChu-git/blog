@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import * as stylex from "@stylexjs/stylex";
 import { Theme } from "@astryxdesign/core/theme";
 import { Link } from "@astryxdesign/core/Link";
@@ -12,6 +12,9 @@ import { Masthead, type NavItem } from "./Masthead";
 import { readThemeCookie, writeThemeCookie, type ThemeMode } from "./theme-mode";
 
 export type { NavItem };
+
+// Loaded on first ⌘K / click, not with the page.
+const CommandMenu = lazy(() => import("./CommandMenu"));
 
 export interface SiteShellProps {
 	siteTitle: string;
@@ -32,7 +35,8 @@ const styles = stylex.create({
 		backgroundColor: colorVars["--color-background-body"],
 		color: colorVars["--color-text-primary"],
 	},
-	main: { flexGrow: 1 },
+	// isolation: lets decorative backdrops sit at z-index -1 behind the content.
+	main: { flexGrow: 1, position: "relative", isolation: "isolate" },
 	footer: {
 		display: "flex",
 		flexWrap: "wrap",
@@ -68,6 +72,25 @@ export default function SiteShell({
 	// <html data-theme>. Start from that same choice so <Theme> does not undo it.
 	const [mode, setMode] = useState<ThemeMode>(readThemeCookie);
 
+	const [paletteOpen, setPaletteOpen] = useState(false);
+	const [paletteWanted, setPaletteWanted] = useState(false);
+	const openPalette = () => {
+		setPaletteWanted(true);
+		setPaletteOpen(true);
+	};
+
+	useEffect(() => {
+		const onKey = (e: KeyboardEvent) => {
+			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+				e.preventDefault();
+				setPaletteWanted(true);
+				setPaletteOpen((open) => !open);
+			}
+		};
+		document.addEventListener("keydown", onKey);
+		return () => document.removeEventListener("keydown", onKey);
+	}, []);
+
 	const onModeChange = (next: ThemeMode) => {
 		writeThemeCookie(next);
 		setMode(next);
@@ -84,6 +107,7 @@ export default function SiteShell({
 					isLoggedIn={isLoggedIn}
 					mode={mode}
 					onModeChange={onModeChange}
+					onSearch={openPalette}
 				/>
 				<main {...stylex.props(styles.main)}>{children}</main>
 				<footer {...stylex.props(styles.footer)}>
@@ -99,6 +123,11 @@ export default function SiteShell({
 					</div>
 				</footer>
 			</div>
+			{paletteWanted ? (
+				<Suspense fallback={null}>
+					<CommandMenu isOpen={paletteOpen} onOpenChange={setPaletteOpen} menu={menu} onModeChange={onModeChange} />
+				</Suspense>
+			) : null}
 		</Theme>
 	);
 }

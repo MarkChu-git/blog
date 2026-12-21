@@ -36,3 +36,28 @@ export function postTitleStyle(slug: string | null): CSSProperties | undefined {
 export function enter(index: number): CSSProperties {
 	return { ["--i" as string]: index } as CSSProperties;
 }
+
+/** Slug of a /projects/<slug> href, or null for anything else. */
+export function projectSlugFromHref(href: string | undefined): string | null {
+	const m = href?.match(/^\/projects\/([^/?#]+)/);
+	if (!m) return null;
+	try {
+		return decodeURIComponent(m[1]);
+	} catch {
+		return m[1];
+	}
+}
+
+const safe = (slug: string) => slug.replace(/[^a-zA-Z0-9_-]/g, "_");
+
+/** Project title: morphs between the card title and the detail h1. */
+export function projectTitleStyle(slug: string | null): CSSProperties | undefined {
+	if (!slug) return undefined;
+	return { viewTransitionName: `project-title-${safe(slug)}`, inlineSize: "fit-content", maxInlineSize: "100%" };
+}
+
+/** Project image: the card's media box expands into the detail hero. */
+export function projectMediaStyle(slug: string | null): CSSProperties | undefined {
+	if (!slug) return undefined;
+	return { viewTransitionName: `project-media-${safe(slug)}` };
+}
