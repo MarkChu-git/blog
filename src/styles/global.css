@@ -308,3 +308,32 @@ body {
 		transition: none;
 	}
 }
+
+/* Windows High Contrast / forced colors: box-shadows are dropped, so the command palette
+   (a <dialog>) needs a real border to stay distinct from the page behind it. */
+@media (forced-colors: active) {
+	/* StyleX output wins on specificity (chained :not(#\#) selectors), so !important is required. */
+	.astryx-dialog {
+		outline: 1px solid CanvasText !important;
+		outline-offset: -1px !important;
+	}
+}
+
+/* Print: paper is white and has no pointer. Print the light palette whatever theme is chosen
+   (a dark theme would otherwise print near-white text), and drop controls that only work on
+   screen. */
+@media print {
+	:root,
+	[data-theme] {
+		color-scheme: light !important;
+	}
+	button[aria-label^="Theme:"],
+	a[aria-label^="Search"],
+	.reading-progress,
+	.code-copy,
+	.glide-pill,
+	.ec-comment-form,
+	canvas {
+		display: none !important;
+	}
+}
