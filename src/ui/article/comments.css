@@ -40,6 +40,14 @@
 	border-radius: var(--radius-element);
 }
 
+/* 16px minimum: smaller fields make iOS Safari zoom the page on focus. The component's own
+   scoped rule (`font: inherit`, specificity 0,3,1) inherits the 13px label size, so the
+   doubled class deliberately out-specifies it. */
+form.ec-comment-form.ec-comment-form .ec-comment-form-field input,
+form.ec-comment-form.ec-comment-form .ec-comment-form-field textarea {
+	font-size: 1rem;
+}
+
 .ec-comment-form-submit {
 	border-radius: var(--radius-element);
 }

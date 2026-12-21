@@ -1,0 +1,244 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { MENU, open, POSTS_WITH_TOC, PROJECTS } from "./interact-support";
+
+const VIEWPORTS = [
+	{ width: 360, height: 740, wide: false },
+	{ width: 768, height: 1024, wide: false },
+	{ width: 1024, height: 768, wide: false },
+	{ width: 1440, height: 900, wide: true },
+] as const;
+
+const ARTICLE = POSTS_WITH_TOC[0]?.path ?? "/";
+
+const box = async (page: Page, selector: string) => {
+	const b = await page.locator(selector).first().boundingBox();
+	return { x: b?.x ?? 0, y: b?.y ?? 0, width: b?.width ?? 0, height: b?.height ?? 0 };
+};
+
+test.describe("article layout at each breakpoint", () => {
+	for (const vp of VIEWPORTS) {
+		test(`${vp.width}px: ${vp.wide ? "three columns, body 680px between meta and contents" : "one column, side columns folded away"}`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width: vp.width, height: vp.height });
+			await open(page, ARTICLE);
+			const prose = await box(page, ".prose");
+			const toc = page.locator(".branched-menu");
+			const meta = page.getByRole("complementary", { name: "Post details" });
+			if (vp.wide) {
+				await expect(toc).toBeVisible();
+				await expect(meta).toBeVisible();
+				const tocBox = await box(page, ".branched-menu");
+				const metaBox = await meta.boundingBox();
+				expect(Math.round(prose.width)).toBe(680);
+				expect((metaBox?.x ?? 0) + (metaBox?.width ?? 0)).toBeLessThanOrEqual(prose.x);
+				expect(tocBox.x).toBeGreaterThanOrEqual(prose.x + prose.width);
+				expect(tocBox.x + tocBox.width).toBeLessThanOrEqual(vp.width);
+				// Roughly centred.
+				expect(Math.abs(prose.x + prose.width / 2 - vp.width / 2)).toBeLessThan(120);
+			} else {
+				await expect(toc).toBeHidden();
+				await expect(meta).toBeHidden();
+				// Body fills the width minus the page padding, never more than 680px.
+				expect(prose.width).toBeLessThanOrEqual(680);
+				expect(prose.width).toBeGreaterThan(Math.min(680, vp.width) - 80);
+				expect(prose.x).toBeGreaterThanOrEqual(8);
+				expect(prose.x + prose.width).toBeLessThanOrEqual(vp.width - 8);
+			}
+		});
+	}
+
+	test("the layout follows a live resize: contents appear when the window widens and go when it narrows", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, ARTICLE);
+		const toc = page.locator(".branched-menu");
+		await expect(toc).toBeVisible();
+		await page.setViewportSize({ width: 900, height: 900 });
+		await expect(toc).toBeHidden();
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+			),
+		).toBeLessThanOrEqual(1);
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await expect(toc).toBeVisible();
+		// The scroll-spy still works after the round trip.
+		await page.evaluate(() => {
+			window.scrollTo({ top: 900, behavior: "instant" });
+		});
+		await expect(
+			toc.locator("[aria-current='true'], .branched-menu__marker[data-on]").first(),
+		).toBeAttached();
+	});
+
+	test("the contents column sticks to the screen while the article scrolls", async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, ARTICLE);
+		const before = await box(page, ".branched-menu");
+		await page.evaluate(() => {
+			window.scrollTo({ top: 500, behavior: "instant" });
+		});
+		await expect
+			.poll(async () => {
+				const menu = await box(page, ".branched-menu");
+				return menu.y;
+			})
+			.toBeGreaterThan(0);
+		const after = await box(page, ".branched-menu");
+		expect(Math.abs(after.y - before.y)).toBeLessThan(260);
+		expect(after.y).toBeLessThan(300);
+		expect(after.y + after.height).toBeGreaterThan(0);
+	});
+});
+
+test.describe("masthead and home at each breakpoint", () => {
+	test("the masthead wraps on a phone but never overflows, and is a single row from tablet up", async ({
+		page,
+	}) => {
+		for (const vp of VIEWPORTS) {
+			await page.setViewportSize({ width: vp.width, height: vp.height });
+			await open(page, "/");
+			const rects = await page
+				.getByRole("banner")
+				.locator("a, button")
+				.evaluateAll((els) =>
+					els.map((el) => {
+						const r = el.getBoundingClientRect();
+						return { top: Math.round(r.top), right: r.right };
+					}),
+				);
+			expect(Math.max(...rects.map((r) => r.right)), `${vp.width}px`).toBeLessThanOrEqual(vp.width);
+			if (vp.width >= 600) {
+				const rows = new Set(rects.map((r) => Math.round(r.top / 10)));
+				expect(rows.size, `${vp.width}px: one row`).toBeLessThanOrEqual(2);
+				const header = await box(page, "header");
+				expect(header.height, `${vp.width}px`).toBeLessThan(110);
+			}
+		}
+	});
+
+	test("the home headline fits and nothing in the page sticks out past the right edge", async ({
+		page,
+	}) => {
+		for (const vp of VIEWPORTS) {
+			await page.setViewportSize({ width: vp.width, height: vp.height });
+			await open(page, "/");
+			const h1 = await box(page, "h1");
+			expect(h1.x, `${vp.width}px`).toBeGreaterThanOrEqual(0);
+			expect(h1.x + h1.width, `${vp.width}px`).toBeLessThanOrEqual(vp.width + 1);
+			const wide = await page.evaluate(() =>
+				[...document.querySelectorAll("main *")]
+					.filter((el) => {
+						const r = el.getBoundingClientRect();
+						return (
+							r.width > 0 && r.right > window.innerWidth + 1 && !el.closest("[aria-hidden='true']")
+						);
+					})
+					.map((el) => `${el.tagName}.${(el.getAttribute("class") ?? "").slice(0, 30)}`),
+			);
+			expect(wide, `${vp.width}px`).toEqual([]);
+		}
+	});
+
+	test("body text is at least 16px so phones do not zoom on it", async ({ page }) => {
+		await page.setViewportSize({ width: 360, height: 740 });
+		await open(page, ARTICLE);
+		const size = await page
+			.locator(".prose p")
+			.first()
+			.evaluate((el) => Number(getComputedStyle(el).fontSize.slice(0, -2)));
+		expect(size).toBeGreaterThanOrEqual(16);
+		const fieldSize = await page
+			.locator("form.ec-comment-form input[name='authorName']")
+			.evaluate((el) => Number(getComputedStyle(el).fontSize.slice(0, -2)));
+		expect(fieldSize, "iOS zooms into inputs below 16px").toBeGreaterThanOrEqual(16);
+	});
+
+	test("menu links are at least 24px tall on a phone (WCAG 2.5.8 target size)", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 360, height: 740 });
+		await open(page, "/");
+		for (const item of MENU) {
+			const b = await page
+				.getByRole("navigation", { name: "Primary" })
+				.getByRole("link", { name: item.label, exact: true })
+				.boundingBox();
+			expect(b?.height ?? 0, item.label).toBeGreaterThanOrEqual(24);
+		}
+	});
+});
+
+test.describe("project grid at each breakpoint", () => {
+	const expectedColumns: Record<number, number> = { 360: 1, 768: 2, 1024: 2, 1440: 2 };
+	for (const vp of VIEWPORTS) {
+		test(`${vp.width}px: ${expectedColumns[vp.width]} column(s) of cards, none narrower than 280px`, async ({
+			page,
+		}) => {
+			test.skip(PROJECTS.length < 2, "needs at least two projects to see columns");
+			await page.setViewportSize({ width: vp.width, height: vp.height });
+			await open(page, "/projects");
+			const cards = await page
+				.locator(".spotlight-card")
+				.evaluateAll((els) =>
+					els
+						.map((el) => el.getBoundingClientRect())
+						.map((r) => ({ x: Math.round(r.left), w: r.width, right: r.right })),
+				);
+			expect(cards.length).toBe(PROJECTS.length);
+			expect(new Set(cards.map((c) => c.x)).size).toBe(expectedColumns[vp.width]);
+			for (const c of cards) {
+				expect(c.w).toBeGreaterThanOrEqual(280);
+				expect(c.right).toBeLessThanOrEqual(vp.width);
+			}
+		});
+	}
+});
+
+test.describe("a phone with a touch screen (Pixel 7 class)", () => {
+	test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+
+	test("copy buttons are visible without hovering and a tap copies", async ({ page, context }) => {
+		await open(page, "/posts/emdash-from-scratch-part-3");
+		const copy = page.locator(".code-copy").first();
+		await copy.scrollIntoViewIfNeeded();
+		await expect(copy).toHaveCSS("opacity", "1");
+		await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+		await copy.tap();
+		await expect(copy).toHaveText("Copied");
+	});
+
+	test("tapping a project card opens its page", async ({ page }) => {
+		await open(page, "/projects");
+		const media = await page
+			.locator(".spotlight-card")
+			.first()
+			.locator("div[style*='view-transition-name']")
+			.first()
+			.boundingBox();
+		await page.touchscreen.tap(
+			(media?.x ?? 0) + (media?.width ?? 0) / 2,
+			(media?.y ?? 0) + (media?.height ?? 0) / 2,
+		);
+		await expect(page).toHaveURL(/\/projects\/[a-z-]+$/u);
+	});
+
+	test("the palette opens from the search icon and Escape-less dismissal works by tapping outside", async ({
+		page,
+	}) => {
+		await open(page, "/");
+		await page.getByRole("link", { name: "Search (⌘K)" }).tap();
+		const dialog = page.getByRole("dialog", { name: "Search and commands" });
+		await expect(dialog).toBeVisible();
+		// Dismissal handlers are wired once the dialog has focused its search field.
+		await expect(dialog.getByRole("combobox", { name: "Search commands" })).toBeFocused();
+		await dialog.evaluate((el) =>
+			Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+		);
+		await page.touchscreen.tap(4, 4);
+		await expect(dialog).toBeHidden();
+	});
+});
