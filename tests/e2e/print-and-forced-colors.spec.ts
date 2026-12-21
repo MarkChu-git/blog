@@ -2,6 +2,7 @@
    The callbacks passed to page.evaluate run inside the page, so each one carries its own helpers. */
 import { expect, test, type Page } from "@playwright/test";
 
+import { PATH } from "../support/seed-content";
 import { ARTICLE } from "./helpers";
 
 // A4 at 96 dpi.
@@ -43,7 +44,7 @@ test.describe("print", () => {
 		await page.setViewportSize(A4);
 	});
 
-	for (const path of ["/", "/posts", ARTICLE, "/docs/installation"]) {
+	for (const path of ["/", "/posts", ARTICLE, PATH.doc]) {
 		test(`${path} hides on-screen-only controls`, async ({ page }) => {
 			await load(page, path);
 			// Controls exist on screen, so the assertion below is about print and not about absence.

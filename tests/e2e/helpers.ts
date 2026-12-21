@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 
+import { PATH } from "../support/seed-content";
+
 /** Collects uncaught exceptions and console errors for the life of a page. */
 export function watchErrors(page: Page): string[] {
 	const errors: string[] = [];
@@ -16,15 +18,15 @@ export function watchErrors(page: Page): string[] {
 export const PAGES = [
 	"/",
 	"/posts",
-	"/posts/emdash-from-scratch-part-3",
+	PATH.article,
 	"/notes",
 	"/projects",
-	"/projects/dotfiles",
+	PATH.project,
 	"/docs",
-	"/docs/deploying-to-cloudflare",
+	PATH.docDeploy,
 	"/search",
 	"/archive",
-	"/pages/about",
+	PATH.page,
 ];
 
-export const ARTICLE = "/posts/emdash-from-scratch-part-3";
+export const ARTICLE = PATH.article;

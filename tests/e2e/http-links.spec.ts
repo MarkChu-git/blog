@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { PATH } from "../support/seed-content";
 import { PAGE_ROUTES, attrValues, fetchPath, internalRefs, textOf } from "./http-util";
 
 // Every same-site reference found in the HTML of every route must resolve. References are
@@ -97,7 +98,7 @@ test("every hashed /_astro asset linked from any page is served with the right t
 
 test("stylesheets linked from pages are non-empty CSS", async ({ request }) => {
 	const sheets = new Set<string>();
-	for (const path of ["/", "/posts", "/posts/the-case-for-static", "/docs"]) {
+	for (const path of ["/", "/posts", PATH.post, "/docs"]) {
 		const { body } = await fetchPath(request, path);
 		for (const href of attrValues(body, "link", "href")) {
 			if (href.endsWith(".css")) {

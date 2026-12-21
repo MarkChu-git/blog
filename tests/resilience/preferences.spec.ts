@@ -5,6 +5,7 @@ import { ROUTES } from "../e2e/routes";
 import { clippedText, spyOnViewTransitions, viewTransitions } from "../support/audit";
 import { brightness, contrastIssues } from "../support/contrast";
 import { SAMPLE_ROUTES } from "../support/routes";
+import { PATH } from "../support/seed-content";
 import { describeOverflow, horizontalOverflow, px, watchUncaught } from "../support/stabilize";
 
 async function load(page: Page, path: string) {
@@ -96,7 +97,7 @@ test.describe("forced colors (Windows High Contrast)", () => {
 
 test.describe("prefers-contrast: more", () => {
 	for (const scheme of ["light", "dark"] as const) {
-		for (const path of ["/", "/posts", ARTICLE, "/projects", "/docs/deploying-to-cloudflare"]) {
+		for (const path of ["/", "/posts", ARTICLE, "/projects", PATH.docDeploy]) {
 			test(`${path} meets AA everywhere and AAA for body copy (${scheme})`, async ({ page }) => {
 				await page.emulateMedia({ colorScheme: scheme, contrast: "more" });
 				await load(page, path);

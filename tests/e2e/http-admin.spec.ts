@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { PATH, SLUG } from "../support/seed-content";
 import { published, str, headersOf } from "./http-util";
 
 // The admin UI and the authenticated API must not leak anything to an anonymous client.
@@ -107,9 +108,9 @@ test("a login redirect target cannot send the user off-site", async ({ request }
 test("anonymous writes to the content API are rejected", async ({ request }) => {
 	for (const [method, path] of [
 		["POST", "/_emdash/api/content/posts"],
-		["PUT", "/_emdash/api/content/posts/the-case-for-static"],
-		["PATCH", "/_emdash/api/content/posts/the-case-for-static"],
-		["DELETE", "/_emdash/api/content/posts/the-case-for-static"],
+		["PUT", `/_emdash/api/content/posts/${SLUG.post}`],
+		["PATCH", `/_emdash/api/content/posts/${SLUG.post}`],
+		["DELETE", `/_emdash/api/content/posts/${SLUG.post}`],
 		["POST", "/_emdash/api/media"],
 		["POST", "/_emdash/api/settings"],
 	] as const) {
@@ -122,7 +123,7 @@ test("anonymous writes to the content API are rejected", async ({ request }) => 
 		expect.soft(res.status(), `${method} ${path}`).toBeGreaterThanOrEqual(400);
 		expect.soft(res.status(), `${method} ${path}`).toBeLessThan(500);
 	}
-	const after = await request.get("/posts/the-case-for-static");
+	const after = await request.get(PATH.post);
 	expect(after.status()).toBe(200);
 	expect(await after.text()).not.toContain("pwned");
 });

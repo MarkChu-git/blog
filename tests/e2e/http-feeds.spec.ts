@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { PATH } from "../support/seed-content";
 import {
 	SITE,
 	child,
@@ -140,7 +141,7 @@ test.describe("RSS /rss.xml", () => {
 	});
 
 	test("every HTML page advertises the feed for autodiscovery", async ({ request }) => {
-		for (const path of ["/", "/posts", "/posts/the-case-for-static"]) {
+		for (const path of ["/", "/posts", PATH.post]) {
 			const { body } = await fetchPath(request, path);
 			expect
 				.soft(body, path)
@@ -217,7 +218,7 @@ test.describe("sitemaps", () => {
 			const sub = await urlsOf(request, new URL(sm).pathname);
 			all.push(...sub.locs.map((l) => new URL(l).pathname));
 		}
-		for (const path of ["/pages/about", "/posts", "/notes", "/projects", "/docs"]) {
+		for (const path of [PATH.page, "/posts", "/notes", "/projects", "/docs"]) {
 			if (!all.includes(path)) {
 				test.info().annotations.push({
 					type: "finding",

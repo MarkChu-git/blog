@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { PATH } from "../support/seed-content";
 import {
 	SITE,
 	attrValues,
@@ -40,23 +41,17 @@ test.describe("home and navigation", () => {
 	});
 
 	test("the primary menu from the seed is linked on every kind of page", async ({ request }) => {
-		for (const path of [
-			"/",
-			"/posts/the-case-for-static",
-			"/docs/installation",
-			"/search",
-			"/404",
-		]) {
+		for (const path of ["/", PATH.post, PATH.doc, "/search", "/404"]) {
 			const html = path === "/404" ? await bodyOf(request, path) : await pageBody(request, path);
 			const hrefs = hrefsOf(html);
-			for (const url of ["/posts", "/notes", "/projects", "/pages/about"]) {
+			for (const url of ["/posts", "/notes", "/projects", PATH.page]) {
 				expect.soft(hrefs, `${path} → ${url}`).toContain(url);
 			}
 		}
 	});
 
 	test("every page links to the RSS feed and the archive from the footer", async ({ request }) => {
-		for (const path of ["/", "/posts/the-case-for-static", "/notes"]) {
+		for (const path of ["/", PATH.post, "/notes"]) {
 			const hrefs = hrefsOf(await pageBody(request, path));
 			expect.soft(hrefs, path).toContain("/rss.xml");
 			expect.soft(hrefs, path).toContain("/archive");

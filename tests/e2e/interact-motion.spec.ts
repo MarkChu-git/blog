@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
+import { SLUG } from "../support/seed-content";
 import { watchErrors } from "./helpers";
 import { open, POSTS } from "./interact-support";
 
@@ -202,7 +203,7 @@ test.describe("page transitions", () => {
 	test("a list row and its article share a title transition name, so the title can morph", async ({
 		page,
 	}) => {
-		const post = POSTS.find((p) => p.slug === "the-case-for-static") ?? POSTS[0];
+		const post = POSTS.find((p) => p.slug === SLUG.post) ?? POSTS[0];
 		const nameOf = (selector: string) =>
 			page
 				.locator(selector)

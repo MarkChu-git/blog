@@ -3,6 +3,7 @@ import { expect, test, type CDPSession, type Page } from "@playwright/test";
 import { ARTICLE } from "../e2e/helpers";
 import { ROUTES } from "../e2e/routes";
 import { SAMPLE_ROUTES } from "../support/routes";
+import { PATH, TITLE } from "../support/seed-content";
 import {
 	horizontalOverflow,
 	ignore,
@@ -188,7 +189,7 @@ test.describe("slow networks and a slow CPU", () => {
 		});
 		await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "combobox");
 		await page.keyboard.type("static", { delay: 20 });
-		await expect(page.getByRole("option", { name: /The Case for Static/u })).toBeVisible({
+		await expect(page.getByRole("option", { name: TITLE.post })).toBeVisible({
 			timeout: 30_000,
 		});
 		expect(errors).toEqual([]);
@@ -218,7 +219,7 @@ test.describe("JavaScript blocked", () => {
 				.getByRole("navigation", { name: "Primary" })
 				.getByRole("link")
 				.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-			expect(hrefs).toEqual(["/posts", "/notes", "/projects", "/pages/about"]);
+			expect(hrefs).toEqual(["/posts", "/notes", "/projects", PATH.page]);
 		});
 	}
 
@@ -236,7 +237,7 @@ test.describe("JavaScript blocked", () => {
 		await page.getByRole("searchbox", { name: "Search posts" }).fill("static");
 		await page.keyboard.press("Enter");
 		await expect(page).toHaveURL(/\/search\?q=static/u);
-		await expect(page.getByRole("link", { name: /The Case for Static/u }).first()).toBeVisible();
+		await expect(page.getByRole("link", { name: TITLE.post }).first()).toBeVisible();
 	});
 
 	test("a stored theme choice still applies, because that script is inline", async ({
@@ -627,7 +628,7 @@ test.describe("storage and cookies unavailable", () => {
 });
 
 test.describe("window resize storms", () => {
-	for (const path of ["/", ARTICLE, "/projects", "/docs/deploying-to-cloudflare", "/archive"]) {
+	for (const path of ["/", ARTICLE, "/projects", PATH.docDeploy, "/archive"]) {
 		test(`${path} survives 60 rapid resizes across every breakpoint`, async ({ page }) => {
 			const errors = watchUncaught(page);
 			await page.goto(path);
