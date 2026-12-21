@@ -1,0 +1,9 @@
+---
+description: This repo is TypeScript-only; never create JavaScript files
+alwaysApply: true
+---
+
+# No JavaScript files
+
+Never create or edit `.js`, `.jsx`, `.mjs` or `.cjs` files. Use `.ts`, `.tsx` or `.astro`.
+Generated JS must be gitignored. Enforced by `.agents/hooks/check-no-js.ts` (pre-commit hook and CI).
