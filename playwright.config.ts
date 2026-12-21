@@ -4,12 +4,13 @@ const PORT = Number(process.env.PORT ?? 4321);
 
 export default defineConfig({
 	testDir: "tests/e2e",
-	// The site is one Worker with one local database: keep tests in a single
-	// process so they don't race each other.
-	workers: 1,
-	fullyParallel: false,
+	// Every test is read-only against the same preview server, so tests run in parallel and can
+	// be sharded one by one across CI runners (`--shard=i/N`). Locally one worker keeps the
+	// software-rendered WebGL hero from starving the machine.
+	fullyParallel: true,
+	workers: process.env.CI ? 2 : 1,
 	retries: process.env.CI ? 1 : 0,
-	reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
+	reporter: process.env.CI ? [["github"], ["blob"]] : "list",
 	timeout: 45_000,
 	expect: { timeout: 10_000 },
 	use: {
