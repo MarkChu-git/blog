@@ -76,7 +76,8 @@ test.describe("project cards", () => {
 		const link = page.locator(`[data-project-card] a[href="${first.path}"]`);
 		await link.focus();
 		await expect(link).toBeFocused();
-		// The ring is drawn by the link's stretched hit area, which covers the card.
+		// The ring is drawn by the link's stretched hit area, which covers the card and
+		// the border around it.
 		const outline = await link.evaluate((el) => {
 			const s = getComputedStyle(el, "::after");
 			return {
@@ -85,7 +86,10 @@ test.describe("project cards", () => {
 				height: Number(s.height.slice(0, -2)),
 			};
 		});
-		const box = await card(page, first.slug).boundingBox();
+		const box = await page
+			.locator(".border-glow-card")
+			.filter({ has: card(page, first.slug) })
+			.boundingBox();
 		expect(outline.height).toBeCloseTo(box?.height ?? 0, 0);
 		expect(outline.style).not.toBe("none");
 		expect(outline.width).toBeGreaterThanOrEqual(2);

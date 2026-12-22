@@ -41,8 +41,10 @@ const styles = stylex.create({
 		display: "flex",
 		justifyContent: "center",
 		paddingBlockStart: spacingVars["--spacing-3"],
-		paddingInline: { default: spacingVars["--spacing-2"], [TABLET]: spacingVars["--spacing-3"] },
+		paddingInline: { default: spacingVars["--spacing-1"], [TABLET]: spacingVars["--spacing-3"] },
 		pointerEvents: "none",
+		// The glow around the tray ends at the edge of the window instead of widening the page.
+		overflowX: "clip",
 	},
 	// A tray of keys, in the proportions of the wall on the home page.
 	tray: {
@@ -95,7 +97,7 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		height: "2.25rem",
-		paddingInline: { default: "0.375rem", [TABLET]: spacingVars["--spacing-3"] },
+		paddingInline: { default: "0.3125rem", [TABLET]: spacingVars["--spacing-3"] },
 		borderRadius: "10px",
 		fontSize: { default: "0.8125rem", [TABLET]: "0.875rem" },
 		fontWeight: 510,
@@ -140,7 +142,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		justifyContent: "center",
 		flexShrink: 0,
-		width: { default: "1.75rem", [TABLET]: "2rem" },
+		width: "2rem",
 		height: "2rem",
 		borderRadius: radiusVars["--radius-element"],
 		color: {

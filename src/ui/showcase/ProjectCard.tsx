@@ -66,8 +66,11 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "baseline",
 		justifyContent: "space-between",
-		gap: spacingVars["--spacing-4"],
+		// With very large text the stage goes under the title.
+		flexWrap: "wrap",
+		columnGap: spacingVars["--spacing-4"],
 	},
+	name: { flex: "1 1 8rem", minWidth: 0, overflowWrap: "anywhere" },
 	title: {
 		fontSize: "1.1875rem",
 		lineHeight: 1.35,
@@ -105,7 +108,7 @@ export function ProjectCard({
 			) : null}
 			<div {...stylex.props(styles.words)}>
 				<div {...stylex.props(styles.head)}>
-					<div style={projectTitleStyle(slug)}>
+					<div {...stylex.props(styles.name)} style={projectTitleStyle(slug)}>
 						<Heading level={level} weight="semibold" xstyle={styles.title}>
 							<a href={href} {...stylex.props(styles.titleLink)}>
 								{title}

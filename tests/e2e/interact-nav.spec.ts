@@ -245,6 +245,7 @@ test.describe("on a 360px phone", () => {
 		await open(page, "/");
 		for (const target of [
 			page.getByRole("link", { name: "Search (⌘K)" }),
+			page.getByRole("link", { name: "中文" }),
 			page.getByRole("button", { name: /^Theme:/u }),
 		]) {
 			const box = await target.boundingBox();

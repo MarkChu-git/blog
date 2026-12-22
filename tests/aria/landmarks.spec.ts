@@ -71,7 +71,7 @@ for (const path of ROUTES) {
 				  - link "${chrome.search}":
 				    - /url: ${href("/search")}
 				  - link "${chrome.other}":
-				    - /url: /^\\/./
+				    - /url: /^\\//
 				  - 'button ${chrome.theme}'
 			`);
 		});

@@ -13,7 +13,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		justifyContent: "center",
 		flexShrink: 0,
-		width: { default: "1.75rem", "@media (min-width: 640px)": "2rem" },
+		width: "2rem",
 		height: "2rem",
 		padding: 0,
 		borderWidth: 0,

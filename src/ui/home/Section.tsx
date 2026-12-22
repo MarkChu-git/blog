@@ -15,6 +15,7 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "baseline",
 		justifyContent: "space-between",
+		flexWrap: "wrap",
 		gap: spacingVars["--spacing-4"],
 	},
 });

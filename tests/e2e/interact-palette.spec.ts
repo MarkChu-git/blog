@@ -26,7 +26,7 @@ async function openPalette(page: Page, path = "/") {
 }
 
 /** Local commands that are always offered: the menu plus Archive and RSS. */
-const GO_TO = [...MENU.map((m) => m.label), "Archive", "RSS feed"];
+const GO_TO = [...MENU.map((m) => m.label), "Archive", "RSS feed", "中文"];
 const THEMES = ["Theme: Light", "Theme: Dark", "Theme: System"];
 
 test.describe("opening and closing", () => {

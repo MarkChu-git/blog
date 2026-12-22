@@ -361,14 +361,18 @@ test.describe("the border glow", () => {
 		await expect(light).toHaveCSS("opacity", "0");
 	});
 
-	for (const size of [360, 700, 1024, 1300]) {
-		test(`does not make a ${size}px window scroll sideways`, async ({ page }) => {
+	for (const size of [360, 640, 700, 1024, 1300]) {
+		test(`does not make a ${size}px window scroll sideways, also with text at 200%`, async ({
+			page,
+		}) => {
 			await page.setViewportSize({ width: size, height: 800 });
 			for (const path of ["/", "/projects"]) {
 				await open(page, path);
-				expect(
-					await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
-				).toBeLessThanOrEqual(0);
+				const overflow = () =>
+					page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+				expect(await overflow()).toBeLessThanOrEqual(0);
+				await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+				expect(await overflow()).toBeLessThanOrEqual(0);
 			}
 		});
 	}

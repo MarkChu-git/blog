@@ -86,6 +86,7 @@ test("the palette speaks Chinese and finds Chinese posts", async ({ page }) => {
 	await page.keyboard.press("ControlOrMeta+k");
 	await page.getByRole("combobox").fill("限制");
 	await expect(page.getByRole("option", { name: /在限制中做设计/u })).toBeVisible();
+	await page.keyboard.press("ArrowDown");
 	await page.keyboard.press("Enter");
 	await expect(page).toHaveURL("/zh/posts/designing-with-constraints");
 });

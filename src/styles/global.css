@@ -204,16 +204,11 @@ a:active:not(.astryx-button) {
 :root [data-tray] .border-glow-card {
 	box-shadow: none;
 }
-/* The light reaches 40px out. Where the margin beside the panel is narrower than that, it stops at
+/* The light reaches 40px out. Where the margin beside a card is narrower than that, it stops at
    the edge of the page instead of making it scroll sideways. */
 @media (max-width: 1280px) {
 	:root .border-glow-card {
 		--glow-padding: 1.5rem !important;
-	}
-}
-@media (max-width: 640px) {
-	:root [data-tray] .border-glow-card {
-		--glow-padding: 0.5rem !important;
 	}
 }
 :root .border-glow-inner {
