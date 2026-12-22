@@ -140,7 +140,12 @@ describe("prose links", () => {
 
 describe("prose plugin blocks", () => {
 	it("registers exactly the block types the editor can insert", () => {
-		expect(Object.keys(blockComponents).toSorted()).toStrictEqual(["button", "callout", "youtube"]);
+		expect(Object.keys(blockComponents).toSorted()).toStrictEqual([
+			"button",
+			"callout",
+			"linkcard",
+			"youtube",
+		]);
 	});
 
 	it("renders a callout block through the merged plugin component", async () => {

@@ -67,6 +67,8 @@ describe("seeded custom blocks match the editor's definition", () => {
 			const allowed = new Set([
 				"_type",
 				"_key",
+				// Added when an entry is saved (see link/save.ts).
+				...(node._type === "linkcard" ? ["link"] : []),
 				...(blocks.find((b) => b.type === node._type)?.fields ?? []).map((f) =>
 					"action_id" in f ? f.action_id : "",
 				),
