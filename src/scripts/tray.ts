@@ -24,10 +24,28 @@ const wrap = (className: string, child?: Node) => {
 	return el;
 };
 
-/** One end of the glass: an empty copy of the tray in a box that shows half of it. */
-function makeEnd(tray: HTMLElement, card: HTMLElement) {
+/** The panel of the tray without what is in it. */
+function emptyCopy(card: HTMLElement) {
 	const shell = card.cloneNode() as HTMLElement;
 	shell.removeAttribute("id");
+	return shell;
+}
+
+/**
+ * The glass itself, in one piece: two halves would each blur what the other has already drawn. It
+ * stays where it is, and two windows, one in the other, slide over it and cut off its ends.
+ */
+function makeGlass(tray: HTMLElement, card: HTMLElement) {
+	const glass = wrap(`${tray.className} tray-glass`, emptyCopy(card));
+	glass.style.viewTransitionName = "none";
+	const pane = wrap("tray-pane", wrap("tray-window", wrap("tray-window", glass)));
+	pane.setAttribute("aria-hidden", "true");
+	return pane;
+}
+
+/** The border and the shadow of one end: an empty copy of the tray in a box that shows half of it. */
+function makeEnd(tray: HTMLElement, card: HTMLElement) {
+	const shell = emptyCopy(card);
 	shell.appendChild(document.createElement("span")).className = "edge-light";
 	const end = wrap(`${tray.className} tray-end`, shell);
 	end.style.viewTransitionName = "none";
@@ -43,6 +61,7 @@ function setupTray(tray: HTMLElement) {
 	}
 	const { dataset } = tray;
 	const parts = [...tray.querySelectorAll<HTMLElement>("[data-slides]")];
+	tray.insertBefore(makeGlass(tray, card), card);
 	const ends = [makeEnd(tray, card), makeEnd(tray, card)];
 	for (const { half } of ends) {
 		tray.insertBefore(half, card);

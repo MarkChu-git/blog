@@ -213,8 +213,20 @@ a:active:not(.astryx-button) {
 }
 
 /* On its way (data-flight) the tray stays laid out open. What is in it slides; a thing that folds
-   away is cut off at its right edge; and the glass is two empty trays, each half hidden, that slide
-   under the middle of it. Transforms and opacity only, so the page is not laid out or painted. */
+   away is cut off at its right edge; the glass stands still behind two windows that slide over it;
+   and its border and shadow are two empty trays, each half hidden, that slide under the middle.
+   Transforms and opacity only, so the page is not laid out or painted. */
+.tray-pane {
+	position: absolute;
+	inset: 0;
+	display: none;
+	pointer-events: none;
+}
+.tray-window {
+	height: 100%;
+	border-radius: 14px;
+	overflow: clip;
+}
 .tray-half {
 	position: absolute;
 	inset: -5rem 50% -5rem -5rem;
@@ -236,12 +248,28 @@ a:active:not(.astryx-button) {
 	inset-inline: auto 5rem;
 	width: round(up, 200% - 10rem, 1px);
 }
-.tray-end,
-.tray-end > .border-glow-card {
+:is(.tray-end, .tray-glass),
+:is(.tray-end, .tray-glass) > .border-glow-card {
 	box-sizing: border-box;
 	height: 100%;
 }
-[data-flight] > .tray-half {
+.tray-glass {
+	box-shadow: none !important;
+}
+.tray-end {
+	backdrop-filter: none !important;
+}
+:root .tray-end > .border-glow-card {
+	background: none;
+}
+:root .tray-glass > .border-glow-card {
+	border-color: transparent;
+	forced-color-adjust: none;
+}
+:root .tray-glass > .border-glow-card::before {
+	display: none;
+}
+[data-flight] > :is(.tray-half, .tray-pane) {
 	display: block;
 }
 /* StyleX output wins on specificity, so !important is required. The name goes too: inside a named
@@ -263,11 +291,11 @@ a:active:not(.astryx-button) {
 	forced-color-adjust: auto;
 }
 [data-flight] > .border-glow-card,
-.tray-depth {
+:is(.tray-depth, .tray-pane) {
 	transform-origin: 50% 0;
 }
 [data-flight][data-tucked] > .border-glow-card,
-[data-flight][data-tucked] .tray-depth {
+[data-flight][data-tucked] :is(.tray-depth, .tray-pane) {
 	scale: 0.92;
 }
 :root [data-flight] > .border-glow-card::before,
@@ -277,14 +305,18 @@ a:active:not(.astryx-button) {
 [data-flight][data-tucked] [data-slides] {
 	translate: var(--slide) 0;
 }
-[data-flight][data-tucked] [data-fold] {
+/* Both ways: or the words would lie on each other, and beside the glass, when it begins to open. */
+[data-flight] [data-fold] {
 	overflow: clip;
 }
 [data-flight][data-tucked] [data-fold] > div {
 	translate: var(--cut) 0;
 }
-[data-flight][data-tucked] .tray-end {
+[data-flight][data-tucked] :is(.tray-end, .tray-glass, .tray-window) {
 	translate: calc(var(--slide) * -1) 0;
+}
+[data-flight][data-tucked] .tray-window > .tray-window {
+	translate: calc(var(--slide) * 2) 0;
 }
 [data-flight][data-tucked] .tray-half + .tray-half .tray-end {
 	translate: var(--slide) 0;
@@ -405,7 +437,16 @@ a:active:not(.astryx-button) {
 
 @media (prefers-reduced-motion: no-preference) {
 	[data-flight="go"]
-		:is(.border-glow-card, .tray-depth, .tray-end, [data-slides], [data-fold] > div) {
+		:is(
+			.border-glow-card,
+			.tray-pane,
+			.tray-window,
+			.tray-glass,
+			.tray-depth,
+			.tray-end,
+			[data-slides],
+			[data-fold] > div
+		) {
 		transition:
 			translate 420ms var(--ease-out),
 			scale 420ms var(--ease-out);

@@ -438,6 +438,52 @@ test.describe("the masthead while reading", () => {
 		expect(await border()).toBe("rgba(0, 0, 0, 0)");
 	});
 
+	test("on the way open, no word lies on another or beside the glass", async ({ page }) => {
+		await open(page, ARTICLE);
+		await page.mouse.move(5, 500);
+		await scrollBy(page, 900);
+		await expect.poll(() => width(page)).toBeLessThan(150);
+		await expect(page.locator("[data-tray]")).not.toHaveAttribute("data-flight");
+		await scrollBy(page, -120);
+		// Stopped in the first frame it is seen in, whatever the machine is doing.
+		await page.waitForFunction(
+			() => {
+				const moving = document
+					.querySelector("[data-tray][data-flight]")
+					?.getAnimations({ subtree: true });
+				for (const a of moving ?? []) {
+					a.pause();
+					a.currentTime = 40;
+				}
+				return Boolean(moving?.length);
+			},
+			undefined,
+			{ polling: "raf" },
+		);
+		const drawn = await page.evaluate(() => {
+			const tray = document.querySelector("[data-tray]");
+			const end = [...(tray?.querySelectorAll(".tray-end") ?? [])].at(-1);
+			return {
+				glasses: tray?.querySelectorAll(".tray-glass").length,
+				edge: end?.getBoundingClientRect().right ?? 0,
+				// What is seen of a word is where it and the item that cuts it off overlap.
+				words: [...(tray?.querySelectorAll("[data-fold]") ?? [])].map((item) => {
+					const box = item.getBoundingClientRect();
+					const word = item.firstElementChild?.getBoundingClientRect();
+					const isCut = getComputedStyle(item).overflowX === "clip";
+					const right = word?.right ?? 0;
+					return { left: word?.left ?? 0, right: isCut ? Math.min(right, box.right) : right };
+				}),
+			};
+		});
+		// In two pieces, each would blur what the other has drawn: a line in the middle.
+		expect(drawn.glasses).toBe(1);
+		expect(drawn.words.length).toBeGreaterThan(2);
+		for (const [i, { right }] of drawn.words.entries()) {
+			expect(right).toBeLessThanOrEqual((drawn.words[i + 1]?.left ?? drawn.edge) + 1);
+		}
+	});
+
 	test("called back before it set off, it is at rest again", async ({ page }) => {
 		await open(page, ARTICLE);
 		await page.mouse.move(5, 500);
