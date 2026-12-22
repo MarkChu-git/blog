@@ -94,7 +94,7 @@ for (const theme of THEMES) {
 		});
 
 		test("tag chips", async ({ page }) => {
-			await openStable(page, "/tag/webdev", theme);
+			await openStable(page, ARTICLE, theme);
 			const chips = page.locator("a[href^='/tag/']").first().locator("..");
 			await chips.scrollIntoViewIfNeeded();
 			await expect(chips).toHaveScreenshot(`tag-chips-${theme}.webp`);
