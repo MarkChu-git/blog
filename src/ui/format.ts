@@ -39,6 +39,17 @@ export function formatDateShort(
 	});
 }
 
+/** A day in a row of days: "Dec 20", with the year where it is another one than the day before had. */
+export function formatDay(date: Date, before: Date | undefined, locale: Locale): string {
+	const sameYear = !before || before.getUTCFullYear() === date.getUTCFullYear();
+	return date.toLocaleDateString(DATE_LOCALE[locale], {
+		year: sameYear ? undefined : "numeric",
+		month: "short",
+		day: "numeric",
+		timeZone: "UTC",
+	});
+}
+
 /**
  * Keeps a number on the same line as the word before it ("Part 3"), so a balanced title never
  * starts a line with "3:".

@@ -3,17 +3,38 @@
   - paragraph: Shorter than posts, rougher too. Thoughts that haven't earned a full article yet — some of them never will, and that's fine.
   - article:
     - time: /June \d+, \d+/
-    - text: Seedling
-    - paragraph: "Weeks where I read more than I write feel unproductive but rarely are. The notes stream is for exactly this: thoughts that haven't earned a full post yet."
+    - paragraph: I moved a button by two pixels today, then spent an hour looking for a reason. There was none. It was just right.
   - article:
     - time: /June \d+, \d+/
-    - text: Budding
-    - 'heading "TIL: light-dark() removes most dark-mode CSS" [level=2]'
-    - paragraph: "This site's colors are all light-dark(#light, #dark) pairs. One token, both modes. Override with a plain color and you change both at once; override with light-dark() to keep them distinct. No separate dark palette to maintain."
+    - blockquote: “ Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.
+    - paragraph: Antoine de Saint-Exupéry, Terre des hommes
+  - article:
+    - time: /June \d+, \d+/
+    - paragraph: One line of light-dark() replaced half of my dark-mode CSS. The best refactors feel like finding out the work was never needed.
     - text: CSS
     - code: ":root { --color-brand: light-dark(#0066cc, #4d9fff); }"
     - button "Copy code to clipboard"
   - article:
     - time: /June \d+, \d+/
-    - text: Evergreen
+    - paragraph: "What I look at before I call a page done:"
+    - list:
+      - listitem: The longest title I have.
+      - listitem: A phone, outside, in the sun.
+      - listitem: No pictures at all.
+      - listitem: The same page, tomorrow.
+  - article:
+    - time: /June \d+, \d+/
+    - paragraph: On repeat while I write this week.
+    - figure:
+      - group: Play Clair de Lune Claude Debussy
+      - link "Open in Apple Music":
+        - /url: https://music.apple.com/us/album/clair-de-lune/1465829316?i=1465829317
+  - article:
+    - time: /June \d+, \d+/
+    - paragraph: The details nobody notices are usually the reason nobody complained.
+  - article:
+    - time: /June \d+, \d+/
+    - paragraph: Weeks where I read more than I write feel unproductive but rarely are.
+  - article:
+    - time: /June \d+, \d+/
     - paragraph: "Reminder to self: the version you ship embarrasses you slightly, and that's the correct amount of embarrassment. The version you never ship embarrasses you forever."

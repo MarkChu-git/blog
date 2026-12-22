@@ -176,9 +176,11 @@ test.describe("locale and time zone", () => {
 			expect(dates.length).toBeGreaterThan(0);
 			for (const { text, datetime } of dates) {
 				const iso = new Date(datetime).toISOString().slice(0, 10);
+				// The ring on the home page leaves out the year.
+				const dated = /\d{4}/u.test(text) ? text : `${text}, ${iso.slice(0, 4)}`;
 				const parsed = /^\d{4}-\d{2}-\d{2}$/u.test(text)
 					? text
-					: new Date(`${text.replace(/^Last updated /u, "")} UTC`).toISOString().slice(0, 10);
+					: new Date(`${dated.replace(/^Last updated /u, "")} UTC`).toISOString().slice(0, 10);
 				expect(parsed, `${text} vs ${datetime}`).toBe(iso);
 			}
 		});

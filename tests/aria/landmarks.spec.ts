@@ -20,7 +20,7 @@ const CHROME = {
 	zh: {
 		site: "Mark’s Blog",
 		nav: "主导航",
-		menu: ["文章", "笔记", "专题", "关于"],
+		menu: ["文章", "随想", "专题", "关于"],
 		search: "搜索（⌘K）",
 		other: "English",
 		theme: "/主题：(跟随系统|浅色|深色)。切换到(跟随系统|浅色|深色)。/",

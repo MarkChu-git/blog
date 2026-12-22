@@ -554,7 +554,7 @@ describe("seed: Portable Text bodies", () => {
 	});
 
 	it("only uses block types the site can render", () => {
-		const known = new Set(["block", "code", "callout"]);
+		const known = new Set(["block", "code", "callout", "linkcard"]);
 		for (const { where, blocks } of documents) {
 			for (const block of blocks) {
 				expect(known.has(block._type ?? ""), `${where}: ${block._type}`).toBeTruthy();

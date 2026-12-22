@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
 import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import type { ThoughtLook } from "../../utils/thought";
 import { Split } from "../Container";
 import { formatDate } from "../format";
 
@@ -38,16 +39,19 @@ export function NoteEntry({
 	locale = DEFAULT_LOCALE,
 	id,
 	date,
+	look,
 	children,
 }: {
 	/** The note's slug: notes have no page of their own, so links go to `/notes#slug`. */
 	id?: string;
 	locale?: Locale;
 	date?: Date | string | null;
+	/** What it is made of decides how it is set (`lookOf`). */
+	look?: ThoughtLook;
 	children?: ReactNode;
 }) {
 	return (
-		<article id={id} data-note {...stylex.props(styles.note)}>
+		<article id={id} data-note data-look={look} {...stylex.props(styles.note)}>
 			<Split
 				margin={
 					date ? (

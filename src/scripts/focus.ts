@@ -27,10 +27,14 @@ export function setupFocus(view: HTMLElement) {
 	const nearest = (left: number) => within(Math.round(left / step()));
 
 	let now = 0;
-	/** Where it is going: pressing a key three times goes three thoughts on. */
-	let goal = nearest(view.scrollLeft);
+	/** Where it is on its way to, if it was sent: a key pressed three times goes three thoughts on. */
+	let goal: number | null = null;
 	const go = (i: number) => {
 		goal = within(i);
+		if (goal === nearest(view.scrollLeft) && !Object.hasOwn(view.dataset, "loose")) {
+			goal = null; // there already
+			return;
+		}
 		view.scrollTo({ left: goal * step(), behavior: still.matches ? "auto" : "smooth" });
 	};
 
@@ -44,7 +48,13 @@ export function setupFocus(view: HTMLElement) {
 			slider.setAttribute("aria-valuenow", String(i + 1));
 			slider.setAttribute(
 				"aria-valuetext",
-				[stops[i]?.textContent, texts[i]?.textContent].filter(Boolean).join(": "),
+				[
+					stops[i]?.textContent,
+					texts[i]?.querySelector("img")?.alt,
+					texts[i]?.textContent.replaceAll(/\s+/gu, " ").trim(),
+				]
+					.filter(Boolean)
+					.join(": "),
 			);
 		}
 	};
@@ -57,17 +67,25 @@ export function setupFocus(view: HTMLElement) {
 		clearTimeout(settling);
 		if (!Object.hasOwn(ring.dataset, "held")) {
 			delete view.dataset.loose;
-			goal = nearest(view.scrollLeft);
+			if (nearest(view.scrollLeft) === goal) {
+				goal = null;
+			}
 		}
 	};
 	view.addEventListener("scrollend", rest);
+	const taken = () => {
+		goal = null;
+	};
+	view.addEventListener("wheel", taken, { passive: true });
+	view.addEventListener("pointerdown", taken);
 
 	slider.addEventListener("keydown", (e) => {
+		const at = goal ?? nearest(view.scrollLeft);
 		const to = {
-			ArrowRight: goal + 1,
-			ArrowUp: goal + 1,
-			ArrowLeft: goal - 1,
-			ArrowDown: goal - 1,
+			ArrowRight: at + 1,
+			ArrowUp: at + 1,
+			ArrowLeft: at - 1,
+			ArrowDown: at - 1,
 			Home: 0,
 			End: last,
 		}[e.key];

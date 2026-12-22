@@ -33,7 +33,6 @@ exports[`structure snapshots > collections and their fields 1`] = `
     "fields": [
       "title:string",
       "content:portableText!",
-      "growth:select",
     ],
     "slug": "notes",
     "supports": [

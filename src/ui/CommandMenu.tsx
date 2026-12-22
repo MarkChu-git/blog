@@ -24,7 +24,9 @@ type Item = SearchableItem<Aux>;
 interface ApiItem {
 	url: string;
 	collection: string;
+	/** A note can do without a slug; its place on the page is then its id. */
 	slug?: string | null;
+	id?: string;
 	/** Notes have none. */
 	title?: string | null;
 	snippet?: string | null;
@@ -45,8 +47,8 @@ const THEMES: ThemeMode[] = ["light", "dark", "system"];
 
 /** Notes share one page, so a note is a place on it. */
 const hitUrl = (r: ApiItem, locale: Locale) =>
-	r.collection === "notes" && r.slug
-		? `${localePath(locale, "/notes")}#${encodeURIComponent(r.slug)}`
+	r.collection === "notes"
+		? `${localePath(locale, "/notes")}#${encodeURIComponent(r.slug ?? r.id ?? "")}`
 		: r.url;
 
 /** Never empty: the palette filters by label and throws on a missing one. */

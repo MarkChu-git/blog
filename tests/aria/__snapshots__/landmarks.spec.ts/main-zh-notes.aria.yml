@@ -1,19 +1,40 @@
 - main:
-  - heading "笔记" [level=1]
+  - heading "随想" [level=1]
   - paragraph: 比文章短，也更粗糙。都是还不够写成一篇文章的想法，有些永远也不会写成，那也没关系。
   - article:
     - time: /\d+年6月\d+日/
-    - text: 刚发芽
-    - paragraph: 读得比写得多的那几周，总觉得没有产出，其实很少真的浪费。笔记就是为此准备的：那些还不够写成一篇文章的想法。
+    - paragraph: 今天把一个按钮挪了两个像素，然后花了一个小时找理由。没有理由，它就是对了。
   - article:
     - time: /\d+年6月\d+日/
-    - text: 生长中
-    - heading "今天学到：light-dark() 可以省掉大部分深色模式的 CSS" [level=2]
-    - paragraph: "这个网站的颜色都是成对的 light-dark(#浅色, #深色)。一个变量，管两种模式。用普通颜色覆盖它，两种模式一起变；用 light-dark() 覆盖它，两种模式各自不同。不用再单独维护一套深色配色。"
+    - blockquote: “ 完美，不是再没有什么可以添加，而是再没有什么可以拿掉。
+    - paragraph: 圣埃克苏佩里，《人的大地》
+  - article:
+    - time: /\d+年6月\d+日/
+    - paragraph: 一行 light-dark() 替掉了我一半的深色模式样式。最好的重构，是发现那些活本来就不用干。
     - text: CSS
     - code: ":root { --color-brand: light-dark(#0066cc, #4d9fff); }"
     - button "复制代码"
   - article:
     - time: /\d+年6月\d+日/
-    - text: 常青
+    - paragraph: 一个页面算做完之前，我会看四样东西：
+    - list:
+      - listitem: 最长的那个标题。
+      - listitem: 太阳底下的手机。
+      - listitem: 一张图都没有的时候。
+      - listitem: 第二天的同一个页面。
+  - article:
+    - time: /\d+年6月\d+日/
+    - paragraph: 这周写东西的时候一直在循环。
+    - figure:
+      - group: 播放 Clair de Lune Claude Debussy
+      - link "打开 Apple Music":
+        - /url: https://music.apple.com/us/album/clair-de-lune/1465829316?i=1465829317
+  - article:
+    - time: /\d+年6月\d+日/
+    - paragraph: 没人注意到的细节，往往正是没人抱怨的原因。
+  - article:
+    - time: /\d+年6月\d+日/
+    - paragraph: 读得比写得多的那几周，总觉得没有产出，其实很少真的浪费。
+  - article:
+    - time: /\d+年6月\d+日/
     - paragraph: 提醒自己：发布出去的版本会让你有一点不好意思，这点不好意思刚刚好。一直没发布的版本，会让你永远不好意思。

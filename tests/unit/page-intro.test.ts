@@ -48,7 +48,7 @@ describe("pageIntro", () => {
 		["posts", "en", "Writing"],
 		["posts", "zh", "文章"],
 		["notes", "en", "Notes"],
-		["notes", "zh", "笔记"],
+		["notes", "zh", "随想"],
 		["series", "en", "Series"],
 		["series", "zh", "专题"],
 		["docs", "en", "Docs"],

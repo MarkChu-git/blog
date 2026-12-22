@@ -54,7 +54,7 @@ describe("structure snapshots", () => {
 			  {
 			    "items": [
 			      "文章 → /zh/posts",
-			      "笔记 → /zh/notes",
+			      "随想 → /zh/notes",
 			      "专题 → /zh/series",
 			      "关于 → /zh/pages/about",
 			    ],
@@ -84,9 +84,9 @@ describe("structure snapshots", () => {
 			    "published": 3,
 			  },
 			  "notes": {
-			    "chinese": 3,
+			    "chinese": 8,
 			    "draft": 0,
-			    "published": 3,
+			    "published": 8,
 			  },
 			  "pages": {
 			    "chinese": 6,

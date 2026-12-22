@@ -1,0 +1,137 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { open } from "./interact-support";
+
+const slider = (page: Page) => page.getByRole("slider");
+
+/** The thoughts something of which can be seen, by their place. */
+const seen = (page: Page) =>
+	page.locator("[data-thought]").evaluateAll((all) =>
+		all.flatMap((thought, i) => {
+			const pieces = [
+				...thought.querySelectorAll("[data-word], li, .prose > :not(ul, ol, :has([data-word]))"),
+			];
+			return pieces.some((piece) => getComputedStyle(piece).visibility === "visible") ? [i] : [];
+		}),
+	);
+
+const expectSeen = async (page: Page, places: number[]) => {
+	await expect
+		.poll(async () => {
+			const now = await seen(page);
+			return now;
+		})
+		.toEqual(places);
+};
+
+/** Turns the ring to a place, in thoughts; between two of them it stays only while it is loose. */
+const turnTo = async (page: Page, place: number) => {
+	await page.locator("[data-focus]").evaluate((view, to) => {
+		view.scrollIntoView({ block: "center", behavior: "instant" });
+		view.style.scrollSnapType = "none";
+		const last = Number(getComputedStyle(view).getPropertyValue("--last"));
+		const left = (to / last) * (view.scrollWidth - view.clientWidth);
+		view.scrollTo({ left, behavior: "instant" });
+	}, place);
+};
+
+test.beforeEach(async ({ page }) => {
+	await open(page, "/");
+	await turnTo(page, 0);
+});
+
+test("one thought is in focus, and half way to the next there is a bit of both", async ({
+	page,
+}) => {
+	await expectSeen(page, [0]);
+	await turnTo(page, 0.5);
+	await expectSeen(page, [0, 1]);
+	await turnTo(page, 1);
+	await expectSeen(page, [1]);
+});
+
+test("what is in a thought can be pressed, and the others are not in its way", async ({ page }) => {
+	const places = await page
+		.locator("[data-thought]")
+		.evaluateAll((all) => all.flatMap((t, i) => (t.querySelector("pre") ? [i] : [])));
+	const [place = -1] = places;
+	await turnTo(page, place);
+	await expectSeen(page, [place]);
+	const top = await page
+		.locator("[data-thought] pre")
+		.first()
+		.evaluate((pre) => {
+			const { left, top: y } = pre.getBoundingClientRect();
+			return pre.contains(document.elementFromPoint(left + 20, y + 20));
+		});
+	expect(top).toBe(true);
+	const present = await page
+		.locator("[data-thought]")
+		.evaluateAll((all) => all.filter((t) => getComputedStyle(t).visibility === "visible").length);
+	expect(present).toBe(1);
+});
+
+test("the keys turn the ring, and it says what is in focus", async ({ page }) => {
+	await slider(page).focus();
+	const first = await slider(page).getAttribute("aria-valuetext");
+	// What turns it is fetched with the focus: the first key can be too early.
+	await expect(async () => {
+		await page.keyboard.press("Home");
+		await page.keyboard.press("ArrowRight");
+		await expect(slider(page)).toHaveAttribute("aria-valuenow", "2", { timeout: 3000 });
+	}).toPass();
+	await expect(slider(page)).not.toHaveAttribute("aria-valuetext", first ?? "");
+	await expectSeen(page, [1]);
+
+	const max = Number(await slider(page).getAttribute("aria-valuemax"));
+	await page.keyboard.press("End");
+	await expect(slider(page)).toHaveAttribute("aria-valuenow", String(max));
+	await expectSeen(page, [max - 1]);
+
+	await page.keyboard.press("Home");
+	await expect(slider(page)).toHaveAttribute("aria-valuetext", first ?? "");
+	await expectSeen(page, [0]);
+});
+
+test("a mouse takes hold of the ring, and it comes to rest on a thought", async ({ page }) => {
+	const box = await page.locator("[data-focus]").boundingBox();
+	const x = box!.x + box!.width / 2;
+	const y = box!.y + box!.height - 16;
+	await page.mouse.move(x, y);
+	await expect(page.locator("[data-ring]")).toHaveCSS("cursor", "grab");
+	// The same here: the first pull can be too early.
+	await expect(async () => {
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x - 60, y, { steps: 5 });
+		await page.mouse.move(x - 120, y, { steps: 5 });
+		await page.mouse.up();
+		await expect(slider(page)).not.toHaveAttribute("aria-valuenow", "1", { timeout: 2000 });
+	}).toPass();
+	const place = Number(await slider(page).getAttribute("aria-valuenow"));
+	await expectSeen(page, [place - 1]);
+});
+
+test("without motion the next thought takes the place of the last at once", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await turnTo(page, 0.4);
+	await expectSeen(page, [0]);
+	await turnTo(page, 0.6);
+	await expectSeen(page, [1]);
+});
+
+test("on their own page, what is in the middle of the screen is sharp", async ({ page }) => {
+	await open(page, "/notes");
+	const note = page.locator("[data-note]").nth(3).locator(".prose > *").first();
+	const blur = async (block: ScrollLogicalPosition) => {
+		await note.evaluate((el, to) => {
+			el.scrollIntoView({ block: to, behavior: "instant" });
+		}, block);
+		// The timeline is read with the frame after the scroll.
+		await page.waitForTimeout(100);
+		const filter = await note.evaluate((el) => getComputedStyle(el).filter);
+		return filter;
+	};
+	expect(await blur("center")).toMatch(/^(none|blur\(0px\))$/u);
+	expect(await blur("end")).toMatch(/^blur\([1-9]/u);
+});

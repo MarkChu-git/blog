@@ -78,7 +78,5 @@
   - heading "Notes" [level=2]
   - link "All notes":
     - /url: /notes
-  - paragraph: "Weeks where I read more than I write feel unproductive but rarely are. The notes stream is for exactly this: thoughts that haven't earned a full post yet."
-  - link /Jun \d+, \d+/:
-    - /url: /notes#note-reading-more-than-writing
-    - time: /Jun \d+, \d+/
+  - paragraph: I moved a button by two pixels today, then spent an hour looking for a reason. There was none. It was just right.
+  - slider "Notes"

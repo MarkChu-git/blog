@@ -25,6 +25,7 @@ export interface Note {
   id: string;
   slug: string | null;
   status: string;
+  title?: string;
   content: PortableTextBlock[];
   createdAt: Date;
   updatedAt: Date;

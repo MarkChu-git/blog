@@ -529,6 +529,7 @@ describe("portable Text content", () => {
 			"code",
 			"callout",
 			"youtube",
+			"linkcard",
 			"button",
 			"image",
 			"link",

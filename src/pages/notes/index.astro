@@ -9,6 +9,7 @@ import Base from "../../layouts/Base.astro";
 import { Container, PageHeader } from "../../ui/Container";
 import { NotesTimeline, NoteEntry } from "../../ui/lists/Notes";
 import { pageIntro } from "../../utils/page-intro";
+import { lookOf } from "../../utils/thought";
 
 const locale = toLocale(Astro.currentLocale);
 const t = pageStrings[locale];
@@ -40,6 +41,7 @@ if (Astro.cache?.enabled) {
 						locale={locale}
 						id={note.data.slug ?? note.data.id}
 						date={note.data.publishedAt}
+						look={lookOf(note.data.content)}
 					>
 						<Prose value={note.data.content} />
 					</NoteEntry>

@@ -231,14 +231,14 @@ describe("validator rejects a damaged seed", () => {
 
 	it("rejects a select value outside its options", () => {
 		const errors = errorsOf((s) => {
-			s.content!.notes[0].data.growth = "wilted";
+			s.content!.projects[0].data.stage = "wilted";
 		});
-		expect(errors.some((e) => e.includes("growth"))).toBe(true);
+		expect(errors.some((e) => e.includes("stage"))).toBe(true);
 	});
 
 	it("ignores that same bad content when content validation is switched off", () => {
 		const seed = loadSeed() as Mutable;
-		seed.content!.notes[0].data.growth = "wilted";
+		seed.content!.projects[0].data.stage = "wilted";
 		expect(validateSeed(seed, { validateContent: false }).valid).toBe(true);
 	});
 

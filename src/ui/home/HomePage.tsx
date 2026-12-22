@@ -3,6 +3,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
+import type { ReactNode } from "react";
 
 import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
@@ -11,7 +12,6 @@ import { Container } from "../Container";
 import { enter } from "../motion";
 import { PostIndex, type IndexEntry } from "./PostIndex";
 import { Section } from "./Section";
-import { Thoughts, type Thought } from "./Thoughts";
 import { Wall } from "./Wall";
 
 const MEDIUM = "@media (min-width: 800px)";
@@ -75,7 +75,8 @@ export interface HomePageProps {
 	hasAbout: boolean;
 	series: SeriesCardProps[];
 	posts: IndexEntry[];
-	thoughts: Thought[];
+	/** The newest notes in their lens (`Thoughts`), when there are any. */
+	thoughts?: ReactNode;
 }
 
 /** Home: a name, one sentence and the wall; then the writing, the series and the thoughts. */
@@ -90,7 +91,7 @@ export function HomePage({
 	thoughts,
 }: HomePageProps) {
 	const t = pageStrings[locale].home;
-	const isEmpty = posts.length === 0 && thoughts.length === 0;
+	const isEmpty = posts.length === 0 && !thoughts;
 	return (
 		<Container>
 			<div {...stylex.props(styles.opening)}>
@@ -130,9 +131,9 @@ export function HomePage({
 				</Section>
 			) : null}
 
-			{thoughts.length > 0 ? (
+			{thoughts ? (
 				<Section title={t.notes} href={localePath(locale, "/notes")} linkLabel={t.allNotes}>
-					<Thoughts locale={locale} label={t.notes} thoughts={thoughts} />
+					{thoughts}
 				</Section>
 			) : null}
 

@@ -88,14 +88,7 @@ describe("home sections", () => {
 
 	it("homePage shows the empty-state prompt when nothing is published", () => {
 		render(
-			<HomePage
-				series={[]}
-				name="Mark"
-				tagline="Writes things"
-				hasAbout={false}
-				posts={[]}
-				thoughts={[]}
-			/>,
+			<HomePage series={[]} name="Mark" tagline="Writes things" hasAbout={false} posts={[]} />,
 		);
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mark");
 		expect(screen.getByRole("link", { name: "Write something." }).getAttribute("href")).toBe(
@@ -111,7 +104,7 @@ describe("home sections", () => {
 				tagline="t"
 				hasAbout={false}
 				posts={[{ href: "/posts/a", title: "Post A" }]}
-				thoughts={[{ id: "a", text: "A thought" }]}
+				thoughts={<p>A thought</p>}
 			/>,
 		);
 		const sections = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
@@ -126,7 +119,6 @@ describe("home sections", () => {
 				tagline="t"
 				hasAbout
 				posts={[{ href: "/posts/a", title: "Post A" }]}
-				thoughts={[]}
 			/>,
 		);
 		expect(screen.getByRole("heading", { level: 2, name: "Writing" })).toBeInstanceOf(HTMLElement);

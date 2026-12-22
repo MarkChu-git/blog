@@ -135,7 +135,10 @@ test.describe("masthead and home at each breakpoint", () => {
 					.filter((el) => {
 						const r = el.getBoundingClientRect();
 						return (
-							r.width > 0 && r.right > window.innerWidth + 1 && !el.closest("[aria-hidden='true']")
+							r.width > 0 &&
+							r.right > window.innerWidth + 1 &&
+							// Code and the ring of thoughts scroll sideways, each in a box that is checked too.
+							!el.closest("[aria-hidden='true'], pre > *, [data-focus] > *")
 						);
 					})
 					.map((el) => `${el.tagName}.${(el.getAttribute("class") ?? "").slice(0, 30)}`),
