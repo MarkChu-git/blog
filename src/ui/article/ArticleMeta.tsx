@@ -54,6 +54,7 @@ export function ArticleMeta({ meta }: { meta: ArticleMetaData }) {
 			{series ? (
 				<Link
 					href={series.href}
+					size="sm"
 					color="secondary"
 					aria-label={`Part ${series.part} of ${series.total}: ${series.label}`}
 				>
