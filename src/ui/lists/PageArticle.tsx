@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Container, PageHeader, Split } from "../Container";
+import { Container, PageHeader, Split, type EditProps } from "../Container";
 
 /** A static CMS page: h1 title, then the Portable Text body as children. */
 export function PageArticle({
@@ -9,13 +9,13 @@ export function PageArticle({
 	children,
 }: {
 	title: string;
-	titleEditProps?: Partial<{ "data-emdash-ref": string }>;
+	titleEditProps?: EditProps;
 	children?: ReactNode;
 }) {
 	return (
 		<Container>
 			<article>
-				<PageHeader title={<span {...titleEditProps}>{title}</span>} />
+				<PageHeader title={title} titleEditProps={titleEditProps} />
 				<Split>{children}</Split>
 			</article>
 		</Container>

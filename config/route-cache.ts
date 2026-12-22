@@ -5,22 +5,23 @@ const taxonomy = (name: string) => `emdash:taxonomy:${name}`;
 
 /** Every page, and what is on it besides the menu and the settings (Base.astro adds those). */
 const PAGES: Record<string, string[]> = {
-	"/": ["posts", "notes", "projects", "pages"],
-	"/posts": ["posts"],
+	"/": ["posts", "notes", "pages", taxonomy("series")],
+	"/posts": ["posts", "pages"],
 	"/posts/[slug]": ["posts", taxonomy("tag"), taxonomy("series")],
+	"/series": ["posts", "pages", taxonomy("series")],
 	"/series/[slug]": ["posts", taxonomy("series")],
 	"/category/[slug]": ["posts", taxonomy("category")],
 	"/tag/[slug]": ["posts", taxonomy("tag")],
 	"/archive": ["posts"],
-	"/notes": ["notes"],
+	"/notes": ["notes", "pages"],
 	"/projects": ["projects"],
 	"/projects/[slug]": ["projects"],
-	"/docs": ["docs", taxonomy("section")],
+	"/docs": ["docs", "pages", taxonomy("section")],
 	"/docs/[slug]": ["docs", taxonomy("section")],
 	"/pages/[slug]": ["pages"],
 	"/search": ["posts", "notes", "projects", "pages", "docs"],
-	"/rss.xml": ["posts", "emdash:settings"],
-	"/og/site.jpg": ["emdash:settings"],
+	"/rss.xml": ["posts", "pages", "emdash:settings"],
+	"/og/site.jpg": ["pages", "emdash:settings"],
 	"/og/[collection]/[slug].jpg": ["posts", "projects", "docs", "pages", "emdash:settings"],
 };
 /** What the palette asks on the Chinese pages. */

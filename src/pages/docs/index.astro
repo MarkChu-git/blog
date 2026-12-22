@@ -5,18 +5,21 @@ import { toLocale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { DocsIndex } from "../../ui/showcase/DocsIndex";
+import { pageIntro } from "../../utils/page-intro";
 import { entryPath } from "../../utils/translations";
 
 const locale = toLocale(Astro.currentLocale);
 const t = pageStrings[locale];
 
-const [{ entries: docs, cacheHint }, sections] = await Promise.all([
+const [{ entries: docs, cacheHint }, sections, intro] = await Promise.all([
 	getEmDashCollection("docs", { locale }),
 	getTaxonomyTerms("section", { locale }),
+	pageIntro("docs", locale),
 ]);
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
+	Astro.cache.set(intro.cacheHint);
 }
 
 // One batched query for every doc's section, instead of N getEntryTerms calls.
@@ -55,6 +58,6 @@ const groups = [
 ].filter((g) => g.docs.length > 0);
 ---
 
-<Base title={t.docs.title} description={t.docs.meta}>
-	<DocsIndex locale={locale} groups={groups} isEmpty={docs.length === 0} />
+<Base title={intro.title} description={intro.meta}>
+	<DocsIndex locale={locale} intro={intro} groups={groups} isEmpty={docs.length === 0} />
 </Base>

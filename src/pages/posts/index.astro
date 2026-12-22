@@ -2,31 +2,32 @@
 import { getEmDashCollection } from "emdash";
 
 import { toLocale } from "../../i18n/locale";
-import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { PostsPage } from "../../ui/home/PostsPage";
 import { coverImage } from "../../utils/cover-image";
+import { pageIntro } from "../../utils/page-intro";
 import { getReadingTime } from "../../utils/reading-time";
 import { entryPath } from "../../utils/translations";
 
 const locale = toLocale(Astro.currentLocale);
-const t = pageStrings[locale];
 
 // Sort in the database rather than in JS — lets the DB use its index on
 // published_at and avoids a full-table scan on the client.
-const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
-	locale,
-	orderBy: { published_at: "desc" },
-});
+const [{ entries: posts, cacheHint }, intro] = await Promise.all([
+	getEmDashCollection("posts", { locale, orderBy: { published_at: "desc" } }),
+	pageIntro("posts", locale),
+]);
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
+	Astro.cache.set(intro.cacheHint);
 }
 ---
 
-<Base title={t.posts.title} description={t.posts.description}>
+<Base title={intro.title} description={intro.meta}>
 	<PostsPage
 		locale={locale}
+		intro={intro}
 		posts={await Promise.all(
 			posts.map(async (post) => ({
 				href: entryPath(locale, "posts", post),

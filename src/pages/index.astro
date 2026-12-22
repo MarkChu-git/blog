@@ -6,54 +6,52 @@ import { pageStrings } from "../i18n/page";
 import Base from "../layouts/Base.astro";
 import { HomePage } from "../ui/home/HomePage";
 import { coverImage } from "../utils/cover-image";
+import { homeSentence } from "../utils/page-intro";
 import { getReadingTime } from "../utils/reading-time";
+import { allSeries, seriesCard } from "../utils/series";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import { entryPath } from "../utils/translations";
 
 const locale = toLocale(Astro.currentLocale);
 const t = pageStrings[locale];
 
-// Home page: a name and one sentence, then two projects, recent writing
+// Home page: a name and one sentence, then two series, recent writing
 // and recent notes. Everything else is one click further in.
 const [
 	{ entries: posts, cacheHint: postsHint },
 	{ entries: notes, cacheHint: notesHint },
-	{ entries: projects, cacheHint: projectsHint },
+	{ series, cacheHint: seriesHint },
 	{ entry: about, cacheHint: aboutHint },
 	settings,
+	sentence,
 ] = await Promise.all([
 	getEmDashCollection("posts", { locale, orderBy: { published_at: "desc" }, limit: 5 }),
 	getEmDashCollection("notes", { locale, orderBy: { published_at: "desc" }, limit: 3 }),
-	getEmDashCollection("projects", { locale, orderBy: { published_at: "desc" }, limit: 2 }),
+	allSeries(locale),
 	getEmDashEntry("pages", "about", { locale }),
 	getSiteSettings(),
+	homeSentence(locale),
 ]);
 const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings, locale);
+const tagline = sentence.text || siteTagline;
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(postsHint);
 	Astro.cache.set(notesHint);
-	Astro.cache.set(projectsHint);
+	Astro.cache.set(seriesHint);
 	Astro.cache.set(aboutHint);
+	Astro.cache.set(sentence.cacheHint);
 }
 ---
 
-<Base title={siteTitle} description={siteTagline}>
+<Base title={siteTitle} description={tagline}>
 	<HomePage
 		locale={locale}
 		seed={resolveBlogSiteIdentity(settings).siteTitle}
 		name={siteTitle}
-		tagline={siteTagline}
+		tagline={tagline}
 		hasAbout={!!about}
-		projects={await Promise.all(
-			projects.map(async (project) => ({
-				title: project.data.title ?? t.untitled,
-				href: entryPath(locale, "projects", project),
-				summary: project.data.summary,
-				stage: project.data.stage,
-				image: await coverImage(project.data.featured_image, Astro.url),
-			})),
-		)}
+		series={series.slice(0, 2).map((item) => seriesCard(locale, item))}
 		posts={await Promise.all(
 			posts.map(async (post) => ({
 				href: entryPath(locale, "posts", post),

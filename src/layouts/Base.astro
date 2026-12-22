@@ -121,10 +121,8 @@ const ownCard =
 		? undefined
 		: new URL(card ?? localePath(locale, "/og/site.jpg"), Astro.url.origin).href;
 
-/** The words on that card. */
-const ownCardAlt = card
-	? (pageTitle ?? title)
-	: [siteTitle, siteTagline].filter(Boolean).join(". ");
+/** The largest words on that card. */
+const ownCardAlt = card ? (pageTitle ?? title) : siteTitle;
 
 const year = new Date().getFullYear();
 

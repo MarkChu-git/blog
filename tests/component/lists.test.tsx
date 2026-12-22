@@ -73,10 +73,10 @@ describe("postIndex and PostsPage", () => {
 	});
 
 	it("postsPage lists the posts under one h1, or says there are none", () => {
-		const { rerender } = render(<PostsPage posts={[post]} />);
+		const { rerender } = render(<PostsPage intro={{ title: "Writing" }} posts={[post]} />);
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Writing");
 		expect(screen.getByRole("link", { name: "Hello" })).toBeInstanceOf(HTMLElement);
-		rerender(<PostsPage posts={[]} />);
+		rerender(<PostsPage intro={{ title: "Writing" }} posts={[]} />);
 		expect(screen.getByText("Nothing here yet.")).toBeInstanceOf(HTMLElement);
 	});
 });

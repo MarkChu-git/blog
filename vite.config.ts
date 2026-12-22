@@ -298,6 +298,6 @@ export default defineConfig({
 	},
 	staged: {
 		"*.{ts,tsx}": "vp check --fix",
-		"*.{json,md,css,yml,yaml}": "vp fmt",
+		"*.{json,md,css,yml,yaml}": "vp fmt --no-error-on-unmatched-pattern",
 	},
 });

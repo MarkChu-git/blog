@@ -4,7 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 
 import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
-import { Container, PageHeader } from "../Container";
+import { Container, PageHeader, type Intro } from "../Container";
 import { EntryList } from "../EntryList";
 import type { DocGroup } from "./docs-types";
 
@@ -24,17 +24,23 @@ const styles = stylex.create({
 /** /docs: every doc, grouped by section. */
 export function DocsIndex({
 	locale = DEFAULT_LOCALE,
+	intro,
 	groups,
 	isEmpty,
 }: {
 	locale?: Locale;
+	intro: Intro;
 	groups: DocGroup[];
 	isEmpty: boolean;
 }) {
 	const t = pageStrings[locale].docs;
 	return (
 		<Container>
-			<PageHeader title={t.title} description={t.description} />
+			<PageHeader
+				title={intro.title}
+				titleEditProps={intro.titleEditProps}
+				description={intro.description}
+			/>
 			{isEmpty ? (
 				<Text color="secondary">{t.empty}</Text>
 			) : (

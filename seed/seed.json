@@ -340,15 +340,22 @@
         {
           "id": "term-series-emdash-from-scratch",
           "slug": "emdash-from-scratch",
-          "label": "EmDash from Scratch"
+          "label": "EmDash from Scratch",
+          "description": "Building a blog with EmDash and Astro, from the content model to the edge. Best read in order."
+        },
+        {
+          "id": "term-series-just-enough",
+          "slug": "just-enough",
+          "label": "Just Enough",
+          "description": "Static sites, small tools, and what limits are good for."
         }
       ]
     },
     {
       "id": "tax-series-zh",
       "name": "series",
-      "label": "系列",
-      "labelSingular": "系列",
+      "label": "专题",
+      "labelSingular": "专题",
       "locale": "zh",
       "translationOf": "tax-series",
       "terms": [
@@ -356,7 +363,15 @@
           "slug": "emdash-from-scratch",
           "label": "从零开始用 EmDash",
           "locale": "zh",
-          "translationOf": "term-series-emdash-from-scratch"
+          "translationOf": "term-series-emdash-from-scratch",
+          "description": "从内容模型到上线，用 EmDash 和 Astro 从头搭一个博客。建议按顺序读。"
+        },
+        {
+          "slug": "just-enough",
+          "label": "少一点，刚刚好",
+          "description": "写静态网站、小工具，也写限制带来的好处。",
+          "locale": "zh",
+          "translationOf": "term-series-just-enough"
         }
       ]
     },
@@ -437,10 +452,10 @@
           "url": "/notes"
         },
         {
-          "id": "item-primary-projects",
+          "id": "item-primary-series",
           "type": "custom",
-          "label": "Projects",
-          "url": "/projects"
+          "label": "Series",
+          "url": "/series"
         },
         {
           "id": "item-primary-about",
@@ -470,9 +485,9 @@
         },
         {
           "type": "custom",
-          "label": "项目",
-          "url": "/zh/projects",
-          "translationOf": "item-primary-projects"
+          "label": "专题",
+          "url": "/zh/series",
+          "translationOf": "item-primary-series"
         },
         {
           "type": "custom",
@@ -683,6 +698,187 @@
                 }
               ],
               "_key": "k3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "page-posts",
+        "slug": "posts",
+        "status": "published",
+        "data": {
+          "title": "Writing",
+          "content": []
+        }
+      },
+      {
+        "id": "page-posts-zh",
+        "slug": "posts",
+        "locale": "zh",
+        "translationOf": "page-posts",
+        "status": "published",
+        "data": {
+          "title": "文章",
+          "content": []
+        }
+      },
+      {
+        "id": "page-notes",
+        "slug": "notes",
+        "status": "published",
+        "data": {
+          "title": "Notes",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Shorter than posts, rougher too. Thoughts that haven't earned a full article yet — some of them never will, and that's fine.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "page-notes-zh",
+        "slug": "notes",
+        "locale": "zh",
+        "translationOf": "page-notes",
+        "status": "published",
+        "data": {
+          "title": "笔记",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "比文章短，也更粗糙。都是还不够写成一篇文章的想法，有些永远也不会写成，那也没关系。",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "page-series",
+        "slug": "series",
+        "status": "published",
+        "data": {
+          "title": "Series",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Some subjects need more than one post. These belong together, and each set has its own page.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "page-series-zh",
+        "slug": "series",
+        "locale": "zh",
+        "translationOf": "page-series",
+        "status": "published",
+        "data": {
+          "title": "专题",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "有些话题一篇写不完。同一个主题的文章收在一起，每个专题自成一页。",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "page-docs",
+        "slug": "docs",
+        "status": "published",
+        "data": {
+          "title": "Docs",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "Guides and reference material. Longer-lived than posts, kept up to date as things change.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "page-docs-zh",
+        "slug": "docs",
+        "locale": "zh",
+        "translationOf": "page-docs",
+        "status": "published",
+        "data": {
+          "title": "文档",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "指南和参考资料。比文章更长久，情况有变就会更新。",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "page-home-zh",
+        "slug": "home",
+        "locale": "zh",
+        "status": "published",
+        "data": {
+          "title": "首页",
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "关于为 Web 做设计和开发的一些想法",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
             }
           ]
         }
@@ -1128,6 +1324,9 @@
           "category": [
             "development"
           ],
+          "series": [
+            "just-enough"
+          ],
           "tag": [
             "webdev",
             "opinion"
@@ -1517,6 +1716,9 @@
           "category": [
             "development"
           ],
+          "series": [
+            "just-enough"
+          ],
           "tag": [
             "tools"
           ]
@@ -1710,6 +1912,9 @@
         "taxonomies": {
           "category": [
             "design"
+          ],
+          "series": [
+            "just-enough"
           ],
           "tag": [
             "creativity"
@@ -2098,6 +2303,9 @@
         "taxonomies": {
           "category": [
             "notes"
+          ],
+          "series": [
+            "just-enough"
           ],
           "tag": [
             "opinion"
@@ -3006,6 +3214,9 @@
           "category": [
             "development"
           ],
+          "series": [
+            "just-enough"
+          ],
           "tag": [
             "webdev",
             "opinion"
@@ -3179,6 +3390,9 @@
           "category": [
             "design"
           ],
+          "series": [
+            "just-enough"
+          ],
           "tag": [
             "creativity"
           ]
@@ -3350,6 +3564,9 @@
         "taxonomies": {
           "category": [
             "notes"
+          ],
+          "series": [
+            "just-enough"
           ],
           "tag": [
             "opinion"

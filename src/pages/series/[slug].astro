@@ -7,6 +7,7 @@ import Base from "../../layouts/Base.astro";
 import { SeriesPage } from "../../ui/article/SeriesPage";
 import { coverImage } from "../../utils/cover-image";
 import { getReadingTime } from "../../utils/reading-time";
+import { inOrder } from "../../utils/series";
 import { entryPath, otherTerm } from "../../utils/translations";
 
 const locale = toLocale(Astro.currentLocale);
@@ -36,22 +37,18 @@ if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
 }
 
-// Read in order: oldest first. Tie-break on slug so seeded content
-// (which shares a publish timestamp) still orders deterministically.
-const posts = entries.toSorted((a, b) => {
-	const time = (a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
-	return time !== 0 ? time : a.id.localeCompare(b.id);
-});
+const posts = inOrder(entries);
 ---
 
 <Base
 	title={t.series.title(term.label)}
-	description={t.series.description(term.label, posts.length)}
+	description={term.description || t.series.description(term.label, posts.length)}
 	other={await otherTerm(locale, term)}
 >
 	<SeriesPage
 		locale={locale}
 		title={term.label}
+		description={term.description}
 		parts={await Promise.all(
 			posts.map(async (post) => ({
 				href: entryPath(locale, "posts", post),

@@ -8,6 +8,7 @@ const en = {
 	menu: {
 		"/posts": "Writing",
 		"/notes": "Notes",
+		"/series": "Series",
 		"/projects": "Projects",
 		"/pages/about": "About",
 		"/docs": "Docs",
@@ -16,8 +17,8 @@ const en = {
 	home: {
 		read: "Read my writing",
 		about: "About me",
-		projects: "Projects",
-		allProjects: "All projects",
+		series: "Series",
+		allSeries: "All series",
 		writing: "Writing",
 		allWriting: "All writing",
 		notes: "Notes",
@@ -65,9 +66,17 @@ const en = {
 		kicker: "Series",
 		title: (series: string) => `${series} — Series`,
 		description: (series: string, parts: number) => `All ${parts} parts of the ${series} series`,
-		order: "Best read in order.",
+		more: (n: number) => `${n} more`,
 		mark: (part: number) => `Part ${part}`,
 		empty: "No posts in this series yet.",
+		/** The page that lists them all. */
+		list: {
+			title: "Series",
+			meta: "Posts that belong together, collected by subject",
+			description:
+				"Some subjects need more than one post. These belong together, and each set has its own page.",
+			empty: "No series yet.",
+		},
 	},
 	category: {
 		kicker: "Category",
@@ -153,6 +162,7 @@ const zh: PageStrings = {
 	menu: {
 		"/posts": "文章",
 		"/notes": "笔记",
+		"/series": "专题",
 		"/projects": "项目",
 		"/pages/about": "关于",
 		"/docs": "文档",
@@ -161,8 +171,8 @@ const zh: PageStrings = {
 	home: {
 		read: "读我写的文章",
 		about: "关于我",
-		projects: "项目",
-		allProjects: "全部项目",
+		series: "专题",
+		allSeries: "全部专题",
 		writing: "文章",
 		allWriting: "全部文章",
 		notes: "笔记",
@@ -180,8 +190,8 @@ const zh: PageStrings = {
 		part: (part, total) => `第 ${part} 篇，共 ${total} 篇`,
 		partOf: (part, total, series) => `第 ${part} 篇，共 ${total} 篇：${series}`,
 		partIn: (part, total, series) => `${series}，第 ${part} 篇，共 ${total} 篇`,
-		seriesNav: "系列导航",
-		seeSeries: "查看整个系列",
+		seriesNav: "专题导航",
+		seeSeries: "查看整个专题",
 		morePosts: "更多文章",
 		next: "下一篇",
 		previous: "上一篇",
@@ -202,12 +212,18 @@ const zh: PageStrings = {
 		},
 	},
 	series: {
-		kicker: "系列",
-		title: (series) => `${series} — 系列`,
-		description: (series, parts) => `“${series}”系列，共 ${parts} 篇`,
-		order: "建议按顺序读。",
+		kicker: "专题",
+		title: (series) => `${series} — 专题`,
+		description: (series, parts) => `“${series}”专题，共 ${parts} 篇`,
+		more: (n) => `还有 ${n} 篇`,
 		mark: (part) => `第 ${part} 篇`,
-		empty: "这个系列还没有文章。",
+		empty: "这个专题还没有文章。",
+		list: {
+			title: "专题",
+			meta: "按主题收在一起的文章",
+			description: "有些话题一篇写不完。同一个主题的文章收在一起，每个专题自成一页。",
+			empty: "还没有专题。",
+		},
 	},
 	category: {
 		kicker: "分类",

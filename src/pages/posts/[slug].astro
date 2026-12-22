@@ -23,6 +23,7 @@ import type { ArticleMetaData } from "../../ui/article/types";
 import { formatDate } from "../../ui/format";
 import { coverImage } from "../../utils/cover-image";
 import { getReadingTime } from "../../utils/reading-time";
+import { inOrder } from "../../utils/series";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 import { cardPath, entryPath, otherEntry } from "../../utils/translations";
 
@@ -83,10 +84,7 @@ if (seriesTerm) {
 	if (Astro.cache?.enabled) {
 		Astro.cache.set(seriesHint);
 	}
-	seriesPosts = entries.toSorted((a, b) => {
-		const time = (a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
-		return time !== 0 ? time : a.id.localeCompare(b.id);
-	});
+	seriesPosts = inOrder(entries);
 }
 const seriesIndex = seriesPosts.findIndex((p) => p.id === post.id);
 
@@ -98,10 +96,7 @@ const { entries: allPosts, cacheHint: allPostsHint } = await getEmDashCollection
 if (Astro.cache?.enabled) {
 	Astro.cache.set(allPostsHint);
 }
-const chronological = allPosts.toSorted((a, b) => {
-	const time = (a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
-	return time !== 0 ? time : a.id.localeCompare(b.id);
-});
+const chronological = inOrder(allPosts);
 const postIndex = chronological.findIndex((p) => p.id === post.id);
 const prevPost = postIndex > 0 ? chronological[postIndex - 1] : null;
 const nextPost =

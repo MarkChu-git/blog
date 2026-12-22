@@ -6,9 +6,9 @@ import * as stylex from "@stylexjs/stylex";
 
 import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
+import { SeriesCards, type SeriesCardProps } from "../article/SeriesCards";
 import { Container } from "../Container";
 import { enter } from "../motion";
-import { ProjectCards, type ProjectCardProps } from "../showcase/ProjectCard";
 import { NoteCards, type Note } from "./NoteCards";
 import { PostIndex, type IndexEntry } from "./PostIndex";
 import { Section } from "./Section";
@@ -73,24 +73,24 @@ export interface HomePageProps {
 	seed?: string;
 	tagline: string;
 	hasAbout: boolean;
-	projects: ProjectCardProps[];
+	series: SeriesCardProps[];
 	posts: IndexEntry[];
 	notes: Note[];
 }
 
-/** Home: a name, one sentence and the wall; then the work, the writing and the notes. */
+/** Home: a name, one sentence and the wall; then the series, the writing and the notes. */
 export function HomePage({
 	locale = DEFAULT_LOCALE,
 	name,
 	seed = name,
 	tagline,
 	hasAbout,
-	projects,
+	series,
 	posts,
 	notes,
 }: HomePageProps) {
 	const t = pageStrings[locale].home;
-	const isEmpty = posts.length === 0 && notes.length === 0 && projects.length === 0;
+	const isEmpty = posts.length === 0 && notes.length === 0;
 	return (
 		<Container>
 			<div {...stylex.props(styles.opening)}>
@@ -118,13 +118,9 @@ export function HomePage({
 				<Wall seed={seed} />
 			</div>
 
-			{projects.length > 0 ? (
-				<Section
-					title={t.projects}
-					href={localePath(locale, "/projects")}
-					linkLabel={t.allProjects}
-				>
-					<ProjectCards locale={locale} projects={projects} level={3} />
+			{series.length > 0 ? (
+				<Section title={t.series} href={localePath(locale, "/series")} linkLabel={t.allSeries}>
+					<SeriesCards locale={locale} series={series} level={3} />
 				</Section>
 			) : null}
 

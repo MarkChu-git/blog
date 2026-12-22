@@ -83,13 +83,25 @@ export function Split({ margin, children }: { margin?: ReactNode; children?: Rea
 	);
 }
 
+export type EditProps = Partial<{ "data-emdash-ref": string }>;
+
+/** The words at the top of a list (src/utils/page-intro.ts). */
+export interface Intro {
+	title: string;
+	description?: string;
+	titleEditProps?: EditProps;
+}
+
 /** Title (h1) with an optional description beside it, on the title's last line. */
 export function PageHeader({
 	title,
+	titleEditProps,
 	description,
 	kicker,
 }: {
 	title: ReactNode;
+	/** What EmDash needs to edit the title on the page. */
+	titleEditProps?: EditProps;
 	description?: ReactNode;
 	/** What kind of page this is ("Tag", "Series"), over the title. */
 	kicker?: string;
@@ -99,7 +111,7 @@ export function PageHeader({
 			<div {...stylex.props(styles.title)}>
 				{kicker ? <span {...stylex.props(styles.kicker)}>{kicker}</span> : null}
 				<Heading level={1} type="display-2" textWrap="balance">
-					{title}
+					{titleEditProps ? <span {...titleEditProps}>{title}</span> : title}
 				</Heading>
 			</div>
 			{description ? <p {...stylex.props(styles.description)}>{description}</p> : null}

@@ -8,19 +8,22 @@ import { PostIndex, type IndexEntry } from "../home/PostIndex";
 export interface SeriesPageProps {
 	locale?: Locale;
 	title: string;
+	/** What it is about, from the admin. */
+	description?: string;
 	parts: IndexEntry[];
 }
 
 /** One series: its parts in reading order. */
-export function SeriesPage({ locale = DEFAULT_LOCALE, title, parts }: SeriesPageProps) {
+export function SeriesPage({
+	locale = DEFAULT_LOCALE,
+	title,
+	description,
+	parts,
+}: SeriesPageProps) {
 	const t = pageStrings[locale].series;
 	return (
 		<Container>
-			<PageHeader
-				kicker={t.kicker}
-				title={title}
-				description={parts.length > 1 ? t.order : undefined}
-			/>
+			<PageHeader kicker={t.kicker} title={title} description={description} />
 			{parts.length === 0 ? (
 				<Text color="secondary">{t.empty}</Text>
 			) : (

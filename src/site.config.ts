@@ -16,8 +16,10 @@ export interface SiteConfig {
 	fallbackTitle: string;
 	fallbackTagline: string;
 	/**
-	 * Title and tagline in the other languages. The CMS settings hold them once; what is left out
-	 * here is taken from there. The title is left out: the site has one name in every language.
+	 * Title and tagline in the other languages, for a CMS that has none: its settings hold them once,
+	 * and the sentence of another language is its page "home" (src/utils/page-intro.ts). What is left
+	 * out here is taken from the settings. The title is left out: the site has one name in every
+	 * language.
 	 */
 	translations: Partial<Record<Locale, { title?: string; tagline?: string }>>;
 	/** The footer link. Set to `null` to remove it. */

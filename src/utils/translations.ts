@@ -53,12 +53,15 @@ export async function otherEntry(
 const flat = (terms: TaxonomyTerm[]): TaxonomyTerm[] =>
 	terms.flatMap((term) => [term, ...flat(term.children)]);
 
-/** The page of the same category, tag or series, or all posts. */
+/** The page of the same category, tag or series, or the list it would be in. */
 export async function otherTerm(locale: Locale, term: TaxonomyTerm): Promise<OtherVersion> {
 	const other = otherLocale(locale);
 	const terms = flat(await getTaxonomyTerms(term.name, { locale: other, includeCounts: false }));
 	const found = terms.find((t) => t.translationGroup === (term.translationGroup ?? term.id));
 	return found
 		? { href: localePath(other, `/${term.name}/${found.slug}`), isTranslation: true }
-		: { href: localePath(other, "/posts"), isTranslation: false };
+		: {
+				href: localePath(other, term.name === "series" ? "/series" : "/posts"),
+				isTranslation: false,
+			};
 }

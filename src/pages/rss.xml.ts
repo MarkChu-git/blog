@@ -3,6 +3,7 @@ import { getEmDashCollection, getSiteSettings } from "emdash";
 
 import { DATE_LOCALE, localePath, toLocale } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
+import { homeSentence } from "../utils/page-intro";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import { entryPath } from "../utils/translations";
 
@@ -10,7 +11,8 @@ export const GET: APIRoute = async ({ site, url, currentLocale }) => {
 	const locale = toLocale(currentLocale);
 	// `site` stringifies with a trailing slash ("https://x.com/"); the links below add their own.
 	const siteUrl = (site?.toString() ?? url.origin).replace(/\/+$/u, "");
-	const { siteTitle, siteTagline } = resolveBlogSiteIdentity(await getSiteSettings(), locale);
+	const [settings, sentence] = await Promise.all([getSiteSettings(), homeSentence(locale)]);
+	const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings, locale);
 
 	const { entries: posts } = await getEmDashCollection("posts", {
 		locale,
@@ -45,7 +47,7 @@ export const GET: APIRoute = async ({ site, url, currentLocale }) => {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeXml(siteTitle)}</title>
-    <description>${escapeXml(siteTagline)}</description>
+    <description>${escapeXml(sentence.text || siteTagline)}</description>
     <link>${siteUrl}${home === "/" ? "" : home}</link>
     <atom:link href="${siteUrl}${localePath(locale, "/rss.xml")}" rel="self" type="application/rss+xml"/>
     <language>${DATE_LOCALE[locale].toLowerCase()}</language>

@@ -89,7 +89,7 @@ describe("home sections", () => {
 	it("homePage shows the empty-state prompt when nothing is published", () => {
 		render(
 			<HomePage
-				projects={[]}
+				series={[]}
 				name="Mark"
 				tagline="Writes things"
 				hasAbout={false}
@@ -106,7 +106,7 @@ describe("home sections", () => {
 	it("homePage renders sections only for content that exists, and the About link on demand", () => {
 		render(
 			<HomePage
-				projects={[]}
+				series={[]}
 				name="Mark"
 				tagline="t"
 				hasAbout
