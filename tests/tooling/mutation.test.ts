@@ -88,6 +88,7 @@ describe("config/stryker.config.json", () => {
 				"src/ui/theme-mode.ts",
 				"src/utils/highlighter.ts",
 				"src/utils/internal-path.ts",
+				"src/utils/languages.ts",
 				"src/utils/reading-time.ts",
 				"src/utils/safe-href.ts",
 				"src/utils/search-query.ts",
