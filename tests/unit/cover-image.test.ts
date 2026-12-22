@@ -11,7 +11,10 @@ interface Asked {
 }
 
 const service = vi.hoisted(() => ({ getImage: vi.fn<(asked: Asked) => Promise<unknown>>() }));
-vi.mock(import("astro:assets"), () => service);
+vi.mock(import("astro:assets"), () => ({
+	// Only what the module reads of the result is made up.
+	getImage: (asked: object) => service.getImage(asked as Asked) as Promise<never>,
+}));
 
 const PAGE = new URL("https://site.test/posts");
 const PHOTO = { src: "/media/a.jpg", alt: "A", width: 2400, height: 1600 };
