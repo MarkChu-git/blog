@@ -550,7 +550,10 @@ test.describe("comment form", () => {
 		await expect(trap).toHaveAttribute("tabindex", "-1");
 		await expect(trap.locator("xpath=ancestor::div[@aria-hidden='true']")).toHaveCount(1);
 		await page.getByText("Leave a comment").click();
-		await page.getByLabel("Name", { exact: true }).focus();
+		const name = page.getByLabel("Name", { exact: true });
+		// The form can take focus from the first frame of its opening, not from the click itself.
+		await expect(name).toBeVisible();
+		await name.focus();
 		await page.keyboard.press("Tab");
 		await expect(page.getByLabel("Email")).toBeFocused();
 		await page.keyboard.press("Tab");
