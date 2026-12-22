@@ -5,9 +5,9 @@ import { localePath, toLocale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { SeriesPage } from "../../ui/article/SeriesPage";
-import { coverImage } from "../../utils/cover-image";
+import { coverImage, HERO } from "../../utils/cover-image";
 import { getReadingTime } from "../../utils/reading-time";
-import { inOrder } from "../../utils/series";
+import { inOrder, partTitle, seriesCovers } from "../../utils/series";
 import { entryPath, otherTerm } from "../../utils/translations";
 
 const locale = toLocale(Astro.currentLocale);
@@ -28,16 +28,19 @@ if (term.locale !== locale) {
 	return Astro.redirect(localePath(toLocale(term.locale), `/series/${term.slug}`));
 }
 
-const [{ entries, cacheHint }, other] = await Promise.all([
+const [{ entries, cacheHint }, other, { coverOf, cacheHints }] = await Promise.all([
 	getEmDashCollection("posts", {
 		locale,
 		where: { series: term.slug },
 	}),
 	otherTerm(locale, term),
+	seriesCovers(locale),
 ]);
 
 if (Astro.cache?.enabled) {
-	Astro.cache.set(cacheHint);
+	for (const hint of [cacheHint, ...cacheHints]) {
+		Astro.cache.set(hint);
+	}
 }
 
 const posts = inOrder(entries);
@@ -50,12 +53,14 @@ const posts = inOrder(entries);
 >
 	<SeriesPage
 		locale={locale}
+		slug={term.slug}
 		title={term.label}
 		description={term.description}
+		image={await coverImage(coverOf(term), Astro.url, HERO)}
 		parts={await Promise.all(
 			posts.map(async (post) => ({
 				href: entryPath(locale, "posts", post),
-				title: post.data.title,
+				title: partTitle(term.label, post.data.title),
 				summary: post.data.excerpt,
 				image: await coverImage(post.data.featured_image, Astro.url),
 				readingTime: getReadingTime(post.data.content),

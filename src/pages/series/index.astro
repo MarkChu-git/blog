@@ -6,17 +6,19 @@ import { pageIntro } from "../../utils/page-intro";
 import { allSeries, seriesCard } from "../../utils/series";
 
 const locale = toLocale(Astro.currentLocale);
-const [{ series, cacheHint }, intro] = await Promise.all([
+const [{ series, cacheHints }, intro] = await Promise.all([
 	allSeries(locale),
 	pageIntro("series", locale),
 ]);
 
 if (Astro.cache?.enabled) {
-	Astro.cache.set(cacheHint);
-	Astro.cache.set(intro.cacheHint);
+	for (const hint of [...cacheHints, intro.cacheHint]) {
+		Astro.cache.set(hint);
+	}
 }
+const cards = await Promise.all(series.map((s) => seriesCard(locale, s, Astro.url)));
 ---
 
 <Base title={intro.title} description={intro.meta}>
-	<SeriesIndex locale={locale} intro={intro} series={series.map((s) => seriesCard(locale, s))} />
+	<SeriesIndex locale={locale} intro={intro} series={cards} />
 </Base>

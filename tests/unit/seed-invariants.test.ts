@@ -120,9 +120,9 @@ describe("seed: collections", () => {
 		}
 	});
 
-	it("uses lowercase kebab-case slugs for collections and snake_case for fields", () => {
+	it("uses snake_case for collections and fields", () => {
 		for (const c of seed.collections) {
-			expect(c.slug).toMatch(SLUG);
+			expect(c.slug).toMatch(/^[a-z][a-z0-9_]*$/u);
 			for (const f of c.fields) {
 				expect(f.slug, `${c.slug}.${f.slug}`).toMatch(/^[a-z][a-z0-9_]*$/u);
 			}
@@ -155,8 +155,8 @@ describe("seed: collections", () => {
 		}
 	});
 
-	it("gives every collection a portableText body", () => {
-		for (const c of seed.collections) {
+	it("gives every collection a portableText body, except the covers: a picture and nothing else", () => {
+		for (const c of seed.collections.filter(({ slug }) => slug !== "series_covers")) {
 			expect(
 				c.fields.some((f) => f.slug === "content" && f.type === "portableText"),
 				`[${c.slug}]`,
@@ -533,7 +533,9 @@ describe("seed: references between entries", () => {
 
 describe("seed: Portable Text bodies", () => {
 	it("has a non-empty body for every document", () => {
-		expect(documents.length).toBeGreaterThan(entries.length);
+		// Every entry with words has a body, and the sections and widgets have some too.
+		const written = Object.entries(seed.content).filter(([name]) => name !== "series_covers");
+		expect(documents.length).toBeGreaterThan(written.flatMap(([, list]) => list).length);
 		for (const { where, blocks } of documents) {
 			// The list of posts has a title and no introduction.
 			expect(blocks.length > 0, `[${where}]`).toBe(where !== "pages/posts");

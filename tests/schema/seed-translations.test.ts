@@ -17,6 +17,10 @@ const outline = (content: unknown) =>
 describe("the Chinese half of the seed", () => {
 	it("translates something in every collection, and leaves something in English", () => {
 		for (const [collection, list] of Object.entries(chinese.content ?? {})) {
+			// One picture does for both languages.
+			if (collection === "series_covers") {
+				continue;
+			}
 			expect(list.length, collection).toBeGreaterThan(0);
 		}
 		expect(chinese.content?.posts.length).toBeLessThan(english.content?.posts.length ?? 0);

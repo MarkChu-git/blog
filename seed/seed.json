@@ -203,6 +203,29 @@
           "searchable": true
         }
       ]
+    },
+    {
+      "slug": "series_covers",
+      "label": "Series Covers",
+      "labelSingular": "Series Cover",
+      "description": "The picture of a series. Upload it here and choose the series beside it.",
+      "supports": [
+        "drafts"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "slug": "featured_image",
+          "label": "Cover",
+          "type": "image",
+          "required": true
+        }
+      ]
     }
   ],
   "taxonomies": [
@@ -334,7 +357,8 @@
       "labelSingular": "Series",
       "hierarchical": false,
       "collections": [
-        "posts"
+        "posts",
+        "series_covers"
       ],
       "terms": [
         {
@@ -4733,6 +4757,48 @@
               ],
               "_key": "k1"
             }
+          ]
+        }
+      }
+    ],
+    "series_covers": [
+      {
+        "id": "cover-emdash",
+        "slug": "emdash-from-scratch",
+        "status": "published",
+        "data": {
+          "title": "EmDash from Scratch",
+          "featured_image": {
+            "$media": {
+              "url": "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1600&h=900&fit=crop",
+              "alt": "Someone drawing a plan on a large sheet of paper",
+              "filename": "series-emdash-from-scratch.jpg"
+            }
+          }
+        },
+        "taxonomies": {
+          "series": [
+            "emdash-from-scratch"
+          ]
+        }
+      },
+      {
+        "id": "cover-just-enough",
+        "slug": "just-enough",
+        "status": "published",
+        "data": {
+          "title": "Just Enough",
+          "featured_image": {
+            "$media": {
+              "url": "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=1600&h=900&fit=crop",
+              "alt": "A desk lamp in front of a plain green wall",
+              "filename": "series-just-enough.jpg"
+            }
+          }
+        },
+        "taxonomies": {
+          "series": [
+            "just-enough"
           ]
         }
       }

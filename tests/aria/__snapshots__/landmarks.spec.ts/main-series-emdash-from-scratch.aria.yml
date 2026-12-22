@@ -4,17 +4,17 @@
   - paragraph: Building a blog with EmDash and Astro, from the content model to the edge. Best read in order.
   - list:
     - listitem:
-      - 'heading "EmDash from Scratch, Part 1: Content Models" [level=2]':
-        - 'link "EmDash from Scratch, Part 1: Content Models"':
+      - heading "Content Models" [level=2]:
+        - link "Content Models":
           - /url: /posts/emdash-from-scratch-part-1
       - text: Part 1
     - listitem:
-      - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=2]':
-        - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
+      - heading "Rendering Portable Text" [level=2]:
+        - link "Rendering Portable Text":
           - /url: /posts/emdash-from-scratch-part-2
       - text: Part 2
     - listitem:
-      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]':
-        - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
+      - heading "Deploying to the Edge" [level=2]:
+        - link "Deploying to the Edge":
           - /url: /posts/emdash-from-scratch-part-3
       - text: Part 3

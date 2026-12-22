@@ -5,11 +5,11 @@ const taxonomy = (name: string) => `emdash:taxonomy:${name}`;
 
 /** Every page, and what is on it besides the menu and the settings (Base.astro adds those). */
 const PAGES: Record<string, string[]> = {
-	"/": ["posts", "notes", "pages", taxonomy("series")],
+	"/": ["posts", "notes", "pages", "series_covers", taxonomy("series")],
 	"/posts": ["posts", "pages"],
 	"/posts/[slug]": ["posts", taxonomy("tag"), taxonomy("series")],
-	"/series": ["posts", "pages", taxonomy("series")],
-	"/series/[slug]": ["posts", taxonomy("series")],
+	"/series": ["posts", "pages", "series_covers", taxonomy("series")],
+	"/series/[slug]": ["posts", "series_covers", taxonomy("series")],
 	"/category/[slug]": ["posts", taxonomy("category")],
 	"/tag/[slug]": ["posts", taxonomy("tag")],
 	"/archive": ["posts"],

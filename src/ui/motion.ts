@@ -49,6 +49,11 @@ export function postCoverStyle(slug: string | null): CSSProperties | undefined {
 	return { viewTransitionName: `post-cover-${safe(slug)}`, viewTransitionClass: "cover" };
 }
 
+/** Series cover: the picture on the card grows into the one on the page of the series. */
+export function seriesCoverStyle(slug: string): CSSProperties {
+	return { viewTransitionName: `series-cover-${safe(slug)}`, viewTransitionClass: "cover" };
+}
+
 /** Stagger index for the load-in sequence: <div data-enter style={enter(2)}>. */
 export function enter(index: number): CSSProperties {
 	return { ["--i" as string]: index };

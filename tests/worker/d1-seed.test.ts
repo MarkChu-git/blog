@@ -154,24 +154,29 @@ describe("seed application", () => {
 	});
 
 	it("stores Portable Text as JSON that parses back to the seed blocks", async () => {
-		for (const [collection, entries] of Object.entries(seed.content ?? {})) {
+		let compared = 0;
+		for (const [collection, all] of Object.entries(seed.content ?? {})) {
+			// The covers of the series have no body, and no column for one.
+			const entries = all.filter((entry) => Array.isArray(entry.data.content));
+			if (entries.length === 0) {
+				continue;
+			}
 			const stored = await rows<Row>(
-				`SELECT slug, content FROM ec_${collection} WHERE content IS NOT NULL`,
+				`SELECT slug, locale, content FROM ec_${collection} WHERE content IS NOT NULL`,
 			);
 			for (const entry of entries) {
 				const row = stored.find(
 					(r) => r.slug === entry.slug && r.locale === (entry.locale ?? "en"),
 				);
-				if (!row || !Array.isArray(entry.data.content)) {
-					continue;
-				}
-				const parsed = JSON.parse(row.content ?? "null") as { _type: string }[];
+				const parsed = JSON.parse(row?.content ?? "null") as { _type: string }[];
 				expect(
 					parsed.map((b) => b._type),
 					`${collection}/${entry.slug}`,
 				).toStrictEqual((entry.data.content as { _type: string }[]).map((b) => b._type));
+				compared++;
 			}
 		}
+		expect(compared).toBeGreaterThan(0);
 	});
 
 	it("keeps callout blocks intact through storage", async () => {

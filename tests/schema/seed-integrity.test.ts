@@ -53,13 +53,14 @@ const collections = seed.collections ?? [];
 const taxonomies = seed.taxonomies ?? [];
 
 describe("collections", () => {
-	it("declares the five collections the site is built around", () => {
+	it("declares the five collections the site is built around, and the pictures of the series", () => {
 		expect(collections.map((c) => c.slug).toSorted()).toStrictEqual([
 			"docs",
 			"notes",
 			"pages",
 			"posts",
 			"projects",
+			"series_covers",
 		]);
 	});
 
@@ -72,7 +73,8 @@ describe("collections", () => {
 		},
 	);
 
-	it.each(collections.map((c) => [c.slug, c] as const))(
+	// A cover is a picture and nothing else.
+	it.each(collections.filter((c) => c.slug !== "series_covers").map((c) => [c.slug, c] as const))(
 		"%s has a portableText content field",
 		(_slug, c) => {
 			expect(c.fields.some((f) => f.slug === "content" && f.type === "portableText")).toBe(true);
@@ -397,7 +399,10 @@ describe("taxonomies", () => {
 	it("uses every declared term at least once, so no term page is empty", () => {
 		for (const t of taxonomies) {
 			for (const term of t.terms ?? []) {
-				const used = entries.some((e) => e.entry.taxonomies?.[t.name]?.includes(term.slug));
+				const used = entries.some(
+					(e) =>
+						e.collection !== "series_covers" && e.entry.taxonomies?.[t.name]?.includes(term.slug),
+				);
 				expect(used, `${t.name}/${term.slug}`).toBe(true);
 			}
 		}
@@ -417,7 +422,15 @@ describe("taxonomies", () => {
 });
 
 describe("series", () => {
-	const members = entries.filter((e) => part(e) !== undefined);
+	const members = entries.filter((e) => e.collection === "posts" && part(e) !== undefined);
+
+	it("has a cover for every series, each on one entry of its own", () => {
+		const covers = entries.filter((e) => e.collection === "series_covers");
+		const all = taxonomies.find((t) => t.name === "series" && !t.locale)?.terms ?? [];
+		expect(covers.map((e) => String(e.entry.taxonomies?.series)).toSorted()).toStrictEqual(
+			all.map((term) => term.slug).toSorted(),
+		);
+	});
 
 	it("has at least two parts in every series, otherwise it is not a series", () => {
 		const bySeries = Map.groupBy(members, (e) => part(e));

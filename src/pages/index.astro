@@ -20,7 +20,7 @@ const t = pageStrings[locale];
 const [
 	{ entries: posts, cacheHint: postsHint },
 	{ entries: notes, cacheHint: notesHint },
-	{ series, cacheHint: seriesHint },
+	{ series, cacheHints: seriesHints },
 	{ entry: about, cacheHint: aboutHint },
 	settings,
 	sentence,
@@ -38,7 +38,9 @@ const tagline = sentence.text || siteTagline;
 if (Astro.cache?.enabled) {
 	Astro.cache.set(postsHint);
 	Astro.cache.set(notesHint);
-	Astro.cache.set(seriesHint);
+	for (const hint of seriesHints) {
+		Astro.cache.set(hint);
+	}
 	Astro.cache.set(aboutHint);
 	Astro.cache.set(sentence.cacheHint);
 }
@@ -51,7 +53,9 @@ if (Astro.cache?.enabled) {
 		name={siteTitle}
 		tagline={tagline}
 		hasAbout={!!about}
-		series={series.slice(0, 2).map((item) => seriesCard(locale, item))}
+		series={await Promise.all(
+			series.slice(0, 2).map((item) => seriesCard(locale, item, Astro.url)),
+		)}
 		posts={await Promise.all(
 			posts.map(async (post) => ({
 				href: entryPath(locale, "posts", post),

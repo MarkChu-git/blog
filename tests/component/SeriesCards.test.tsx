@@ -27,6 +27,15 @@ describe("seriesCards", () => {
 		expect(screen.getByRole("link", { name: "2 more" }).getAttribute("href")).toBe("/series/tools");
 	});
 
+	it("shows the cover of a series that has one, and nothing in the place of one that has none", () => {
+		const image = { src: "/tools.jpg", alt: "Tools on a wall", width: 1600, height: 900 };
+		const { container } = render(<SeriesCards series={[{ ...card(1), image }, card(2)]} />);
+		const pictures = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src"));
+		expect(pictures).toStrictEqual(["/tools.jpg"]);
+		// The title beside it says what it leads to.
+		expect(screen.queryByRole("img", { name: "Tools on a wall" })).toBeNull();
+	});
+
 	it("counts in Chinese on a Chinese page", () => {
 		render(<SeriesCards locale="zh" series={[card(7)]} />);
 		expect(screen.getByText("7 篇文章")).toBeInstanceOf(HTMLElement);

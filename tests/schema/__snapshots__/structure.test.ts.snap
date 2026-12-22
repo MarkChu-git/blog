@@ -73,6 +73,16 @@ exports[`structure snapshots > collections and their fields 1`] = `
       "seo",
     ],
   },
+  {
+    "fields": [
+      "title:string!",
+      "featured_image:image!",
+    ],
+    "slug": "series_covers",
+    "supports": [
+      "drafts",
+    ],
+  },
 ]
 `;
 
@@ -106,6 +116,7 @@ exports[`structure snapshots > taxonomies and their terms 1`] = `
   {
     "collections": [
       "posts",
+      "series_covers",
     ],
     "hierarchical": false,
     "name": "series",

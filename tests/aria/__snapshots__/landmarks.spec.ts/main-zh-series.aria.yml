@@ -10,13 +10,13 @@
         - text: 3 篇文章 从内容模型到上线，用 EmDash 和 Astro 从头搭一个博客。建议按顺序读。
         - list:
           - listitem:
-            - link "从零开始用 EmDash（1）：内容模型":
+            - link "内容模型":
               - /url: /zh/posts/emdash-from-scratch-part-1
           - listitem:
-            - link "从零开始用 EmDash（2）：渲染 Portable Text":
+            - link "渲染 Portable Text":
               - /url: /zh/posts/emdash-from-scratch-part-2
           - listitem:
-            - link "从零开始用 EmDash（3）：部署到边缘":
+            - link "部署到边缘":
               - /url: /zh/posts/emdash-from-scratch-part-3
     - listitem:
       - article:

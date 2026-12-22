@@ -103,6 +103,11 @@ describe("structure snapshots", () => {
 			    "draft": 0,
 			    "published": 2,
 			  },
+			  "series_covers": {
+			    "chinese": 0,
+			    "draft": 0,
+			    "published": 2,
+			  },
 			}
 		`);
 	});

@@ -5,7 +5,9 @@ import * as stylex from "@stylexjs/stylex";
 
 import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
+import { Cover, type CoverImage } from "../Cover";
 import { Glow } from "../Glow";
+import { seriesCoverStyle } from "../motion";
 
 /** How many titles a card lists. The rest are on the page of the series. */
 const SHOWN = 4;
@@ -21,18 +23,23 @@ const styles = stylex.create({
 		gap: spacingVars["--spacing-6"],
 	},
 	cell: { display: "grid", minWidth: 0 },
+	// A card without a picture next to one with a picture is not stretched to its height.
+	mixed: { alignItems: "start" },
 	card: {
 		display: "flex",
 		flexDirection: "column",
-		justifyContent: "space-between",
-		gap: spacingVars["--spacing-6"],
 		height: "100%",
 		minWidth: 0,
 		boxSizing: "border-box",
-		padding: spacingVars["--spacing-6"],
-		paddingBlockEnd: spacingVars["--spacing-3"],
+		padding: spacingVars["--spacing-2"],
 	},
-	words: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-2"] },
+	media: { position: "relative", aspectRatio: "2 / 1" },
+	words: {
+		display: "flex",
+		flexDirection: "column",
+		gap: spacingVars["--spacing-2"],
+		padding: spacingVars["--spacing-4"],
+	},
 	head: {
 		display: "flex",
 		alignItems: "baseline",
@@ -54,17 +61,18 @@ const styles = stylex.create({
 		transitionDuration: "120ms",
 	},
 	description: { maxWidth: "34rem" },
-	parts: { listStyle: "none", margin: 0, padding: 0 },
-	part: {
-		borderBlockStartWidth: "1px",
-		borderBlockStartStyle: "solid",
-		borderBlockStartColor: colorVars["--color-border"],
+	// One block, read from top to bottom: no lines between the titles.
+	parts: {
+		listStyle: "none",
+		margin: 0,
+		padding: spacingVars["--spacing-4"],
+		paddingBlockStart: 0,
 	},
 	partLink: {
 		display: "grid",
-		gridTemplateColumns: "1.75rem minmax(0, 1fr)",
+		gridTemplateColumns: "1.5rem minmax(0, 1fr)",
 		alignItems: "baseline",
-		paddingBlock: spacingVars["--spacing-3"],
+		paddingBlock: "0.4375rem",
 		fontSize: "0.9375rem",
 		lineHeight: 1.45,
 	},
@@ -76,14 +84,17 @@ export interface SeriesCardProps {
 	title: string;
 	href: string;
 	description?: string;
+	/** Its picture, if it was given one in the admin. */
+	image?: CoverImage;
 	parts: { title: string; href: string }[];
 }
 
-/** One series as a small table of contents: what it is about, and the posts in it. */
+/** One series: its picture if it has one, what it is about, and a table of contents. */
 function SeriesCard({
 	title,
 	href,
 	description,
+	image,
 	parts,
 	level,
 	locale,
@@ -93,7 +104,16 @@ function SeriesCard({
 	const shown = parts.length > SHOWN + 1 ? parts.slice(0, SHOWN) : parts;
 	const rest = parts.length - shown.length;
 	return (
-		<article data-series-card {...stylex.props(styles.card)}>
+		<article data-cover-host data-series-card {...stylex.props(styles.card)}>
+			{image ? (
+				<div {...stylex.props(styles.media)}>
+					<Cover
+						image={image}
+						sizes="(min-width: 1250px) 590px, (min-width: 840px) 48vw, 92vw"
+						style={seriesCoverStyle(href.slice(href.lastIndexOf("/") + 1))}
+					/>
+				</div>
+			) : null}
 			<div {...stylex.props(styles.words)}>
 				<div {...stylex.props(styles.head)}>
 					<div {...stylex.props(styles.name)}>
@@ -115,7 +135,7 @@ function SeriesCard({
 			</div>
 			<ol {...stylex.props(styles.parts)}>
 				{shown.map((part, i) => (
-					<li key={part.href} {...stylex.props(styles.part)}>
+					<li key={part.href}>
 						<a href={part.href} {...stylex.props(styles.link, styles.partLink)}>
 							<span aria-hidden="true" {...stylex.props(styles.number)}>
 								{i + 1}
@@ -125,7 +145,7 @@ function SeriesCard({
 					</li>
 				))}
 				{rest > 0 ? (
-					<li {...stylex.props(styles.part)}>
+					<li>
 						<a href={href} {...stylex.props(styles.link, styles.partLink)}>
 							<span />
 							<span {...stylex.props(styles.more)}>{t.series.more(rest)}</span>
@@ -148,8 +168,9 @@ export function SeriesCards({
 	level?: 2 | 3;
 	locale?: Locale;
 }) {
+	const isMixed = series.some((s) => s.image) && series.some((s) => !s.image);
 	return (
-		<ul {...stylex.props(styles.grid)}>
+		<ul {...stylex.props(styles.grid, isMixed && styles.mixed)}>
 			{series.map((s) => (
 				<li key={s.href} {...stylex.props(styles.cell)}>
 					<Glow>
