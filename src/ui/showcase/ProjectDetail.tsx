@@ -118,6 +118,9 @@ export function ProjectDetail({
 					>
 						<img
 							src={image.src}
+							srcSet={image.srcSet}
+							sizes={image.srcSet ? "(min-width: 1250px) 1200px, 96vw" : undefined}
+							fetchPriority="high"
 							alt={image.alt}
 							width={image.width}
 							height={image.height}

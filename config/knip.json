@@ -24,7 +24,6 @@
 	"ignoreDependencies": [
 		"@fontsource-variable/geist",
 		"@fontsource-variable/geist-mono",
-		"@fontsource-variable/noto-sans-sc",
 		"@cloudflare/vite-plugin",
 		"@stylexjs/babel-plugin",
 		"vite"

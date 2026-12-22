@@ -21,7 +21,7 @@ import { ArticleLayout } from "../../ui/article/ArticleLayout";
 import ArticleOutline from "../../ui/article/ArticleOutline";
 import type { ArticleMetaData } from "../../ui/article/types";
 import { formatDate } from "../../ui/format";
-import { toImage } from "../../ui/showcase/media";
+import { coverImage } from "../../utils/cover-image";
 import { getReadingTime } from "../../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 import { entryPath, otherEntry } from "../../utils/translations";
@@ -130,12 +130,12 @@ const prevPost = postIndex > 0 ? chronological[postIndex - 1] : null;
 const nextPost =
 	postIndex !== -1 && postIndex < chronological.length - 1 ? chronological[postIndex + 1] : null;
 
-const neighbour = (other: typeof post | null) =>
+const neighbour = async (other: typeof post | null) =>
 	other
 		? {
 				label: other.data.title,
 				href: entryPath(locale, "posts", other),
-				image: toImage(other.data.featured_image),
+				image: await coverImage(other.data.featured_image, Astro.url),
 			}
 		: null;
 
@@ -195,12 +195,12 @@ const meta: ArticleMetaData = {
 			/>
 			{post.data.featured_image && (
 				<ArticleFigure slug={slug} edit={post.edit.featured_image}>
-					<Image image={post.data.featured_image} />
+					<Image image={post.data.featured_image} priority />
 				</ArticleFigure>
 			)}
 		</Fragment>
 		<div slot="toc">
-			<ArticleOutline client:idle label={shellStrings[locale].onThisPage} />
+			<ArticleOutline client:media="(min-width: 1100px)" label={shellStrings[locale].onThisPage} />
 		</div>
 
 		<Prose value={post.data.content} />
@@ -230,6 +230,11 @@ const meta: ArticleMetaData = {
 			/>
 		</CommentsSection>
 
-		<PrevNext locale={locale} slot="ending" prev={neighbour(prevPost)} next={neighbour(nextPost)} />
+		<PrevNext
+			locale={locale}
+			slot="ending"
+			prev={await neighbour(prevPost)}
+			next={await neighbour(nextPost)}
+		/>
 	</ArticleLayout>
 </Base>

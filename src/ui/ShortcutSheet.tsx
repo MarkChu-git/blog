@@ -64,16 +64,14 @@ const styles = stylex.create({
 	box: { margin: 0, width: "1rem", height: "1rem", accentColor: colorVars["--color-accent"] },
 });
 
-/** The list of keyboard shortcuts, with the switch that turns the single-key ones off. */
-export function ShortcutSheet({
-	locale = DEFAULT_LOCALE,
-	isOpen,
-	onClose,
-}: {
+export interface ShortcutSheetProps {
 	locale?: Locale;
 	isOpen: boolean;
 	onClose: () => void;
-}) {
+}
+
+/** The list of keyboard shortcuts, with the switch that turns the single-key ones off. */
+export function ShortcutSheet({ locale = DEFAULT_LOCALE, isOpen, onClose }: ShortcutSheetProps) {
 	const t = shellStrings[locale].sheet;
 	const ref = useRef<HTMLDialogElement>(null);
 	const [on, setOn] = useState(true);

@@ -111,22 +111,17 @@ describe("astro.config.ts agrees with cloudflare.config.ts", () => {
 	it("configures the site's fonts through Astro's font pipeline", () => {
 		expect(astro).toContain('cssVariable: "--font-body"');
 		expect(astro).toContain('cssVariable: "--font-mono"');
-		expect(astro).toContain('cssVariable: "--font-chinese"');
 	});
 });
 
 describe("src/worker.ts", () => {
-	it("wraps the EmDash worker handler with a scheduled handler", () => {
+	it("is EmDash's Worker, whose cron can clear the page cache", () => {
 		expect(worker).toContain('from "@emdash-cms/cloudflare/worker"');
-		expect(worker).toMatch(/scheduled: createScheduledHandler\(\)/u);
+		expect(worker).toMatch(/export default class \w+ extends EmDashWorker/u);
 	});
 
 	it("re-exports PluginBridge so the sandbox can bind to it", () => {
 		expect(worker).toMatch(/export \{ PluginBridge \} from "@emdash-cms\/cloudflare\/worker"/u);
-	});
-
-	it("is type-checked against ExportedHandler", () => {
-		expect(worker).toContain("satisfies ExportedHandler");
 	});
 
 	it("stays tiny: no routing or business logic belongs here", () => {

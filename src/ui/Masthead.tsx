@@ -14,7 +14,6 @@ import {
 import { shellStrings } from "../i18n/shell";
 import { Cat } from "./Cat";
 import { Glow } from "./Glow";
-import type { ThemeMode } from "./theme-mode";
 import { ThemeToggle } from "./ThemeToggle";
 
 export interface NavItem {
@@ -30,7 +29,7 @@ const TALL = "@media (min-height: 480px)";
 
 // Glass: the page shows through a little.
 const SURFACE =
-	"color-mix(in srgb, light-dark(var(--color-background-muted), color-mix(in srgb, var(--color-text-primary) 6%, var(--color-background-card))) 82%, transparent)";
+	"color-mix(in srgb, light-dark(var(--color-background-muted), color-mix(in srgb, var(--color-text-primary) 6%, var(--color-background-card))) 64%, transparent)";
 
 const styles = stylex.create({
 	// Only holds the tray in place: the page shows, and can be clicked, on both sides of it.
@@ -62,7 +61,7 @@ const styles = stylex.create({
 		flexWrap: "wrap",
 		alignItems: "center",
 		justifyContent: "center",
-		padding: spacingVars["--spacing-1"],
+		padding: { default: spacingVars["--spacing-1"], [TABLET]: "0.375rem" },
 	},
 	home: {
 		position: "relative",
@@ -87,6 +86,7 @@ const styles = stylex.create({
 		display: "flex",
 		flexWrap: "wrap",
 		alignItems: "center",
+		columnGap: { default: 0, [TABLET]: spacingVars["--spacing-1"] },
 		margin: 0,
 		padding: 0,
 		listStyle: "none",
@@ -97,7 +97,7 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		height: "2.25rem",
-		paddingInline: { default: "0.3125rem", [TABLET]: spacingVars["--spacing-3"] },
+		paddingInline: { default: "0.3125rem", [TABLET]: spacingVars["--spacing-4"] },
 		borderRadius: "10px",
 		fontSize: { default: "0.8125rem", [TABLET]: "0.875rem" },
 		fontWeight: 510,
@@ -136,7 +136,11 @@ const styles = stylex.create({
 		backgroundColor: colorVars["--color-accent"],
 	},
 	toolsFold: { display: "grid" },
-	tools: { display: "flex", alignItems: "center" },
+	tools: {
+		display: "flex",
+		alignItems: "center",
+		columnGap: { default: 0, [TABLET]: spacingVars["--spacing-1"] },
+	},
 	tool: {
 		display: "inline-flex",
 		alignItems: "center",
@@ -195,9 +199,6 @@ export function Masthead({
 	menu,
 	pathname,
 	isLoggedIn,
-	mode,
-	onModeChange,
-	onSearch,
 }: {
 	locale?: Locale;
 	/** This page, or the nearest thing to it, in the other language. */
@@ -207,10 +208,6 @@ export function Masthead({
 	menu: NavItem[];
 	pathname: string;
 	isLoggedIn: boolean;
-	mode: ThemeMode;
-	onModeChange: (mode: ThemeMode) => void;
-	/** Opens the command palette; the link still works as /search without JS. */
-	onSearch?: () => void;
 }) {
 	const t = shellStrings[locale];
 	const home = localePath(locale, "/");
@@ -253,6 +250,7 @@ export function Masthead({
 											<a
 												href={item.url}
 												target={item.target}
+												data-menu-item=""
 												aria-current={isActive(pathname, item.url) ? "page" : undefined}
 												{...stylex.props(
 													styles.link,
@@ -281,13 +279,7 @@ export function Masthead({
 									href={localePath(locale, "/search")}
 									aria-label={t.search}
 									title={t.search}
-									onClick={(e) => {
-										if (!onSearch || e.metaKey || e.ctrlKey || e.shiftKey) {
-											return;
-										}
-										e.preventDefault();
-										onSearch();
-									}}
+									data-search=""
 									{...stylex.props(styles.tool)}
 								>
 									<SearchIcon />
@@ -296,6 +288,7 @@ export function Masthead({
 									<a
 										href={otherHref}
 										hrefLang={HTML_LANG[otherLocale(locale)]}
+										data-other-language=""
 										lang={HTML_LANG[otherLocale(locale)]}
 										aria-label={t.otherLanguage.name}
 										title={t.otherLanguage.name}
@@ -304,7 +297,7 @@ export function Masthead({
 										{t.otherLanguage.short}
 									</a>
 								) : null}
-								<ThemeToggle locale={locale} mode={mode} onChange={onModeChange} />
+								<ThemeToggle locale={locale} />
 							</div>
 						</div>
 					</div>

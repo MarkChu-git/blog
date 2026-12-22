@@ -1,11 +1,8 @@
 import type { CSSProperties } from "react";
 
-export interface CoverImage {
-	src: string;
-	alt: string;
-	width?: number;
-	height?: number;
-}
+import type { ShowcaseImage } from "./showcase/media";
+
+export type CoverImage = ShowcaseImage;
 
 /**
  * An entry's own picture beside its title, cropped to fill its parent. Decorative there, since the
@@ -14,9 +11,12 @@ export interface CoverImage {
  */
 export function Cover({
 	image,
+	sizes,
 	style,
 }: {
 	image: CoverImage;
+	/** How wide it is shown, as in `<img sizes>`. */
+	sizes: string;
 	/** The shared-element name, so a list's cover grows into the page's. */
 	style?: CSSProperties;
 }) {
@@ -24,6 +24,8 @@ export function Cover({
 		<span className="cover" aria-hidden="true" style={style}>
 			<img
 				src={image.src}
+				srcSet={image.srcSet}
+				sizes={image.srcSet ? sizes : undefined}
 				alt=""
 				width={image.width}
 				height={image.height}

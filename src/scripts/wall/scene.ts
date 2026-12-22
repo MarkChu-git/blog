@@ -32,9 +32,15 @@ const LAMP_REST = 2.6;
 const LAMP_HIGH = 3.2;
 const CAT_REST = 0.16;
 const CAT_HELD = 1.1;
+/** Pixels per CSS px: once everything is still, and at most while it moves, when nobody can tell. */
+const SHARP = Math.min(2, globalThis.devicePixelRatio || 1);
+const MOVING = 1.5;
+/** How long nothing has moved, in ms, before the sharp picture is drawn. */
+const SETTLED = 140;
 /** Frames slower than this, in ms, ask for fewer pixels. */
-const SLOW = 24;
-const SLOW_FRAMES = 12;
+const SLOW = 20;
+const SLOW_FRAMES = 6;
+const COARSEST = 0.6;
 
 const follow = (from: number, to: number, rate: number, dt: number) =>
 	from + (to - from) * (1 - Math.exp(-rate * dt));
@@ -160,7 +166,12 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 	let cell = 1;
 	let left = 0;
 	let top = 0;
-	let sharpness = Math.min(2, globalThis.devicePixelRatio || 1);
+	let width = 1;
+	let height = 1;
+	const setSharpness = (dpr: number) => {
+		renderer.dpr = dpr;
+		renderer.setSize(width, height);
+	};
 	const measure = () => {
 		const box = face.getBoundingClientRect();
 		const place = seat.getBoundingClientRect();
@@ -169,8 +180,8 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		cell = (place.width + next) / SEAT.w;
 		left = place.left - box.left - next / 2 - SEAT.x * cell;
 		top = place.top - box.top - next / 2 - SEAT.y * cell;
-		renderer.dpr = sharpness;
-		renderer.setSize(box.width, box.height);
+		({ width, height } = box);
+		setSharpness(SHARP);
 		uniforms.uView.value = [-left / cell, -top / cell, box.width / cell, box.height / cell];
 	};
 	const toCells = (clientX: number, clientY: number): Point => {
@@ -192,12 +203,10 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		waves.push({ x, y, age: 0, strength });
 	};
 
-	/** Without a pointer the lamp hangs over the wall and moves with the page, like the sun. */
+	/** Where the lamp hangs without a pointer. It does not follow the page: scrolling costs nothing. */
 	const rest = (): Point => {
-		const box = canvas.getBoundingClientRect();
-		const passed = 1 - (box.top + box.height / 2) / Math.max(1, globalThis.innerHeight);
 		const [viewX, , viewW] = uniforms.uView.value;
-		return { x: viewX + viewW * (0.12 + 0.5 * Math.min(1, Math.max(0, passed))), y: 1.2 };
+		return { x: viewX + viewW * 0.3, y: 1.2 };
 	};
 
 	const isCatBusy = () =>
@@ -206,10 +215,10 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 
 	const draw = () => {
 		for (const [i, key] of keys.entries()) {
-			const height = -key.spring.at;
-			states[i * 2] = height;
+			const raised = -key.spring.at;
+			states[i * 2] = raised;
 			for (const at of key.cells) {
-				cells[(at + columns * rows) * 4] = height;
+				cells[(at + columns * rows) * 4] = raised;
 			}
 		}
 		geometry.attributes.key.needsUpdate = true;
@@ -232,7 +241,7 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		const goal = pointer
 			? { x: pointer.x - (busy ? 2.4 : 0), y: pointer.y - (busy ? 2.2 : 0) }
 			: rest();
-		const height = busy ? LAMP_HIGH : pointer ? LAMP_NEAR : LAMP_REST;
+		const lampHeight = busy ? LAMP_HIGH : pointer ? LAMP_NEAR : LAMP_REST;
 		const [viewX, viewY, viewW, viewH] = uniforms.uView.value;
 		const middle = { x: viewX + viewW / 2, y: viewY + viewH / 2 };
 		const lean = {
@@ -241,7 +250,7 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		};
 		lamp.x = follow(lamp.x, goal.x, pointer ? 11 : 2.4, dt);
 		lamp.y = follow(lamp.y, goal.y, pointer ? 11 : 2.4, dt);
-		lamp.z = follow(lamp.z, height, 4, dt);
+		lamp.z = follow(lamp.z, lampHeight, 4, dt);
 		lamp.power = follow(lamp.power, 1, 2, dt);
 		eye.x = follow(eye.x, lean.x, 4, dt);
 		eye.y = follow(eye.y, lean.y, 4, dt);
@@ -270,10 +279,18 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		return (
 			moving ||
 			Math.abs(lamp.x - goal.x) + Math.abs(lamp.y - goal.y) > 0.004 ||
-			Math.abs(lamp.z - height) + Math.abs(1 - lamp.power) > 0.004 ||
+			Math.abs(lamp.z - lampHeight) + Math.abs(1 - lamp.power) > 0.004 ||
 			Math.abs(eye.x - lean.x) + Math.abs(eye.y - lean.y) > 0.004 ||
 			Math.abs(catHeight - CAT_REST) > 0.004
 		);
+	};
+
+	/** The most pixels this machine has kept up with. */
+	let affordable = Math.min(MOVING, SHARP);
+	let settling: ReturnType<typeof setTimeout> | undefined;
+	const settle = () => {
+		setSharpness(SHARP);
+		draw();
 	};
 
 	let catWasBusy = false;
@@ -283,10 +300,10 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		before = now;
 		// A machine that cannot keep up gets fewer pixels, not fewer frames.
 		slow = passed > SLOW && passed < 200 ? slow + 1 : 0;
-		if (slow > SLOW_FRAMES && sharpness > 0.75) {
-			sharpness = Math.max(0.75, sharpness * 0.75);
+		if (slow > SLOW_FRAMES && affordable > COARSEST) {
+			affordable = Math.max(COARSEST, affordable * 0.75);
 			slow = 0;
-			measure();
+			setSharpness(affordable);
 		}
 		const busy = isCatBusy();
 		if (catWasBusy && !busy) {
@@ -297,10 +314,16 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		draw();
 		if (again && visible) {
 			frame = requestAnimationFrame(tick);
+		} else {
+			settling = setTimeout(settle, SETTLED);
 		}
 	};
 	const wake = () => {
 		if (frame === 0 && visible && !calm) {
+			clearTimeout(settling);
+			if (renderer.dpr !== affordable) {
+				setSharpness(affordable);
+			}
 			before = performance.now();
 			frame = requestAnimationFrame(tick);
 		}
@@ -331,6 +354,7 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 	}).observe(face);
 	canvas.addEventListener("webglcontextlost", () => {
 		cancelAnimationFrame(frame);
+		clearTimeout(settling);
 		visible = false;
 		delete face.dataset.live;
 		canvas.remove();
@@ -359,7 +383,6 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 	};
 	area.addEventListener("pointerleave", leave);
 	area.addEventListener("pointercancel", leave);
-	document.addEventListener("scroll", wake, { passive: true });
 	new IntersectionObserver(([entry]) => {
 		visible = entry.isIntersecting;
 		wake();

@@ -2,10 +2,10 @@ import { EmDashWorker, PluginBridge as PackageBridge } from "@emdash-cms/cloudfl
 import { env, exports, WorkerEntrypoint } from "cloudflare:workers";
 import { describe, expect, it } from "vite-plus/test";
 
-import worker, * as entry from "../../src/worker";
+import SiteWorker, * as entry from "../../src/worker";
 
 describe("src/worker.ts module shape", () => {
-	it("exports exactly a default handler and the PluginBridge class", () => {
+	it("exports exactly the Worker and the PluginBridge class", () => {
 		expect(Object.keys(entry).toSorted()).toStrictEqual(["PluginBridge", "default"]);
 	});
 
@@ -27,14 +27,8 @@ describe("src/worker.ts module shape", () => {
 		}
 	});
 
-	it("default export is an object-style handler with fetch and scheduled", () => {
-		expect(Reflect.get(worker, "fetch")).toBeTypeOf("function");
-		expect(Reflect.get(worker, "scheduled")).toBeTypeOf("function");
-	});
-
-	it("is a plain object rather than a class, matching Astro's adapter contract", () => {
-		expect(worker).toBeTypeOf("object");
-		expect(Object.getPrototypeOf(worker)).toBe(Object.prototype);
+	it("default export is EmDash's Worker, so scheduled publishing can clear the page cache", () => {
+		expect(SiteWorker.prototype).toBeInstanceOf(EmDashWorker);
 	});
 
 	it("does not export a Durable Object the config does not declare", () => {
@@ -42,7 +36,7 @@ describe("src/worker.ts module shape", () => {
 	});
 });
 
-describe("emDashWorker (opt-in alternative entrypoint)", () => {
+describe("emDashWorker", () => {
 	it("extends WorkerEntrypoint", () => {
 		expect(EmDashWorker.prototype).toBeInstanceOf(WorkerEntrypoint);
 	});

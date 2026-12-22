@@ -37,7 +37,7 @@ describe("menus", () => {
 
 	it("defines the primary menu, which Base.astro renders", () => {
 		expect(seed.menus?.map((m) => m.name)).toContain("primary");
-		expect(read("src/layouts/Base.astro")).toContain('getMenu("primary", { locale })');
+		expect(read("src/layouts/Base.astro")).toContain('getMenuWithCacheHint("primary", { locale })');
 	});
 
 	it.each(items.map(({ menu, item }) => [`${menu}: ${item.label}`, item] as const))(

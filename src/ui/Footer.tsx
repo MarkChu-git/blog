@@ -93,13 +93,11 @@ export function Footer({
 	siteTitle,
 	year,
 	credit,
-	onShortcuts,
 }: {
 	locale?: Locale;
 	siteTitle: string;
 	year: number;
 	credit?: { label: string; href: string } | null;
-	onShortcuts: () => void;
 }) {
 	const t = shellStrings[locale];
 	return (
@@ -117,7 +115,7 @@ export function Footer({
 						</a>
 					</li>
 					<li>
-						<button type="button" onClick={onShortcuts} {...stylex.props(styles.link, styles.keys)}>
+						<button type="button" data-shortcuts="" {...stylex.props(styles.link, styles.keys)}>
 							{t.shortcuts}
 						</button>
 					</li>

@@ -1,6 +1,6 @@
 ---
 import { Font } from "astro:assets";
-import { getMenu, getSiteSettings } from "emdash";
+import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
 import { createPublicPageContext } from "emdash/page";
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 
@@ -15,14 +15,21 @@ import {
 } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
 import { siteConfig } from "../site.config";
+import SiteShell from "../ui/SiteShell";
 
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 import "../ui/theme/cat.css";
 import "../styles/global.css";
-import SiteShell from "../ui/SiteShell";
+import { catTheme } from "../ui/theme/cat";
 import { documentTitle, resolveBlogSiteIdentity } from "../utils/site-identity";
 import type { OtherVersion } from "../utils/translations";
+
+import chineseFont from "@fontsource-variable/noto-sans-sc/wght.css?url";
+// Only the browser draws these two, when they are asked for (`src/scripts/shell.ts`). The page's
+// stylesheet comes from the server's build, and it holds the styles of what that build has seen.
+import "../ui/CommandMenu";
+import "../ui/ShortcutSheet";
 
 interface Props {
 	title: string;
@@ -65,10 +72,8 @@ const other = givenOther ?? {
 	href: localePath(otherLocale(locale), splitLocale(path).path),
 	isTranslation: true,
 };
-const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(
-	await getSiteSettings(),
-	locale,
-);
+const { data: settings, cacheHint: settingsHint } = await getSiteSettingsWithCacheHint();
+const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(settings, locale);
 const fullTitle = documentTitle(title, siteTitle);
 
 // Every indexable page names its own canonical URL (path only, no query string or trailing
@@ -80,10 +85,14 @@ const feedUrl = new URL(localePath(locale, "/rss.xml"), Astro.url.origin).href;
 
 // The menu in this language. Until there is one in the CMS, the default menu with its known pages
 // translated.
-const [ownMenu, defaultMenu] = await Promise.all([
-	getMenu("primary", { locale }),
-	getMenu("primary", { locale: DEFAULT_LOCALE }),
+const [{ data: ownMenu, cacheHint: menuHint }, { data: defaultMenu }] = await Promise.all([
+	getMenuWithCacheHint("primary", { locale }),
+	getMenuWithCacheHint("primary", { locale: DEFAULT_LOCALE }),
 ]);
+if (Astro.cache?.enabled) {
+	Astro.cache.set(settingsHint);
+	Astro.cache.set(menuHint);
+}
 const menu =
 	(ownMenu ?? defaultMenu)?.items.map((item) => ({
 		label: (ownMenu ? undefined : t.menu[item.url]) ?? item.label,
@@ -119,8 +128,9 @@ const pageCtx = createPublicPageContext({
 	siteName: siteTitle,
 });
 
-// The rules that cut the Chinese font into pieces are long, so only a page with Chinese on it has
-// them.
+// The Chinese font is cut into about a hundred files by character, and a browser fetches those a page
+// needs. The rules that say which is which are long: only a page with Chinese on it asks for them, in
+// a file of their own that is fetched once.
 const body = await Astro.slots.render("default");
 const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${body}`);
 
@@ -129,7 +139,7 @@ const isLoggedIn = !!Astro.locals.user;
 ---
 
 <!doctype html>
-<html lang={HTML_LANG[locale]}>
+<html lang={HTML_LANG[locale]} data-astryx-theme={catTheme.name}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -138,7 +148,7 @@ const isLoggedIn = !!Astro.locals.user;
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<Font cssVariable="--font-body" preload={[{ subset: "latin", style: "normal" }]} />
 		<Font cssVariable="--font-mono" />
-		{hasChinese && <Font cssVariable="--font-chinese" />}
+		{hasChinese && <link rel="stylesheet" href={chineseFont} />}
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
 		<link rel="alternate" type="application/rss+xml" title={t.feed(siteTitle)} href={feedUrl} />
@@ -198,7 +208,6 @@ const isLoggedIn = !!Astro.locals.user;
 	<body>
 		<EmDashBodyStart page={pageCtx} />
 		<SiteShell
-			client:load
 			locale={locale}
 			otherHref={other.href}
 			siteTitle={siteTitle}
@@ -215,6 +224,7 @@ const isLoggedIn = !!Astro.locals.user;
 		<EmDashBodyEnd page={pageCtx} />
 
 		<script>
+			import "../scripts/shell";
 			import "../scripts/motion";
 			import "../scripts/article";
 			import "../scripts/cat";

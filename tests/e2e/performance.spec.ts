@@ -5,12 +5,12 @@ import { ARTICLE } from "./helpers";
 const KB = 1024;
 
 // JavaScript the browser downloads for a page (decoded size, which is what the
-// parser pays for). Budgets sit a little above today's numbers (home and projects
-// ~475 kB, article ~491 kB): a failure means "look at what you just added".
+// parser pays for). Budgets sit a little above today's numbers: a failure means "look at what
+// you just added". React is only on an article, for its contents list on a wide screen.
 const BUDGETS: Record<string, number> = {
-	"/": 500 * KB,
-	[ARTICLE]: 515 * KB,
-	"/projects": 500 * KB,
+	"/": 25 * KB,
+	[ARTICLE]: 300 * KB,
+	"/projects": 25 * KB,
 };
 
 for (const [path, budget] of Object.entries(BUDGETS)) {

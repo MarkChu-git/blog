@@ -159,7 +159,7 @@ export function PrevNext({ locale = DEFAULT_LOCALE, prev, next }: PrevNextProps)
 						</span>
 						{post.image ? (
 							<span {...stylex.props(styles.picture)}>
-								<Cover image={post.image} style={postCoverStyle(slug)} />
+								<Cover image={post.image} sizes="6rem" style={postCoverStyle(slug)} />
 							</span>
 						) : null}
 					</a>

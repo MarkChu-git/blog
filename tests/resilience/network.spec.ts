@@ -83,14 +83,6 @@ function blockCookies() {
 	});
 }
 
-async function hydrated(page: Page, timeout: number) {
-	await page.waitForFunction(
-		() => document.querySelectorAll('astro-island[ssr][client="load"]').length === 0,
-		undefined,
-		{ timeout },
-	);
-}
-
 test.describe("offline after the page has loaded", () => {
 	for (const path of SAMPLE_ROUTES) {
 		test(`${path} stays readable and the theme toggle still works`, async ({ page, context }) => {
@@ -159,9 +151,7 @@ test.describe("slow networks and a slow CPU", () => {
 	const SLOW = new Set(["/", ARTICLE, "/search", "/projects"]);
 	for (const path of SAMPLE_ROUTES) {
 		const profile = SLOW.has(path) ? "slow3g" : "fast3g";
-		test(`${path} renders, hydrates and responds on ${profile} with a 4x slower CPU`, async ({
-			page,
-		}) => {
+		test(`${path} renders and responds on ${profile} with a 4x slower CPU`, async ({ page }) => {
 			test.setTimeout(150_000);
 			const errors = watchUncaught(page);
 			await throttle(page, profile, 4);
@@ -169,7 +159,6 @@ test.describe("slow networks and a slow CPU", () => {
 			// Server-rendered content is there before any script runs.
 			await expect(page.locator("h1").first()).toBeVisible({ timeout: 30_000 });
 			await expect(page.locator("main")).toContainText(/\S{3,}/u);
-			await hydrated(page, 100_000);
 			const toggle = page.getByRole("button", { name: /^Theme:/u });
 			const before = await toggle.getAttribute("aria-label");
 			await toggle.click();

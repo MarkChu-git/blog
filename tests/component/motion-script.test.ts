@@ -199,12 +199,17 @@ describe("the border glow", () => {
 		expect(read(card)).toStrictEqual(["50.000", "180.000deg"]);
 	});
 
-	it("leaves fingers, and the masthead React looks after, alone", () => {
+	it("leaves fingers alone", () => {
 		const card = must(document.querySelector<HTMLElement>("#card"));
 		const before = read(card);
 		move("#inside", { pointerType: "touch", clientX: 0, clientY: 0 });
 		expect(read(card)).toStrictEqual(before);
-		move("#key", { pointerType: "mouse", clientX: 0, clientY: 0 });
-		expect(read(must(document.querySelector<HTMLElement>("#in-tray")))).toStrictEqual(["", ""]);
+	});
+
+	it("lights the masthead's tray too", () => {
+		const card = must(document.querySelector<HTMLElement>("#in-tray"));
+		card.getBoundingClientRect = () => rect(0, 100);
+		move("#key", { pointerType: "mouse", clientX: 100, clientY: 50 });
+		expect(read(card)).toStrictEqual(["100.000", "90.000deg"]);
 	});
 });

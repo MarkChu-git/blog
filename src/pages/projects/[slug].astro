@@ -4,8 +4,8 @@ import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash"
 import Prose from "../../components/Prose.astro";
 import { localePath, toLocale } from "../../i18n/locale";
 import Base from "../../layouts/Base.astro";
-import { toImage } from "../../ui/showcase/media";
 import { ProjectDetail } from "../../ui/showcase/ProjectDetail";
+import { coverImage, HERO } from "../../utils/cover-image";
 import { safeHref } from "../../utils/safe-href";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 import { entryPath, otherEntry } from "../../utils/translations";
@@ -60,7 +60,7 @@ const repoHref = safeHref(project.data.repo);
 		summary={project.data.summary}
 		stage={project.data.stage}
 		slug={slug}
-		image={toImage(project.data.featured_image)}
+		image={await coverImage(project.data.featured_image, Astro.url, HERO)}
 		urlHref={urlHref}
 		repoHref={repoHref}
 		edit={{

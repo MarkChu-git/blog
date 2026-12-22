@@ -59,10 +59,13 @@ test.describe("command palette", () => {
 });
 
 test.describe("theme toggle", () => {
-	test("its icon is decorative: the button has a name and the svg is hidden", async ({ page }) => {
+	test("its icon is decorative: the button has a name and one hidden svg on show", async ({
+		page,
+	}) => {
 		await openStable(page, "/", "light");
 		const toggle = page.getByRole("button", { name: /^Theme:/u });
-		await expect(toggle.locator("svg")).toHaveAttribute("aria-hidden", "true");
+		await expect(toggle.locator("svg:visible")).toHaveCount(1);
+		await expect(toggle.locator("svg:not([aria-hidden=true])")).toHaveCount(0);
 	});
 });
 

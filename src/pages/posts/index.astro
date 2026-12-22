@@ -5,7 +5,7 @@ import { toLocale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { PostsPage } from "../../ui/home/PostsPage";
-import { toImage } from "../../ui/showcase/media";
+import { coverImage } from "../../utils/cover-image";
 import { getReadingTime } from "../../utils/reading-time";
 import { entryPath } from "../../utils/translations";
 
@@ -27,13 +27,15 @@ if (Astro.cache?.enabled) {
 <Base title={t.posts.title} description={t.posts.description}>
 	<PostsPage
 		locale={locale}
-		posts={posts.map((post) => ({
-			href: entryPath(locale, "posts", post),
-			title: post.data.title,
-			summary: post.data.excerpt,
-			date: post.data.publishedAt,
-			image: toImage(post.data.featured_image),
-			readingTime: getReadingTime(post.data.content),
-		}))}
+		posts={await Promise.all(
+			posts.map(async (post) => ({
+				href: entryPath(locale, "posts", post),
+				title: post.data.title,
+				summary: post.data.excerpt,
+				date: post.data.publishedAt,
+				image: await coverImage(post.data.featured_image, Astro.url),
+				readingTime: getReadingTime(post.data.content),
+			})),
+		)}
 	/>
 </Base>

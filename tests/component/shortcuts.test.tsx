@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { isTyping, shortcutsEnabled, stepRow } from "../../src/ui/shortcuts";
 import SiteShell from "../../src/ui/SiteShell";
-import { must, stubMatchMedia } from "./helpers";
+import { stubMatchMedia } from "./helpers";
 
 function showModal(this: HTMLDialogElement) {
 	this.open = true;
@@ -13,6 +13,10 @@ function close(this: HTMLDialogElement) {
 	this.dispatchEvent(new Event("close"));
 }
 const focused = () => document.activeElement?.textContent;
+
+beforeAll(async () => {
+	await import("../../src/scripts/shell");
+});
 
 beforeEach(() => {
 	stubMatchMedia();
@@ -67,22 +71,25 @@ describe("single-key shortcuts", () => {
 		expect(isTyping(document.body)).toBe(false);
 	});
 
-	it("? opens the list, where they can be switched off for good", () => {
+	it("? opens the list, where they can be switched off for good", async () => {
 		shell();
 		fireEvent.keyDown(document, { key: "?" });
-		const dialog = screen.getByRole("dialog", { name: "Keyboard shortcuts" });
+		const dialog = await screen.findByRole("dialog", { name: "Keyboard shortcuts" });
 		fireEvent.click(screen.getByRole("checkbox", { name: "Single-key shortcuts" }));
 		expect(shortcutsEnabled()).toBe(false);
 		fireEvent.click(screen.getByRole("button", { name: "Close" }));
-		expect(dialog.isConnected).toBe(false);
+		await vi.waitFor(() => {
+			expect(dialog.isConnected).toBe(false);
+		});
 		fireEvent.keyDown(document, { key: "?" });
 		expect(screen.queryByRole("dialog")).toBeNull();
 	});
 
-	it("the footer opens the list too", () => {
+	it("the footer opens the list too", async () => {
 		shell();
 		fireEvent.click(screen.getByRole("button", { name: "Shortcuts" }));
-		expect(must(screen.getByRole("dialog"))).toBeInstanceOf(HTMLElement);
+		await expect(screen.findByRole("dialog")).resolves.toBeInstanceOf(HTMLElement);
+		fireEvent.click(screen.getByRole("button", { name: "Close" }));
 	});
 
 	it("stepRow reports when there is nothing to step through", () => {

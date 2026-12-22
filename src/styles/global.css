@@ -15,6 +15,8 @@
 	/* How much of the tight spacing of the titles applies, and their size: see :lang(zh) below. */
 	--tracking: 1;
 	--title-scale: 1;
+	/* What Geist has no letters for. Base.astro loads it on the pages with Chinese on them. */
+	--font-chinese: "Noto Sans SC Variable";
 
 	/* Legacy aliases used by EmDash's built-in components. */
 	--color-bg: var(--color-background-body);
@@ -169,7 +171,7 @@ a:active:not(.astryx-button) {
 }
 @media (min-width: 640px) {
 	[data-tray-row] {
-		column-gap: 0.25rem;
+		column-gap: 0.75rem;
 	}
 }
 [data-fold] {
@@ -194,6 +196,16 @@ a:active:not(.astryx-button) {
 	overflow: clip;
 }
 
+/* Theme button: src/ui/ThemeToggle.tsx. The icon is that of the mode the page is in. */
+[data-theme-icon] {
+	display: none;
+}
+:root[data-theme="light"] [data-theme-icon="light"],
+:root[data-theme="dark"] [data-theme-icon="dark"],
+:root:not([data-theme]) [data-theme-icon="system"] {
+	display: block;
+}
+
 /* Border glow: src/ui/Glow.tsx. The light is the component's own; the panel under it is the
    site's, and its styles for a light surface follow the theme instead of a fixed colour. */
 :root .border-glow-card {
@@ -209,6 +221,62 @@ a:active:not(.astryx-button) {
 @media (max-width: 1280px) {
 	:root .border-glow-card {
 		--glow-padding: 1.5rem !important;
+	}
+}
+/* The tray is glass, and what the component paints under a panel would show through it. Only what
+   is on the border and outside of it stays. */
+:root [data-tray] .border-glow-card::before {
+	mask:
+		conic-gradient(
+			from var(--cursor-angle) at center,
+			black calc(var(--cone-spread) * 1%),
+			transparent calc((var(--cone-spread) + 15) * 1%),
+			transparent calc((100 - var(--cone-spread) - 15) * 1%),
+			black calc((100 - var(--cone-spread)) * 1%)
+		),
+		linear-gradient(black 0 0) padding-box,
+		linear-gradient(black 0 0);
+	mask-composite: intersect, exclude;
+}
+:root [data-tray] .border-glow-card::after {
+	display: none;
+}
+@media (min-width: 640px) {
+	:root [data-tray] .border-glow-card {
+		--glow-padding: 40px !important;
+	}
+}
+:root [data-tray] .edge-light::before {
+	box-shadow:
+		inset 0 0 0 1px var(--glow-color),
+		0 0 1px 0 var(--glow-color-60),
+		0 0 3px 0 var(--glow-color-50),
+		0 0 6px 0 var(--glow-color-40),
+		0 0 15px 0 var(--glow-color-30),
+		0 0 25px 2px var(--glow-color-20),
+		0 0 50px 2px var(--glow-color-10);
+}
+/* The light has a box only while it can be seen: it would otherwise count as part of the page
+   around it, and it is costly to draw. */
+:root .border-glow-card:not(:hover) > .edge-light {
+	display: none;
+}
+@media (min-width: 1024px) {
+	:root .border-glow-card:not(:hover) > .edge-light {
+		transition:
+			opacity 750ms ease-in-out,
+			display 750ms allow-discrete;
+	}
+}
+/* No pointer, no light; and on a phone the tray leaves no room for it. */
+@media (hover: none) {
+	:root :is(.border-glow-card::before, .border-glow-card::after, .border-glow-card > .edge-light) {
+		display: none;
+	}
+}
+@media (max-width: 639px) {
+	:root [data-tray] .border-glow-card > .edge-light {
+		display: none;
 	}
 }
 :root .border-glow-inner {
@@ -782,8 +850,8 @@ a:active:not(.astryx-button) {
 	[data-theme] {
 		color-scheme: light !important;
 	}
-	button[aria-label^="Theme:"],
-	a[aria-label^="Search"],
+	[data-theme-toggle],
+	[data-search],
 	.reading-progress,
 	.code-copy,
 	.glide-pill,

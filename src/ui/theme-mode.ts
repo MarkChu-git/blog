@@ -1,13 +1,13 @@
 export type ThemeMode = "light" | "dark" | "system";
 
+export const THEME_MODES: ThemeMode[] = ["light", "dark", "system"];
+
 const COOKIE = "theme";
 
-export function readThemeCookie(): ThemeMode {
-	if (typeof document === "undefined") {
-		return "system";
-	}
-	const m = /(?:^|;\s*)theme=(light|dark|system)(?=;|$)/u.exec(document.cookie);
-	return (m?.[1] as ThemeMode | undefined) ?? "system";
+/** What the page shows now. An inline script in `<head>` has put the stored choice there. */
+export function currentThemeMode(): ThemeMode {
+	const { theme } = document.documentElement.dataset;
+	return theme === "light" || theme === "dark" ? theme : "system";
 }
 
 export function writeThemeCookie(mode: ThemeMode) {

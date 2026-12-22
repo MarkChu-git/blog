@@ -103,7 +103,11 @@ export function ProjectCard({
 		<article data-cover-host data-project-card {...stylex.props(styles.card)}>
 			{image ? (
 				<div {...stylex.props(styles.media)}>
-					<Cover image={image} style={projectMediaStyle(slug)} />
+					<Cover
+						image={image}
+						sizes="(min-width: 1250px) 590px, (min-width: 640px) 48vw, 92vw"
+						style={projectMediaStyle(slug)}
+					/>
 				</div>
 			) : null}
 			<div {...stylex.props(styles.words)}>

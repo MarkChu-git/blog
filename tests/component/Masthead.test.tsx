@@ -1,10 +1,8 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { Masthead, type NavItem } from "../../src/ui/Masthead";
-import type { ThemeMode } from "../../src/ui/theme-mode";
-import { clearCookies, stubMatchMedia, watchClick } from "./helpers";
+import { clearCookies, stubMatchMedia } from "./helpers";
 
 const MENU: NavItem[] = [
 	{ label: "Home", url: "/" },
@@ -14,21 +12,9 @@ const MENU: NavItem[] = [
 ];
 
 function setup(props: Partial<Parameters<typeof Masthead>[0]> = {}) {
-	const onModeChange = vi.fn<(mode: ThemeMode) => void>();
-	const onSearch = vi.fn<() => void>();
-	const utils = render(
-		<Masthead
-			siteTitle="Mark Chu"
-			menu={MENU}
-			pathname="/"
-			isLoggedIn={false}
-			mode="system"
-			onModeChange={onModeChange}
-			onSearch={onSearch}
-			{...props}
-		/>,
+	return render(
+		<Masthead siteTitle="Mark Chu" menu={MENU} pathname="/" isLoggedIn={false} {...props} />,
 	);
-	return { ...utils, onModeChange, onSearch };
 }
 
 beforeEach(() => {
@@ -94,34 +80,14 @@ describe("masthead face", () => {
 	});
 });
 
-describe("masthead search link", () => {
-	it("calls onSearch and cancels navigation on a plain click", async () => {
-		const { onSearch } = setup();
-		const link = screen.getByRole("link", { name: "Search (⌘K)" });
-		const watch = watchClick();
-		await userEvent.setup().click(link);
-		watch.stop();
-		expect(onSearch).toHaveBeenCalledExactlyOnceWith();
-		expect(watch.seen.prevented).toBe(true);
-	});
-
-	it("lets ⌘/Ctrl/Shift clicks fall through to /search", () => {
-		const { onSearch } = setup();
-		const link = screen.getByRole("link", { name: "Search (⌘K)" });
-		for (const modifier of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }]) {
-			const watch = watchClick();
-			fireEvent.click(link, modifier);
-			watch.stop();
-			expect(watch.seen.prevented).toBe(false);
-		}
-		expect(onSearch).not.toHaveBeenCalled();
-	});
-});
-
-describe("masthead theme toggle", () => {
-	it("hands the next mode to onModeChange", async () => {
-		const { onModeChange } = setup({ mode: "light" });
-		await userEvent.setup().click(screen.getByRole("button", { name: /Theme:/u }));
-		expect(onModeChange).toHaveBeenCalledWith("dark");
+describe("masthead without its script", () => {
+	it("still searches: the button is a link to the search page of the language", () => {
+		const { unmount } = setup();
+		expect(screen.getByRole("link", { name: "Search (⌘K)" }).getAttribute("href")).toBe("/search");
+		unmount();
+		setup({ locale: "zh" });
+		expect(screen.getByRole("link", { name: "搜索（⌘K）" }).getAttribute("href")).toBe(
+			"/zh/search",
+		);
 	});
 });

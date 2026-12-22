@@ -118,7 +118,7 @@ function Preview({ entry, first, locale }: { entry: IndexEntry; first: boolean; 
 		>
 			{entry.image ? (
 				<span {...stylex.props(styles.picture)}>
-					<Cover image={entry.image} />
+					<Cover image={entry.image} sizes="22rem" />
 				</span>
 			) : null}
 			{entry.summary ? (
@@ -184,7 +184,7 @@ export function PostIndex({
 								</div>
 								{e.image ? (
 									<span {...stylex.props(styles.thumb)}>
-										<Cover image={e.image} style={postCoverStyle(slug)} />
+										<Cover image={e.image} sizes="5.25rem" style={postCoverStyle(slug)} />
 									</span>
 								) : null}
 							</li>

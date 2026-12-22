@@ -1,5 +1,14 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vite-plus/test";
+import {
+	afterEach,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+	type Mock,
+} from "vite-plus/test";
 
 import SiteShell from "../../src/ui/SiteShell";
 import { stubMatchMedia } from "./helpers";
@@ -30,6 +39,10 @@ function renderShell() {
 function setOnline(online: boolean) {
 	return vi.spyOn(navigator, "onLine", "get").mockReturnValue(online);
 }
+
+beforeAll(async () => {
+	await import("../../src/scripts/shell");
+});
 
 beforeEach(() => {
 	stubMatchMedia();

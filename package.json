@@ -89,6 +89,7 @@
 		"jsdom": "^31.3.0",
 		"knip": "^6.57.0",
 		"linkedom": "^0.18.15",
+		"purgecss": "9.1.0",
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
 		"vite-plus": "1.11.1",
 		"wrangler": "^4.176.0",

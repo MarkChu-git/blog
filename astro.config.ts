@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 
 import cloudflare from "@astrojs/cloudflare";
+import { cacheCloudflare } from "@astrojs/cloudflare/cache";
 import react from "@astrojs/react";
 import { d1, r2, sandbox } from "@emdash-cms/cloudflare";
 import { formsPlugin } from "@emdash-cms/plugin-forms";
@@ -11,6 +12,8 @@ import type { AstroIntegration } from "astro";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
 
+import { astryxCss } from "./config/astryx-css";
+import { routeRules } from "./config/route-cache";
 import { DEFAULT_LOCALE, LOCALES } from "./src/i18n/locale";
 
 /**
@@ -38,6 +41,8 @@ export default defineConfig({
 	output: "server",
 	i18n: { defaultLocale: DEFAULT_LOCALE, locales: [...LOCALES] },
 	adapter: cloudflare(),
+	cache: { provider: cacheCloudflare() },
+	routeRules,
 	image: {
 		layout: "constrained",
 		responsiveStyles: true,
@@ -53,6 +58,8 @@ export default defineConfig({
 			sandboxRunner: sandbox(),
 			// oxlint-disable-next-line typescript/no-deprecated -- the sandboxed webhook notifier is installed from the marketplace
 			marketplace: "https://marketplace.emdashcms.com",
+			// The cached pages are the same for everyone, so the edit button is added in the browser.
+			toolbar: "client",
 		}),
 	],
 	// The font files come from npm packages, so a build never has to fetch them.
@@ -67,7 +74,7 @@ export default defineConfig({
 				package: "@fontsource-variable/geist",
 				file: style === "italic" ? "wght-italic.css" : "wght.css",
 			},
-			// Geist has no Chinese; those characters come from Noto Sans SC on the pages that load it.
+			// Geist has no Chinese; those characters come from Noto Sans SC (Base.astro, global.css).
 			// No space in the var(), or Astro takes it for a family name and puts it in quotes.
 			fallbacks: ["var(--font-chinese,sans-serif)", "sans-serif"],
 		})),
@@ -79,17 +86,6 @@ export default defineConfig({
 			styles: ["normal"],
 			options: { package: "@fontsource-variable/geist-mono", file: "wght.css" },
 			fallbacks: ["var(--font-chinese,monospace)", "monospace"],
-		},
-		{
-			// Cut into about a hundred files by character; a browser fetches those a page needs.
-			provider: installedFonts,
-			name: "Noto Sans SC Variable",
-			subsets: ["chinese-simplified"],
-			cssVariable: "--font-chinese",
-			weights: ["100 900"],
-			styles: ["normal"],
-			options: { package: "@fontsource-variable/noto-sans-sc", file: "wght.css" },
-			fallbacks: [],
 		},
 	],
 	vite: {
@@ -115,6 +111,7 @@ export default defineConfig({
 			},
 		},
 		plugins: [
+			astryxCss(),
 			stylex.vite({
 				// StyleX appends its rules to ONE css asset. By default that is "the first .css asset",
 				// which changes when a lazily loaded chunk imports CSS, and the

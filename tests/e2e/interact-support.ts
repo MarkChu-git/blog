@@ -110,34 +110,20 @@ export const PROJECTS: { slug: string; path: string; title: string }[] = publish
 );
 
 /**
- * Wait until the islands the tests depend on have hydrated: the site shell (`client:load`: key
- * handlers, theme toggle, palette) and the article outline (`client:idle`).
+ * Wait until everything that makes the page work is there: the small scripts, which run before the
+ * page counts as loaded, and the one island, the article outline, in a window wide enough for it.
  */
 export async function hydrated(page: Page): Promise<void> {
 	await page.waitForLoadState("networkidle");
 	await page.waitForFunction(() =>
-		[
-			...document.querySelectorAll(
-				'astro-island[client="load"], astro-island[component-url*="ArticleOutline"]',
-			),
-		].every((island) => !island.hasAttribute("ssr")),
+		[...document.querySelectorAll('astro-island[client="media"]')].every(
+			(island) =>
+				!island.hasAttribute("ssr") || !globalThis.matchMedia("(min-width: 1100px)").matches,
+		),
 	);
-	// React flushes effects (where the key handlers are attached) a frame after hydration.
-	await page.evaluate(() => {
-		const counter = globalThis as unknown as { __frames: number };
-		counter.__frames = 0;
-		const tick = () => {
-			counter.__frames += 1;
-			if (counter.__frames < 2) {
-				requestAnimationFrame(tick);
-			}
-		};
-		requestAnimationFrame(tick);
-	});
-	await page.waitForFunction(() => (globalThis as unknown as { __frames: number }).__frames >= 2);
 }
 
-/** Navigate and wait for hydration. */
+/** Navigate and wait for the page to work. */
 export async function open(page: Page, path: string): Promise<void> {
 	await page.goto(path);
 	await hydrated(page);

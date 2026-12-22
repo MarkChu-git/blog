@@ -33,16 +33,16 @@ export async function applyTheme(page: Page, theme: Theme): Promise<void> {
 }
 
 /**
- * Waits until the page is visually final: network idle, eager islands hydrated, webfonts decoded
- * and the theme toggle showing the real mode.
+ * Waits until the page is visually final: network idle, the article outline there (where it fits),
+ * webfonts decoded and the theme toggle showing the real mode.
  */
 export async function settle(page: Page, theme?: Theme): Promise<void> {
 	await page.waitForLoadState("networkidle");
-	await page.waitForFunction(
-		() =>
-			document.querySelectorAll(
-				'astro-island[ssr][client="load"], astro-island[ssr][client="idle"]',
-			).length === 0,
+	await page.waitForFunction(() =>
+		[...document.querySelectorAll('astro-island[client="media"]')].every(
+			(island) =>
+				!island.hasAttribute("ssr") || !globalThis.matchMedia("(min-width: 1100px)").matches,
+		),
 	);
 	await page.evaluate(async () => {
 		await document.fonts.ready;

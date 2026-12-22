@@ -11,7 +11,7 @@
  * Tray: the masthead draws in to the cat and the key you are on while you read on. Scrolling up,
  * the pointer, a tap or the keyboard opens it.
  *
- * Glow: tells the panels of src/ui/Glow.tsx that React does not run where the pointer is.
+ * Glow: tells the panels of src/ui/Glow.tsx where the pointer is.
  */
 
 const reduceMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
@@ -155,12 +155,12 @@ tray?.addEventListener(
 	{ capture: true },
 );
 
-/** The angle and the nearness to an edge that BorderGlow works out in an island. */
+/** The angle and the nearness to an edge that BorderGlow works out where React runs. */
 document.addEventListener(
 	"pointermove",
 	(e) => {
 		const card = (e.target as Element).closest<HTMLElement>(".border-glow-card");
-		if (!card || e.pointerType === "touch" || tray?.contains(card)) {
+		if (!card || e.pointerType === "touch") {
 			return;
 		}
 		const box = card.getBoundingClientRect();

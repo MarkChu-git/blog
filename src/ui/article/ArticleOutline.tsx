@@ -36,7 +36,8 @@ function scrollToHeading(h: Heading | undefined) {
  * Table of contents for the post body, drawn as a branched tree (React Bits "BranchedMenu"): each
  * h2 is a section off the trunk, its h3s are the branches. The rendered Portable Text headings
  * carry no ids, so on mount this collects the h2/h3 inside `.prose`, gives each an id, and follows
- * the scroll position to light the current branch. Hydrate with `client:idle`.
+ * the scroll position to light the current branch. Hydrate with `client:media`: a window too narrow
+ * for the column never loads it.
  */
 export default function ArticleOutline({
 	selector = ".prose",

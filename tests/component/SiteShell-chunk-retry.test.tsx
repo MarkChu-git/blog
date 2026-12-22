@@ -1,5 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vite-plus/test";
+import {
+	afterEach,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+	type Mock,
+} from "vite-plus/test";
 
 import SiteShell from "../../src/ui/SiteShell";
 import { stubMatchMedia } from "./helpers";
@@ -35,6 +44,10 @@ function renderShell() {
 		</SiteShell>,
 	);
 }
+
+beforeAll(async () => {
+	await import("../../src/scripts/shell");
+});
 
 beforeEach(() => {
 	state.attempts = 0;

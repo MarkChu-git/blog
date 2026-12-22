@@ -5,7 +5,6 @@ import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { Masthead } from "../../src/ui/Masthead";
-import type { ThemeMode } from "../../src/ui/theme-mode";
 import { stubMatchMedia } from "../component/helpers";
 
 afterEach(() => {
@@ -14,7 +13,6 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-const noop = vi.fn<(mode: ThemeMode) => void>();
 const segment = fc.stringMatching(/^[a-z0-9-]{1,8}$/u);
 
 function currentLinks(pathname: string, urls: string[]) {
@@ -24,8 +22,6 @@ function currentLinks(pathname: string, urls: string[]) {
 			menu: urls.map((url) => ({ label: url, url })),
 			pathname,
 			isLoggedIn: false,
-			mode: "system",
-			onModeChange: noop,
 		}),
 	);
 	const current = [...container.querySelectorAll("nav a[aria-current='page']")].map((a) =>

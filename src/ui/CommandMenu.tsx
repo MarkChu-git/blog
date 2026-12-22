@@ -96,8 +96,7 @@ function Input({
 
 /**
  * Real in-place command palette (⌘K): jump to a page, switch theme, or search the site's content
- * through EmDash's search API. Loaded lazily by SiteShell, so it costs nothing until it is first
- * opened.
+ * through EmDash's search API. Loaded by src/scripts/shell.ts when it is first opened.
  */
 export default function CommandMenu({
 	locale = DEFAULT_LOCALE,

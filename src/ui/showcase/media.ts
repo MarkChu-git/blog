@@ -2,6 +2,8 @@
 export interface ShowcaseImage {
 	src: string;
 	alt: string;
+	/** The same picture in other sizes, where there are any. */
+	srcSet?: string;
 	width?: number;
 	height?: number;
 }

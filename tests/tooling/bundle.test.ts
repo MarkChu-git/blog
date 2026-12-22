@@ -39,6 +39,8 @@ import { fromRoot } from "./helpers/paths";
 import { compile } from "./helpers/regex";
 import { cleanEnv, run } from "./helpers/spawn";
 
+const readText = (dir: string, file: string) => readFileSync(path.join(dir, file), "utf8");
+
 const projects: FakeProject[] = [];
 function project(budget?: unknown): FakeProject {
 	const p = createFakeProject(budget);
@@ -803,11 +805,12 @@ describe.skipIf(!REAL_BUILD)("the real production build", () => {
 	let dir = "";
 	let assets = new Map<string, Asset>();
 	let graph: string[] = [];
+	let lazy: string[] = [];
 
 	beforeAll(() => {
 		dir = required(REAL_BUILD);
 		assets = readAssets(dir);
-		({ graph } = closure(dir, islandRoots(fromRoot(), assets), assets));
+		({ graph, lazy } = closure(dir, islandRoots(fromRoot(), assets), assets));
 	});
 
 	it("passes `bun run check:bundle` (offline mode)", () => {
@@ -819,9 +822,42 @@ describe.skipIf(!REAL_BUILD)("the real production build", () => {
 		expect(checkSourceMaps(assets)).toStrictEqual([]);
 	});
 
-	it("has the React client runtime and the site shell in the graph", () => {
+	it("has the contents list, the one island, and the site's scripts in the graph", () => {
 		const names = graph.map((f) => f.split(".")[0]);
-		expect(names).toStrictEqual(expect.arrayContaining(["client", "SiteShell", "Base"]));
+		expect(names).toStrictEqual(expect.arrayContaining(["client", "ArticleOutline", "Base"]));
+	});
+
+	it("has a rule for every StyleX class its scripts put on an element", () => {
+		// What is drawn only in the browser can miss its styles without any error: the stylesheet
+		// is written by the server's build, and the library's own is cut to what the site uses.
+		const inGraph = [...graph, ...lazy];
+		// The library's Theme uses a class that its own stylesheet has no rule for.
+		const theme = readFileSync(
+			fromRoot("node_modules/@astryxdesign/core/dist/theme/Theme.js"),
+			"utf8",
+		);
+		const library = readFileSync(
+			fromRoot("node_modules/@astryxdesign/core/dist/astryx.css"),
+			"utf8",
+		);
+		const isTheirs = (name: string) => theme.includes(name) && !library.includes(name);
+		const css = [...inGraph, ...assets.keys()]
+			.filter((f) => /^(?:Base|components|_slug_|index)\..*\.css$/u.test(f))
+			.map((file) => readText(dir, file))
+			.join("\n");
+		const ruled = new Set(Array.from(css.matchAll(/\.(x[0-9a-z]{4,})/gu), (m) => m[1]));
+		const missing = inGraph
+			.filter((f) => f.endsWith(".js"))
+			.flatMap((file) =>
+				Array.from(
+					readText(dir, file).matchAll(/["'`](x[0-9a-z]{4,}(?: x[0-9a-z]{4,})*)["'`]/gu),
+					(m) => m[1],
+				)
+					.flatMap((list) => (list ?? "").split(" "))
+					.filter((name) => /\d/u.test(name) && !ruled.has(name) && !isTheirs(name))
+					.map((name) => `${file}: ${name}`),
+			);
+		expect(missing).toStrictEqual([]);
 	});
 
 	it("keeps the multi-megabyte admin bundle out of the site graph", () => {
