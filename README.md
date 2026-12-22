@@ -6,11 +6,11 @@ It started as a fork of the [EmDash blog template for Cloudflare](https://github
 
 ## What is in it
 
-- **Content:** posts (with series, categories and tags), notes, docs (sectioned, with prev/next), projects and static pages, all server-rendered from the EmDash database. Content is edited in the admin UI at `/_emdash/admin`.
+- **Content:** posts (with series, categories and tags), notes, docs (sectioned, with prev/next) and static pages, all server-rendered from the EmDash database. Content is edited in the admin UI at `/_emdash/admin`.
 - **Reading:** the article page opens with its picture, if it has one, then has a meta column, a 680px body and a scroll-spying outline from 1100px up; code blocks have copy buttons; images zoom; selecting a passage offers a link straight to it.
-- **Pictures:** upload a _Featured Image_ to a post or project and it shows beside the title in lists and under the title on its page. Without one there is none.
+- **Pictures:** upload a _Featured Image_ to a post and it shows beside the title in lists and under the title on its page. Without one there is none.
 - **Navigation:** `/search` (works without JavaScript), a ⌘K command palette, RSS at `/rss.xml`, an archive by year and month, light/dark/system theme, single-key shortcuts (`?` lists them).
-- **Two languages:** English, and Chinese under `/zh`: posts, notes, docs, projects, tags, menus and the interface, with a switch in the masthead, a feed for each and `hreflang`. The title and introduction of each list are entries of Pages with the slug of the list (`posts`, `notes`, `series`, `docs`), and `home` holds the sentence on the home page. Translate an entry in the admin with "Translate"; what has no translation stays in its own language.
+- **Two languages:** English, and Chinese under `/zh`: posts, notes, docs, tags, menus and the interface, with a switch in the masthead, a feed for each and `hreflang`. The title and introduction of each list are entries of Pages with the slug of the list (`posts`, `notes`, `series`, `docs`), and `home` holds the sentence on the home page. Translate an entry in the admin with "Translate"; what has no translation stays in its own language.
 - **Look:** a precise, Linear-like finish (near-neutral canvas, hairlines, light from above, one accent colour), defined once in the Astryx theme `src/ui/theme/cat.ts`. The home page has a wall of keys, rendered with real lights and shadows (WebGL, `src/scripts/wall/`; plain CSS without a graphics card), with a painted cat in it that can be pulled out and thrown.
 - **Quality gates:** Oxlint and Oxfmt, strict TypeScript with no JavaScript files, unit, component, property, worker, e2e, accessibility, visual and resilience tests, Lighthouse and bundle budgets, Semgrep and CodeQL, all run in CI. See [AGENTS.md](AGENTS.md) for the full table.
 

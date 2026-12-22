@@ -2,9 +2,9 @@ import { getImage } from "astro:assets";
 
 import { toImage, type ShowcaseImage } from "../ui/showcase/media";
 
-/** From a thumbnail on an ordinary screen to a project card on a sharp one. */
+/** From a thumbnail on an ordinary screen to a card on a sharp one. */
 const LIST = [176, 352, 704, 1200];
-/** The picture at the top of a project's page. */
+/** The picture at the top of a series' page. */
 export const HERO = [704, 1200, 1800, 2400];
 
 /**

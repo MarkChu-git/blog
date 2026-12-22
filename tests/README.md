@@ -13,4 +13,4 @@ After you replace the seed:
 3. Regenerate the baselines that snapshot the content itself: `bun run test:aria -- --update-snapshots`, and the visual baselines (see `tests/visual/README.md`). Review the diff; those files are meant to change when your content does.
 4. `tests/schema/__snapshots__/structure.test.ts.snap` lists the seed's structure; update it with `vp test run tests/schema -u`.
 
-What stays as it is on purpose: the menu labels (Writing, Notes, Projects, About) that the navigation tests check, and the synthetic fixtures in component and unit tests, which never read the seed.
+What stays as it is on purpose: the menu labels (Writing, Notes, Series, About) that the navigation tests check, and the synthetic fixtures in component and unit tests, which never read the seed.

@@ -172,14 +172,14 @@ describe("taxonomies queried by the site exist in the seed", () => {
 describe("route templates match the collections they list", () => {
 	it("serves every collection with a public detail page from a [slug] route", () => {
 		const patterns = pageRoutes().map((p) => p.pattern);
-		for (const collection of ["posts", "pages", "projects", "docs"]) {
+		for (const collection of ["posts", "pages", "docs"]) {
 			expect(patterns).toContain(`/${collection}/[slug]`);
 		}
 	});
 
 	it("serves an index for every collection with a listing", () => {
 		const patterns = pageRoutes().map((p) => p.pattern);
-		for (const collection of ["posts", "notes", "projects", "docs"]) {
+		for (const collection of ["posts", "notes", "docs"]) {
 			expect(patterns).toContain(`/${collection}`);
 		}
 	});

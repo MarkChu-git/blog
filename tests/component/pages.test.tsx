@@ -9,7 +9,6 @@ import { ArchivePage, type ArchiveYear } from "../../src/ui/home/ArchivePage";
 import { HomePage } from "../../src/ui/home/HomePage";
 import { Section } from "../../src/ui/home/Section";
 import { DocsPage } from "../../src/ui/showcase/DocsPage";
-import { ProjectDetail } from "../../src/ui/showcase/ProjectDetail";
 
 const META: ArticleMetaData = {
 	bylines: [],
@@ -155,24 +154,6 @@ describe("archivePage", () => {
 });
 
 describe("showcase pages", () => {
-	it("projectDetail renders its links as new-tab buttons", () => {
-		render(
-			<ProjectDetail
-				title="Thing"
-				stage="active"
-				urlHref="https://thing.dev/"
-				repoHref="https://github.com/me/thing"
-			/>,
-		);
-		const visit = screen.getByRole("link", { name: "Visit site" });
-		expect(visit.getAttribute("target")).toBe("_blank");
-		expect(visit.getAttribute("rel")).toBe("noopener noreferrer");
-		expect(screen.getByRole("link", { name: "Source code" }).getAttribute("href")).toBe(
-			"https://github.com/me/thing",
-		);
-		expect(screen.getByText("Active")).toBeInstanceOf(HTMLElement);
-	});
-
 	const groups = [
 		{
 			label: "Guides",

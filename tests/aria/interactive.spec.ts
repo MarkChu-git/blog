@@ -202,36 +202,6 @@ test.describe("lists, search and detail pages", () => {
 		await expect(page.getByRole("searchbox", { name: "Search posts" })).toHaveValue("deploy");
 	});
 
-	test("a project page has a breadcrumb and labels its external links", async ({ page }) => {
-		await openStable(page, "/projects/dotfiles", "light");
-		await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toMatchAriaSnapshot(`
-			- navigation "Breadcrumb":
-			  - list:
-			    - listitem:
-			      - link "Projects":
-			        - /url: /projects
-			    - listitem: Dotfiles
-		`);
-		await expect(page.getByRole("link", { name: /Source code/u })).toHaveAttribute(
-			"href",
-			"https://github.com/example/dotfiles",
-		);
-	});
-
-	test("the projects list has in-site links only; a project's own links open new tabs", async ({
-		page,
-	}) => {
-		await openStable(page, "/projects", "light");
-		await expect(page.getByRole("main").locator("a[target='_blank']")).toHaveCount(0);
-		await openStable(page, "/projects/emdash-blog-template", "light");
-		const external = page.getByRole("link", { name: /^(Visit site|Source code)/u });
-		expect(await external.count()).toBeGreaterThan(0);
-		for (const link of await external.all()) {
-			await expect(link).toHaveAttribute("target", "_blank");
-			await expect(link).toHaveAttribute("rel", /noopener/u);
-		}
-	});
-
 	test("a docs page has a sidebar of labelled section navs and a pager", async ({ page }) => {
 		await openStable(page, "/docs/deploying-to-cloudflare", "light");
 		await expect(page.getByRole("complementary")).toMatchAriaSnapshot(`

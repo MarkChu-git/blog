@@ -105,10 +105,6 @@ export const CALLOUTS: CalloutSeed[] = [
 export const MENU: { label: string; url: string }[] =
 	seed.menus.find((m) => m.name === "primary")?.items ?? [];
 
-export const PROJECTS: { slug: string; path: string; title: string }[] = published("projects").map(
-	(e) => ({ slug: e.slug, path: `/projects/${e.slug}`, title: e.data.title ?? e.slug }),
-);
-
 /**
  * Wait until everything that makes the page work is there: the small scripts, which run before the
  * page counts as loaded, and the one island, the article outline, in a window wide enough for it.

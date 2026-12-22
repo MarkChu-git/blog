@@ -12,7 +12,7 @@ const seed = JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed;
 describe("seed/seed.json", () => {
 	it("defines the collections the pages query", () => {
 		const slugs = (seed.collections ?? []).map((c) => c.slug);
-		for (const needed of ["posts", "pages", "notes", "docs", "projects"]) {
+		for (const needed of ["posts", "pages", "notes", "docs"]) {
 			expect(slugs, `missing collection ${needed}`).toContain(needed);
 		}
 	});

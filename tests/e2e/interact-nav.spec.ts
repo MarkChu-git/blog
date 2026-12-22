@@ -65,17 +65,10 @@ test.describe("masthead links", () => {
 		}
 	});
 
-	test("pages outside the menu (home, projects, docs, archive, tags, 404) mark nothing as current", async ({
+	test("pages outside the menu (home, docs, archive, tags, 404) mark nothing as current", async ({
 		page,
 	}) => {
-		for (const path of [
-			"/",
-			"/projects",
-			"/docs",
-			"/archive",
-			"/tag/webdev",
-			"/this-does-not-exist",
-		]) {
+		for (const path of ["/", "/docs", "/archive", "/tag/webdev", "/this-does-not-exist"]) {
 			await open(page, path);
 			await expect(primary(page).locator("[aria-current]"), path).toHaveCount(0);
 		}
@@ -213,15 +206,7 @@ test.describe("sliding the key you are on", () => {
 
 test.describe("footer", () => {
 	test("every kind of page ends with the same three footer links", async ({ page }) => {
-		for (const path of [
-			"/",
-			"/posts",
-			POSTS[0]?.path ?? "/posts",
-			"/series",
-			"/projects",
-			"/docs",
-			PATH.page,
-		]) {
+		for (const path of ["/", "/posts", POSTS[0]?.path ?? "/posts", "/series", "/docs", PATH.page]) {
 			await open(page, path);
 			await expect(footer(page).getByRole("link"), path).toHaveText([
 				"RSS",
@@ -273,7 +258,6 @@ test.describe("pages that do not exist", () => {
 		for (const path of [
 			"/no-such-page",
 			"/posts/no-such-post",
-			"/projects/no-such-project",
 			"/docs/no-such-doc",
 			"/tag/no-such-tag",
 			"/category/no-such-category",

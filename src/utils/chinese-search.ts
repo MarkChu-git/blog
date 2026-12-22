@@ -9,7 +9,7 @@ import { localePath } from "../i18n/locale";
  * clause is one word there, and only its beginning can be found. A person's blog is small enough
  * for Fuse to look through every text instead.
  */
-const COLLECTIONS = ["posts", "notes", "docs", "projects"] as const;
+const COLLECTIONS = ["posts", "notes", "docs"] as const;
 
 type SearchedCollection = (typeof COLLECTIONS)[number];
 

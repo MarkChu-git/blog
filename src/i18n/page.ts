@@ -9,7 +9,6 @@ const en = {
 		"/posts": "Writing",
 		"/notes": "Notes",
 		"/series": "Series",
-		"/projects": "Projects",
 		"/pages/about": "About",
 		"/docs": "Docs",
 		"/archive": "Archive",
@@ -105,20 +104,6 @@ const en = {
 			"Shorter than posts, rougher too. Thoughts that haven't earned a full article yet — some of them never will, and that's fine.",
 		empty: "No notes yet.",
 	},
-	projects: {
-		title: "Projects",
-		meta: "Things I've built or am building",
-		description: "Things I've built or am building. Some are useful, all taught me something.",
-		empty: "No projects yet.",
-		visit: "Visit site",
-		source: "Source code",
-		stage: {
-			active: "Active",
-			maintained: "Maintained",
-			archived: "Archived",
-			idea: "Idea",
-		} as Record<string, string | undefined>,
-	},
 	docs: {
 		title: "Docs",
 		meta: "Guides and reference documentation",
@@ -160,7 +145,6 @@ const zh: PageStrings = {
 		"/posts": "文章",
 		"/notes": "随想",
 		"/series": "专题",
-		"/projects": "项目",
 		"/pages/about": "关于",
 		"/docs": "文档",
 		"/archive": "归档",
@@ -248,15 +232,6 @@ const zh: PageStrings = {
 		description:
 			"比文章短，也更粗糙。都是还不够写成一篇文章的想法，有些永远也不会写成，那也没关系。",
 		empty: "还没有随想。",
-	},
-	projects: {
-		title: "项目",
-		meta: "我做过和正在做的东西",
-		description: "我做过和正在做的东西。有些有用，每一个都教会了我一点什么。",
-		empty: "还没有项目。",
-		visit: "访问网站",
-		source: "源代码",
-		stage: { active: "进行中", maintained: "维护中", archived: "已归档", idea: "构想" },
 	},
 	docs: {
 		title: "文档",

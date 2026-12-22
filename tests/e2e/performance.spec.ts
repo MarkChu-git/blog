@@ -10,7 +10,7 @@ const KB = 1024;
 const BUDGETS: Record<string, number> = {
 	"/": 25 * KB,
 	[ARTICLE]: 300 * KB,
-	"/projects": 25 * KB,
+	"/series": 25 * KB,
 };
 
 for (const [path, budget] of Object.entries(BUDGETS)) {

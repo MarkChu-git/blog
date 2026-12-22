@@ -98,11 +98,6 @@ describe("structure snapshots", () => {
 			    "draft": 1,
 			    "published": 10,
 			  },
-			  "projects": {
-			    "chinese": 2,
-			    "draft": 0,
-			    "published": 2,
-			  },
 			  "series_covers": {
 			    "chinese": 0,
 			    "draft": 0,
@@ -127,8 +122,6 @@ describe("structure snapshots", () => {
 			  "/pages/[slug]",
 			  "/posts/[slug]",
 			  "/posts",
-			  "/projects/[slug]",
-			  "/projects",
 			  "/rss.xml",
 			  "/search",
 			  "/series/[slug]",

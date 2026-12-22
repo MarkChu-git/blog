@@ -2,7 +2,7 @@
 
 Pixel comparison of every public route, in light and dark, on a phone (`visual-phone`, Pixel 7) and
 on a desktop (`visual-desktop`, 1440x900), plus individual components: callouts, code blocks, pull
-quote, tag chips, project card, command palette, table of contents, theme toggle, masthead, footer,
+quote, tag chips, series card, command palette, table of contents, theme toggle, masthead, footer,
 search form and comments. Routes come from `tests/e2e/routes.ts` (drafts excluded).
 
 ## Status: comparison is not enforced yet

@@ -560,7 +560,7 @@ test.describe("the masthead while reading", () => {
 
 test.describe("the border glow", () => {
 	test("follows the pointer round a card and goes out behind it", async ({ page }) => {
-		await open(page, "/projects");
+		await open(page, "/series");
 		const card = page.locator("main .border-glow-card").first();
 		const light = card.locator("> .edge-light");
 		await expect(light).toHaveCSS("opacity", "0");
@@ -581,7 +581,7 @@ test.describe("the border glow", () => {
 			page,
 		}) => {
 			await page.setViewportSize({ width: size, height: 800 });
-			for (const path of ["/", "/projects"]) {
+			for (const path of ["/", "/series"]) {
 				await open(page, path);
 				const overflow = () =>
 					page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

@@ -21,8 +21,6 @@ export const PAGES = [
 	PATH.article,
 	"/notes",
 	"/series",
-	"/projects",
-	PATH.project,
 	"/docs",
 	PATH.docDeploy,
 	"/search",

@@ -97,7 +97,7 @@ test.describe("forced colors (Windows High Contrast)", () => {
 
 test.describe("prefers-contrast: more", () => {
 	for (const scheme of ["light", "dark"] as const) {
-		for (const path of ["/", "/posts", ARTICLE, "/projects", PATH.docDeploy]) {
+		for (const path of ["/", "/posts", ARTICLE, "/series", PATH.docDeploy]) {
 			test(`${path} meets AA everywhere and AAA for body copy (${scheme})`, async ({ page }) => {
 				await page.emulateMedia({ colorScheme: scheme, contrast: "more" });
 				await load(page, path);
@@ -116,7 +116,7 @@ test.describe("colour scheme x motion preference", () => {
 	const MOTIONS = ["reduce", "no-preference"] as const;
 	for (const scheme of SCHEMES) {
 		for (const motion of MOTIONS) {
-			for (const path of ["/", "/posts", ARTICLE, "/projects", "/search"]) {
+			for (const path of ["/", "/posts", ARTICLE, "/series", "/search"]) {
 				test(`${path} with ${scheme} + ${motion}`, async ({ page }) => {
 					const errors = watchUncaught(page);
 					await page.emulateMedia({ colorScheme: scheme, reducedMotion: motion });

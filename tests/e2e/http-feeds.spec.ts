@@ -186,13 +186,9 @@ test.describe("sitemaps", () => {
 		expect(paths).toEqual(listed("posts"));
 	});
 
-	test("sitemap-docs and sitemap-projects list the published entries", async ({ request }) => {
-		for (const collection of ["docs", "projects"]) {
-			const { locs } = await urlsOf(request, `/sitemap-${collection}.xml`);
-			expect
-				.soft(locs.map((l) => new URL(l).pathname).toSorted(), collection)
-				.toEqual(listed(collection));
-		}
+	test("sitemap-docs lists the published docs", async ({ request }) => {
+		const { locs } = await urlsOf(request, "/sitemap-docs.xml");
+		expect(locs.map((l) => new URL(l).pathname).toSorted()).toEqual(listed("docs"));
 	});
 
 	test("every sitemap URL is same-origin, absolute, slash-free and returns 200", async ({
@@ -222,7 +218,7 @@ test.describe("sitemaps", () => {
 			const sub = await urlsOf(request, new URL(sm).pathname);
 			all.push(...sub.locs.map((l) => new URL(l).pathname));
 		}
-		for (const path of [PATH.page, "/posts", "/notes", "/projects", "/docs"]) {
+		for (const path of [PATH.page, "/posts", "/notes", "/series", "/docs"]) {
 			if (!all.includes(path)) {
 				test.info().annotations.push({
 					type: "finding",
@@ -232,7 +228,7 @@ test.describe("sitemaps", () => {
 		}
 		// The sitemap must never list anything that is not a real public page.
 		for (const p of all) {
-			expect.soft(p).toMatch(/^(?:\/zh)?\/(?:posts|docs|projects|pages)\/[a-z0-9-]+$/u);
+			expect.soft(p).toMatch(/^(?:\/zh)?\/(?:posts|docs|pages)\/[a-z0-9-]+$/u);
 		}
 	});
 });

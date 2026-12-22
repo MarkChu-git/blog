@@ -104,7 +104,7 @@ describe("the address of a card", () => {
 	});
 
 	it("exists for what has a page of its own", () => {
-		expect(["posts", "projects", "docs", "pages"].every(hasPages)).toBe(true);
+		expect(["posts", "docs", "pages"].every(hasPages)).toBe(true);
 		expect(["notes", "toString", "", undefined].some(hasPages)).toBe(false);
 	});
 });

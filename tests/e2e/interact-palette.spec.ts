@@ -146,7 +146,7 @@ test.describe("opening and closing", () => {
 			"/",
 			"/posts",
 			POSTS[0]?.path ?? "/",
-			"/projects",
+			"/series",
 			PATH.doc,
 			"/notes",
 			"/search",
@@ -223,11 +223,6 @@ test.describe("typing filters the list", () => {
 		).toBeVisible();
 		await expect(
 			dialog(page).getByRole("group", { name: "Writing" }).getByRole("option").first(),
-		).toBeVisible();
-		await expect(
-			dialog(page).getByRole("group", { name: "Projects" }).getByRole("option", {
-				name: TITLE.projectTemplate,
-			}),
 		).toBeVisible();
 		await input(page).fill("light-dark");
 		await expect(

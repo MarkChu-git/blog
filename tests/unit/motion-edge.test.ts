@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-	enter,
-	postSlugFromHref,
-	postTitleName,
-	postTitleStyle,
-	projectMediaStyle,
-	projectSlugFromHref,
-	projectTitleStyle,
-} from "../../src/ui/motion";
+import { enter, postSlugFromHref, postTitleName, postTitleStyle } from "../../src/ui/motion";
 
 describe("postTitleName: valid custom-idents", () => {
 	it("keeps safe characters and replaces every other code point with an underscore", () => {
@@ -45,7 +37,7 @@ describe("postTitleName: valid custom-idents", () => {
 	});
 });
 
-describe("postSlugFromHref / projectSlugFromHref", () => {
+describe("postSlugFromHref", () => {
 	it("reads and decodes the post slug", () => {
 		const cases: [string, string][] = [
 			["/posts/my-post", "my-post"],
@@ -85,33 +77,6 @@ describe("postSlugFromHref / projectSlugFromHref", () => {
 			expect(postSlugFromHref(href), `[${String(href)}]`).toBeNull();
 		}
 	});
-
-	it("reads and decodes the project slug", () => {
-		const cases: [string, string][] = [
-			["/projects/dotfiles", "dotfiles"],
-			["/projects/dotfiles?tab=1", "dotfiles"],
-			["/projects/caf%C3%A9", "café"],
-			["/projects/%E0%A4%A", "%E0%A4%A"],
-		];
-		for (const [href, expected] of cases) {
-			expect(projectSlugFromHref(href), `[${href}]`).toBe(expected);
-		}
-	});
-
-	it("rejects anything that is not a /projects/<slug> path", () => {
-		const hrefs = [
-			undefined,
-			"",
-			"/projects",
-			"/projects/",
-			"/projects-old/x",
-			"/posts/dotfiles",
-			"https://example.com/projects/dotfiles",
-		];
-		for (const href of hrefs) {
-			expect(projectSlugFromHref(href), `[${String(href)}]`).toBeNull();
-		}
-	});
 });
 
 describe("view-transition styles", () => {
@@ -123,27 +88,8 @@ describe("view-transition styles", () => {
 		});
 	});
 
-	it("shrink-wraps the project title but not the media box", () => {
-		expect(projectTitleStyle("p")).toStrictEqual({
-			viewTransitionName: "project-title-p",
-			inlineSize: "fit-content",
-			maxInlineSize: "100%",
-		});
-		expect(projectMediaStyle("p")).toStrictEqual({
-			viewTransitionName: "project-media-p",
-			viewTransitionClass: "cover",
-		});
-	});
-
-	it("sanitises project slugs the same way as post slugs", () => {
-		expect(projectTitleStyle("a b.c")?.viewTransitionName).toBe("project-title-a_b_c");
-		expect(projectMediaStyle("日本")?.viewTransitionName).toBe("project-media-__");
-	});
-
 	it("opts out for an empty slug as well as null", () => {
 		expect(postTitleStyle("")).toBeUndefined();
-		expect(projectTitleStyle("")).toBeUndefined();
-		expect(projectMediaStyle("")).toBeUndefined();
 	});
 
 	it("round-trips an href to the same name on the card and the detail page", () => {

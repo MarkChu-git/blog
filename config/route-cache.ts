@@ -14,15 +14,13 @@ const PAGES: Record<string, string[]> = {
 	"/tag/[slug]": ["posts", taxonomy("tag")],
 	"/archive": ["posts"],
 	"/notes": ["notes", "pages"],
-	"/projects": ["projects"],
-	"/projects/[slug]": ["projects"],
 	"/docs": ["docs", "pages", taxonomy("section")],
 	"/docs/[slug]": ["docs", taxonomy("section")],
 	"/pages/[slug]": ["pages"],
-	"/search": ["posts", "notes", "projects", "pages", "docs"],
+	"/search": ["posts", "notes", "pages", "docs"],
 	"/rss.xml": ["posts", "pages", "emdash:settings"],
 	"/og/site.jpg": ["pages", "emdash:settings"],
-	"/og/[collection]/[slug].jpg": ["posts", "projects", "docs", "pages", "emdash:settings"],
+	"/og/[collection]/[slug].jpg": ["posts", "docs", "pages", "emdash:settings"],
 };
 /** What the palette asks on the Chinese pages. */
 const CHINESE_ONLY = { "/search.json": PAGES["/search"] };

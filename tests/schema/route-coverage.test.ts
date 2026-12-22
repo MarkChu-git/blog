@@ -162,11 +162,10 @@ describe("every ROUTES entry is a real page", () => {
 });
 
 describe("the route matrix stays in step with the seed", () => {
-	it("includes a page route for every seeded page, post, project and doc", () => {
+	it("includes a page route for every seeded page, post and doc", () => {
 		for (const [collection, prefix] of [
 			["pages", "/pages"],
 			["posts", "/posts"],
-			["projects", "/projects"],
 			["docs", "/docs"],
 		] as const) {
 			for (const slug of published(collection).filter(
@@ -201,12 +200,11 @@ describe("the route matrix stays in step with the seed", () => {
 	});
 
 	it("lists the static pages first so a failing matrix reports them before content", () => {
-		expect(ROUTES.slice(0, 8)).toStrictEqual([
+		expect(ROUTES.slice(0, 7)).toStrictEqual([
 			"/",
 			"/posts",
 			"/notes",
 			"/series",
-			"/projects",
 			"/docs",
 			"/search",
 			"/archive",

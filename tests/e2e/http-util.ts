@@ -49,7 +49,6 @@ export const PAGE_ROUTES: string[] = [
 	"/posts",
 	"/notes",
 	"/series",
-	"/projects",
 	"/docs",
 	"/search",
 	"/archive",
@@ -57,7 +56,6 @@ export const PAGE_ROUTES: string[] = [
 		.filter((e) => isPageOfItsOwn(e.slug))
 		.map((e) => `/pages/${e.slug}`),
 	...published("posts").map((e) => `/posts/${e.slug}`),
-	...published("projects").map((e) => `/projects/${e.slug}`),
 	...published("docs").map((e) => `/docs/${e.slug}`),
 	...termsOf("category").map((t) => `/category/${t.slug}`),
 	...termsOf("tag").map((t) => `/tag/${t.slug}`),
@@ -65,9 +63,7 @@ export const PAGE_ROUTES: string[] = [
 ];
 
 /** Routes that render a single entry (and so must carry article-style metadata). */
-export const ENTRY_ROUTES = PAGE_ROUTES.filter((r) =>
-	/^\/(?:posts|docs|projects|pages)\/[^/]+$/u.test(r),
-);
+export const ENTRY_ROUTES = PAGE_ROUTES.filter((r) => /^\/(?:posts|docs|pages)\/[^/]+$/u.test(r));
 
 /** Response headers where any name may be missing. */
 export type Headers = Record<string, string | undefined>;

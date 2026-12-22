@@ -100,15 +100,6 @@ for (const theme of THEMES) {
 			await expect(chips).toHaveScreenshot(`tag-chips-${theme}.webp`);
 		});
 
-		test.describe("project card", () => {
-			test("at rest", async ({ page }) => {
-				await openStable(page, "/projects", theme);
-				const card = page.locator("[data-project-card]").first();
-				await page.mouse.move(0, 0);
-				await expect(card).toHaveScreenshot(`project-card-${theme}.webp`);
-			});
-		});
-
 		test.describe("series card", () => {
 			test("at rest", async ({ page }) => {
 				await openStable(page, "/series", theme);

@@ -40,7 +40,7 @@ describe("an entry's picture in the sizes it is shown in", () => {
 		});
 	});
 
-	it("asks for larger ones at the top of a project's page", async () => {
+	it("asks for larger ones at the top of a series' page", async () => {
 		await coverImage({ ...PHOTO, width: 3000, height: 2000 }, PAGE, HERO);
 		expect(service.getImage.mock.calls[0]?.[0].widths).toStrictEqual([704, 1200, 1800, 2400]);
 	});

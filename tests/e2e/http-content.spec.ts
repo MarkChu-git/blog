@@ -147,7 +147,7 @@ test.describe("taxonomy archives", () => {
 	}
 });
 
-test.describe("notes, docs, projects and pages", () => {
+test.describe("notes, docs and pages", () => {
 	test("/notes renders the text of every published note", async ({ request }) => {
 		const text = visibleText(await pageBody(request, "/notes")).replaceAll("’", "'");
 		for (const note of published("notes")) {
@@ -178,33 +178,6 @@ test.describe("notes, docs, projects and pages", () => {
 			// Prev/next and sidebar links stay inside the published docs.
 			for (const href of hrefsOf(body).filter((h) => h.startsWith("/docs/"))) {
 				expect.soft(known.has(href), `${doc.slug} → ${href}`).toBe(true);
-			}
-		}
-	});
-
-	test("/projects lists every project with its summary", async ({ request }) => {
-		const { body } = await fetchPath(request, "/projects");
-		const text = visibleText(body);
-		for (const project of published("projects")) {
-			expect.soft(hrefsOf(body), project.slug).toContain(`/projects/${project.slug}`);
-			expect.soft(text, project.slug).toContain(str(project.data.title));
-			expect.soft(text, project.slug).toContain(str(project.data.summary).slice(0, 40));
-		}
-	});
-
-	test("project pages link to their repository and homepage from the seed", async ({ request }) => {
-		for (const project of published("projects")) {
-			const { body } = await fetchPath(request, `/projects/${project.slug}`);
-			const hrefs = hrefsOf(body);
-			expect.soft(h1Of(body), project.slug).toBe(str(project.data.title));
-			for (const key of ["repo", "url"]) {
-				const target = str(project.data[key]);
-				if (target) {
-					expect.soft(hrefs, `${project.slug} ${key}`).toContain(target);
-				}
-			}
-			for (const tag of body.matchAll(/<a\b[^>]*target="_blank"[^>]*>/gu)) {
-				expect.soft(tag[0], project.slug).toMatch(/rel="[^"]*noopener/u);
 			}
 		}
 	});

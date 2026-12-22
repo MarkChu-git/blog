@@ -49,9 +49,8 @@ describe("the entries the specs pick by name", () => {
 		expect(PATH.article).not.toBe(PATH.articleFirst);
 	});
 
-	it("keeps the two compared posts and the two docs and projects distinct", () => {
+	it("keeps the two compared posts and the two docs distinct", () => {
 		expect(new Set([PATH.post, PATH.postTwo, PATH.article]).size).toBe(3);
 		expect(PATH.doc).not.toBe(PATH.docDeploy);
-		expect(PATH.project).not.toBe(PATH.projectTemplate);
 	});
 });

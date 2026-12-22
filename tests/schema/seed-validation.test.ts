@@ -11,6 +11,19 @@ function errorsOf(mutate: (seed: Mutable) => void): string[] {
 	return validateSeed(seed).errors;
 }
 
+/** The site has no field to choose from, so one is added, with a choice that is not there. */
+function withStage(seed: Mutable) {
+	seed
+		.collections!.find((c) => c.slug === "docs")!
+		.fields.push({
+			slug: "stage",
+			label: "Stage",
+			type: "select",
+			validation: { options: ["active", "archived"] },
+		});
+	seed.content!.docs[0].data.stage = "wilted";
+}
+
 describe("seed/seed.json against EmDash's own validator", () => {
 	const result = validateSeed(loadSeed());
 
@@ -231,14 +244,14 @@ describe("validator rejects a damaged seed", () => {
 
 	it("rejects a select value outside its options", () => {
 		const errors = errorsOf((s) => {
-			s.content!.projects[0].data.stage = "wilted";
+			withStage(s);
 		});
 		expect(errors.some((e) => e.includes("stage"))).toBe(true);
 	});
 
 	it("ignores that same bad content when content validation is switched off", () => {
 		const seed = loadSeed() as Mutable;
-		seed.content!.projects[0].data.stage = "wilted";
+		withStage(seed);
 		expect(validateSeed(seed, { validateContent: false }).valid).toBe(true);
 	});
 

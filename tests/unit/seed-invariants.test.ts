@@ -432,16 +432,6 @@ describe("seed: content entries", () => {
 		}
 	});
 
-	it("keeps URL fields as absolute https links", () => {
-		const bad = seed.content.projects.flatMap((entry) =>
-			["url", "repo"]
-				.filter((key) => entry.data[key] !== undefined)
-				.filter((key) => !/^https:\/\/\S+$/u.test(String(entry.data[key])))
-				.map((key) => `${entry.slug}.${key}`),
-		);
-		expect(bad).toStrictEqual([]);
-	});
-
 	it.each(LANGUAGES)(
 		"orders docs with a positive order unique inside each section (%s)",
 		(_locale, local) => {

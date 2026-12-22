@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 
-import { enter, postSlugFromHref, postTitleName, projectSlugFromHref } from "../../src/ui/motion";
+import { enter, postSlugFromHref, postTitleName } from "../../src/ui/motion";
 
 // Real-world slugs, but also anything a CMS editor could type: unicode, spaces, punctuation.
 const slug = fc.string({ unit: "grapheme", minLength: 1, maxLength: 40 });
@@ -16,29 +16,11 @@ describe("slug <-> href round trips", () => {
 		);
 	});
 
-	it("projectSlugFromHref inverts encodeURIComponent for any slug", async () => {
-		await fc.assert(
-			fc.property(slug, (s) => {
-				expect(projectSlugFromHref(`/projects/${encodeURIComponent(s)}`)).toBe(s);
-			}),
-		);
-	});
-
 	it("a query string or fragment never leaks into the slug", async () => {
 		await fc.assert(
 			fc.property(asciiSlug, fc.stringMatching(/^[a-z0-9=&]{0,12}$/u), (s, rest) => {
 				expect(postSlugFromHref(`/posts/${s}?${rest}`)).toBe(s);
 				expect(postSlugFromHref(`/posts/${s}#${rest}`)).toBe(s);
-				expect(projectSlugFromHref(`/projects/${s}?${rest}`)).toBe(s);
-			}),
-		);
-	});
-
-	it("post and project hrefs never parse as each other", async () => {
-		await fc.assert(
-			fc.property(asciiSlug, (s) => {
-				expect(postSlugFromHref(`/projects/${s}`)).toBeNull();
-				expect(projectSlugFromHref(`/posts/${s}`)).toBeNull();
 			}),
 		);
 	});
@@ -47,7 +29,6 @@ describe("slug <-> href round trips", () => {
 		await fc.assert(
 			fc.property(fc.string({ maxLength: 40 }), (tail) => {
 				expect(() => postSlugFromHref(`/posts/${tail}`)).not.toThrow();
-				expect(() => projectSlugFromHref(`/projects/${tail}`)).not.toThrow();
 			}),
 		);
 	});

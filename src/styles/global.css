@@ -154,8 +154,7 @@ label,
 	[data-section-head],
 	[data-index],
 	[data-glide-item],
-	[data-series-card],
-	[data-project-card] {
+	[data-series-card] {
 		user-select: none;
 	}
 	:is(.prose, .ec-comments) a {

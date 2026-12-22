@@ -58,36 +58,3 @@ export function seriesCoverStyle(slug: string): CSSProperties {
 export function enter(index: number): CSSProperties {
 	return { ["--i" as string]: index };
 }
-
-/** Slug of a /projects/<slug> href in any language, or null for anything else. */
-export function projectSlugFromHref(href: string | undefined): string | null {
-	const m = /^\/projects\/([^/?#]+)/u.exec(splitLocale(href ?? "").path);
-	if (!m) {
-		return null;
-	}
-	try {
-		return decodeURIComponent(m[1]);
-	} catch {
-		return m[1];
-	}
-}
-
-/** Project title: morphs between the card title and the detail h1. */
-export function projectTitleStyle(slug: string | null): CSSProperties | undefined {
-	if (!slug) {
-		return undefined;
-	}
-	return {
-		viewTransitionName: `project-title-${safe(slug)}`,
-		inlineSize: "fit-content",
-		maxInlineSize: "100%",
-	};
-}
-
-/** Project cover: the card's picture expands into the one on the project's page. */
-export function projectMediaStyle(slug: string | null): CSSProperties | undefined {
-	if (!slug) {
-		return undefined;
-	}
-	return { viewTransitionName: `project-media-${safe(slug)}`, viewTransitionClass: "cover" };
-}

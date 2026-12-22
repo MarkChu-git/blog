@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { ARTICLE } from "./helpers";
 
 test("no page scrolls sideways", async ({ page }) => {
-	for (const path of ["/", "/posts", ARTICLE, "/projects", "/search"]) {
+	for (const path of ["/", "/posts", ARTICLE, "/series", "/search"]) {
 		await page.goto(path);
 		await page.waitForLoadState("networkidle");
 		const overflow = await page.evaluate(

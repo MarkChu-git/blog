@@ -33,9 +33,6 @@ const PICKS = {
 	/** Two published docs. */
 	doc: ["docs", "installation"],
 	docDeploy: ["docs", "deploying-to-cloudflare"],
-	/** Two published projects. */
-	project: ["projects", "dotfiles"],
-	projectTemplate: ["projects", "emdash-blog-template"],
 	/** The static page linked from the menu. */
 	page: ["pages", "about"],
 } as const;
@@ -46,7 +43,6 @@ const URL_PREFIX: Record<string, string> = {
 	posts: "/posts",
 	notes: "/notes",
 	docs: "/docs",
-	projects: "/projects",
 	pages: "/pages",
 };
 

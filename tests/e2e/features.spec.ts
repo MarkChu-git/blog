@@ -115,18 +115,6 @@ test.describe("home", () => {
 	});
 });
 
-test.describe("projects", () => {
-	test("cards are fully clickable and lead to the detail page", async ({ page }) => {
-		await page.goto("/projects");
-		await page.waitForLoadState("networkidle");
-		const card = page.locator("[data-project-card]").first();
-		await expect(card).toBeVisible();
-		await card.locator("a").first().click();
-		await expect(page).toHaveURL(/\/projects\/.+/u);
-		await expect(page.locator("h1")).toBeVisible();
-	});
-});
-
 test.describe("search page", () => {
 	test("returns results for a query", async ({ page }) => {
 		await page.goto("/search?q=deploy");

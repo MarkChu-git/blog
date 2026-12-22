@@ -630,7 +630,6 @@ describe("the committed budget file", () => {
 			"/posts": "src/pages/posts/index.astro",
 			"/posts/*": "src/pages/posts/[slug].astro",
 			"/series": "src/pages/series/index.astro",
-			"/projects": "src/pages/projects/index.astro",
 			"/notes": "src/pages/notes/index.astro",
 			"/archive": "src/pages/archive.astro",
 			"/search": "src/pages/search.astro",
@@ -928,7 +927,7 @@ describe.skipIf(!BUNDLE_URL || !REAL_BUILD)("crawling a running preview", () => 
 		const dir = required(REAL_BUILD);
 		const assets = readAssets(dir);
 		const { graph } = closure(dir, islandRoots(fromRoot(), assets), assets);
-		for (const route of ["/", "/posts", "/series", "/projects", "/notes"]) {
+		for (const route of ["/", "/posts", "/series", "/notes"]) {
 			const res = await fetch(new URL(route, base));
 			expect(res.ok, route).toBe(true);
 			const measure = measureRoute(route, await res.text(), dir, assets);

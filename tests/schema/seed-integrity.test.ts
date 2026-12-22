@@ -53,13 +53,12 @@ const collections = seed.collections ?? [];
 const taxonomies = seed.taxonomies ?? [];
 
 describe("collections", () => {
-	it("declares the five collections the site is built around, and the pictures of the series", () => {
+	it("declares the four collections the site is built around, and the pictures of the series", () => {
 		expect(collections.map((c) => c.slug).toSorted()).toStrictEqual([
 			"docs",
 			"notes",
 			"pages",
 			"posts",
-			"projects",
 			"series_covers",
 		]);
 	});
@@ -104,7 +103,7 @@ describe("collections", () => {
 	});
 
 	it("enables search on every collection that has a public listing", () => {
-		for (const slug of ["posts", "pages", "notes", "docs", "projects"]) {
+		for (const slug of ["posts", "pages", "notes", "docs"]) {
 			expect(collectionOf(slug)?.supports).toContain("search");
 		}
 	});
@@ -282,15 +281,6 @@ describe("entry data", () => {
 			}
 		}
 	});
-
-	it("points project repos at a github repository path", () => {
-		for (const e of entries.filter((x) => x.collection === "projects")) {
-			const repo = e.entry.data.repo;
-			if (typeof repo === "string") {
-				expect(new URL(repo).pathname.split("/").filter(Boolean)).toHaveLength(2);
-			}
-		}
-	});
 });
 
 describe("excerpts and summaries", () => {
@@ -298,8 +288,8 @@ describe("excerpts and summaries", () => {
 		(e) => typeof (e.entry.data.excerpt ?? e.entry.data.summary) === "string",
 	);
 
-	it("exist for posts, docs and projects", () => {
-		for (const collection of ["posts", "docs", "projects"]) {
+	it("exist for posts and docs", () => {
+		for (const collection of ["posts", "docs"]) {
 			expect(
 				described.some((e) => e.collection === collection),
 				collection,

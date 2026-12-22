@@ -41,8 +41,8 @@ describe("otherEntry", () => {
 		mocks.getTranslations.mockResolvedValue({
 			translations: [{ locale: "zh", status: "draft", slug: "jia" }],
 		});
-		await expect(otherEntry("en", "projects", "1")).resolves.toStrictEqual({
-			href: "/zh/projects",
+		await expect(otherEntry("en", "docs", "1")).resolves.toStrictEqual({
+			href: "/zh/docs",
 			isTranslation: false,
 		});
 		await expect(otherEntry("en", "pages", "1")).resolves.toStrictEqual({

@@ -24,7 +24,6 @@ function routesIn(locale: Locale): string[] {
 		"/posts",
 		"/notes",
 		"/series",
-		"/projects",
 		"/docs",
 		"/search",
 		"/archive",
@@ -32,7 +31,6 @@ function routesIn(locale: Locale): string[] {
 			.filter(isPageOfItsOwn)
 			.map((s) => `/pages/${s}`),
 		...slugs("posts").map((s) => `/posts/${s}`),
-		...slugs("projects").map((s) => `/projects/${s}`),
 		...slugs("docs").map((s) => `/docs/${s}`),
 		...terms("category").map((s) => `/category/${s}`),
 		...terms("tag").map((s) => `/tag/${s}`),

@@ -148,7 +148,7 @@ test.describe("offline after the page has loaded", () => {
 });
 
 test.describe("slow networks and a slow CPU", () => {
-	const SLOW = new Set(["/", ARTICLE, "/search", "/projects"]);
+	const SLOW = new Set(["/", ARTICLE, "/search", "/series"]);
 	for (const path of SAMPLE_ROUTES) {
 		const profile = SLOW.has(path) ? "slow3g" : "fast3g";
 		test(`${path} renders and responds on ${profile} with a 4x slower CPU`, async ({ page }) => {
@@ -364,7 +364,7 @@ test.describe("images blocked", () => {
 		context,
 	}) => {
 		await context.route(IMAGE, (route) => route.abort());
-		await page.goto("/projects");
+		await page.goto("/series");
 		await page.waitForLoadState("load");
 		const boxes = await page.$$eval("img", (imgs) =>
 			imgs
@@ -621,7 +621,7 @@ test.describe("storage and cookies unavailable", () => {
 });
 
 test.describe("window resize storms", () => {
-	for (const path of ["/", ARTICLE, "/projects", PATH.docDeploy, "/archive"]) {
+	for (const path of ["/", ARTICLE, "/series", PATH.docDeploy, "/archive"]) {
 		test(`${path} survives 60 rapid resizes across every breakpoint`, async ({ page }) => {
 			const errors = watchUncaught(page);
 			await page.goto(path);
@@ -660,7 +660,7 @@ test.describe("window resize storms", () => {
 test.describe("rapid navigation and history", () => {
 	test("a burst of navigations ending in back/forward leaves a coherent page", async ({ page }) => {
 		const errors = watchUncaught(page);
-		const path = ["/", "/posts", "/notes", "/projects", "/docs", "/archive"];
+		const path = ["/", "/posts", "/notes", "/series", "/docs", "/archive"];
 		for (const p of path) {
 			await page.goto(p, { waitUntil: "commit" });
 		}

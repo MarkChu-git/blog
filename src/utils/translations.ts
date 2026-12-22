@@ -9,7 +9,7 @@ export interface OtherVersion {
 }
 
 /** Collections whose entries have a page of their own, and where they are listed. */
-const LISTS = { posts: "/posts", projects: "/projects", docs: "/docs", pages: "/" } as const;
+const LISTS = { posts: "/posts", docs: "/docs", pages: "/" } as const;
 
 /** The address of an entry. Its `id` carries the language, so the address is built from the slug. */
 export function entryPath(

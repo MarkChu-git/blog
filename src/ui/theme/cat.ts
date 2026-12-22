@@ -107,7 +107,7 @@ export const catTheme = defineTheme({
 		"--color-accent-muted": ["#f0808d2b", "#f5909b26"],
 		"--focus-outline-color": "var(--color-icon-accent)",
 
-		// One fluid scale for titles: list pages, then articles and projects. The rem half of each sum
+		// One fluid scale for titles: list pages, then articles. The rem half of each sum
 		// is large enough for the title to follow when a reader doubles their text size.
 		"--text-display-2-size": "calc(var(--title-scale) * clamp(2.375rem, 1.75rem + 2.6vw, 4rem))",
 		"--text-display-2-leading": "var(--title-leading, 1.04)",

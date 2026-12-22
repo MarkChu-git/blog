@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { PATH } from "../support/seed-content";
-import { MENU, open, POSTS_WITH_TOC, PROJECTS } from "./interact-support";
+import { MENU, open, POSTS_WITH_TOC } from "./interact-support";
 
 const VIEWPORTS = [
 	{ width: 360, height: 740, wide: false },
@@ -177,23 +177,23 @@ test.describe("masthead and home at each breakpoint", () => {
 	});
 });
 
-test.describe("project grid at each breakpoint", () => {
-	const expectedColumns: Record<number, number> = { 360: 1, 768: 2, 1024: 2, 1440: 2 };
+test.describe("the series cards at each breakpoint", () => {
+	// Two only where each has room for its list of posts (24rem).
+	const expectedColumns: Record<number, number> = { 360: 1, 768: 1, 1024: 2, 1440: 2 };
 	for (const vp of VIEWPORTS) {
 		test(`${vp.width}px: ${expectedColumns[vp.width]} column(s) of cards, none narrower than 280px`, async ({
 			page,
 		}) => {
-			test.skip(PROJECTS.length < 2, "needs at least two projects to see columns");
 			await page.setViewportSize({ width: vp.width, height: vp.height });
-			await open(page, "/projects");
+			await open(page, "/series");
 			const cards = await page
-				.locator("[data-project-card]")
+				.locator("[data-series-card]")
 				.evaluateAll((els) =>
 					els
 						.map((el) => el.getBoundingClientRect())
 						.map((r) => ({ x: Math.round(r.left), w: r.width, right: r.right })),
 				);
-			expect(cards.length).toBe(PROJECTS.length);
+			expect(cards.length).toBeGreaterThan(1);
 			expect(new Set(cards.map((c) => c.x)).size).toBe(expectedColumns[vp.width]);
 			for (const c of cards) {
 				expect(c.w).toBeGreaterThanOrEqual(280);
@@ -216,14 +216,21 @@ test.describe("a phone with a touch screen (Pixel 7 class)", () => {
 		await expect(copy).toHaveText("Copied");
 	});
 
-	test("tapping a project card opens its page", async ({ page }) => {
-		await open(page, "/projects");
-		const area = await page.locator("[data-project-card]").first().boundingBox();
+	test("tapping the title of a series card opens the series, and a row of it opens that post", async ({
+		page,
+	}) => {
+		await open(page, "/series");
+		const card = page.locator("[data-series-card]").first();
+		await card.getByRole("heading").getByRole("link").tap();
+		await expect(page).toHaveURL(/\/series\/[a-z-]+$/u);
+		await open(page, "/series");
+		const area = await card.getByRole("listitem").last().boundingBox();
+		// Anywhere in the row, not only on its words.
 		await page.touchscreen.tap(
-			(area?.x ?? 0) + (area?.width ?? 0) / 2,
-			(area?.y ?? 0) + (area?.height ?? 0) - 8,
+			(area?.x ?? 0) + (area?.width ?? 0) - 12,
+			(area?.y ?? 0) + (area?.height ?? 0) / 2,
 		);
-		await expect(page).toHaveURL(/\/projects\/[a-z-]+$/u);
+		await expect(page).toHaveURL(/\/posts\/[a-z0-9-]+$/u);
 	});
 
 	test("the palette opens from the search icon and Escape-less dismissal works by tapping outside", async ({

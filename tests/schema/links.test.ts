@@ -97,7 +97,7 @@ describe("links inside seeded Portable Text", () => {
 				.map((e) => `/${e.collection}/${e.entry.slug}`),
 		);
 		for (const { from, href } of seededLinks.filter((l) =>
-			/^\/(posts|projects|docs|pages)\//u.test(l.href),
+			/^\/(posts|docs|pages)\//u.test(l.href),
 		)) {
 			expect(published.has(href.split(/[?#]/u)[0] ?? ""), `${from} → ${href}`).toBe(true);
 		}
@@ -133,27 +133,6 @@ describe("links inside seeded Portable Text", () => {
 		expect(resolvesToPage("/posts/../admin-typo", pages)).toBe(false);
 		expect(resolvesToPage("/blog/hello", pages)).toBe(false);
 		expect(isSafeHref("javascript:alert(1)")).toBe(false);
-	});
-});
-
-describe("project links", () => {
-	const projects = seed.content?.projects ?? [];
-
-	it("uses sanitiser-safe https urls for url and repo", () => {
-		for (const p of projects) {
-			for (const key of ["url", "repo"]) {
-				const value = p.data[key];
-				if (typeof value === "string") {
-					expect(isSafeHref(value), `${p.slug}.${key}`).toBe(true);
-				}
-			}
-		}
-	});
-
-	it("keeps repo and url on different addresses when both are set", () => {
-		for (const p of projects.filter((x) => x.data.url && x.data.repo)) {
-			expect(p.data.url).not.toBe(p.data.repo);
-		}
 	});
 });
 
