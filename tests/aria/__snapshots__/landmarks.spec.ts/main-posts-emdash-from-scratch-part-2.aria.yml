@@ -17,7 +17,7 @@
     - paragraph: The payoff shows up the first time you redesign. The content doesn't change; only the components that render it do.
     - heading "Overriding a block type" [level=2]
     - paragraph: "The default code block renders plain preformatted text. This site overrides it with a Shiki-highlighted component — the code samples in this series are rendered by exactly this mechanism:"
-    - text: ts
+    - text: TypeScript
     - code: "import { PortableText } from \"emdash/ui\"; import CodeBlock from \"../../components/CodeBlock.astro\"; // User components take precedence over EmDash defaults <PortableText value={post.data.content} components={{ type: { code: CodeBlock } }} />"
     - button "Copy code to clipboard"
     - complementary:

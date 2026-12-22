@@ -21,7 +21,12 @@
 		"config/*.ts"
 	],
 	"ignore": ["src/ui/vendor/**"],
-	"ignoreDependencies": ["@cloudflare/vite-plugin", "@stylexjs/babel-plugin", "vite"],
+	"ignoreDependencies": [
+		"@fontsource-variable/.*",
+		"@cloudflare/vite-plugin",
+		"@stylexjs/babel-plugin",
+		"vite"
+	],
 	"rules": {
 		"types": "off",
 		"duplicates": "off",

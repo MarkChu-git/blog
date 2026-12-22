@@ -21,7 +21,7 @@
     - heading "Installation" [level=1]
     - text: Get the site running locally in under five minutes.
     - paragraph: /You need Bun \(or Node \d+\+\) installed\. Clone the template, install dependencies, and start the dev server:/
-    - text: bash
+    - text: Bash
     - code: git clone <your-fork> my-site cd my-site bun install bun run dev
     - button "Copy code to clipboard"
     - paragraph: "On the first request, EmDash runs its migrations. Open /_emdash/admin: the setup wizard asks for the site title and tagline and whether to start with the sample content, then you create your account. Do it before anyone else does."

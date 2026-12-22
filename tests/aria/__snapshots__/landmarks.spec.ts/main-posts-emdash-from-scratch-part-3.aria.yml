@@ -14,7 +14,7 @@
     - heading "Why colocation matters" [level=3]
     - paragraph: "A traditional CMS request crosses the internet twice: once to the app server, once to the database, and both trips might span continents. Here the query runs in the same facility that renders the page. The latency budget is basically the reader's distance to the nearest Cloudflare node, which is the same physics a static site enjoys."
     - heading "The deploy" [level=2]
-    - text: bash
+    - text: Bash
     - code: "# Build the Astro site and deploy the Worker bun run deploy # Then seed the production database from the CLI bunx emdash login --url https://your-site.pages.dev"
     - button "Copy code to clipboard"
     - complementary:

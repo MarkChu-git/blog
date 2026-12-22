@@ -133,7 +133,7 @@ test.describe("article", () => {
 		await openStable(page, ARTICLE, "light");
 		const block = page.locator(".code-block").first();
 		await expect(block).toMatchAriaSnapshot(`
-			- text: bash
+			- text: Bash
 			- code
 			- button "Copy code to clipboard": Copy
 		`);

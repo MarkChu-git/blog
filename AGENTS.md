@@ -202,7 +202,7 @@ Fresh checkouts have an empty local database: run `bun run seed:local` before `b
 ## Customisation
 
 - **Colours, type, radius, motion:** edit `src/ui/theme/cat.ts`, then `bun run theme:build`. Colours are `[light, dark]` tuples, so both modes live in one token. Don't hand-edit the generated `cat.css/.js/.d.ts`.
-- **Fonts:** configured in `astro.config.ts` under `fonts:` (`--font-body`, `--font-mono`, `--font-chinese`); the theme refers to them via those variables. The rules of the Chinese font are long (about 30 KB compressed), so `Base.astro` adds them only to a page with Chinese on it, and the browser then fetches only the pieces it needs.
+- **Fonts:** configured in `astro.config.ts` under `fonts:` (`--font-body`, `--font-mono`, `--font-chinese`); the theme refers to them via those variables. The files come from npm packages (`@fontsource-variable/*`), so a build fetches nothing. The rules of the Chinese font are long (about 30 KB compressed), so `Base.astro` adds them only to a page with Chinese on it, and the browser then fetches only the pieces it needs.
 - **Component look:** use Astryx component props and StyleX. If a one-off needs tokens, import them from `@astryxdesign/core/theme/tokens.stylex`.
 - **Legacy aliases:** `src/styles/global.css` maps old names (`--color-bg`, `--color-text`, `--color-muted`, `--color-brand`, `--emdash-search-*`) to Astryx tokens, only because EmDash-owned markup (search UI, comments, admin toolbar) still uses them. Don't use them in new code.
 

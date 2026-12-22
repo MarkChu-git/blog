@@ -18,6 +18,11 @@
 	"exemptPackages": ["@local/blog-blocks"],
 	"reviewed": [
 		{
+			"package": "@fontsource-variable/*",
+			"license": "OFL-1.1",
+			"reason": "The site's fonts (Geist, Geist Mono, Noto Sans SC). The SIL Open Font License allows serving the unmodified files from a website; it only forbids selling the fonts on their own and reusing their reserved names for changed versions."
+		},
+		{
 			"package": "@img/sharp-libvips-*",
 			"license": "LGPL-3.0-or-later",
 			"reason": "Prebuilt libvips shared library (one package per platform and libc) loaded by sharp for build-time image processing. Dynamically linked, unmodified, not part of the Worker bundle."

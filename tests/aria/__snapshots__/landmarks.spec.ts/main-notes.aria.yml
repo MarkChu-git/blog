@@ -10,7 +10,7 @@
     - text: Budding
     - 'heading "TIL: light-dark() removes most dark-mode CSS" [level=2]'
     - paragraph: "This site's colors are all light-dark(#light, #dark) pairs. One token, both modes. Override with a plain color and you change both at once; override with light-dark() to keep them distinct. No separate dark palette to maintain."
-    - text: css
+    - text: CSS
     - code: ":root { --color-brand: light-dark(#0066cc, #4d9fff); }"
     - button "Copy code to clipboard"
   - article:

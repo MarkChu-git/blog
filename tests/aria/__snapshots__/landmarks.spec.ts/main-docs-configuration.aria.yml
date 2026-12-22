@@ -21,7 +21,7 @@
     - heading "Configuration" [level=1]
     - text: "The three files that control everything: astro.config.mjs, seed.json, and theme.css."
     - paragraph: Most customization touches one of three files. The Astro config wires the database, storage, and plugins. The seed defines the schema. The theme file overrides design tokens.
-    - text: src/styles/theme.css css
+    - text: src/styles/theme.css
     - code: "/* Unlayered declarations always beat the @layer base defaults */ :root { --color-brand: light-dark(#0f766e, #2dd4bf); --font-heading: Georgia, serif; }"
     - button "Copy code to clipboard"
     - complementary:

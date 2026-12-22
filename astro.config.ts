@@ -8,6 +8,8 @@ import stylex from "@stylexjs/unplugin";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
 
+const installedFonts = fontProviders.npm({ remote: false });
+
 export default defineConfig({
 	output: "server",
 	adapter: cloudflare(),
@@ -27,34 +29,40 @@ export default defineConfig({
 			marketplace: "https://marketplace.emdashcms.com",
 		}),
 	],
+	// The font files come from npm packages, so a build never has to fetch them.
 	fonts: [
-		{
-			provider: fontProviders.google(),
-			name: "Geist",
+		...(["normal", "italic"] as const).map((style) => ({
+			provider: installedFonts,
+			name: "Geist Variable",
 			cssVariable: "--font-body",
-			// One variable file: any weight.
-			weights: ["100 900"],
-			styles: ["normal", "italic"],
+			weights: ["100 900"] as [string],
+			styles: [style] as [typeof style],
+			options: {
+				package: "@fontsource-variable/geist",
+				file: style === "italic" ? "wght-italic.css" : "wght.css",
+			},
 			// Geist has no Chinese; those characters come from Noto Sans SC on the pages that load it.
 			// No space in the var(), or Astro takes it for a family name and puts it in quotes.
 			fallbacks: ["var(--font-chinese,sans-serif)", "sans-serif"],
-		},
+		})),
 		{
-			provider: fontProviders.google(),
-			name: "Geist Mono",
+			provider: installedFonts,
+			name: "Geist Mono Variable",
 			cssVariable: "--font-mono",
 			weights: ["100 900"],
 			styles: ["normal"],
+			options: { package: "@fontsource-variable/geist-mono", file: "wght.css" },
 			fallbacks: ["var(--font-chinese,monospace)", "monospace"],
 		},
 		{
 			// Cut into about a hundred files by character; a browser fetches those a page needs.
-			provider: fontProviders.google(),
-			name: "Noto Sans SC",
+			provider: installedFonts,
+			name: "Noto Sans SC Variable",
+			subsets: ["chinese-simplified"],
 			cssVariable: "--font-chinese",
 			weights: ["100 900"],
 			styles: ["normal"],
-			subsets: ["chinese-simplified"],
+			options: { package: "@fontsource-variable/noto-sans-sc", file: "wght.css" },
 			fallbacks: [],
 		},
 	],
