@@ -4,6 +4,8 @@
  * pressing a date, the keys of a slider, and saying which thought is in focus. Fetched when it is
  * about to be seen (motion.ts).
  */
+import { lightRing } from "./gpu";
+
 const still = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 /** Elsewhere the words follow `--p`, how many thoughts the ring has been turned by. */
 const follows = CSS.supports("animation-timeline: scroll()");
@@ -150,4 +152,5 @@ export function setupFocus(view: HTMLElement) {
 const view = document.querySelector<HTMLElement>("[data-focus]");
 if (view) {
 	setupFocus(view);
+	void lightRing(view);
 }

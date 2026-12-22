@@ -1213,7 +1213,7 @@ a:active:not(.astryx-button) {
 .wall-face[data-live] {
 	touch-action: pan-y pinch-zoom;
 }
-/* The rendered wall (src/scripts/wall.ts) fades in over the keys. */
+/* The rendered wall (src/scripts/gpu.ts) fades in over the keys. */
 .wall-canvas {
 	position: absolute;
 	inset: 0;

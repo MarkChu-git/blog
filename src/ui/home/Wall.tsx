@@ -12,7 +12,7 @@ const distance = (b: Block) =>
 /**
  * A wall of keys with the cat in one of the places, who can be pulled out and thrown
  * (src/scripts/cat.ts). A key gives way under the pointer and comes back slowly. These keys are CSS
- * (global.css, "Keys"); where there is a graphics card, src/scripts/wall.ts covers them with the
+ * (global.css, "Keys"); where there is a graphics card, src/scripts/gpu.ts covers them with the
  * same wall as a lit scene. Decoration only.
  */
 export function Wall({ seed }: { seed: string }) {

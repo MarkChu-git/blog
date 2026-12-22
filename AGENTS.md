@@ -53,7 +53,7 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 | `src/styles/global.css`  | Only global CSS: html/body defaults + legacy token aliases for EmDash-owned markup                                                                                              |
 | `src/i18n/`              | The two languages: addresses, and every word of the interface                                                                                                                   |
 | `src/ui/keys.ts`         | The home page's wall of keys, laid by rule from the site's name (rendered by `home/Wall.tsx`)                                                                                   |
-| `src/scripts/wall/`      | The same wall as a lit WebGL scene (`ogl`): shaders, springs, one rig of lights per theme; loaded by `src/scripts/wall.ts`                                                      |
+| `src/scripts/wall/`      | The same wall as a lit WebGL scene (`ogl`): shaders, springs, one rig of lights per theme; loaded by `src/scripts/gpu.ts`                                                       |
 | `src/scripts/ring/`      | The ring under the notes as a turned piece of metal, one pixel shader over a cylinder; black at night, aluminium by day                                                         |
 | `src/ui/share/`          | The share cards (`og:image`), drawn by Takumi from `src/pages/og/`; the walls behind them are rendered by `bun scripts/share-walls.ts`                                          |
 | `config/route-cache.ts`  | How long Cloudflare may keep each page, and what clears it                                                                                                                      |
