@@ -181,6 +181,9 @@ a:active:not(.astryx-button) {
 	[data-tray-row] {
 		column-gap: 0.75rem;
 	}
+	[data-tray-menu] {
+		column-gap: 0.25rem;
+	}
 }
 [data-fold] {
 	grid-template-columns: 1fr;
@@ -192,8 +195,17 @@ a:active:not(.astryx-button) {
 [data-tucked] [data-tray]:not([data-open], :has(:focus-visible)) {
 	scale: 0.92;
 }
-[data-tucked] [data-tray]:not([data-open], :has(:focus-visible)) [data-tray-row] {
+[data-tucked]
+	[data-tray]:not([data-open], :has(:focus-visible))
+	:is([data-tray-row], [data-tray-menu]) {
 	column-gap: 0;
+}
+/* The gap goes with the key you are on: where there is none, the cat stands alone in the middle. */
+[data-tucked]
+	[data-tray]:not([data-open], :has(:focus-visible))
+	[data-tray-menu]
+	> :not([data-fold]) {
+	margin-inline-start: 0.25rem;
 }
 [data-tucked] [data-tray]:not([data-open], :has(:focus-visible)) [data-fold] {
 	grid-template-columns: 0fr;
@@ -304,8 +316,12 @@ a:active:not(.astryx-button) {
 	[data-tray] {
 		transition: scale 420ms var(--ease-out);
 	}
-	[data-tray-row] {
+	[data-tray-row],
+	[data-tray-menu] {
 		transition: column-gap 420ms var(--ease-out);
+	}
+	[data-tray-menu] > :not([data-fold]) {
+		transition: margin 420ms var(--ease-out);
 	}
 	[data-fold] {
 		transition:

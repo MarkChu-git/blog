@@ -291,6 +291,25 @@ const scrollBy = (page: Page, top: number) =>
 	}, top);
 
 test.describe("the masthead while reading", () => {
+	test("drawn in where no key is current, the cat stands in the middle of the tray", async ({
+		page,
+	}) => {
+		await open(page, "/");
+		await page.mouse.move(5, 400);
+		await page.mouse.wheel(0, 700);
+		// Whatever is folded away must take its gaps with it.
+		await expect
+			.poll(() =>
+				page.locator("[data-tray]").evaluate((tray) => {
+					const box = tray.getBoundingClientRect();
+					const cat = tray.querySelector("a")?.getBoundingClientRect();
+					const [left, right] = cat ? [cat.left - box.left, box.right - cat.right] : [0, 99];
+					return box.width < 80 && Math.abs(left - right) < 1;
+				}),
+			)
+			.toBe(true);
+	});
+
 	test("draws in on the way down, opens on the way up and for the keyboard", async ({ page }) => {
 		await open(page, ARTICLE);
 		const tray = page.locator("[data-tray]");

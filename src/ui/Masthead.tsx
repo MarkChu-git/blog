@@ -86,7 +86,6 @@ const styles = stylex.create({
 		display: "flex",
 		flexWrap: "wrap",
 		alignItems: "center",
-		columnGap: { default: 0, [TABLET]: spacingVars["--spacing-1"] },
 		margin: 0,
 		padding: 0,
 		listStyle: "none",
@@ -234,7 +233,7 @@ export function Masthead({
 							<VisuallyHidden>{siteTitle}</VisuallyHidden>
 						</a>
 						<nav aria-label={t.nav}>
-							<ul {...stylex.props(styles.nav)}>
+							<ul data-tray-menu="" {...stylex.props(styles.nav)}>
 								{menu.map((item) => (
 									<li
 										key={item.url}
