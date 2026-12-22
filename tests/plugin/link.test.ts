@@ -221,7 +221,8 @@ function context(answers: Answers) {
 	const upload = vi.fn<() => Promise<{ mediaId: string; storageKey: string; url: string }>>(() =>
 		Promise.resolve({ mediaId: "m1", storageKey: "k", url: "/media/k" }),
 	);
-	const kept = { current: true };
+	const remove = vi.fn<(id: string) => Promise<boolean>>(() => Promise.resolve(true));
+	const kept = { current: true, width: 1200 };
 	const ctx = {
 		http: { fetch },
 		kv: {
@@ -234,10 +235,11 @@ function context(answers: Answers) {
 		log: { warn: vi.fn<() => void>() },
 		media: {
 			upload,
-			get: () => Promise.resolve(kept.current ? { width: 1200, height: 630 } : null),
+			delete: remove,
+			get: () => Promise.resolve(kept.current ? { width: kept.width, height: 630 } : null),
 		},
 	};
-	return { ctx: ctx as unknown as Context, fetch, upload, kept };
+	return { ctx: ctx as unknown as Context, fetch, upload, remove, kept };
 }
 
 describe("saving an entry", () => {
@@ -277,6 +279,16 @@ describe("saving an entry", () => {
 		kept.current = false;
 		await fillLinks({ content: [block("https://example.com/post")] }, ctx);
 		expect(upload).toHaveBeenCalledTimes(2);
+	});
+
+	it("does not keep the empty pixel some send where there is no picture", async () => {
+		const { ctx, remove, kept } = context(ONE);
+		kept.width = 1;
+		const own = block("https://example.com/post");
+		await fillLinks({ content: [own] }, ctx);
+		expect(own.link?.title).toBe("Hello");
+		expect(own.link?.cover).toBeUndefined();
+		expect(remove).toHaveBeenCalledWith("m1");
 	});
 
 	it("leaves an entry without links, and links that are filled, as they are", async () => {

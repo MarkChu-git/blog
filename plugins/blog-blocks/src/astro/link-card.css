@@ -39,6 +39,7 @@
 	color: var(--color-text-primary);
 	font-weight: 510;
 	text-wrap: pretty;
+	overflow-wrap: anywhere;
 }
 .embed-by {
 	color: var(--color-text-secondary);

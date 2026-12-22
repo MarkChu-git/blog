@@ -58,6 +58,11 @@ describe("linkCard", () => {
 		expect(stage.querySelector("figcaption")?.textContent).toContain("A <b>title</b>");
 	});
 
+	it("is a card for a song that cannot be played here", async () => {
+		const root = await show({ kind: "sound", player: undefined });
+		expect(root.querySelector("figure")?.className).toBe("embed embed-page");
+	});
+
 	it("plays a file with the browser's own player", async () => {
 		const file = { src: "https://example.com/a.mp3", file: true };
 		const root = await show({ kind: "sound", player: file });

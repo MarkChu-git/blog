@@ -25,6 +25,8 @@ const PICTURES = new Map([
 	["image/gif", "gif"],
 ]);
 
+const SMALLEST = 32;
+
 /** A picture into the media library: links to those of others run out, and tell them who reads. */
 async function keepPicture(
 	ctx: Context,
@@ -52,6 +54,11 @@ async function keepPicture(
 			await response.arrayBuffer(),
 		);
 		const item = await ctx.media.get(mediaId);
+		// Where there is no picture some answer with a single empty pixel.
+		if (item?.width && item.width < SMALLEST) {
+			await ctx.media.delete?.(mediaId);
+			return undefined;
+		}
 		return {
 			src: url,
 			id: mediaId,

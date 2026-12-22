@@ -24,7 +24,9 @@ const WORDS = {
 const { link } = Astro.props;
 const zh = Astro.currentLocale === "zh";
 const words = zh ? WORDS.zh : WORDS.en;
-const { kind, url, site, title, author, text, cover, player, date } = link;
+const { url, site, title, author, text, cover, player, date } = link;
+// A song or a film that cannot be played here is a page like any other.
+const kind = player || link.kind === "post" ? link.kind : "page";
 const mark = markOf(url, kind === "post");
 // Without a picture there is no stage to set: it is one line until it is opened.
 const isStage = !!cover && (kind === "video" || kind === "frame");
