@@ -26,6 +26,9 @@ afterEach(() => {
 	clearCookies();
 });
 
+const marks = (container: HTMLElement) =>
+	[...container.querySelectorAll<HTMLElement>("[data-mark]")].map((mark) => mark.hidden);
+
 describe("masthead navigation", () => {
 	it("renders every menu item as a link inside the Primary nav", () => {
 		setup();
@@ -52,6 +55,13 @@ describe("masthead navigation", () => {
 			.getAllByRole("link")
 			.filter((l) => l.getAttribute("aria-current") === "page");
 		expect(current.map((l) => l.textContent)).toStrictEqual(["Writing"]);
+	});
+
+	it("stands one key up, and keeps one in reserve on a page that is not in the menu", () => {
+		const { container, unmount } = setup({ pathname: "/posts" });
+		expect(marks(container)).toStrictEqual([false]);
+		unmount();
+		expect(marks(setup({ pathname: "/archive" }).container)).toStrictEqual([true]);
 	});
 
 	it("does not treat a path that merely shares a prefix as current", () => {

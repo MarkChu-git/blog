@@ -322,6 +322,42 @@ a:active:not(.astryx-button) {
 	translate: var(--slide) 0;
 }
 
+/* The key you are on can be slid to another one (src/scripts/slide.ts). It lies under the words of
+   all of them, and those under it are lit. A finger that rests on a key is about to slide it, so
+   it gets no menu; up and down it still scrolls the page. */
+[data-tray] {
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+[data-mark="plain"] {
+	--line: 0;
+}
+[data-slide] [data-tray-row] {
+	isolation: isolate;
+}
+[data-slide] [data-mark] {
+	z-index: -1;
+	will-change: translate, width;
+}
+[data-slide="held"],
+[data-slide="held"] a {
+	cursor: grabbing;
+}
+/* The key is lifted; what was pressed is not. */
+[data-slide="held"] [data-mark] {
+	scale: 1.05;
+}
+[data-tray][data-slide] a {
+	scale: none;
+}
+[data-slide] [data-menu-item] {
+	color: var(--color-text-secondary) !important;
+}
+[data-slide] [data-menu-item][data-near] {
+	color: var(--color-text-primary) !important;
+}
+
 /* Theme button: src/ui/ThemeToggle.tsx. The icon is that of the mode the page is in. */
 [data-theme-icon] {
 	display: none;
@@ -455,6 +491,19 @@ a:active:not(.astryx-button) {
 		transition:
 			translate 420ms var(--ease-out),
 			opacity 200ms var(--ease-out);
+	}
+	/* Short enough to stay under the finger, long enough to hide that a pointer moves in jumps. */
+	[data-slide] [data-mark] {
+		transition:
+			translate 160ms var(--ease-out),
+			width 160ms var(--ease-out),
+			scale 240ms var(--ease-out);
+	}
+	[data-slide="landing"] [data-mark] {
+		transition-duration: 360ms;
+	}
+	[data-slide] [data-mark] > * {
+		transition: opacity 160ms ease-out;
 	}
 	html {
 		scroll-behavior: smooth;

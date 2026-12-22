@@ -7,6 +7,26 @@ import { MENU, open, POSTS } from "./interact-support";
 const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
 const footer = (page: Page) => page.getByRole("contentinfo");
 
+const raised = (page: Page) => page.locator("[data-mark]");
+const middle = async (page: Page, name: string) => {
+	const box = await page.locator("[data-stop]").filter({ hasText: name }).boundingBox();
+	if (!box) {
+		throw new Error(`no key ${name}`);
+	}
+	return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+const markAt = async (page: Page) => {
+	const box = await raised(page).boundingBox();
+	return box ? box.x + box.width / 2 : Number.NaN;
+};
+/** Presses a key, once the tray is open and still. */
+const press = async (page: Page, name: string) => {
+	const at = await middle(page, name);
+	await page.mouse.move(at.x, at.y);
+	await page.mouse.down();
+	return at;
+};
+
 test.describe("masthead links", () => {
 	test("the primary menu lists exactly the seeded items, in order", async ({ page }) => {
 		await open(page, "/");
@@ -91,6 +111,103 @@ test.describe("masthead links", () => {
 		await link.click();
 		await expect(page).toHaveURL(/\/$/u);
 		await expect(page.locator("h1")).toBeVisible();
+	});
+});
+
+test.describe("sliding the key you are on", () => {
+	test("follows the pointer without steps, and opens the page it is let go on", async ({
+		page,
+	}) => {
+		const errors = watchErrors(page);
+		await open(page, "/series");
+		const from = await press(page, "Series");
+		const to = await middle(page, "Writing");
+		for (const part of [0.2, 0.37, 0.55, 0.81]) {
+			const x = from.x + (to.x - from.x) * part;
+			await page.mouse.move(x, from.y + 4);
+			await expect.poll(async () => Math.abs((await markAt(page)) - x)).toBeLessThan(1.5);
+		}
+		await page.mouse.move(to.x, to.y);
+		await page.mouse.up();
+		await expect(page).toHaveURL("/posts");
+		await expect(primary(page).locator("[aria-current='page']")).toHaveText("Writing");
+		expect(errors).toEqual([]);
+	});
+
+	test("goes back where it was: on its own key, far from the tray, and with Escape", async ({
+		page,
+	}) => {
+		await open(page, "/series");
+		const letGo = [
+			async (y: number) => {
+				const { x } = await middle(page, "Series");
+				await page.mouse.move(x + 4, y);
+				await page.mouse.up();
+			},
+			async (y: number) => {
+				const { x } = await middle(page, "Writing");
+				await page.mouse.move(x, y + 200);
+				await page.mouse.up();
+			},
+			async () => {
+				await page.keyboard.press("Escape");
+				await page.mouse.up();
+			},
+		];
+		for (const end of letGo) {
+			const from = await press(page, "Series");
+			const to = await middle(page, "Notes");
+			await page.mouse.move(to.x, from.y);
+			await expect(page.locator("[data-tray]")).toHaveAttribute("data-slide", "held");
+			await end(from.y);
+			await expect(page.locator("[data-tray]")).not.toHaveAttribute("data-slide");
+			await expect.poll(async () => Math.abs((await markAt(page)) - from.x)).toBeLessThan(1);
+			await expect(page).toHaveURL("/series");
+		}
+	});
+
+	test("works from a page that is not in the menu, and there nothing stands up before", async ({
+		page,
+	}) => {
+		await open(page, "/archive");
+		await expect(raised(page)).toBeHidden();
+		const from = await press(page, "Notes");
+		const to = await middle(page, "Series");
+		await page.mouse.move(to.x, from.y, { steps: 4 });
+		await expect(raised(page)).toBeVisible();
+		await page.mouse.up();
+		await expect(page).toHaveURL("/series");
+	});
+
+	test("a finger slides it to the cat, and up and down it scrolls the page", async ({
+		browser,
+		baseURL,
+	}) => {
+		const context = await browser.newContext({
+			baseURL,
+			viewport: { width: 390, height: 844 },
+			hasTouch: true,
+			isMobile: true,
+		});
+		const page = await context.newPage();
+		await open(page, "/notes");
+		await expect(page.locator("[data-tray]")).toHaveCSS("touch-action", "pan-y");
+		const from = await middle(page, "Notes");
+		const cat = await page.locator("[data-stop]").first().boundingBox();
+		const cdp = await context.newCDPSession(page);
+		const touch = async (type: "touchStart" | "touchMove" | "touchEnd", x?: number) => {
+			await cdp.send("Input.dispatchTouchEvent", {
+				type,
+				touchPoints: x === undefined ? [] : [{ x, y: from.y }],
+			});
+		};
+		await touch("touchStart", from.x);
+		for (const part of [0.25, 0.5, 0.75, 1]) {
+			await touch("touchMove", from.x + ((cat?.x ?? 0) + 16 - from.x) * part);
+		}
+		await touch("touchEnd");
+		await expect(page).toHaveURL("/");
+		await context.close();
 	});
 });
 

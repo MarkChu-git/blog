@@ -129,6 +129,8 @@ const styles = stylex.create({
 		position: "absolute",
 		insetInlineStart: "calc(50% - 0.375rem)",
 		insetBlockEnd: "2px",
+		// Not on the cat (src/scripts/slide.ts).
+		opacity: "var(--line, 1)",
 		width: "0.75rem",
 		height: "2px",
 		borderRadius: "1px",
@@ -168,6 +170,21 @@ function isActive(pathname: string, url: string) {
 	}
 	return pathname === url || pathname.startsWith(`${url}/`);
 }
+
+/**
+ * The key you are on. It can be slid to another one (src/scripts/slide.ts), so a page that is not
+ * in the menu has one in reserve.
+ */
+const Mark = ({ isSpare = false, isPlain = false }: { isSpare?: boolean; isPlain?: boolean }) => (
+	<span
+		data-mark={isPlain ? "plain" : ""}
+		hidden={isSpare}
+		aria-hidden="true"
+		{...stylex.props(styles.navMark)}
+	>
+		<span {...stylex.props(styles.underline)} />
+	</span>
+);
 
 const SearchIcon = () => (
 	<svg
@@ -211,19 +228,22 @@ export function Masthead({
 	const t = shellStrings[locale];
 	const home = localePath(locale, "/");
 	const isHome = pathname.replace(/(?<=.)\/$/u, "") === home;
+	const isInMenu = isHome || menu.some((item) => isActive(pathname, item.url));
 	return (
 		<header {...stylex.props(styles.header)}>
 			<div data-tray="" {...stylex.props(styles.tray)}>
 				<Glow surface={SURFACE}>
 					<div data-tray-row="" {...stylex.props(styles.row)}>
+						{isInMenu ? null : <Mark isSpare />}
 						<a
 							href={home}
 							title={siteTitle}
 							data-slides=""
+							data-stop=""
 							aria-current={isHome ? "page" : undefined}
 							{...stylex.props(styles.home)}
 						>
-							{isHome ? <span aria-hidden="true" {...stylex.props(styles.navMark)} /> : null}
+							{isHome ? <Mark isPlain /> : null}
 							<span aria-hidden="true" {...stylex.props(styles.face)}>
 								{logo ? (
 									<Avatar name={siteTitle} src={logo.url} size="sm" tooltip={false} />
@@ -242,16 +262,13 @@ export function Masthead({
 										data-fold={isActive(pathname, item.url) ? undefined : ""}
 										{...stylex.props(styles.item)}
 									>
-										{isActive(pathname, item.url) ? (
-											<span aria-hidden="true" {...stylex.props(styles.navMark)}>
-												<span {...stylex.props(styles.underline)} />
-											</span>
-										) : null}
+										{isActive(pathname, item.url) ? <Mark /> : null}
 										<div>
 											<a
 												href={item.url}
 												target={item.target}
 												data-menu-item=""
+												data-stop=""
 												aria-current={isActive(pathname, item.url) ? "page" : undefined}
 												{...stylex.props(
 													styles.link,

@@ -8,6 +8,8 @@
  * make it stutter, and turning round half way is the browser's work.
  */
 
+import { setupSlide } from "./slide";
+
 /** How far a scroll has to go in one direction before it counts as meant. */
 const MEANT = 24;
 /** The tray never draws in above this line. */
@@ -227,4 +229,5 @@ function setupTray(tray: HTMLElement) {
 const tray = document.querySelector<HTMLElement>("[data-tray]");
 if (tray) {
 	setupTray(tray);
+	setupSlide(tray);
 }
