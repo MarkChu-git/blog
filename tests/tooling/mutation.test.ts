@@ -100,6 +100,7 @@ describe("config/stryker.config.json", () => {
 				"src/utils/site-identity.ts",
 				"src/utils/snippet.ts",
 				"src/utils/translations.ts",
+				"src/utils/thought.ts",
 			].toSorted(),
 		);
 	});

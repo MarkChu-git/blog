@@ -98,10 +98,10 @@ describe("reading a page", () => {
 		// 中文 in GBK, named only by the page itself.
 		const bytes = new Uint8Array([
 			...new TextEncoder().encode(`<meta charset="gbk"><title>`),
-			0xd6,
-			0xd0,
-			0xce,
-			0xc4,
+			214,
+			208,
+			206,
+			196,
 			...new TextEncoder().encode("</title>"),
 		]);
 		expect(readPage(decodePage(bytes.buffer, "text/html")).title).toBe("中文");
@@ -266,11 +266,13 @@ describe("saving an entry", () => {
 			ctx,
 		);
 		const asked = fetch.mock.calls.length;
+		const saved = upload.mock.calls.length;
+		expect(saved).toBe(1);
 		const again = block("https://example.com/post");
 		await fillLinks({ content: [again] }, ctx);
 		expect(again.link?.title).toBe("Hello");
 		expect(fetch).toHaveBeenCalledTimes(asked);
-		expect(upload).toHaveBeenCalledTimes(1);
+		expect(upload).toHaveBeenCalledTimes(saved);
 	});
 
 	it("asks again when the picture was deleted from the library", async () => {
