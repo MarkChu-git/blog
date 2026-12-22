@@ -25,9 +25,7 @@ export interface Note {
   id: string;
   slug: string | null;
   status: string;
-  title?: string;
   content: PortableTextBlock[];
-  growth?: "seedling" | "budding" | "evergreen";
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;

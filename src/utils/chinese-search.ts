@@ -73,7 +73,7 @@ export async function searchChinese(
 				return {
 					collection,
 					slug,
-					title: data.title ?? "",
+					title: ("title" in data ? data.title : null) ?? "",
 					url: localePath("zh", `/${collection}/${slug}`),
 					text: [lead, extractPlainText(data.content)]
 						.filter(Boolean)

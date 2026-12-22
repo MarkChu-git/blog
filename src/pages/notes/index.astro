@@ -39,10 +39,7 @@ if (Astro.cache?.enabled) {
 					<NoteEntry
 						locale={locale}
 						id={note.data.slug ?? note.data.id}
-						title={note.data.title}
 						date={note.data.publishedAt}
-						growth={note.data.growth}
-						titleEditProps={note.edit.title}
 					>
 						<Prose value={note.data.content} />
 					</NoteEntry>

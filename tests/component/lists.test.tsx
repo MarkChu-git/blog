@@ -88,15 +88,6 @@ describe("notes", () => {
 		expect(time?.getAttribute("datetime")).toBe("2026-06-07T00:00:00.000Z");
 		expect(time?.textContent).toBe("June 7, 2026");
 	});
-
-	it("labels known growth stages and passes unknown ones through", () => {
-		const { rerender } = render(<NoteEntry growth="seedling">x</NoteEntry>);
-		expect(screen.getByText("Seedling")).toBeInstanceOf(HTMLElement);
-		rerender(<NoteEntry growth="evergreen">x</NoteEntry>);
-		expect(screen.getByText("Evergreen")).toBeInstanceOf(HTMLElement);
-		rerender(<NoteEntry growth="compost">x</NoteEntry>);
-		expect(screen.getByText("compost")).toBeInstanceOf(HTMLElement);
-	});
 });
 
 describe("entryList and TagChips", () => {

@@ -9,9 +9,9 @@ import { pageStrings } from "../../i18n/page";
 import { SeriesCards, type SeriesCardProps } from "../article/SeriesCards";
 import { Container } from "../Container";
 import { enter } from "../motion";
-import { LatestNote, type Note } from "./LatestNote";
 import { PostIndex, type IndexEntry } from "./PostIndex";
 import { Section } from "./Section";
+import { Thoughts, type Thought } from "./Thoughts";
 import { Wall } from "./Wall";
 
 const MEDIUM = "@media (min-width: 800px)";
@@ -75,10 +75,10 @@ export interface HomePageProps {
 	hasAbout: boolean;
 	series: SeriesCardProps[];
 	posts: IndexEntry[];
-	note?: Note;
+	thoughts: Thought[];
 }
 
-/** Home: a name, one sentence and the wall; then the writing, the series and the newest note. */
+/** Home: a name, one sentence and the wall; then the writing, the series and the thoughts. */
 export function HomePage({
 	locale = DEFAULT_LOCALE,
 	name,
@@ -87,10 +87,10 @@ export function HomePage({
 	hasAbout,
 	series,
 	posts,
-	note,
+	thoughts,
 }: HomePageProps) {
 	const t = pageStrings[locale].home;
-	const isEmpty = posts.length === 0 && !note;
+	const isEmpty = posts.length === 0 && thoughts.length === 0;
 	return (
 		<Container>
 			<div {...stylex.props(styles.opening)}>
@@ -130,9 +130,9 @@ export function HomePage({
 				</Section>
 			) : null}
 
-			{note ? (
+			{thoughts.length > 0 ? (
 				<Section title={t.notes} href={localePath(locale, "/notes")} linkLabel={t.allNotes}>
-					<LatestNote locale={locale} note={note} />
+					<Thoughts locale={locale} label={t.notes} thoughts={thoughts} />
 				</Section>
 			) : null}
 

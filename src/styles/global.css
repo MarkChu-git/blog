@@ -659,6 +659,138 @@ a:active:not(.astryx-button) {
 	}
 }
 
+/* Thoughts (src/ui/home/Thoughts.tsx). The scroller is a lens: thought --i is sharp when it has been
+   turned by --i. On the way to the next one its words go out of focus from the first on, and those
+   of the next one follow, so between two there is a bit of both. Each word has two animations that
+   the scroller drives, off the main thread; where a browser cannot do that they are paused, and
+   focus.ts turns them with --p. */
+[data-focus] {
+	scroll-timeline: --lens inline;
+	scroll-snap-type: x mandatory;
+}
+[data-focus]::-webkit-scrollbar {
+	display: none;
+}
+[data-focus][data-loose] {
+	scroll-snap-type: none;
+}
+[data-ring] {
+	cursor: grab;
+	user-select: none;
+}
+[data-ring][data-held] {
+	cursor: grabbing;
+}
+[data-thought] > span {
+	--long: 0.3;
+	--soft: 0.42em;
+	--in: calc(var(--i) - 0.72 + 0.4 * var(--s));
+	--out: calc(var(--i) + 0.04 + 0.4 * var(--s));
+	animation:
+		focus 1s linear both paused,
+		focus 1s linear reverse forwards paused;
+	animation-duration: calc(var(--long) * 1s);
+	animation-delay: calc((var(--in) - var(--p, 0)) * 1s), calc((var(--out) - var(--p, 0)) * 1s);
+}
+@keyframes focus {
+	from {
+		visibility: hidden;
+		opacity: 0;
+		filter: blur(var(--soft));
+	}
+}
+@supports (animation-timeline: scroll()) {
+	[data-thought] > span {
+		animation:
+			focus linear both,
+			focus linear reverse forwards;
+		animation-timeline: --lens;
+		animation-range:
+			calc(var(--in) * 100% / var(--last)) calc((var(--in) + var(--long)) * 100% / var(--last)),
+			calc(var(--out) * 100% / var(--last)) calc((var(--out) + var(--long)) * 100% / var(--last));
+	}
+	/* The ring is round: towards its sides the marks draw together and go out of the light. */
+	[data-mark-at],
+	[data-stop-at] {
+		animation: ring linear both;
+		animation-timeline: view(inline);
+	}
+	@keyframes ring {
+		0% {
+			translate: -12cqw;
+			opacity: 0;
+		}
+		12.5% {
+			translate: -5.2cqw;
+			opacity: 0.3;
+		}
+		25% {
+			translate: -1.6cqw;
+			opacity: 0.6;
+		}
+		37.5% {
+			translate: -0.2cqw;
+		}
+		50% {
+			translate: 0;
+			opacity: 1;
+		}
+		62.5% {
+			translate: 0.2cqw;
+		}
+		75% {
+			translate: 1.6cqw;
+			opacity: 0.6;
+		}
+		87.5% {
+			translate: 5.2cqw;
+			opacity: 0.3;
+		}
+		100% {
+			translate: 12cqw;
+			opacity: 0;
+		}
+	}
+	/* Their page is the same lens, turned by reading: what is in the middle of the screen is sharp.
+	   Blur alone, no opacity, for the reason given at `reveal`. */
+	@media (prefers-reduced-motion: no-preference) {
+		[data-note] :is(time, .prose > *) {
+			animation: depth linear both;
+			animation-timeline: view();
+		}
+		@keyframes depth {
+			0%,
+			100% {
+				filter: blur(7px);
+			}
+			26%,
+			80% {
+				filter: none;
+			}
+		}
+	}
+}
+[data-note] .prose > :is(p, ul, ol) {
+	font-size: calc(var(--title-scale) * clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem));
+	line-height: 1.5;
+	letter-spacing: calc(var(--tracking) * -0.018em);
+}
+/* No blur and nothing on its way: half way round one thought takes the place of the other. */
+@media (prefers-reduced-motion: reduce) {
+	[data-thought] > span {
+		--in: calc(var(--i) - 0.5);
+		--out: calc(var(--i) + 0.5);
+		--long: 0.001;
+		--soft: 0px;
+	}
+}
+@media print {
+	[data-ring],
+	[data-focus] [role="slider"] {
+		display: none;
+	}
+}
+
 /* "Copy link to this passage" (src/scripts/quote.ts), and the passage such a link opens on. */
 .quote-link {
 	position: absolute;

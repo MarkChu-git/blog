@@ -103,10 +103,6 @@ const en = {
 		description:
 			"Shorter than posts, rougher too. Thoughts that haven't earned a full article yet — some of them never will, and that's fine.",
 		empty: "No notes yet.",
-		growth: { seedling: "Seedling", budding: "Budding", evergreen: "Evergreen" } as Record<
-			string,
-			string | undefined
-		>,
 	},
 	projects: {
 		title: "Projects",
@@ -161,7 +157,7 @@ const zh: PageStrings = {
 	minRead: (minutes) => `${minutes} 分钟读完`,
 	menu: {
 		"/posts": "文章",
-		"/notes": "笔记",
+		"/notes": "随想",
 		"/series": "专题",
 		"/projects": "项目",
 		"/pages/about": "关于",
@@ -175,8 +171,8 @@ const zh: PageStrings = {
 		allSeries: "全部专题",
 		writing: "文章",
 		allWriting: "全部文章",
-		notes: "笔记",
-		allNotes: "全部笔记",
+		notes: "随想",
+		allNotes: "全部随想",
 		empty: "还没有发布内容。",
 		emptyLink: "写点什么。",
 	},
@@ -245,12 +241,11 @@ const zh: PageStrings = {
 		empty: "还没有文章。",
 	},
 	notes: {
-		title: "笔记",
-		meta: "短笔记、没想完的念头，以及值得记下来的东西",
+		title: "随想",
+		meta: "没想完的念头，和值得记下来的一句话",
 		description:
 			"比文章短，也更粗糙。都是还不够写成一篇文章的想法，有些永远也不会写成，那也没关系。",
-		empty: "还没有笔记。",
-		growth: { seedling: "刚发芽", budding: "生长中", evergreen: "常青" },
+		empty: "还没有随想。",
 	},
 	projects: {
 		title: "项目",

@@ -21,9 +21,7 @@ function setupGlide(container: HTMLElement) {
 	container.insertBefore(pill, container.firstChild);
 
 	const items = [...container.querySelectorAll<HTMLElement>("[data-glide-item]")];
-	const previews = [
-		...(container.closest("[data-index]")?.querySelectorAll<HTMLElement>("[data-preview]") ?? []),
-	];
+	const previews = container.closest("[data-index]")?.querySelectorAll("[data-preview]") ?? [];
 	let current: HTMLElement | null = null;
 
 	const show = (item: HTMLElement) => {
@@ -32,21 +30,16 @@ function setupGlide(container: HTMLElement) {
 		}
 		const box = container.getBoundingClientRect();
 		const rect = item.getBoundingClientRect();
-		const first = pill.style.opacity !== "1";
 		// First appearance: place it instantly, then slide on later moves.
-		if (first || reduceMotion.matches) {
-			pill.dataset.snap = "";
-		}
+		pill.toggleAttribute("data-snap", !current || reduceMotion.matches);
 		pill.style.transform = `translateY(${rect.top - box.top}px)`;
 		pill.style.height = `${rect.height}px`;
 		pill.style.opacity = "1";
-		if (first || reduceMotion.matches) {
-			pill.getBoundingClientRect(); // commit the snap before re-enabling transitions
-			delete pill.dataset.snap;
-		}
+		pill.getBoundingClientRect(); // commit the snap before re-enabling transitions
+		delete pill.dataset.snap;
 		current = item;
 		const row = items.indexOf(item);
-		for (const [i, preview] of previews.entries()) {
+		for (const [i, preview] of [...previews].entries()) {
 			preview.toggleAttribute("data-active", i === row);
 		}
 	};
@@ -61,7 +54,7 @@ function setupGlide(container: HTMLElement) {
 			return;
 		}
 		const item = (e.target as Element).closest<HTMLElement>("[data-glide-item]");
-		if (item && container.contains(item)) {
+		if (item) {
 			show(item);
 		}
 	});
@@ -81,6 +74,18 @@ function setupGlide(container: HTMLElement) {
 
 for (const el of document.querySelectorAll<HTMLElement>("[data-glide]")) {
 	setupGlide(el);
+}
+
+/** The ring under the thoughts turns by itself; the mouse and the keys are fetched (focus.ts). */
+const lens = document.querySelector<HTMLElement>("[data-focus]");
+for (const near of ["pointerenter", "focusin"]) {
+	lens?.addEventListener(
+		near,
+		() => {
+			void import("./focus");
+		},
+		{ once: true },
+	);
 }
 
 // Safari on a phone only applies :active on a page that listens for touches.

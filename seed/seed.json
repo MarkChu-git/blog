@@ -83,29 +83,11 @@
       ],
       "fields": [
         {
-          "slug": "title",
-          "label": "Title",
-          "type": "string",
-          "searchable": true
-        },
-        {
           "slug": "content",
           "label": "Content",
           "type": "portableText",
           "required": true,
           "searchable": true
-        },
-        {
-          "slug": "growth",
-          "label": "Growth Stage",
-          "type": "select",
-          "validation": {
-            "options": [
-              "seedling",
-              "budding",
-              "evergreen"
-            ]
-          }
         }
       ]
     },
@@ -503,7 +485,7 @@
         },
         {
           "type": "custom",
-          "label": "笔记",
+          "label": "随想",
           "url": "/zh/notes",
           "translationOf": "item-primary-notes"
         },
@@ -775,7 +757,7 @@
         "translationOf": "page-notes",
         "status": "published",
         "data": {
-          "title": "笔记",
+          "title": "随想",
           "content": [
             {
               "_type": "block",
@@ -4236,8 +4218,7 @@
               ],
               "_key": "k0"
             }
-          ],
-          "growth": "evergreen"
+          ]
         }
       },
       {
@@ -4245,7 +4226,6 @@
         "slug": "note-til-css-light-dark",
         "status": "published",
         "data": {
-          "title": "TIL: light-dark() removes most dark-mode CSS",
           "content": [
             {
               "_type": "block",
@@ -4253,7 +4233,7 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "This site's colors are all light-dark(#light, #dark) pairs. One token, both modes. Override with a plain color and you change both at once; override with light-dark() to keep them distinct. No separate dark palette to maintain.",
+                  "text": "One line of light-dark() replaced half of my dark-mode CSS. The best refactors feel like finding out the work was never needed.",
                   "_key": "k1"
                 }
               ],
@@ -4265,8 +4245,7 @@
               "code": ":root {\n  --color-brand: light-dark(#0066cc, #4d9fff);\n}",
               "_key": "k2"
             }
-          ],
-          "growth": "budding"
+          ]
         }
       },
       {
@@ -4281,14 +4260,76 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "Weeks where I read more than I write feel unproductive but rarely are. The notes stream is for exactly this: thoughts that haven't earned a full post yet.",
+                  "text": "Weeks where I read more than I write feel unproductive but rarely are.",
                   "_key": "k1"
                 }
               ],
               "_key": "k0"
             }
-          ],
-          "growth": "seedling"
+          ]
+        }
+      },
+      {
+        "id": "note-4",
+        "slug": "note-good-tools",
+        "status": "published",
+        "data": {
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "A good tool disappears while you use it. A great one is missed when it's gone.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "note-5",
+        "slug": "note-details",
+        "status": "published",
+        "data": {
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "The details nobody notices are usually the reason nobody complained.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "note-6",
+        "slug": "note-two-pixels",
+        "status": "published",
+        "data": {
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "I moved a button by two pixels today, then spent an hour looking for a reason. There was none. It was just right.",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
         }
       },
       {
@@ -4311,8 +4352,7 @@
               ],
               "_key": "k1"
             }
-          ],
-          "growth": "evergreen"
+          ]
         }
       },
       {
@@ -4322,7 +4362,6 @@
         "translationOf": "note-2",
         "status": "published",
         "data": {
-          "title": "今天学到：light-dark() 可以省掉大部分深色模式的 CSS",
           "content": [
             {
               "_type": "block",
@@ -4330,7 +4369,7 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "这个网站的颜色都是成对的 light-dark(#浅色, #深色)。一个变量，管两种模式。用普通颜色覆盖它，两种模式一起变；用 light-dark() 覆盖它，两种模式各自不同。不用再单独维护一套深色配色。",
+                  "text": "一行 light-dark() 替掉了我一半的深色模式样式。最好的重构，是发现那些活本来就不用干。",
                   "_key": "k0"
                 }
               ],
@@ -4342,8 +4381,7 @@
               "code": ":root {\n  --color-brand: light-dark(#0066cc, #4d9fff);\n}",
               "_key": "k2"
             }
-          ],
-          "growth": "budding"
+          ]
         }
       },
       {
@@ -4360,14 +4398,82 @@
               "children": [
                 {
                   "_type": "span",
-                  "text": "读得比写得多的那几周，总觉得没有产出，其实很少真的浪费。笔记就是为此准备的：那些还不够写成一篇文章的想法。",
+                  "text": "读得比写得多的那几周，总觉得没有产出，其实很少真的浪费。",
                   "_key": "k0"
                 }
               ],
               "_key": "k1"
             }
-          ],
-          "growth": "seedling"
+          ]
+        }
+      },
+      {
+        "id": "note-4-zh",
+        "slug": "note-good-tools",
+        "locale": "zh",
+        "translationOf": "note-4",
+        "status": "published",
+        "data": {
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "好工具用着用着就消失了。更好的工具，没了它你会想念。",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "note-5-zh",
+        "slug": "note-details",
+        "locale": "zh",
+        "translationOf": "note-5",
+        "status": "published",
+        "data": {
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "没人注意到的细节，往往正是没人抱怨的原因。",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
+        }
+      },
+      {
+        "id": "note-6-zh",
+        "slug": "note-two-pixels",
+        "locale": "zh",
+        "translationOf": "note-6",
+        "status": "published",
+        "data": {
+          "content": [
+            {
+              "_type": "block",
+              "style": "normal",
+              "children": [
+                {
+                  "_type": "span",
+                  "text": "今天把一个按钮挪了两个像素，然后花了一个小时找理由。没有理由，它就是对了。",
+                  "_key": "k1"
+                }
+              ],
+              "_key": "k0"
+            }
+          ]
         }
       }
     ],

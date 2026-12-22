@@ -76,7 +76,7 @@ const zh: ShellStrings = {
 		theme: { light: "主题：浅色", dark: "主题：深色", system: "主题：跟随系统" },
 		collections: {
 			posts: "文章",
-			notes: "笔记",
+			notes: "随想",
 			docs: "文档",
 			projects: "项目",
 			pages: "页面",
