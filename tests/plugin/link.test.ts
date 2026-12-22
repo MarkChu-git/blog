@@ -71,6 +71,20 @@ describe("players that follow from the address", () => {
 	});
 });
 
+describe("the list of sites that can be asked", () => {
+	it.each([
+		["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://www.youtube.com/oembed"],
+		["https://soundcloud.com/forss/flickermood", "https://soundcloud.com/oembed"],
+		["https://www.flickr.com/photos/a/1", "https://www.flickr.com/services/oembed"],
+	])("finds where to ask about %s", (address, ask) => {
+		expect(oembedFor(new URL(address))).toContain(ask);
+	});
+
+	it("does not ask about others", () => {
+		expect(oembedFor(new URL("https://example.com/https://soundcloud.com/a/b"))).toBeUndefined();
+	});
+});
+
 describe("reading a page", () => {
 	it("takes the names from the head and leaves the body alone", () => {
 		const page = readPage(

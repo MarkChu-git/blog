@@ -152,8 +152,8 @@ export function closure(
 	return { graph: [...graph].toSorted(), lazy: [...lazy].toSorted() };
 }
 
-/** Names of components rendered with a `client:` directive in the Astro sources. */
-export function islandComponents(root: string): string[] {
+/** The first group of every match in the Astro sources of the site and its plugins. */
+function findInSources(root: string, pattern: RegExp): string[] {
 	const names = new Set<string>();
 	const walk = (dir: string): void => {
 		for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -163,9 +163,7 @@ export function islandComponents(root: string): string[] {
 					walk(full);
 				}
 			} else if (entry.name.endsWith(".astro")) {
-				for (const m of readFileSync(full, "utf8").matchAll(
-					/<([A-Z][\w.]*)\b[^>]*\bclient:[a-z]+/gu,
-				)) {
+				for (const m of readFileSync(full, "utf8").matchAll(pattern)) {
 					names.add(m[1]);
 				}
 			}
@@ -180,6 +178,14 @@ export function islandComponents(root: string): string[] {
 	}
 	return [...names].toSorted();
 }
+
+/** Names of components rendered with a `client:` directive in the Astro sources. */
+export const islandComponents = (root: string): string[] =>
+	findInSources(root, /<([A-Z][\w.]*)\b[^>]*\bclient:[a-z]+/gu);
+
+/** Own stylesheets that a component links by address, for the pages it is on (`./x.css?url`). */
+export const linkedStyles = (root: string): string[] =>
+	findInSources(root, /from "\.{1,2}\/(?:[\w-]+\/)*([\w-]+)\.css\?url"/gu);
 
 /** Asset files whose name (before the content hash) is `stem`, or an island's hoisted script. */
 export function filesForStem(
@@ -232,7 +238,7 @@ export function styleStems(root: string): string[] {
 	} catch {
 		// no layouts directory
 	}
-	return [...layouts, ...pageStems(root), "components"];
+	return [...layouts, ...pageStems(root), ...linkedStyles(root), "components"];
 }
 
 /** Roots of the site graph without a server: the React client runtime, every island and the CSS. */

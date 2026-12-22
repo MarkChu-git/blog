@@ -39,11 +39,24 @@ const get = async (tools: Tools, url: string, accept: string) => {
 	return response.ok ? response : undefined;
 };
 
-const matches = (scheme: string, url: string) =>
-	new RegExp(
-		`^${scheme.replaceAll(/[.+?^$(){}|[\]\\]/gu, String.raw`\$&`).replaceAll("*", ".*")}$`,
-		"iu",
-	).test(url);
+/** Whether an address fits one of the list's patterns, where `*` stands for anything. */
+function matches(scheme: string, url: string): boolean {
+	const [start = "", ...parts] = scheme.toLowerCase().split("*");
+	const address = url.toLowerCase();
+	const end = parts.pop();
+	if (end === undefined) {
+		return address === start;
+	}
+	let at = start.length;
+	for (const part of parts) {
+		const found = address.indexOf(part, at);
+		if (found === -1) {
+			return false;
+		}
+		at = found + part.length;
+	}
+	return address.startsWith(start) && address.endsWith(end) && at + end.length <= address.length;
+}
 
 /** Where the oEmbed list says to ask about an address. */
 export function oembedFor(url: URL): string | undefined {

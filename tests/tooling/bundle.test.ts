@@ -555,6 +555,16 @@ describe("discovering islands and stylesheets in the source", () => {
 		expect(stems).not.toContain("index");
 	});
 
+	it("finds a component's own stylesheet that it links by address, not a package's", () => {
+		const p = project();
+		p.write(
+			"plugins/blog/src/astro/Embed.astro",
+			'import own from "./embed-card.css?url";\nimport font from "@fontsource/x/wght.css?url";\n',
+		);
+		expect(styleStems(p.root)).toContain("embed-card");
+		expect(styleStems(p.root)).not.toContain("wght");
+	});
+
 	it("selects files by stem and extension", () => {
 		const p = project();
 		p.asset("lab.AAAA.css", "");
