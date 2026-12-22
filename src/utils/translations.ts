@@ -20,6 +20,22 @@ export function entryPath(
 	return localePath(locale, `/${collection}/${entry.data.slug ?? entry.data.id}`);
 }
 
+export const hasPages = (collection: string | undefined): collection is keyof typeof LISTS =>
+	collection !== undefined && Object.hasOwn(LISTS, collection);
+
+/**
+ * The address of an entry's share card (src/pages/og). It changes with the entry, because the
+ * services that show it keep a picture for as long as its address stays the same.
+ */
+export function cardPath(
+	locale: Locale,
+	collection: keyof typeof LISTS,
+	entry: { data: { id: string; slug?: string | null; updatedAt: Date } },
+): string {
+	const path = `/og/${collection}/${entry.data.slug ?? entry.data.id}.jpg`;
+	return `${localePath(locale, path)}?v=${entry.data.updatedAt.getTime().toString(36)}`;
+}
+
 /** An entry's published translation, or the list it would be in. */
 export async function otherEntry(
 	locale: Locale,

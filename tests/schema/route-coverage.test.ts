@@ -29,6 +29,16 @@ const EXEMPT: Record<string, { reason: string; coveredBy: string; mention: RegEx
 		coveredBy: "tests/e2e/i18n.spec.ts",
 		mention: /\/zh\/search\.json/u,
 	},
+	"/og/site.jpg": {
+		reason: "a picture, not an HTML page",
+		coveredBy: "tests/e2e/share-card.spec.ts",
+		mention: /\/og\/site\.jpg/u,
+	},
+	"/og/[collection]/[slug].jpg": {
+		reason: "a picture, not an HTML page",
+		coveredBy: "tests/e2e/share-card.spec.ts",
+		mention: /\/og\/posts\/[\w-]+\.jpg/u,
+	},
 	"/rss.xml": {
 		reason: "XML feed, not an HTML page the matrix can axe-scan",
 		coveredBy: "tests/e2e/smoke.spec.ts",

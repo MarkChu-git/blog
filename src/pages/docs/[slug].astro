@@ -15,7 +15,7 @@ import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { DocsPage } from "../../ui/showcase/DocsPage";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
-import { entryPath, otherEntry } from "../../utils/translations";
+import { cardPath, entryPath, otherEntry } from "../../utils/translations";
 
 const locale = toLocale(Astro.currentLocale);
 const t = pageStrings[locale];
@@ -103,6 +103,8 @@ const seo = getSeoMeta(doc, {
 <Base
 	title={seo.title}
 	description={seo.description || doc.data.summary}
+	image={seo.ogImage}
+	card={cardPath(locale, "docs", doc)}
 	canonical={seo.canonical}
 	type="article"
 	modifiedTime={doc.data.updatedAt.toISOString()}

@@ -54,10 +54,14 @@ const KEYS: [number, number][] = [
 ];
 
 /**
- * The wall on the home page: keys of different sizes laid like bricks around the cat's seat,
- * filling a grid of 24 by 8 cells. One of the small ones is the nose.
+ * Keys of different sizes laid like bricks around the places that are taken, filling a grid of 24
+ * by 8 cells. One of the small ones that `isNosePlace` allows is the nose.
  */
-export function wall(seed: string): (Block & { tone: Tone })[] {
+export function layKeys(
+	seed: string,
+	places: readonly Block[],
+	isNosePlace: (key: Block) => boolean,
+): (Block & { tone: Tone })[] {
 	const roll = random(seed);
 	const taken = new Set<number>();
 	const claim = (b: Block) => {
@@ -67,7 +71,9 @@ export function wall(seed: string): (Block & { tone: Tone })[] {
 			}
 		}
 	};
-	claim(SEAT);
+	for (const place of places) {
+		claim(place);
+	}
 	const keys: Block[] = [];
 	for (let y = 0; y < WALL.rows; y++) {
 		for (let x = 0; x < WALL.columns; x++) {
@@ -79,7 +85,7 @@ export function wall(seed: string): (Block & { tone: Tone })[] {
 			while (key.w < w && x + key.w < WALL.columns && !taken.has(cell(x + key.w, y))) {
 				key.w++;
 			}
-			// Only the seat can be in the way below; the rows under this one are otherwise free.
+			// Only a place can be in the way below; the rows under this one are otherwise free.
 			for (let below = 1; below < key.h; below++) {
 				for (let i = 0; i < key.w; i++) {
 					if (taken.has(cell(x + i, y + below))) {
@@ -91,10 +97,7 @@ export function wall(seed: string): (Block & { tone: Tone })[] {
 			keys.push(key);
 		}
 	}
-	// The nose: a small key near the left edge of the picture, across from the cat.
-	const small = keys.filter(
-		(k) => k.w * k.h <= 2 && k.y > 1 && k.y < WALL.rows - 1 && k.x > 2 && k.x < SEAT.x - 3,
-	);
+	const small = keys.filter((k) => k.w * k.h <= 2 && isNosePlace(k));
 	const nose = small[Math.floor(roll() * small.length)] ?? keys[0];
 	return keys.map((key) => {
 		const dice = roll();
@@ -102,3 +105,7 @@ export function wall(seed: string): (Block & { tone: Tone })[] {
 		return Object.assign(key, { tone: key === nose ? ("nose" as const) : tone });
 	});
 }
+
+/** The wall on the home page. Its nose is near the left edge of the picture, across from the cat. */
+export const wall = (seed: string) =>
+	layKeys(seed, [SEAT], (k) => k.y > 1 && k.y < WALL.rows - 1 && k.x > 2 && k.x < SEAT.x - 3);

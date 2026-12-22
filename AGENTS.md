@@ -54,6 +54,7 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 | `src/i18n/`              | The two languages: addresses, and every word of the interface                                                                                                                   |
 | `src/ui/keys.ts`         | The home page's wall of keys, laid by rule from the site's name (rendered by `home/Wall.tsx`)                                                                                   |
 | `src/scripts/wall/`      | The same wall as a lit WebGL scene (`ogl`): shaders, springs, one rig of lights per theme; loaded by `src/scripts/wall.ts`                                                      |
+| `src/ui/share/`          | The share cards (`og:image`), drawn by Takumi from `src/pages/og/`; the walls behind them are rendered by `bun scripts/share-walls.ts`                                          |
 | `config/route-cache.ts`  | How long Cloudflare may keep each page, and what clears it                                                                                                                      |
 | `config/astryx-css.ts`   | Cuts the library's stylesheet to the components in use (PurgeCSS, build only)                                                                                                   |
 | `src/components/`        | Astro-only content renderers (`Prose.astro`, `CodeBlock.astro`)                                                                                                                 |
@@ -120,21 +121,22 @@ Be inventive in design, not in plumbing: before writing a helper, look for one i
 
 ## Pages
 
-| Page           | Path                              | What it shows                                                            |
-| -------------- | --------------------------------- | ------------------------------------------------------------------------ |
-| Home           | `/`                               | Site title, one sentence, the wall, projects, writing, notes             |
-| All posts      | `/posts`                          | Titles and dates; picture and excerpt of the current row beside them     |
-| Post detail    | `/posts/[slug]`                   | Three-column reading view: meta (date, length, part) / body / TOC gutter |
-| Series         | `/series/[slug]`                  | Posts in a series                                                        |
-| Notes          | `/notes`                          | Short-form notes timeline                                                |
-| Projects       | `/projects`, `/projects/[slug]`   | Portfolio grid and project detail                                        |
-| Docs           | `/docs`, `/docs/[slug]`           | Sectioned docs with sidebar and prev/next                                |
-| Archive        | `/archive`                        | All posts by year/month                                                  |
-| Search         | `/search`                         | Full-text search (SSR GET form, no JS)                                   |
-| Page           | `/pages/[slug]`                   | Static page content (Portable Text), e.g. About                          |
-| Category/Tag   | `/category/[slug]`, `/tag/[slug]` | Posts filtered by taxonomy term                                          |
-| RSS            | `/rss.xml`                        | Generated feed                                                           |
-| Chinese search | `/zh/search.json`                 | Chinese search results as JSON, for the palette                          |
+| Page           | Path                                          | What it shows                                                            |
+| -------------- | --------------------------------------------- | ------------------------------------------------------------------------ |
+| Home           | `/`                                           | Site title, one sentence, the wall, projects, writing, notes             |
+| All posts      | `/posts`                                      | Titles and dates; picture and excerpt of the current row beside them     |
+| Post detail    | `/posts/[slug]`                               | Three-column reading view: meta (date, length, part) / body / TOC gutter |
+| Series         | `/series/[slug]`                              | Posts in a series                                                        |
+| Notes          | `/notes`                                      | Short-form notes timeline                                                |
+| Projects       | `/projects`, `/projects/[slug]`               | Portfolio grid and project detail                                        |
+| Docs           | `/docs`, `/docs/[slug]`                       | Sectioned docs with sidebar and prev/next                                |
+| Archive        | `/archive`                                    | All posts by year/month                                                  |
+| Search         | `/search`                                     | Full-text search (SSR GET form, no JS)                                   |
+| Page           | `/pages/[slug]`                               | Static page content (Portable Text), e.g. About                          |
+| Category/Tag   | `/category/[slug]`, `/tag/[slug]`             | Posts filtered by taxonomy term                                          |
+| RSS            | `/rss.xml`                                    | Generated feed                                                           |
+| Share cards    | `/og/site.jpg`, `/og/[collection]/[slug].jpg` | The picture of a shared link                                             |
+| Chinese search | `/zh/search.json`                             | Chinese search results as JSON, for the palette                          |
 
 ## Schema
 
@@ -154,6 +156,7 @@ Be inventive in design, not in plumbing: before writing a helper, look for one i
 - **Panels:** a card is `--color-background-card`, a 1px border that lights up under the pointer (`Glow`), a 12-14px radius and `--shadow-low`.
 - **Keys:** the site's one piece of illustration, and only on the home page: caps with a lit upper edge in a bed, in four tones named after the painting (fur, slate, milk, nose; milk is the contrasting one in either theme). Their colours are in `global.css`, "Keys", for the CSS wall and the rendered one.
 - **Pictures:** a post or project shows the picture uploaded as its `featured_image`: beside the title in lists, under the title on its page. Without one there is no picture. Never generate a stand-in.
+- **Share cards** (`og:image`): a close-up of the wall with the title on the largest key, and beside it the entry's `featured_image` on a key of its own, or the cat. Always daylight. EmDash writes the tags; `src/utils/share-image.ts` draws the picture with Takumi, in the site's own fonts, from `ShareCard` (inline styles only: no StyleX there). An image in the entry's SEO panel wins over its card, and a default social image in Settings, SEO over the site's. A new page needs nothing; a new collection with pages passes `card={cardPath(...)}` to `Base`. The walls are stills (a Worker has no graphics card): after changing the keys, their light or `places.ts`, run `bun scripts/share-walls.ts` and commit them.
 - **Progressive disclosure:** a page opens with what is needed to choose or to start reading, and the rest comes when asked for. Lists are titles and dates, with a preview for the row under the pointer or focus; series parts and the comment form are behind one line (`details.more`); tags stand at the end of the text; a project's links are on its page. Don't add a second place that says the same thing.
 - **The wall** (`src/ui/home/Wall.tsx`): 24 by 8 cells of keys drawn from the site title, with the cat in one of the places.
 - **The painting is never redrawn.** No overlays, blinking, moving eyes, filters or recolouring: it may be moved, scaled and cropped, nothing else.

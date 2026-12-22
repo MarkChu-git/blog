@@ -117,6 +117,8 @@ describe("structure snapshots", () => {
 			  "/docs",
 			  "/",
 			  "/notes",
+			  "/og/[collection]/[slug].jpg",
+			  "/og/site.jpg",
 			  "/pages/[slug]",
 			  "/posts/[slug]",
 			  "/posts",

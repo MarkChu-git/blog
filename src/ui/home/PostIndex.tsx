@@ -1,6 +1,5 @@
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
-import type { CSSProperties } from "react";
 
 import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
@@ -113,7 +112,7 @@ function Preview({ entry, first, locale }: { entry: IndexEntry; first: boolean; 
 		<div
 			data-preview
 			data-active={first ? "" : undefined}
-			style={{ "--cover-name": postCoverStyle(slug)?.viewTransitionName } as CSSProperties}
+			style={{ "--cover-name": postCoverStyle(slug)?.viewTransitionName }}
 			{...stylex.props(styles.preview)}
 		>
 			{entry.image ? (

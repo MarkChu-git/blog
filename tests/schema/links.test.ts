@@ -188,7 +188,10 @@ describe("literal internal links in the source", () => {
 		for (const href of staticLinks.filter(
 			(h) => !h.startsWith("/_emdash") && !h.startsWith("/virtual:") && !isPublicFile(h),
 		)) {
-			expect(ROUTES.includes(href) || ["/rss.xml", "/404"].includes(href), href).toBe(true);
+			expect(
+				ROUTES.includes(href) || ["/rss.xml", "/og/site.jpg", "/404"].includes(href),
+				href,
+			).toBe(true);
 		}
 	});
 

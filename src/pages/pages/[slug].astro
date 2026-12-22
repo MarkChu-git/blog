@@ -5,7 +5,7 @@ import Prose from "../../components/Prose.astro";
 import { localePath, toLocale } from "../../i18n/locale";
 import Base from "../../layouts/Base.astro";
 import { PageArticle } from "../../ui/lists/PageArticle";
-import { entryPath, otherEntry } from "../../utils/translations";
+import { cardPath, entryPath, otherEntry } from "../../utils/translations";
 
 const locale = toLocale(Astro.currentLocale);
 
@@ -33,6 +33,7 @@ if (Astro.cache?.enabled) {
 
 <Base
 	title={page.data.title}
+	card={cardPath(locale, "pages", page)}
 	other={await otherEntry(locale, "pages", page.data.id)}
 	content={{ collection: "pages", id: page.data.id, slug }}
 >

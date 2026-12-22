@@ -8,7 +8,7 @@ import { ProjectDetail } from "../../ui/showcase/ProjectDetail";
 import { coverImage, HERO } from "../../utils/cover-image";
 import { safeHref } from "../../utils/safe-href";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
-import { entryPath, otherEntry } from "../../utils/translations";
+import { cardPath, entryPath, otherEntry } from "../../utils/translations";
 
 const locale = toLocale(Astro.currentLocale);
 
@@ -50,6 +50,8 @@ const repoHref = safeHref(project.data.repo);
 <Base
 	title={seo.title}
 	description={seo.description || project.data.summary}
+	image={seo.ogImage}
+	card={cardPath(locale, "projects", project)}
 	canonical={seo.canonical}
 	other={await otherEntry(locale, "projects", project.data.id)}
 	content={{ collection: "projects", id: project.data.id, slug }}

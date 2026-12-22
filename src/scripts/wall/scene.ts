@@ -1,9 +1,8 @@
-import { Geometry, Mesh, Program, Renderer, Texture } from "ogl";
+import { Renderer } from "ogl";
 
 import { SEAT, WALL } from "../../ui/keys";
-import { keyShape } from "./geometry";
-import { BED_TONE, parseColor, RIGS, TONES } from "./rig";
-import { BED, fragment, vertex } from "./shader";
+import { EYE, SEAM, wallMesh, type MeshKey } from "./mesh";
+import { parseColor, RIGS, TONES } from "./rig";
 import { advance, isStill, pressure, push, WAVE, type Spring, type Wave } from "./springs";
 
 interface Key {
@@ -12,8 +11,6 @@ interface Key {
 	y: number;
 	halfW: number;
 	halfH: number;
-	tone: number;
-	cells: number[];
 	spring: Spring;
 }
 
@@ -22,10 +19,6 @@ interface Point {
 	y: number;
 }
 
-/** Width of the seam between two keys, in cells. */
-const SEAM = 0.07;
-/** Distance of the eye from the wall, in cells. */
-const EYE = 15;
 /** Heights of the lamp and of the cat over the wall. */
 const LAMP_NEAR = 1.35;
 const LAMP_REST = 2.6;
@@ -47,28 +40,21 @@ const follow = (from: number, to: number, rate: number, dt: number) =>
 
 const number = (el: HTMLElement, name: string) => Number(el.style.getPropertyValue(name));
 
-function readKeys(face: HTMLElement): { key: Key; element: HTMLElement }[] {
+function readKeys(face: HTMLElement): { key: Key; block: MeshKey; element: HTMLElement }[] {
 	return [...face.querySelectorAll<HTMLElement>(".key")].map((element) => {
 		const x = number(element, "--x");
 		const y = number(element, "--y");
 		const w = number(element, "--w");
 		const h = number(element, "--h");
-		const cells: number[] = [];
-		for (let row = y; row < y + h; row++) {
-			for (let column = x; column < x + w; column++) {
-				cells.push(row * WALL.columns + column);
-			}
-		}
 		const tone = TONES.findIndex((name) => element.classList.contains(`key--${name}`));
 		return {
 			element,
+			block: { x, y, w, h, tone: Math.max(0, tone) },
 			key: {
 				x: x + w / 2,
 				y: y + h / 2,
 				halfW: (w - SEAM) / 2,
 				halfH: (h - SEAM) / 2,
-				tone: Math.max(0, tone),
-				cells,
 				spring: { at: 0, speed: 0 },
 			},
 		};
@@ -86,7 +72,7 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 	const seat = face.querySelector<HTMLElement>(".wall-seat");
 	const cat = face.parentElement?.querySelector<HTMLElement>("[data-cat-toy]") ?? null;
 	const swatches = TONES.map(
-		(_, tone) => read.find(({ key }) => key.tone === tone)?.element ?? face,
+		(_, tone) => read.find(({ block }) => block.tone === tone)?.element ?? face,
 	);
 	if (!seat || keys.length === 0) {
 		return;
@@ -95,59 +81,11 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 	const renderer = new Renderer({ canvas, antialias: true, powerPreference: "low-power" });
 	const { gl } = renderer;
 
-	const shape = keyShape();
-	const count = keys.length + 1;
-	const rects = new Float32Array(count * 4);
-	const states = new Float32Array(count * 2);
 	const { columns, rows } = WALL;
-	// Two halves: which key covers a cell, and below it how high that key is.
-	const cells = new Float32Array(columns * rows * 2 * 4).fill(BED - 1);
-	for (const [i, key] of keys.entries()) {
-		rects.set([key.x, key.y, key.halfW, key.halfH], i * 4);
-		states.set([0, key.tone], i * 2);
-		for (const cell of key.cells) {
-			cells.set([key.x, key.y, key.halfW, key.halfH], cell * 4);
-		}
-	}
-	rects.set([columns / 2, rows / 2, columns, rows], keys.length * 4);
-	states.set([BED, BED_TONE], keys.length * 2);
-
-	const keysTexture = new Texture(gl, {
-		image: cells,
-		width: columns,
-		height: rows * 2,
-		type: gl.FLOAT,
-		format: gl.RGBA,
-		internalFormat: (gl as WebGL2RenderingContext).RGBA32F,
-		minFilter: gl.NEAREST,
-		magFilter: gl.NEAREST,
-		generateMipmaps: false,
-		flipY: false,
-	});
-	const geometry = new Geometry(gl, {
-		position: { size: 3, data: shape.position },
-		profile: { size: 4, data: shape.profile },
-		index: { data: shape.index },
-		rect: { size: 4, data: rects, instanced: 1 },
-		key: { size: 2, data: states, instanced: 1, usage: gl.DYNAMIC_DRAW },
-	});
-	const uniforms = {
-		uKeys: { value: keysTexture },
-		uMaterial: { value: [[0], [0], [0], [0], [0]] as number[][] },
-		uView: { value: [0, 0, columns, rows] },
-		uEye: { value: [columns / 2, rows / 2, EYE] },
-		uLamp: { value: [0, 0, LAMP_REST, 1] },
-		uLampColor: { value: [0, 0, 0] },
-		uWindow: { value: RIGS.dark.window },
-		uWindowColor: { value: RIGS.dark.windowColor },
-		uSky: { value: RIGS.dark.sky },
-		uStudio: { value: 1 },
-		uSeat: { value: [SEAT.x + SEAT.w / 2, SEAT.y + SEAT.h / 2, (SEAT.w + SEAM) / 2] },
-		uCat: { value: [SEAT.x + SEAT.w / 2, SEAT.y + SEAT.h / 2, 1.6, CAT_REST] },
-		uExposure: { value: 1 },
-	};
-	const program = new Program(gl, { vertex, fragment, uniforms, cullFace: false });
-	const mesh = new Mesh(gl, { geometry, program, frustumCulled: false });
+	const { mesh, uniforms, raise, update, lightWith } = wallMesh(
+		gl,
+		read.map(({ block }) => block),
+	);
 
 	let rig = RIGS.dark;
 	const paint = () => {
@@ -155,11 +93,7 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		uniforms.uMaterial.value = materials;
 		// The bed is pale in the light theme and nearly black in the dark one.
 		rig = (materials.at(-1)?.[1] ?? 0) > 0.2 ? RIGS.light : RIGS.dark;
-		uniforms.uWindow.value = rig.window;
-		uniforms.uWindowColor.value = rig.windowColor;
-		uniforms.uSky.value = rig.sky;
-		uniforms.uStudio.value = rig.studio;
-		uniforms.uExposure.value = rig.exposure;
+		lightWith(rig);
 	};
 
 	/** Where the wall is: size of a cell in px, and the px of its first cell from the canvas. */
@@ -215,14 +149,9 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 
 	const draw = () => {
 		for (const [i, key] of keys.entries()) {
-			const raised = -key.spring.at;
-			states[i * 2] = raised;
-			for (const at of key.cells) {
-				cells[(at + columns * rows) * 4] = raised;
-			}
+			raise(i, -key.spring.at);
 		}
-		geometry.attributes.key.needsUpdate = true;
-		keysTexture.needsUpdate = true;
+		update();
 		if (cat?.firstElementChild) {
 			const box = cat.firstElementChild.getBoundingClientRect();
 			const at = toCells(box.left + box.width / 2, box.top + box.height / 2);

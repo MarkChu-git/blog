@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 /**
  * The site's cat: the painting from the favicon, exactly as painted (`cat.webp` has the same
  * pixels, `cat-small.webp` is the same picture for the masthead). Decoration only, so it is hidden
@@ -24,7 +22,7 @@ export function Cat({
 			className={peek ? "cat cat--peek" : "cat"}
 			data-cat-toy={toy ? "" : undefined}
 			aria-hidden="true"
-			style={{ "--cat-size": size } as CSSProperties}
+			style={{ "--cat-size": size }}
 		>
 			<img
 				src="/cat.webp"

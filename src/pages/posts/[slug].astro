@@ -24,7 +24,7 @@ import { formatDate } from "../../ui/format";
 import { coverImage } from "../../utils/cover-image";
 import { getReadingTime } from "../../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
-import { entryPath, otherEntry } from "../../utils/translations";
+import { cardPath, entryPath, otherEntry } from "../../utils/translations";
 
 import "../../ui/article/comments.css";
 
@@ -52,28 +52,6 @@ if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
 }
 
-// Get featured image URL for OG fallback
-// The image may have src (external) or meta.storageKey (local)
-function getImageUrl(img: unknown): string | undefined {
-	if (!img || typeof img !== "object") {
-		return undefined;
-	}
-	const image = img as Record<string, unknown>;
-	// Check for direct src
-	if (typeof image.src === "string" && image.src) {
-		return image.src.startsWith("http") ? image.src : `${Astro.url.origin}${image.src}`;
-	}
-	// Build from storageKey for local images
-	const meta = image.meta as Record<string, unknown> | undefined;
-	const storageKey =
-		(typeof meta?.storageKey === "string" ? meta.storageKey : undefined) ||
-		(typeof image.id === "string" ? image.id : undefined);
-	if (storageKey) {
-		return `${Astro.url.origin}/_emdash/api/media/file/${storageKey}`;
-	}
-	return undefined;
-}
-const featuredImageUrl = getImageUrl(post.data.featured_image);
 const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings(), locale);
 
 // Generate SEO meta from content
@@ -81,7 +59,6 @@ const seo = getSeoMeta(post, {
 	siteTitle,
 	siteUrl: Astro.url.origin,
 	path: entryPath(locale, "posts", post),
-	defaultOgImage: featuredImageUrl,
 });
 
 // Bylines are already hydrated by getEmDashEntry. This is a one-person
@@ -172,6 +149,7 @@ const meta: ArticleMetaData = {
 	pageTitle={seo.ogTitle}
 	description={seo.description}
 	image={seo.ogImage}
+	card={cardPath(locale, "posts", post)}
 	canonical={seo.canonical}
 	robots={seo.robots}
 	type="article"

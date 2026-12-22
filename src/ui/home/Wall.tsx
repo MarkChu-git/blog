@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 import { Cat } from "../Cat";
 import { SEAT, wall, type Block } from "../keys";
 
@@ -25,12 +23,12 @@ export function Wall({ seed }: { seed: string }) {
 					<span
 						key={`${key.x}-${key.y}`}
 						className={`key key--${key.tone} wall-key`}
-						style={{ ...place(key), "--i": distance(key) } as CSSProperties}
+						style={{ ...place(key), "--i": distance(key) }}
 					/>
 				))}
-				<span className="wall-key wall-seat" style={place(SEAT) as CSSProperties} />
+				<span className="wall-key wall-seat" style={place(SEAT)} />
 			</div>
-			<div className="wall-key wall-cat" style={place(SEAT) as CSSProperties}>
+			<div className="wall-key wall-cat" style={place(SEAT)}>
 				<Cat size="100%" toy />
 			</div>
 		</div>

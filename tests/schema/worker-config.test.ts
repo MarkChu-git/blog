@@ -51,11 +51,13 @@ describe("cloudflare.config.ts", () => {
 		expect(cloudflare).toMatch(/triggers\.scheduled\(\{\s*schedule: "\* \* \* \* \*"/u);
 	});
 
-	it("declares exactly the bindings DB, MEDIA and LOADER", () => {
+	it("declares exactly the bindings the site uses", () => {
 		expect(bindingNames).toStrictEqual([
 			{ name: "DB", kind: "d1" },
 			{ name: "MEDIA", kind: "r2" },
 			{ name: "LOADER", kind: "workerLoader" },
+			{ name: "IMAGES", kind: "images" },
+			{ name: "ASSETS", kind: "assets" },
 		]);
 	});
 
