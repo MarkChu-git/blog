@@ -257,6 +257,10 @@ a:active:not(.astryx-button) {
 :root [data-flight] > .border-glow-card {
 	border-color: transparent;
 	background: none;
+	forced-color-adjust: none; /* Or the border stays, in the reader's colour. */
+}
+[data-flight] > .border-glow-card > * {
+	forced-color-adjust: auto;
 }
 [data-flight] > .border-glow-card,
 .tray-depth {

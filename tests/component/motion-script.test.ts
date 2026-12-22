@@ -23,6 +23,8 @@ let pill: HTMLElement;
 
 beforeAll(async () => {
 	stubMatchMedia();
+	// happy-dom runs no transitions and does not know the method.
+	Element.prototype.getAnimations = () => [];
 	document.body.innerHTML = `<div data-index><div data-glide id="g">
 		<div data-glide-item id="i0"><a href="#" id="l0">zero</a></div>
 		<div data-glide-item id="i1"><a href="#" id="l1">one</a></div>

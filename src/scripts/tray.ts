@@ -63,6 +63,10 @@ function setupTray(tray: HTMLElement) {
 		};
 	};
 
+	const land = () => {
+		delete dataset.flight;
+	};
+
 	/** How wide the tray was, open and drawn in, when it was last measured. */
 	let known: number[] = [];
 	let isFlat = true;
@@ -102,14 +106,15 @@ function setupTray(tray: HTMLElement) {
 				}
 			}
 			tray.toggleAttribute("data-tucked", isTucked);
+			// Called back before it had set off, so nothing will end.
+			if ("flight" in dataset && card.getAnimations().length === 0) {
+				land();
+			}
 		}
 		// After the measuring, so that the light on the ends comes and goes with the one on the tray.
 		for (const { shell } of ends) {
 			shell.classList.toggle("sweep-active", "open" in dataset);
 		}
-	};
-	const land = () => {
-		delete dataset.flight;
 	};
 	tray.addEventListener("transitionend", (e) => {
 		if (e.target === card && e.propertyName === "scale") {

@@ -421,6 +421,38 @@ test.describe("the masthead while reading", () => {
 		expect(Math.min(...steps), widths.join(" ")).toBeGreaterThan(-0.5);
 	});
 
+	test("with forced colours too, only the ends of the glass have a border on the way", async ({
+		page,
+	}) => {
+		await page.emulateMedia({ forcedColors: "active" });
+		await open(page, ARTICLE);
+		const tray = page.locator("[data-tray]");
+		const border = () =>
+			tray
+				.locator(":scope > .border-glow-card")
+				.evaluate((el) => getComputedStyle(el).borderTopColor);
+		expect(await border()).not.toBe("rgba(0, 0, 0, 0)");
+		await tray.evaluate((el) => {
+			el.dataset.flight = "held";
+		});
+		expect(await border()).toBe("rgba(0, 0, 0, 0)");
+	});
+
+	test("called back before it set off, it is at rest again", async ({ page }) => {
+		await open(page, ARTICLE);
+		await page.mouse.move(5, 500);
+		await scrollBy(page, 900);
+		await expect.poll(() => width(page)).toBeLessThan(150);
+		const tray = page.locator("[data-tray]");
+		await expect(tray).not.toHaveAttribute("data-flight");
+		await tray.evaluate((el) => {
+			el.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+			el.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+		});
+		await expect(tray).toHaveAttribute("data-tucked");
+		await expect(tray).not.toHaveAttribute("data-flight");
+	});
+
 	test("reading on changes nothing in the page", async ({ page }) => {
 		await open(page, "/docs/installation");
 		await page.mouse.move(5, 500);
