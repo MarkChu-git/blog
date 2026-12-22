@@ -8,8 +8,6 @@
  * make it stutter, and turning round half way is the browser's work.
  */
 
-import { setupSlide } from "./slide";
-
 /** How far a scroll has to go in one direction before it counts as meant. */
 const MEANT = 24;
 /** The tray never draws in above this line. */
@@ -226,8 +224,33 @@ function setupTray(tray: HTMLElement) {
 	);
 }
 
+/**
+ * Sliding a key (slide.ts) is fetched when a pointer first comes to the tray, not with every page.
+ * A finger comes and presses at once, so its press is kept until the code is there.
+ */
+function awaitSlide(tray: HTMLElement) {
+	let press: PointerEvent | null = null;
+	const keep = (e: PointerEvent) => {
+		press = e.type === "pointerdown" ? e : null;
+	};
+	tray.addEventListener("pointerdown", keep);
+	tray.addEventListener("pointerup", keep);
+	tray.addEventListener("pointercancel", keep);
+	tray.addEventListener(
+		"pointerenter",
+		() => {
+			import("./slide")
+				.then(({ setupSlide }) => {
+					setupSlide(tray, press);
+				})
+				.catch(() => null); // Offline, say: the keys are still links.
+		},
+		{ once: true },
+	);
+}
+
 const tray = document.querySelector<HTMLElement>("[data-tray]");
 if (tray) {
 	setupTray(tray);
-	setupSlide(tray);
+	awaitSlide(tray);
 }

@@ -50,7 +50,8 @@ function between(stops: Stop[], x: number): Stop {
 	return { ...(part < 0.5 ? a : b), middle, width: a.width + (b.width - a.width) * part };
 }
 
-export function setupSlide(tray: HTMLElement) {
+/** `first` is a press that is already under way (tray.ts fetches this when a pointer comes). */
+export function setupSlide(tray: HTMLElement, first: PointerEvent | null) {
 	const mark = tray.querySelector<HTMLElement>("[data-mark]");
 	const links = [...tray.querySelectorAll<HTMLAnchorElement>("[data-stop]")];
 	if (!mark || links.length < 2) {
@@ -128,12 +129,16 @@ export function setupSlide(tray: HTMLElement) {
 		}
 	};
 
-	tray.addEventListener("pointerdown", (e) => {
+	const take = (e: PointerEvent) => {
 		const link = (e.target as Element).closest<HTMLAnchorElement>("[data-stop]");
 		const isPlain = e.isPrimary && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey;
 		// The first touch on a drawn-in tray only opens it.
 		press = link && isPlain && !("tucked" in dataset) ? { x: e.clientX, y: e.clientY, link } : null;
-	});
+	};
+	tray.addEventListener("pointerdown", take);
+	if (first) {
+		take(first);
+	}
 	tray.addEventListener("pointermove", (e) => {
 		if (!press) {
 			return;
@@ -178,10 +183,7 @@ export function setupSlide(tray: HTMLElement) {
 		},
 		{ capture: true },
 	);
-	// A link can be dragged away by a mouse, and a finger that rests on one asks for its menu.
-	tray.addEventListener("dragstart", (e) => {
-		e.preventDefault();
-	});
+	// A finger that rests on a link asks for its menu.
 	tray.addEventListener("contextmenu", (e) => {
 		if (press && e.pointerType === "touch") {
 			e.preventDefault();

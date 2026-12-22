@@ -240,6 +240,7 @@ export function Masthead({
 							title={siteTitle}
 							data-slides=""
 							data-stop=""
+							draggable={false}
 							aria-current={isHome ? "page" : undefined}
 							{...stylex.props(styles.home)}
 						>
@@ -269,6 +270,7 @@ export function Masthead({
 												target={item.target}
 												data-menu-item=""
 												data-stop=""
+												draggable={false}
 												aria-current={isActive(pathname, item.url) ? "page" : undefined}
 												{...stylex.props(
 													styles.link,
