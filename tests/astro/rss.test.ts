@@ -16,6 +16,8 @@ vi.mock(
 	() =>
 		({
 			getSiteSettings: () => Promise.resolve(settings.value),
+			getEmDashEntry: () => Promise.resolve({ entry: null }),
+			extractPlainText: () => "",
 			getEmDashCollection: (name: string, options: unknown) => {
 				collection.options.push([name, options]);
 				return Promise.resolve({ entries: collection.entries });

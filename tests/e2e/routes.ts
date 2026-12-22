@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { localePath, type Locale } from "../../src/i18n/locale";
+import { isPageOfItsOwn } from "../support/page-words";
 import { seedIn } from "../support/seed-locale";
 
 interface Seed {
@@ -22,11 +23,14 @@ function routesIn(locale: Locale): string[] {
 		"/",
 		"/posts",
 		"/notes",
+		"/series",
 		"/projects",
 		"/docs",
 		"/search",
 		"/archive",
-		...slugs("pages").map((s) => `/pages/${s}`),
+		...slugs("pages")
+			.filter(isPageOfItsOwn)
+			.map((s) => `/pages/${s}`),
 		...slugs("posts").map((s) => `/posts/${s}`),
 		...slugs("projects").map((s) => `/projects/${s}`),
 		...slugs("docs").map((s) => `/docs/${s}`),

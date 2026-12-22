@@ -683,7 +683,7 @@ test.describe("rapid navigation and history", () => {
 		const errors = watchUncaught(page);
 		await page.goto("/");
 		await page.waitForLoadState("networkidle");
-		for (const name of ["Writing", "Notes", "Projects", "About", "Writing"]) {
+		for (const name of ["Writing", "Notes", "Series", "About", "Writing"]) {
 			await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name }).click();
 		}
 		await lastRequestsSettled(page);

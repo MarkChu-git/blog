@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { PATH } from "../support/seed-content";
 import { watchErrors } from "./helpers";
-import { MENU, open, POSTS, PROJECTS } from "./interact-support";
+import { MENU, open, POSTS } from "./interact-support";
 
 const primary = (page: Page) => page.getByRole("navigation", { name: "Primary" });
 const footer = (page: Page) => page.getByRole("contentinfo");
@@ -36,7 +36,7 @@ test.describe("masthead links", () => {
 	test("pages inside a section keep that section's link current", async ({ page }) => {
 		for (const [path, current] of [
 			[POSTS[0]?.path ?? "/posts", "Writing"],
-			[PROJECTS[0]?.path ?? "/projects", "Projects"],
+			["/series/emdash-from-scratch", "Series"],
 		] as const) {
 			await open(page, path);
 			const marked = primary(page).locator("[aria-current='page']");
@@ -45,10 +45,17 @@ test.describe("masthead links", () => {
 		}
 	});
 
-	test("pages outside the menu (home, docs, archive, tags, 404) mark nothing as current", async ({
+	test("pages outside the menu (home, projects, docs, archive, tags, 404) mark nothing as current", async ({
 		page,
 	}) => {
-		for (const path of ["/", "/docs", "/archive", "/tag/webdev", "/this-does-not-exist"]) {
+		for (const path of [
+			"/",
+			"/projects",
+			"/docs",
+			"/archive",
+			"/tag/webdev",
+			"/this-does-not-exist",
+		]) {
 			await open(page, path);
 			await expect(primary(page).locator("[aria-current]"), path).toHaveCount(0);
 		}
@@ -93,6 +100,7 @@ test.describe("footer", () => {
 			"/",
 			"/posts",
 			POSTS[0]?.path ?? "/posts",
+			"/series",
 			"/projects",
 			"/docs",
 			PATH.page,

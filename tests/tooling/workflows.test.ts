@@ -625,7 +625,7 @@ describe("ci.yml: the deploy job is guarded", () => {
 	it("smoke-tests the live site on the key routes", () => {
 		const smoke = (deploy.steps ?? []).find((s) => (s.run ?? "").includes("SITE_URL"));
 		expect(smoke?.if).toBe("vars.SITE_URL != ''");
-		for (const route of ["/", "/posts", "/projects", "/rss.xml"]) {
+		for (const route of ["/", "/posts", "/series", "/rss.xml"]) {
 			expect(smoke?.run).toContain(route);
 		}
 		expect(smoke?.run).toContain("--retry");
@@ -797,7 +797,7 @@ describe("ci.yml: jobs wire the repo's scripts", () => {
 		const pages = new Map([
 			["/", "src/pages/index.astro"],
 			["/posts", "src/pages/posts/index.astro"],
-			["/projects", "src/pages/projects/index.astro"],
+			["/series", "src/pages/series/index.astro"],
 			["/rss.xml", "src/pages/rss.xml.ts"],
 			["/search", "src/pages/search.astro"],
 		]);

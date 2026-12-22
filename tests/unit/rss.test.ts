@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 const mocks = vi.hoisted(() => ({
 	getEmDashCollection: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
 	getSiteSettings: vi.fn<() => Promise<unknown>>(),
+	getEmDashEntry: () => Promise.resolve({ entry: null }),
+	extractPlainText: () => "",
 }));
 
 vi.mock(import("emdash"), () => mocks as never);

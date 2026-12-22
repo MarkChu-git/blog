@@ -286,8 +286,8 @@ test.describe("typing filters the list", () => {
 		// ...and the same when the connection drops outright.
 		await page.unroute("**/_emdash/api/search*");
 		await page.route("**/_emdash/api/search*", (route) => route.abort());
-		await input(page).fill("projects");
-		await expect(option(page, "Projects")).toBeVisible();
+		await input(page).fill("series");
+		await expect(option(page, "Series")).toBeVisible();
 		await expect(dialog(page)).toBeVisible();
 	});
 
@@ -369,8 +369,8 @@ test.describe("keyboard selection", () => {
 		page,
 	}) => {
 		await openPalette(page);
-		await option(page, "Projects").click();
-		await expect(page).toHaveURL(/\/projects$/u);
+		await option(page, "Series").click();
+		await expect(page).toHaveURL(/\/series$/u);
 		await expect(page.locator("h1")).toBeVisible();
 		await expect(dialog(page)).toBeHidden();
 	});

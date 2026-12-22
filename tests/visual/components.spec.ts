@@ -109,6 +109,15 @@ for (const theme of THEMES) {
 			});
 		});
 
+		test.describe("series card", () => {
+			test("at rest", async ({ page }) => {
+				await openStable(page, "/series", theme);
+				const card = page.locator("[data-series-card]").first();
+				await page.mouse.move(0, 0);
+				await expect(card).toHaveScreenshot(`series-card-${theme}.webp`);
+			});
+		});
+
 		test.describe("command palette", () => {
 			test("open with the starter list", async ({ page }) => {
 				await openStable(page, "/", theme);

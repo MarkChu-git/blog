@@ -9,7 +9,7 @@ const CHROME = {
 	en: {
 		site: "Mark’s Blog",
 		nav: "Primary",
-		menu: ["Writing", "Notes", "Projects", "About"],
+		menu: ["Writing", "Notes", "Series", "About"],
 		search: "Search (⌘K)",
 		other: "中文",
 		theme: String.raw`/Theme: (Auto|Light|Dark)\. Switch to (Auto|Light|Dark)\./`,
@@ -20,7 +20,7 @@ const CHROME = {
 	zh: {
 		site: "Mark’s Blog",
 		nav: "主导航",
-		menu: ["文章", "笔记", "项目", "关于"],
+		menu: ["文章", "笔记", "专题", "关于"],
 		search: "搜索（⌘K）",
 		other: "English",
 		theme: "/主题：(跟随系统|浅色|深色)。切换到(跟随系统|浅色|深色)。/",
@@ -30,7 +30,7 @@ const CHROME = {
 	},
 } as const;
 
-const MENU = ["/posts", "/notes", "/projects", "/pages/about"];
+const MENU = ["/posts", "/notes", "/series", "/pages/about"];
 
 // The nav item that should carry aria-current for a route (mirrors Masthead's isActive()).
 function expectedCurrent(path: string): string | null {
@@ -64,7 +64,7 @@ for (const path of ROUTES) {
 				          - /url: ${href("/notes")}
 				      - listitem:
 				        - link "${chrome.menu[2]}":
-				          - /url: ${href("/projects")}
+				          - /url: ${href("/series")}
 				      - listitem:
 				        - link "${chrome.menu[3]}":
 				          - /url: ${href("/pages/about")}

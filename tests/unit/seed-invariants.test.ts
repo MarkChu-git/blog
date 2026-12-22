@@ -521,7 +521,9 @@ describe("seed: references between entries", () => {
 	it.each(LANGUAGES)(
 		"keeps the series taxonomy to posts and lists parts in order (%s)",
 		(_locale, local) => {
-			const series = local.content.posts.filter((p) => p.taxonomies?.series);
+			const series = local.content.posts.filter((p) =>
+				p.taxonomies?.series?.includes("emdash-from-scratch"),
+			);
 			expect(series.length).toBeGreaterThan(1);
 			const parts = series.map((p) => /(?:Part |（)(\d+)/u.exec(p.data.title as string)?.[1]);
 			expect(parts).toStrictEqual(parts.map((_, i) => String(i + 1)));
@@ -533,7 +535,8 @@ describe("seed: Portable Text bodies", () => {
 	it("has a non-empty body for every document", () => {
 		expect(documents.length).toBeGreaterThan(entries.length);
 		for (const { where, blocks } of documents) {
-			expect(blocks.length, `[${where}]`).toBeGreaterThan(0);
+			// The list of posts has a title and no introduction.
+			expect(blocks.length > 0, `[${where}]`).toBe(where !== "pages/posts");
 		}
 	});
 

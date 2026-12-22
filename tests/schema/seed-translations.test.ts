@@ -22,7 +22,8 @@ describe("the Chinese half of the seed", () => {
 		expect(chinese.content?.posts.length).toBeLessThan(english.content?.posts.length ?? 0);
 	});
 
-	it.each(translated.map((e) => [e.entry.id, e] as const))(
+	// The sentence on the English home page is the tagline in the settings, so it has no entry.
+	it.each(translated.filter((e) => e.entry.slug !== "home").map((e) => [e.entry.id, e] as const))(
 		"%s belongs to an original at the same address, in the same shape",
 		(_id, { collection, entry }) => {
 			const original = english.content?.[collection].find((e) => e.id === entry.translationOf);

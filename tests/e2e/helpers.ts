@@ -20,6 +20,7 @@ export const PAGES = [
 	"/posts",
 	PATH.article,
 	"/notes",
+	"/series",
 	"/projects",
 	PATH.project,
 	"/docs",

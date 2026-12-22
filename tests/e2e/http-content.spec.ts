@@ -44,7 +44,7 @@ test.describe("home and navigation", () => {
 		for (const path of ["/", PATH.post, PATH.doc, "/search", "/404"]) {
 			const html = path === "/404" ? await bodyOf(request, path) : await pageBody(request, path);
 			const hrefs = hrefsOf(html);
-			for (const url of ["/posts", "/notes", "/projects", PATH.page]) {
+			for (const url of ["/posts", "/notes", "/series", PATH.page]) {
 				expect.soft(hrefs, `${path} → ${url}`).toContain(url);
 			}
 		}
@@ -128,7 +128,7 @@ test.describe("posts", () => {
 });
 
 test.describe("taxonomy archives", () => {
-	for (const taxonomy of ["category", "tag"] as const) {
+	for (const taxonomy of ["category", "tag", "series"] as const) {
 		test(`every ${taxonomy} page lists exactly its published posts`, async ({ request }) => {
 			for (const term of termsOf(taxonomy)) {
 				const { body } = await fetchPath(request, `/${taxonomy}/${term.slug}`);

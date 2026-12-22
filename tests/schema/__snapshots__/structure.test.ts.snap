@@ -111,6 +111,7 @@ exports[`structure snapshots > taxonomies and their terms 1`] = `
     "name": "series",
     "terms": [
       "emdash-from-scratch",
+      "just-enough",
     ],
   },
   {
@@ -132,6 +133,7 @@ exports[`structure snapshots > the e2e route matrix 1`] = `
   "/",
   "/posts",
   "/notes",
+  "/series",
   "/projects",
   "/docs",
   "/search",
@@ -160,9 +162,11 @@ exports[`structure snapshots > the e2e route matrix 1`] = `
   "/tag/tools",
   "/tag/creativity",
   "/series/emdash-from-scratch",
+  "/series/just-enough",
   "/zh",
   "/zh/posts",
   "/zh/notes",
+  "/zh/series",
   "/zh/projects",
   "/zh/docs",
   "/zh/search",
@@ -187,5 +191,6 @@ exports[`structure snapshots > the e2e route matrix 1`] = `
   "/zh/tag/tools",
   "/zh/tag/creativity",
   "/zh/series/emdash-from-scratch",
+  "/zh/series/just-enough",
 ]
 `;

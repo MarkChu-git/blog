@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 
+import { isPageOfItsOwn } from "../support/page-words";
 import { seedIn } from "../support/seed-locale";
 
 interface SeedEntry {
@@ -47,11 +48,14 @@ export const PAGE_ROUTES: string[] = [
 	"/",
 	"/posts",
 	"/notes",
+	"/series",
 	"/projects",
 	"/docs",
 	"/search",
 	"/archive",
-	...published("pages").map((e) => `/pages/${e.slug}`),
+	...published("pages")
+		.filter((e) => isPageOfItsOwn(e.slug))
+		.map((e) => `/pages/${e.slug}`),
 	...published("posts").map((e) => `/posts/${e.slug}`),
 	...published("projects").map((e) => `/projects/${e.slug}`),
 	...published("docs").map((e) => `/docs/${e.slug}`),

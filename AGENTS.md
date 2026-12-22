@@ -103,7 +103,7 @@ Dev note: StyleX CSS is linked from `/virtual:stylex.css` in dev (see `Base.astr
 
 ## This Site
 
-A writing + portfolio site: blog posts, short notes, docs, and projects, with full-text search and RSS. The home page is the site title, one sentence and the wall, then two projects, the latest writing and notes.
+A place for articles, not a portfolio: blog posts, series of posts on one subject (专题 in Chinese), short notes and docs, with full-text search and RSS. The home page is the site title, one sentence and the wall, then two series, the latest writing and notes. The project pages are still there, but nothing leads to them.
 
 ## Languages
 
@@ -112,6 +112,7 @@ English is the default and has no prefix; Chinese lives under `/zh` (`src/i18n/l
 - **Routes:** every file in `src/pages` is served again under `/zh` by the `chinesePages` integration in `astro.config.ts`; `Astro.currentLocale` says which language to speak. `src/pages/zh/` holds only what exists in Chinese alone (`search.json`, for the palette).
 - **Content:** a translation is an EmDash entry of its own (`locale: "zh"`, linked by `translationOf`), made in the admin with "Translate", which copies the original into a draft; nothing is translated automatically. Lists show only what is translated. The Chinese address of an untranslated entry redirects to the original.
 - **In a page:** pass `locale` to every query, build links with `localePath` / `entryPath`, and give `Base` its `other` (`otherEntry` / `otherTerm`) so that the switch and `hreflang` are right.
+- **Words of the lists:** title and introduction of `/posts`, `/notes`, `/series` and `/docs` are entries of Pages with that slug, one for each language (`src/utils/page-intro.ts`); without one the words in `src/i18n/page.ts` are used. The sentence on the home page is the tagline in the settings, or the entry `home`, which is how Chinese gets its own.
 - **Words:** `src/i18n/page.ts` (server only), `shell.ts` (the islands; keep it small), `scripts.ts` (the small scripts). Both languages have the same type, so a missing string is a type error. The site has one name in both languages, from the CMS settings; the Chinese tagline is in `src/site.config.ts`.
 - **Search:** EmDash's index cannot cut Chinese into words, so `src/utils/chinese-search.ts` looks through the texts with Fuse.
 - **Seed:** the Chinese demo entries make the seed too long for one request's query budget; `seed:local` asks again until it is done.
@@ -124,12 +125,12 @@ Be inventive in design, not in plumbing: before writing a helper, look for one i
 
 | Page           | Path                                          | What it shows                                                            |
 | -------------- | --------------------------------------------- | ------------------------------------------------------------------------ |
-| Home           | `/`                                           | Site title, one sentence, the wall, projects, writing, notes             |
+| Home           | `/`                                           | Site title, one sentence, the wall, series, writing, notes               |
 | All posts      | `/posts`                                      | Titles and dates; picture and excerpt of the current row beside them     |
 | Post detail    | `/posts/[slug]`                               | Three-column reading view: meta (date, length, part) / body / TOC gutter |
-| Series         | `/series/[slug]`                              | Posts in a series                                                        |
+| Series         | `/series`, `/series/[slug]`                   | Every series with its posts, and one series in reading order             |
 | Notes          | `/notes`                                      | Short-form notes timeline                                                |
-| Projects       | `/projects`, `/projects/[slug]`               | Portfolio grid and project detail                                        |
+| Projects       | `/projects`, `/projects/[slug]`               | Project grid and detail (not in the menu)                                |
 | Docs           | `/docs`, `/docs/[slug]`                       | Sectioned docs with sidebar and prev/next                                |
 | Archive        | `/archive`                                    | All posts by year/month                                                  |
 | Search         | `/search`                                     | Full-text search (SSR GET form, no JS)                                   |
@@ -143,7 +144,7 @@ Be inventive in design, not in plumbing: before writing a helper, look for one i
 
 - Collections: `posts`, `pages`, `notes`, `docs`, `projects` (see `seed/seed.json`).
 - Taxonomies: `category`, `tag`, `series`, `section`.
-- Single `primary` menu (Writing, Notes, Projects, About). Archive is linked from the footer.
+- Single `primary` menu (Writing, Notes, Series, About). Archive is linked from the footer.
 
 ## Visual character
 
@@ -158,6 +159,7 @@ Be inventive in design, not in plumbing: before writing a helper, look for one i
 - **Keys:** the site's one piece of illustration, and only on the home page: caps with a lit upper edge in a bed, in four tones named after the painting (fur, slate, milk, nose; milk is the contrasting one in either theme). Their colours are in `global.css`, "Keys", for the CSS wall and the rendered one.
 - **Pictures:** a post or project shows the picture uploaded as its `featured_image`: beside the title in lists, under the title on its page. Without one there is no picture. Never generate a stand-in.
 - **Share cards** (`og:image`): a close-up of the wall with the title on the largest key, and beside it the entry's `featured_image` on a key of its own, or the cat. Always daylight. EmDash writes the tags; `src/ui/share/draw.ts` draws the picture with Takumi, in the site's own fonts, from `ShareCard` (inline styles only: no StyleX there). An image in the entry's SEO panel wins over its card, and a default social image in Settings, SEO over the site's. A new page needs nothing; a new collection with pages passes `card={cardPath(...)}` to `Base`. The walls are stills (a Worker has no graphics card): after changing the keys, their light or `places.ts`, run `bun scripts/share-walls.ts` and commit them.
+- **A series** is a term of the `series` taxonomy: its name and description are what the page and the card say, and posts are given to it in the editor. Its card (`article/SeriesCards.tsx`) is a small table of contents, never a picture. Posts are in order of date, oldest first (`src/utils/series.ts`).
 - **Progressive disclosure:** a page opens with what is needed to choose or to start reading, and the rest comes when asked for. Lists are titles and dates, with a preview for the row under the pointer or focus; series parts and the comment form are behind one line (`details.more`); tags stand at the end of the text; a project's links are on its page. Don't add a second place that says the same thing.
 - **The wall** (`src/ui/home/Wall.tsx`): 24 by 8 cells of keys drawn from the site title, with the cat in one of the places.
 - **The painting is never redrawn.** No overlays, blinking, moving eyes, filters or recolouring: it may be moved, scaled and cropped, nothing else.
@@ -172,7 +174,7 @@ One system, defined in `src/styles/global.css` ("Motion system") plus small help
 
 - **Page transitions:** cross-document view transitions (`@view-transition { navigation: auto }`, no JS router). The masthead's tray has `view-transition-name: masthead` so it stays put, and the key under the current nav item slides (`nav-mark`). A title and a cover morph between a list and the page: both ends carry `postTitleStyle(slug)` / `postCoverStyle(slug)` (projects: `projectTitleStyle` / `projectMediaStyle`) from `src/ui/motion.ts`. Any new list of posts should use `PostIndex`.
 - **Masthead:** `src/scripts/motion.ts` sets `<html data-tucked>` while the page is scrolled down, and the tray draws in to the cat and the key you are on (`[data-fold]` is what folds away). Scrolling up, the top of the page, the pointer, a first tap or keyboard focus opens it. It is plain CSS (grid tracks and `scale`): an animation library would cost every page about 30 KB for this one thing.
-- **Border glow:** React Bits' `BorderGlow`, unmodified and in its own colours, through `src/ui/Glow.tsx`: the tray, project cards and the notes panel. `motion.ts` tells them where the pointer is. On the tray only the border and the light outside it are kept (a mask in `global.css`): through clear glass the inner glow looked like a prism. Its colours are the one exception to "one accent"; don't recolour it, and don't put it on more than cards and the tray.
+- **Border glow:** React Bits' `BorderGlow`, unmodified and in its own colours, through `src/ui/Glow.tsx`: the tray, the cards of series and projects, and the notes panel. `motion.ts` tells them where the pointer is. On the tray only the border and the light outside it are kept (a mask in `global.css`): through clear glass the inner glow looked like a prism. Its colours are the one exception to "one accent"; don't recolour it, and don't put it on more than cards and the tray.
 - **Previews:** beside a `PostIndex`, `src/scripts/motion.ts` marks the `[data-preview]` of the row under the pointer or focus `data-active`; they lie on top of each other, so nothing moves. Only the active one carries the cover's transition name.
 - **Light:** the wall is rendered (`src/scripts/wall/scene.ts`): keycaps with a rounded bevel, a window and a lamp that follows the pointer, GGX highlights as wide as the light, soft shadows and occlusion marched over the heights of the keys. Faces stay exactly where the CSS keys are (an off-axis projection), so only the seams show depth. Nothing is drawn unless something moves, scrolling included; while it moves it is drawn with fewer pixels and once more, sharp, when it is still, and a slow machine gets fewer again. It loads when idle, only on the home page and only with a graphics card (`failIfMajorPerformanceCaveat` and the driver's name); everyone else, forced colours and print keep the CSS keys. With reduced motion it is one still frame.
 - **The wall:** keys are springs: they give way under the pointer at once and come back slowly, a click sends a wave through them, and so does the cat when it lands. Between visits of the pointer the lamp stands still. The cat stays the untouched image, unlit; it only casts a shadow.

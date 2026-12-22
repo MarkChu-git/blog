@@ -7,7 +7,7 @@ import { clearCookies, stubMatchMedia } from "./helpers";
 const MENU: NavItem[] = [
 	{ label: "Home", url: "/" },
 	{ label: "Writing", url: "/posts" },
-	{ label: "Projects", url: "/projects" },
+	{ label: "Series", url: "/series" },
 	{ label: "Elsewhere", url: "https://example.com", target: "_blank" },
 ];
 
@@ -34,13 +34,13 @@ describe("masthead navigation", () => {
 		expect(links.map((l) => l.textContent)).toStrictEqual([
 			"Home",
 			"Writing",
-			"Projects",
+			"Series",
 			"Elsewhere",
 		]);
 		expect(links.map((l) => l.getAttribute("href"))).toStrictEqual([
 			"/",
 			"/posts",
-			"/projects",
+			"/series",
 			"https://example.com",
 		]);
 	});

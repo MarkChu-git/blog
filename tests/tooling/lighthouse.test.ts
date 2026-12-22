@@ -51,11 +51,11 @@ function urlPath(url: string): string {
 }
 
 describe("config/lighthouserc.json: collection", () => {
-	it("audits the home page, an article and the projects list", () => {
+	it("audits the home page, an article and the list of series", () => {
 		expect(collect.url.map(urlPath)).toStrictEqual([
 			"/",
 			"/posts/emdash-from-scratch-part-3",
-			"/projects",
+			"/series",
 		]);
 	});
 
@@ -86,7 +86,7 @@ describe("config/lighthouserc.json: collection", () => {
 	it("audits real pages: every URL has a route in src/pages", () => {
 		expect(existsSync(fromRoot("src/pages/index.astro"))).toBe(true);
 		expect(existsSync(fromRoot("src/pages/posts/[slug].astro"))).toBe(true);
-		expect(existsSync(fromRoot("src/pages/projects/index.astro"))).toBe(true);
+		expect(existsSync(fromRoot("src/pages/series/index.astro"))).toBe(true);
 	});
 
 	it("takes at least two runs so one noisy run cannot decide", () => {

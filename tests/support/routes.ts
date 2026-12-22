@@ -10,6 +10,7 @@ export const SAMPLE_ROUTES: string[] = [
 	"/posts",
 	PATH.article,
 	"/notes",
+	"/series",
 	"/projects",
 	PATH.project,
 	PATH.docDeploy,

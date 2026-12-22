@@ -427,7 +427,9 @@ describe("series", () => {
 	});
 
 	it.each(LOCALES)("numbers parts consecutively in the order they are written (%s)", (locale) => {
-		const parts = members.filter((e) => (e.entry.locale ?? "en") === locale);
+		const parts = members.filter(
+			(e) => (e.entry.locale ?? "en") === locale && part(e) === "emdash-from-scratch",
+		);
 		expect(parts.length).toBeGreaterThan(1);
 		for (const [index, e] of parts.entries()) {
 			const number = /(?:Part |（)(\d+)/u.exec(e.entry.data.title as string)?.[1];

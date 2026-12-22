@@ -28,6 +28,12 @@
 			"fontsRaw": 32768,
 			"requests": 16
 		},
+		"/series": {
+			"jsGzip": 7168,
+			"cssGzip": 47104,
+			"fontsRaw": 32768,
+			"requests": 5
+		},
 		"/projects": {
 			"jsGzip": 7168,
 			"cssGzip": 47104,

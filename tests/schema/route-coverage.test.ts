@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { splitLocale } from "../../src/i18n/locale";
 import { ARTICLES, CHINESE_ROUTES, ROUTES } from "../e2e/routes";
+import { isPageOfItsOwn } from "../support/page-words";
 import { allEntries, seed } from "./support/seed";
 import {
 	matchesPattern,
@@ -168,7 +169,9 @@ describe("the route matrix stays in step with the seed", () => {
 			["projects", "/projects"],
 			["docs", "/docs"],
 		] as const) {
-			for (const slug of published(collection)) {
+			for (const slug of published(collection).filter(
+				(s) => collection !== "pages" || isPageOfItsOwn(s),
+			)) {
 				expect(ROUTES, `${prefix}/${slug}`).toContain(`${prefix}/${slug}`);
 			}
 		}
@@ -198,10 +201,11 @@ describe("the route matrix stays in step with the seed", () => {
 	});
 
 	it("lists the static pages first so a failing matrix reports them before content", () => {
-		expect(ROUTES.slice(0, 7)).toStrictEqual([
+		expect(ROUTES.slice(0, 8)).toStrictEqual([
 			"/",
 			"/posts",
 			"/notes",
+			"/series",
 			"/projects",
 			"/docs",
 			"/search",

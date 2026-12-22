@@ -45,7 +45,7 @@ describe("structure snapshots", () => {
 			    "items": [
 			      "Writing → /posts",
 			      "Notes → /notes",
-			      "Projects → /projects",
+			      "Series → /series",
 			      "About → /pages/about",
 			    ],
 			    "locale": "en",
@@ -55,7 +55,7 @@ describe("structure snapshots", () => {
 			    "items": [
 			      "文章 → /zh/posts",
 			      "笔记 → /zh/notes",
-			      "项目 → /zh/projects",
+			      "专题 → /zh/series",
 			      "关于 → /zh/pages/about",
 			    ],
 			    "locale": "zh",
@@ -89,9 +89,9 @@ describe("structure snapshots", () => {
 			    "published": 3,
 			  },
 			  "pages": {
-			    "chinese": 1,
+			    "chinese": 6,
 			    "draft": 0,
-			    "published": 1,
+			    "published": 5,
 			  },
 			  "posts": {
 			    "chinese": 6,
@@ -127,6 +127,7 @@ describe("structure snapshots", () => {
 			  "/rss.xml",
 			  "/search",
 			  "/series/[slug]",
+			  "/series",
 			  "/tag/[slug]",
 			  "/zh/search.json",
 			]
