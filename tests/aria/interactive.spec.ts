@@ -20,7 +20,7 @@ test.describe("command palette", () => {
 			    - group "Go to":
 			      - option "Writing"
 			      - option "Notes"
-			      - option "Projects"
+			      - option "Series"
 			      - option "About"
 			      - option "Archive"
 			      - option "RSS feed"
