@@ -73,8 +73,8 @@ export const catTheme = defineTheme({
 		"--font-family-code": "var(--font-mono, 'Geist Mono'), ui-monospace, monospace",
 
 		// The variable font has the weights between the usual ones; these two read as crisp, not bold.
-		"--font-weight-medium": "var(--weight-medium, 510)",
-		"--font-weight-semibold": "var(--weight-semibold, 570)",
+		"--font-weight-medium": "510",
+		"--font-weight-semibold": "570",
 
 		// Canvas and panels, each one step nearer to the light.
 		"--color-background-body": ["#fbfbfd", "#08090c"],

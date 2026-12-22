@@ -70,7 +70,7 @@ const styles = stylex.create({
 	navLinkCurrent: {
 		color: colorVars["--color-text-primary"],
 		backgroundColor: colorVars["--color-background-muted"],
-		fontWeight: 500,
+		fontWeight: 510,
 	},
 	main: { minWidth: 0 },
 	header: {

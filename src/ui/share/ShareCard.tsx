@@ -38,7 +38,7 @@ export function ShareTitle({ title, size }: Pick<ShareCardProps, "title" | "size
 				display: "block",
 				fontFamily: "Geist, Noto Sans SC",
 				fontSize: size,
-				fontWeight: chinese ? 540 : 600,
+				fontWeight: 600,
 				lineHeight: chinese ? 1.26 : 1.06,
 				letterSpacing: chinese ? 0 : "-0.04em",
 				wordBreak: chinese ? "keep-all" : "normal",

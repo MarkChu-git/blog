@@ -35,21 +35,18 @@
 }
 
 /* Chinese is set differently from English: every character fills its square, so letters pulled
-   together collide, the same weight looks darker, the same size larger, and lines need more air. */
+   together collide, the same size looks larger, and lines need more air. The weights are the same
+   as in English; config/chinese-font.ts sees to it that they look the same. */
 :root:lang(zh) {
 	--tracking: 0;
 	--title-scale: 0.88;
-	--title-weight: 500;
 	--title-leading: 1.2;
-	--weight-medium: 500;
-	--weight-semibold: 510;
 }
 
 /* English on a Chinese page, such as the site's name, is set as on an English one. */
 :root:lang(zh) :lang(en) {
 	--tracking: 1;
 	--title-scale: 1;
-	--title-weight: initial;
 	--title-leading: initial;
 }
 

@@ -13,6 +13,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
 
 import { astryxCss } from "./config/astryx-css";
+import { chineseFont } from "./config/chinese-font";
 import { routeRules } from "./config/route-cache";
 import { DEFAULT_LOCALE, LOCALES } from "./src/i18n/locale";
 
@@ -126,6 +127,7 @@ export default defineConfig({
 		},
 		plugins: [
 			astryxCss(),
+			chineseFont(),
 			stylex.vite({
 				// StyleX appends its rules to ONE css asset. By default that is "the first .css asset",
 				// which changes when a lazily loaded chunk imports CSS, and the

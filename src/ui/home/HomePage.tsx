@@ -31,7 +31,7 @@ const styles = stylex.create({
 	name: {
 		margin: 0,
 		fontSize: "calc(var(--title-scale) * clamp(4rem, 3.6rem + 4.8vw, 9rem))",
-		fontWeight: "var(--title-weight, 580)",
+		fontWeight: 580,
 		lineHeight: "var(--title-leading, 0.86)",
 		letterSpacing: "calc(var(--tracking) * -0.055em)",
 		// The first letter's side bearing, pulled back onto the margin line.

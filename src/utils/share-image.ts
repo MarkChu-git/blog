@@ -94,20 +94,19 @@ export async function shareImage(
 		asset(walls[`../ui/share/walls/${companion}-${wall}.webp`], origin),
 		uploaded ?? asset("/cat.webp", origin),
 		Promise.all(
-			subsetsFor(text).map(async ({ name, url, unicodeRange }) => ({
-				name,
-				unicodeRange,
-				data: await asset(url, origin),
-			})),
+			subsetsFor(text).map(async ({ url, weights = [undefined], ...subset }) => {
+				const data = await asset(url, origin);
+				return weights.map((weight) => ({ ...subset, weight, data }));
+			}),
 		),
 	]);
 	const card = { ...content, companion };
-	const size = await fit(card, fonts);
+	const size = await fit(card, fonts.flat());
 	const jpeg = await render(createElement(ShareCard, { ...card, size }), {
 		...CARD,
 		format: "jpeg",
 		quality: 90,
-		fonts,
+		fonts: fonts.flat(),
 		images: [
 			{ src: WALL_IMAGE, data: background },
 			{ src: BESIDE_IMAGE, data: beside },
