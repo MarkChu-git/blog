@@ -88,19 +88,27 @@ describe("home sections", () => {
 
 	it("homePage shows the empty-state prompt when nothing is published", () => {
 		render(
-			<HomePage
-				series={[]}
-				name="Mark"
-				tagline="Writes things"
-				hasAbout={false}
-				posts={[]}
-				notes={[]}
-			/>,
+			<HomePage series={[]} name="Mark" tagline="Writes things" hasAbout={false} posts={[]} />,
 		);
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mark");
 		expect(screen.getByRole("link", { name: "Write something." }).getAttribute("href")).toBe(
 			"/_emdash/admin",
 		);
+	});
+
+	it("homePage goes from the writing to the series to the newest note", () => {
+		render(
+			<HomePage
+				series={[{ title: "Tools", href: "/series/tools", parts: [] }]}
+				name="Mark"
+				tagline="t"
+				hasAbout={false}
+				posts={[{ href: "/posts/a", title: "Post A" }]}
+				note={{ href: "/notes#a", text: "A thought" }}
+			/>,
+		);
+		const sections = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+		expect(sections).toStrictEqual(["Writing", "Series", "Notes"]);
 	});
 
 	it("homePage renders sections only for content that exists, and the About link on demand", () => {
@@ -111,7 +119,6 @@ describe("home sections", () => {
 				tagline="t"
 				hasAbout
 				posts={[{ href: "/posts/a", title: "Post A" }]}
-				notes={[]}
 			/>,
 		);
 		expect(screen.getByRole("heading", { level: 2, name: "Writing" })).toBeInstanceOf(HTMLElement);

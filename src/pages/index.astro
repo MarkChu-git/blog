@@ -1,7 +1,7 @@
 ---
 import { extractPlainText, getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
 
-import { toLocale } from "../i18n/locale";
+import { localePath, toLocale } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
 import Base from "../layouts/Base.astro";
 import { HomePage } from "../ui/home/HomePage";
@@ -15,8 +15,8 @@ import { entryPath } from "../utils/translations";
 const locale = toLocale(Astro.currentLocale);
 const t = pageStrings[locale];
 
-// Home page: a name and one sentence, then two series, recent writing
-// and recent notes. Everything else is one click further in.
+// Home page: a name and one sentence, then recent writing, two series
+// and the newest note. Everything else is one click further in.
 const [
 	{ entries: posts, cacheHint: postsHint },
 	{ entries: notes, cacheHint: notesHint },
@@ -26,12 +26,13 @@ const [
 	sentence,
 ] = await Promise.all([
 	getEmDashCollection("posts", { locale, orderBy: { published_at: "desc" }, limit: 5 }),
-	getEmDashCollection("notes", { locale, orderBy: { published_at: "desc" }, limit: 3 }),
+	getEmDashCollection("notes", { locale, orderBy: { published_at: "desc" }, limit: 1 }),
 	allSeries(locale),
 	getEmDashEntry("pages", "about", { locale }),
 	getSiteSettings(),
 	homeSentence(locale),
 ]);
+const note = notes.at(0);
 const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings, locale);
 const tagline = sentence.text || siteTagline;
 
@@ -66,11 +67,13 @@ if (Astro.cache?.enabled) {
 				readingTime: getReadingTime(post.data.content),
 			})),
 		)}
-		notes={notes.map((note) => ({
-			id: note.id,
-			title: note.data.title,
-			text: extractPlainText(note.data.content?.filter((b) => b._type === "block").slice(0, 1)),
-			date: note.data.publishedAt,
-		}))}
+		note={
+			note && {
+				href: `${localePath(locale, "/notes")}#${note.data.slug ?? note.id}`,
+				title: note.data.title,
+				text: extractPlainText(note.data.content?.filter((b) => b._type === "block").slice(0, 1)),
+				date: note.data.publishedAt,
+			}
+		}
 	/>
 </Base>

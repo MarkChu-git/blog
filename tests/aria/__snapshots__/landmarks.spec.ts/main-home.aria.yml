@@ -7,6 +7,35 @@
     - status
   - link "About me":
     - /url: /pages/about
+  - heading "Writing" [level=2]
+  - link "All writing":
+    - /url: /posts
+  - list:
+    - listitem:
+      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=3]':
+        - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
+          - /url: /posts/emdash-from-scratch-part-3
+      - time: /Jun \d+, \d+/
+    - listitem:
+      - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=3]':
+        - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
+          - /url: /posts/emdash-from-scratch-part-2
+      - time: /Jun \d+, \d+/
+    - listitem:
+      - 'heading "EmDash from Scratch, Part 1: Content Models" [level=3]':
+        - 'link "EmDash from Scratch, Part 1: Content Models"':
+          - /url: /posts/emdash-from-scratch-part-1
+      - time: /Jun \d+, \d+/
+    - listitem:
+      - heading "Notes on Simplicity" [level=3]:
+        - link "Notes on Simplicity":
+          - /url: /posts/notes-on-simplicity
+      - time: /Jun \d+, \d+/
+    - listitem:
+      - heading "A Weekend with a Side Project" [level=3]:
+        - link "A Weekend with a Side Project":
+          - /url: /posts/a-weekend-with-a-side-project
+      - time: /Jun \d+, \d+/
   - heading "Series" [level=2]
   - link "All series":
     - /url: /series
@@ -46,46 +75,10 @@
           - listitem:
             - link "Notes on Simplicity":
               - /url: /posts/notes-on-simplicity
-  - heading "Writing" [level=2]
-  - link "All writing":
-    - /url: /posts
-  - list:
-    - listitem:
-      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=3]':
-        - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
-          - /url: /posts/emdash-from-scratch-part-3
-      - time: /Jun \d+, \d+/
-    - listitem:
-      - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=3]':
-        - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
-          - /url: /posts/emdash-from-scratch-part-2
-      - time: /Jun \d+, \d+/
-    - listitem:
-      - 'heading "EmDash from Scratch, Part 1: Content Models" [level=3]':
-        - 'link "EmDash from Scratch, Part 1: Content Models"':
-          - /url: /posts/emdash-from-scratch-part-1
-      - time: /Jun \d+, \d+/
-    - listitem:
-      - heading "Notes on Simplicity" [level=3]:
-        - link "Notes on Simplicity":
-          - /url: /posts/notes-on-simplicity
-      - time: /Jun \d+, \d+/
-    - listitem:
-      - heading "A Weekend with a Side Project" [level=3]:
-        - link "A Weekend with a Side Project":
-          - /url: /posts/a-weekend-with-a-side-project
-      - time: /Jun \d+, \d+/
   - heading "Notes" [level=2]
   - link "All notes":
     - /url: /notes
-  - list:
-    - listitem:
-      - paragraph: "Weeks where I read more than I write feel unproductive but rarely are. The notes stream is for exactly this: thoughts that haven't earned a full post yet."
-      - time: /Jun \d+, \d+/
-    - listitem:
-      - 'heading "TIL: light-dark() removes most dark-mode CSS" [level=3]'
-      - paragraph: "This site's colors are all light-dark(#light, #dark) pairs. One token, both modes. Override with a plain color and you change both at once; override with light-dark() to keep them distinct. No separate dark palette to maintain."
-      - time: /Jun \d+, \d+/
-    - listitem:
-      - paragraph: "Reminder to self: the version you ship embarrasses you slightly, and that's the correct amount of embarrassment. The version you never ship embarrasses you forever."
-      - time: /Jun \d+, \d+/
+  - paragraph: "Weeks where I read more than I write feel unproductive but rarely are. The notes stream is for exactly this: thoughts that haven't earned a full post yet."
+  - link /Jun \d+, \d+/:
+    - /url: /notes#note-reading-more-than-writing
+    - time: /Jun \d+, \d+/

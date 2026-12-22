@@ -34,7 +34,7 @@ export function Section({
 }) {
 	return (
 		<section {...stylex.props(styles.section)}>
-			<div {...stylex.props(styles.head)}>
+			<div data-section-head {...stylex.props(styles.head)}>
 				<Heading level={2} type="display-3">
 					{title}
 				</Heading>

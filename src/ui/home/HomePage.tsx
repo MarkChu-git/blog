@@ -9,7 +9,7 @@ import { pageStrings } from "../../i18n/page";
 import { SeriesCards, type SeriesCardProps } from "../article/SeriesCards";
 import { Container } from "../Container";
 import { enter } from "../motion";
-import { NoteCards, type Note } from "./NoteCards";
+import { LatestNote, type Note } from "./LatestNote";
 import { PostIndex, type IndexEntry } from "./PostIndex";
 import { Section } from "./Section";
 import { Wall } from "./Wall";
@@ -75,10 +75,10 @@ export interface HomePageProps {
 	hasAbout: boolean;
 	series: SeriesCardProps[];
 	posts: IndexEntry[];
-	notes: Note[];
+	note?: Note;
 }
 
-/** Home: a name, one sentence and the wall; then the series, the writing and the notes. */
+/** Home: a name, one sentence and the wall; then the writing, the series and the newest note. */
 export function HomePage({
 	locale = DEFAULT_LOCALE,
 	name,
@@ -87,10 +87,10 @@ export function HomePage({
 	hasAbout,
 	series,
 	posts,
-	notes,
+	note,
 }: HomePageProps) {
 	const t = pageStrings[locale].home;
-	const isEmpty = posts.length === 0 && notes.length === 0;
+	const isEmpty = posts.length === 0 && !note;
 	return (
 		<Container>
 			<div {...stylex.props(styles.opening)}>
@@ -118,21 +118,21 @@ export function HomePage({
 				<Wall seed={seed} />
 			</div>
 
-			{series.length > 0 ? (
-				<Section title={t.series} href={localePath(locale, "/series")} linkLabel={t.allSeries}>
-					<SeriesCards locale={locale} series={series} level={3} />
-				</Section>
-			) : null}
-
 			{posts.length > 0 ? (
 				<Section title={t.writing} href={localePath(locale, "/posts")} linkLabel={t.allWriting}>
 					<PostIndex locale={locale} entries={posts} />
 				</Section>
 			) : null}
 
-			{notes.length > 0 ? (
+			{series.length > 0 ? (
+				<Section title={t.series} href={localePath(locale, "/series")} linkLabel={t.allSeries}>
+					<SeriesCards locale={locale} series={series} level={3} />
+				</Section>
+			) : null}
+
+			{note ? (
 				<Section title={t.notes} href={localePath(locale, "/notes")} linkLabel={t.allNotes}>
-					<NoteCards locale={locale} notes={notes} />
+					<LatestNote locale={locale} note={note} />
 				</Section>
 			) : null}
 

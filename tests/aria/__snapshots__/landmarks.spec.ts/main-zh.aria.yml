@@ -7,6 +7,35 @@
     - status
   - link "关于我":
     - /url: /zh/pages/about
+  - heading "文章" [level=2]
+  - link "全部文章":
+    - /url: /zh/posts
+  - list:
+    - listitem:
+      - heading "从零开始用 EmDash（3）：部署到边缘" [level=3]:
+        - link "从零开始用 EmDash（3）：部署到边缘":
+          - /url: /zh/posts/emdash-from-scratch-part-3
+      - time: /\d+年6月\d+日/
+    - listitem:
+      - heading "从零开始用 EmDash（2）：渲染 Portable Text" [level=3]:
+        - link "从零开始用 EmDash（2）：渲染 Portable Text":
+          - /url: /zh/posts/emdash-from-scratch-part-2
+      - time: /\d+年6月\d+日/
+    - listitem:
+      - heading "从零开始用 EmDash（1）：内容模型" [level=3]:
+        - link "从零开始用 EmDash（1）：内容模型":
+          - /url: /zh/posts/emdash-from-scratch-part-1
+      - time: /\d+年6月\d+日/
+    - listitem:
+      - heading "关于简单的笔记" [level=3]:
+        - link "关于简单的笔记":
+          - /url: /zh/posts/notes-on-simplicity
+      - time: /\d+年6月\d+日/
+    - listitem:
+      - heading "在限制中做设计" [level=3]:
+        - link "在限制中做设计":
+          - /url: /zh/posts/designing-with-constraints
+      - time: /\d+年6月\d+日/
   - heading "专题" [level=2]
   - link "全部专题":
     - /url: /zh/series
@@ -43,46 +72,10 @@
           - listitem:
             - link "关于简单的笔记":
               - /url: /zh/posts/notes-on-simplicity
-  - heading "文章" [level=2]
-  - link "全部文章":
-    - /url: /zh/posts
-  - list:
-    - listitem:
-      - heading "从零开始用 EmDash（3）：部署到边缘" [level=3]:
-        - link "从零开始用 EmDash（3）：部署到边缘":
-          - /url: /zh/posts/emdash-from-scratch-part-3
-      - time: /\d+年6月\d+日/
-    - listitem:
-      - heading "从零开始用 EmDash（2）：渲染 Portable Text" [level=3]:
-        - link "从零开始用 EmDash（2）：渲染 Portable Text":
-          - /url: /zh/posts/emdash-from-scratch-part-2
-      - time: /\d+年6月\d+日/
-    - listitem:
-      - heading "从零开始用 EmDash（1）：内容模型" [level=3]:
-        - link "从零开始用 EmDash（1）：内容模型":
-          - /url: /zh/posts/emdash-from-scratch-part-1
-      - time: /\d+年6月\d+日/
-    - listitem:
-      - heading "关于简单的笔记" [level=3]:
-        - link "关于简单的笔记":
-          - /url: /zh/posts/notes-on-simplicity
-      - time: /\d+年6月\d+日/
-    - listitem:
-      - heading "在限制中做设计" [level=3]:
-        - link "在限制中做设计":
-          - /url: /zh/posts/designing-with-constraints
-      - time: /\d+年6月\d+日/
   - heading "笔记" [level=2]
   - link "全部笔记":
     - /url: /zh/notes
-  - list:
-    - listitem:
-      - paragraph: 读得比写得多的那几周，总觉得没有产出，其实很少真的浪费。笔记就是为此准备的：那些还不够写成一篇文章的想法。
-      - time: /\d+年6月\d+日/
-    - listitem:
-      - heading "今天学到：light-dark() 可以省掉大部分深色模式的 CSS" [level=3]
-      - paragraph: "这个网站的颜色都是成对的 light-dark(#浅色, #深色)。一个变量，管两种模式。用普通颜色覆盖它，两种模式一起变；用 light-dark() 覆盖它，两种模式各自不同。不用再单独维护一套深色配色。"
-      - time: /\d+年6月\d+日/
-    - listitem:
-      - paragraph: 提醒自己：发布出去的版本会让你有一点不好意思，这点不好意思刚刚好。一直没发布的版本，会让你永远不好意思。
-      - time: /\d+年6月\d+日/
+  - paragraph: 读得比写得多的那几周，总觉得没有产出，其实很少真的浪费。笔记就是为此准备的：那些还不够写成一篇文章的想法。
+  - link /\d+年6月\d+日/:
+    - /url: /zh/notes#note-reading-more-than-writing
+    - time: /\d+年6月\d+日/
