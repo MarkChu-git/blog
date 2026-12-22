@@ -96,13 +96,13 @@ Dev note: StyleX CSS is linked from `/virtual:stylex.css` in dev (see `Base.astr
 
 ## This Site
 
-A writing + portfolio site: blog posts, short notes, docs, and projects, with full-text search and RSS. The home page is the name, one sentence and the wall, then two projects, the latest writing and notes.
+A writing + portfolio site: blog posts, short notes, docs, and projects, with full-text search and RSS. The home page is the site title, one sentence and the wall, then two projects, the latest writing and notes.
 
 ## Pages
 
 | Page         | Path                              | What it shows                                                            |
 | ------------ | --------------------------------- | ------------------------------------------------------------------------ |
-| Home         | `/`                               | Name, one sentence, the wall, projects, writing, notes                   |
+| Home         | `/`                               | Site title, one sentence, the wall, projects, writing, notes             |
 | All posts    | `/posts`                          | Titles and dates; picture and excerpt of the current row beside them     |
 | Post detail  | `/posts/[slug]`                   | Three-column reading view: meta (date, length, part) / body / TOC gutter |
 | Series       | `/series/[slug]`                  | Posts in a series                                                        |
@@ -134,7 +134,7 @@ A writing + portfolio site: blog posts, short notes, docs, and projects, with fu
 - **The wall** (`src/ui/home/Wall.tsx`): 24 by 8 cells of keys drawn from the site title, with the cat in one of the places.
 - **The painting is never redrawn.** No overlays, blinking, moving eyes, filters or recolouring: it may be moved, scaled and cropped, nothing else.
 
-A designer-engineer's site, and one person's: the site title is the person's name, it is the largest type on the home page, and copy is in the first person. No feature grids, logo rows, pricing-style cards, testimonials, marketing language or terminal styling (slashes, monospace labels, ISO dates).
+A designer-engineer's site, and one person's: the site title carries the person's name ("Mark’s Blog"), it is the largest type on the home page, and copy is in the first person. No feature grids, logo rows, pricing-style cards, testimonials, marketing language or terminal styling (slashes, monospace labels, ISO dates).
 
 Layout: titles, covers and lists span 1200px and start at the masthead's left edge. Running text sits in the middle of three columns (meta | 680px | contents) from 1100px up. Don't flatten the article on desktop.
 

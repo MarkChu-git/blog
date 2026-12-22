@@ -1,6 +1,6 @@
 - main:
-  - heading "Mark" [level=1]
-  - paragraph: I design interfaces, then build them.
+  - heading "Mark’s Blog" [level=1]
+  - paragraph: Thoughts on building for the web
   - link "Read my writing":
     - /url: /posts
     - text: ""

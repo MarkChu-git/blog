@@ -108,7 +108,7 @@ describe("rss.xml channel", () => {
 		settings.value = undefined;
 		const { xml } = await feed();
 		const { text } = parse(xml);
-		expect(text("channel > title")).toBe("Mark");
+		expect(text("channel > title")).toBe("Mark’s Blog");
 		expect(text("channel > description")).toBe("Thoughts, stories, and ideas.");
 	});
 

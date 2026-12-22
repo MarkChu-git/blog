@@ -86,7 +86,7 @@ describe("rss.xml: channel", () => {
 	it("falls back to the default identity when settings are empty", async () => {
 		mocks.getSiteSettings.mockResolvedValue({});
 		const { xml } = await feed([]);
-		expect(xml).toContain("<title>Mark</title>");
+		expect(xml).toContain("<title>Mark’s Blog</title>");
 		expect(xml).toContain("<description>Thoughts, stories, and ideas.</description>");
 	});
 

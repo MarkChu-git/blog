@@ -7,7 +7,7 @@ const logo = { mediaId: "m1", url: "/logo.png", alt: "Logo" };
 describe("resolveBlogSiteIdentity", () => {
 	it("falls back to the template defaults when settings are missing", () => {
 		expect(resolveBlogSiteIdentity()).toStrictEqual({
-			siteTitle: "Mark",
+			siteTitle: "Mark’s Blog",
 			siteTagline: "Thoughts, stories, and ideas.",
 			siteLogo: null,
 		});
@@ -27,7 +27,7 @@ describe("resolveBlogSiteIdentity", () => {
 		expect(resolveBlogSiteIdentity({ title: "Ink" }).siteTagline).toBe(
 			"Thoughts, stories, and ideas.",
 		);
-		expect(resolveBlogSiteIdentity({ tagline: "Slow writing" }).siteTitle).toBe("Mark");
+		expect(resolveBlogSiteIdentity({ tagline: "Slow writing" }).siteTitle).toBe("Mark’s Blog");
 	});
 
 	it("keeps an explicitly empty title (nullish coalescing, not falsy)", () => {

@@ -24,9 +24,9 @@ for (const path of ROUTES) {
 			await expect(page.getByRole("banner")).toMatchAriaSnapshot(`
 				- banner:
 				  - /children: equal
-				  - link /Mark/:
+				  - link /Mark’s Blog/:
 				    - /url: /
-				    - img "Mark"
+				    - img "Mark’s Blog"
 				  - navigation "Primary":
 				    - list:
 				      - /children: equal
@@ -65,7 +65,7 @@ for (const path of ROUTES) {
 				    - listitem:
 				      - button "Shortcuts"
 				  - paragraph:
-				    - text: /© \\d{4} Mark/
+				    - text: /© \\d{4} Mark’s Blog/
 				    - link "Built with EmDash (opens in new tab)":
 				      - /url: https://emdashcms.com
 			`);

@@ -292,7 +292,7 @@ test.describe("lists, search and detail pages", () => {
 		await openStable(page, "/", "light");
 		await expect(page.getByRole("main")).toMatchAriaSnapshot(`
 			- main:
-			  - heading "Mark" [level=1]
+			  - heading "Mark’s Blog" [level=1]
 			  - heading "Writing" [level=2]
 			  - link "All writing":
 			    - /url: /posts
