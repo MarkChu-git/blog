@@ -316,10 +316,10 @@ body {
 .article-zoom img {
 	cursor: zoom-in;
 }
-/* The first lines of the text stay in sight under a tall picture; a click shows all of it. */
+/* The picture ends within the first screen, however tall it is; a click shows all of it. */
 .article-zoom img {
 	inline-size: 100%;
-	max-block-size: min(66vh, 34rem);
+	max-block-size: min(52vh, 34rem);
 	object-fit: cover;
 }
 .zoom-layer {

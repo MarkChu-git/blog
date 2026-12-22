@@ -27,11 +27,12 @@ export function ArticleFigure({
 	edit?: EditAttrs;
 	children?: ReactNode;
 }) {
+	// Merged by hand: spreading `stylex.props` after a `className` would drop it.
+	const { className } = stylex.props(styles.figure);
 	return (
 		<figure
-			className="article-zoom"
+			className={`article-zoom ${className ?? ""}`}
 			style={postCoverStyle(slug)}
-			{...stylex.props(styles.figure)}
 			{...(edit as object)}
 		>
 			{children}
