@@ -110,7 +110,7 @@ export function readAssets(dir: string): Map<string, Asset> {
 }
 
 const STATIC_IMPORT = /(?:\bfrom|\bimport)\s*["'](\.\/[^"']+\.(?:js|css))["']/gu;
-const DYNAMIC_IMPORT = /\bimport\(\s*["'](\.\/[^"']+\.js)["']\s*\)/gu;
+const DYNAMIC_IMPORT = /\bimport\(\s*["'`](\.\/[^"'`]+\.js)["'`]\s*\)/gu;
 
 /** Relative files a module imports statically and dynamically. */
 export function parseImports(source: string): { static: string[]; dynamic: string[] } {

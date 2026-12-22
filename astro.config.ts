@@ -51,14 +51,18 @@ export default defineConfig({
 		build: {
 			rolldownOptions: {
 				output: {
-					// Name the chunk with the layout and the site's stylesheets after the layout. Otherwise it
-					// takes the name of whichever module it happens to hold, and the lines below (and
-					// scripts/check-bundle.ts) no longer find it.
+					// Name the two shared stylesheets: the layout's, and that of the content renderers (prose,
+					// code, plugin blocks). Otherwise a chunk takes the name of whichever module it happens to
+					// hold, and the lines below (and scripts/check-bundle.ts) no longer find it.
 					codeSplitting: {
 						groups: [
 							{
 								name: "Base",
 								test: /\/src\/(?:layouts\/Base\.astro|styles\/.*\.css|ui\/theme\/.*\.css)/u,
+							},
+							{
+								name: "components",
+								test: /\/(?:src\/components|plugins\/blog-blocks\/src\/astro)\/[^?]*\?astro&type=style/u,
 							},
 						],
 					},

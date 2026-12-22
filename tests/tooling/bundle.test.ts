@@ -83,6 +83,10 @@ describe("parseImports", () => {
 		expect(parsed.dynamic).toStrictEqual(["lazy.js"]);
 	});
 
+	it("reads dynamic imports the minifier wrote with backticks", () => {
+		expect(parseImports("import(`./lazy.js`)").dynamic).toStrictEqual(["lazy.js"]);
+	});
+
 	it("treats a file that is only imported dynamically as lazy, even when named twice", () => {
 		const parsed = parseImports('const a=()=>import("./only.js");const b=()=>import("./only.js");');
 		expect(parsed.static).toStrictEqual([]);
