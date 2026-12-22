@@ -46,7 +46,7 @@ const styles = stylex.create({
 	ring: {
 		gridArea: "2 / 1",
 		position: "relative",
-		height: "4rem",
+		height: "7rem",
 		marginInline: "50cqw",
 	},
 	// As long as the track: the marks beyond its ends must not make it longer.
@@ -58,7 +58,7 @@ const styles = stylex.create({
 	},
 	mark: {
 		position: "absolute",
-		insetBlockStart: "1.125rem",
+		insetBlockStart: "1.6875rem",
 		width: "1px",
 		height: "0.5rem",
 		backgroundColor: {
@@ -74,7 +74,7 @@ const styles = stylex.create({
 		},
 	},
 	beyond: {
-		insetBlockStart: "1.25rem",
+		insetBlockStart: "1.6875rem",
 		height: "0.25rem",
 		backgroundColor: {
 			default: colorVars["--color-text-disabled"],
@@ -87,7 +87,7 @@ const styles = stylex.create({
 		display: "grid",
 		placeItems: "end center",
 		width: STEP,
-		height: "100%",
+		height: "4.125rem",
 		marginInlineStart: `calc(${STEP} / -2)`,
 		scrollSnapAlign: "center",
 		fontSize: "0.875rem",
@@ -96,6 +96,21 @@ const styles = stylex.create({
 		whiteSpace: "nowrap",
 		color: colorVars["--color-text-secondary"],
 	},
+	// The ribs one holds it by; how round it is, and the metal itself, lie over them and stand still.
+	ribs: {
+		position: "absolute",
+		insetInline: 0,
+		insetBlock: "4.5rem 0",
+		backgroundImage: `linear-gradient(90deg, ${colorVars["--color-border"]} 0 70%, transparent 70% 100%)`,
+		backgroundSize: `calc(${STEP} / ${MARKS}) 100%`,
+	},
+	barrel: {
+		gridArea: "2 / 1",
+		position: "sticky",
+		insetInlineStart: 0,
+		width: "100cqw",
+		pointerEvents: "none",
+	},
 	// The one line that stands still: what is under it is in focus.
 	index: {
 		gridArea: "2 / 1",
@@ -103,7 +118,7 @@ const styles = stylex.create({
 		insetInlineStart: "calc(50cqw - 0.75rem)",
 		zIndex: 1,
 		width: "1.5rem",
-		height: "2.25rem",
+		height: "1.625rem",
 		borderRadius: "0.375rem",
 		pointerEvents: "none",
 		"::before": {
@@ -112,7 +127,7 @@ const styles = stylex.create({
 			insetInlineStart: "calc(50% - 1px)",
 			insetBlockStart: 0,
 			width: "2px",
-			height: "2rem",
+			height: "1.375rem",
 			borderRadius: "1px",
 			backgroundColor: {
 				default: colorVars["--color-accent"],
@@ -198,7 +213,8 @@ export function Thoughts({
 					{children}
 				</div>
 				<div aria-hidden="true" data-ring {...stylex.props(styles.ring)}>
-					<div {...stylex.props(styles.marks)}>
+					<div data-marks {...stylex.props(styles.marks)}>
+						<div data-ribs {...stylex.props(styles.ribs)} />
 						{Array.from({ length: last * MARKS + 1 + 2 * BEYOND }, (_, n) => n - BEYOND).map(
 							(i) => (
 								<i
@@ -226,6 +242,7 @@ export function Thoughts({
 						</span>
 					))}
 				</div>
+				<div aria-hidden="true" data-barrel {...stylex.props(styles.barrel)} />
 				<div
 					role="slider"
 					tabIndex={0}

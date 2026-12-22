@@ -48,3 +48,11 @@ export function parseColor(value: string): [number, number, number] {
 	const [r = 0, g = 0, b = 0] = (value.match(/[\d.]+/gu) ?? []).map(Number);
 	return [toLinear(r), toLinear(g), toLinear(b)];
 }
+
+/** Calls back whenever the page turns light or dark, by its button or with the system. */
+export function onTheme(change: () => void): void {
+	new MutationObserver(change).observe(document.documentElement, {
+		attributeFilter: ["data-theme"],
+	});
+	globalThis.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", change);
+}

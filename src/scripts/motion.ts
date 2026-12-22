@@ -76,16 +76,22 @@ for (const el of document.querySelectorAll<HTMLElement>("[data-glide]")) {
 	setupGlide(el);
 }
 
-/** The ring under the thoughts turns by itself; the mouse and the keys are fetched (focus.ts). */
+/**
+ * The ring under the thoughts turns by itself; the mouse and the keys are fetched (focus.ts), and
+ * are there before it is reached: a first tap that comes too early would be lost.
+ */
 const lens = document.querySelector<HTMLElement>("[data-focus]");
-for (const near of ["pointerenter", "focusin"]) {
-	lens?.addEventListener(
-		near,
-		() => {
-			void import("./focus");
+if (lens) {
+	const near = new IntersectionObserver(
+		(entries) => {
+			if (entries.some((entry) => entry.isIntersecting)) {
+				near.disconnect();
+				void import("./focus");
+			}
 		},
-		{ once: true },
+		{ rootMargin: "600px" },
 	);
+	near.observe(lens);
 }
 
 // Safari on a phone only applies :active on a page that listens for touches.

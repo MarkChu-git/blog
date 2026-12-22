@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { SLUG } from "../support/seed-content";
 import { ARTICLE, watchErrors } from "./helpers";
-import { open, POSTS } from "./interact-support";
+import { open, POSTS, pretendGraphicsCard } from "./interact-support";
 
 async function withMotion(browser: Browser, baseURL: string | undefined, reduce: boolean) {
 	const context = await browser.newContext({
@@ -97,25 +97,6 @@ test.describe("prefers-reduced-motion", () => {
 		}
 	});
 });
-
-/** Runs in the page: headless browsers draw in software, and this hides it. */
-function pretendGraphicsCard() {
-	const RENDERER = 0x92_46;
-	for (const [target, name] of [
-		[HTMLCanvasElement.prototype, "getContext"],
-		[WebGL2RenderingContext.prototype, "getParameter"],
-	] as const) {
-		const real = Reflect.get(target, name) as (...args: unknown[]) => unknown;
-		Reflect.set(target, name, function replaced(this: unknown, first: unknown, options?: object) {
-			return first === RENDERER
-				? "A graphics card"
-				: Reflect.apply(real, this, [
-						first,
-						options && { ...options, failIfMajorPerformanceCaveat: false },
-					]);
-		});
-	}
-}
 
 test.describe("the wall on the home page", () => {
 	test("a key gives way under the pointer", async ({ page }) => {

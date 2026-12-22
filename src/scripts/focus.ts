@@ -1,8 +1,8 @@
 /**
  * The ring under the thoughts (src/ui/home/Thoughts.tsx) turns by itself under a finger or a
  * trackpad: it is a scroller. This adds what a scroller lacks: taking hold of it with a mouse,
- * pressing a date, the keys of a slider, and saying which thought is in focus. Fetched when a
- * pointer or the focus first comes to it (motion.ts).
+ * pressing a date, the keys of a slider, and saying which thought is in focus. Fetched when it is
+ * about to be seen (motion.ts).
  */
 const still = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 /** Elsewhere the words follow `--p`, how many thoughts the ring has been turned by. */

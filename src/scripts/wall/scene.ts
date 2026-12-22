@@ -3,7 +3,7 @@ import { Renderer } from "ogl";
 import { SEAT, WALL } from "../../ui/keys";
 import { holdStill } from "./hold";
 import { EYE, SEAM, wallMesh, type MeshKey } from "./mesh";
-import { parseColor, RIGS, TONES } from "./rig";
+import { onTheme, parseColor, RIGS, TONES } from "./rig";
 import { advance, isStill, pressure, push, WAVE, type Spring, type Wave } from "./springs";
 
 interface Key {
@@ -273,10 +273,7 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		draw();
 		wake();
 	};
-	new MutationObserver(repaint).observe(document.documentElement, {
-		attributeFilter: ["data-theme"],
-	});
-	globalThis.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaint);
+	onTheme(repaint);
 	new ResizeObserver(() => {
 		measure();
 		draw();

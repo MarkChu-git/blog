@@ -1,8 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { open } from "./interact-support";
+import { open, pretendGraphicsCard } from "./interact-support";
 
 const slider = (page: Page) => page.getByRole("slider");
+const lens = (page: Page) => page.locator("[data-focus]");
+const canvas = (page: Page) => page.locator(".ring-canvas");
 
 /** The thoughts something of which can be seen, by their place. */
 const seen = (page: Page) =>
@@ -136,4 +138,62 @@ test("on their own page, what is in the middle of the screen is sharp", async ({
 	};
 	expect(await blur("center")).toMatch(/^(none|blur\(0px\))$/u);
 	expect(await blur("end")).toMatch(/^blur\([1-9]/u);
+});
+
+test.describe("the ring as a piece of metal", () => {
+	test("is what it was where there is no graphics card", async ({ page }) => {
+		await lens(page).scrollIntoViewIfNeeded();
+		await page.waitForTimeout(1500);
+		await expect(canvas(page)).toHaveCount(0);
+		await expect(page.locator("[data-marks]")).toHaveCSS("opacity", "1");
+	});
+
+	test("lies exactly over the page's own, turns with it and can still be pressed", async ({
+		page,
+	}) => {
+		const said: string[] = [];
+		page.on("console", (m) => {
+			// Reading the picture back for the comparison stalls; that is the test's own doing.
+			if (!m.text().includes("ReadPixels")) {
+				said.push(m.text());
+			}
+		});
+		page.on("pageerror", (e) => said.push(e.message));
+		await page.addInitScript(pretendGraphicsCard);
+		// The wall is drawn once then, and leaves the processor to the ring.
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		const heightOf = () => lens(page).evaluate((view) => view.clientHeight);
+		const plain = await heightOf();
+		await open(page, "/");
+		await turnTo(page, 0);
+		await expect(lens(page)).toHaveAttribute("data-live");
+		expect(await heightOf()).toBe(plain);
+		expect(await canvas(page).boundingBox()).toEqual(
+			await page.locator("[data-barrel]").boundingBox(),
+		);
+		await expect(page.locator("[data-marks]")).toHaveCSS("opacity", "0");
+
+		const picture = async () => {
+			const shot = await canvas(page).screenshot({ animations: "disabled" });
+			return shot.toString("base64");
+		};
+		const before = await picture();
+		await page.locator("[data-stop-at]").nth(1).click();
+		await expect(slider(page)).toHaveAttribute("aria-valuenow", "2");
+		await expect.poll(picture).not.toBe(before);
+		expect(said).toEqual([]);
+	});
+
+	test("gives the page its own back when the graphics card is gone", async ({ page }) => {
+		await page.addInitScript(pretendGraphicsCard);
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await open(page, "/");
+		await turnTo(page, 0);
+		await expect(lens(page)).toHaveAttribute("data-live");
+		await canvas(page).evaluate((el: HTMLCanvasElement) => {
+			el.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+		});
+		await expect(canvas(page)).toHaveCount(0);
+		await expect(page.locator("[data-marks]")).toHaveCSS("opacity", "1");
+	});
 });

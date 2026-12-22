@@ -673,9 +673,42 @@ a:active:not(.astryx-button) {
 [data-focus][data-loose] {
 	scroll-snap-type: none;
 }
+/* The ring, drawn over by the rendered one where there is a graphics card (src/scripts/ring/). */
 [data-ring] {
 	cursor: grab;
 	user-select: none;
+}
+/* Without a graphics card the ribs of the grip only go out of the light at the sides. */
+[data-barrel] {
+	background: linear-gradient(
+			90deg,
+			var(--color-background-body),
+			transparent 40% 60%,
+			var(--color-background-body)
+		)
+		bottom / 100% 2.5rem no-repeat;
+}
+.ring-canvas {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	animation: fade-in 700ms ease-out;
+}
+/* Rendered, the page's own marks and dates are only there to be pressed. */
+[data-live] [data-barrel] {
+	background: none;
+}
+[data-live] :is([data-marks], [data-stop-at] time),
+[data-live] [role="slider"]::before {
+	opacity: 0;
+	transition: opacity 700ms ease-out;
+}
+@media (forced-colors: active) {
+	[data-barrel],
+	[data-ribs] {
+		display: none;
+	}
 }
 [data-ring][data-held] {
 	cursor: grabbing;
@@ -897,6 +930,7 @@ a:active:not(.astryx-button) {
 }
 @media print {
 	[data-ring],
+	[data-barrel],
 	[data-focus] [role="slider"] {
 		display: none;
 	}

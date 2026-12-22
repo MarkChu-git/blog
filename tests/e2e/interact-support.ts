@@ -134,3 +134,22 @@ export function luminance(css: string): number {
 	const [r = 0, g = 0, b = 0] = nums.map((n) => n / scale);
 	return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
+
+/** Runs in the page: headless browsers draw in software, and this hides it. */
+export function pretendGraphicsCard() {
+	const RENDERER = 0x92_46;
+	for (const [target, name] of [
+		[HTMLCanvasElement.prototype, "getContext"],
+		[WebGL2RenderingContext.prototype, "getParameter"],
+	] as const) {
+		const real = Reflect.get(target, name) as (...args: unknown[]) => unknown;
+		Reflect.set(target, name, function replaced(this: unknown, first: unknown, options?: object) {
+			return first === RENDERER
+				? "A graphics card"
+				: Reflect.apply(real, this, [
+						first,
+						options && { ...options, failIfMajorPerformanceCaveat: false },
+					]);
+		});
+	}
+}
