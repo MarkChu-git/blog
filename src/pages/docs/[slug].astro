@@ -40,10 +40,11 @@ if (Astro.cache?.enabled) {
 }
 
 // Sidebar data: every doc, grouped by section.
-const [{ entries: allDocs, cacheHint: docsHint }, sections, settings] = await Promise.all([
+const [{ entries: allDocs, cacheHint: docsHint }, sections, settings, other] = await Promise.all([
 	getEmDashCollection("docs", { locale }),
 	getTaxonomyTerms("section", { locale }),
 	getSiteSettings(),
+	otherEntry(locale, "docs", doc.data.id),
 ]);
 if (Astro.cache?.enabled) {
 	Astro.cache.set(docsHint);
@@ -108,7 +109,7 @@ const seo = getSeoMeta(doc, {
 	canonical={seo.canonical}
 	type="article"
 	modifiedTime={doc.data.updatedAt.toISOString()}
-	other={await otherEntry(locale, "docs", doc.data.id)}
+	other={other}
 	content={{ collection: "docs", id: doc.data.id, slug }}
 >
 	<DocsPage

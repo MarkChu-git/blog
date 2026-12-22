@@ -72,42 +72,39 @@ const showBylines = bylines.length > 1;
 // no extra query needed.
 const tags = post.data.terms?.tag ?? [];
 
-// Series: if this post belongs to one, load all parts (oldest first) so we
-// can render "Part X of N" navigation.
 const seriesTerm = post.data.terms?.series?.[0] ?? null;
-let seriesPosts: (typeof post)[] = [];
-if (seriesTerm) {
-	const { entries, cacheHint: seriesHint } = await getEmDashCollection("posts", {
-		locale,
-		where: { series: seriesTerm.slug },
-	});
-	if (Astro.cache?.enabled) {
-		Astro.cache.set(seriesHint);
+
+// Together, so that they share their trips to the database.
+const [ofSeries, { entries: allPosts, cacheHint: allPostsHint }, other] = await Promise.all([
+	// If this post belongs to a series, all of its parts, for "Part X of N".
+	seriesTerm
+		? getEmDashCollection("posts", { locale, where: { series: seriesTerm.slug } })
+		: undefined,
+	getEmDashCollection("posts", { locale, orderBy: { published_at: "asc" } }),
+	otherEntry(locale, "posts", post.data.id),
+]);
+if (Astro.cache?.enabled) {
+	if (ofSeries) {
+		Astro.cache.set(ofSeries.cacheHint);
 	}
-	seriesPosts = inOrder(entries);
+	Astro.cache.set(allPostsHint);
 }
+const seriesPosts = inOrder(ofSeries?.entries ?? []);
 const seriesIndex = seriesPosts.findIndex((p) => p.id === post.id);
 
 // Previous / next post in chronological order.
-const { entries: allPosts, cacheHint: allPostsHint } = await getEmDashCollection("posts", {
-	locale,
-	orderBy: { published_at: "asc" },
-});
-if (Astro.cache?.enabled) {
-	Astro.cache.set(allPostsHint);
-}
 const chronological = inOrder(allPosts);
 const postIndex = chronological.findIndex((p) => p.id === post.id);
 const prevPost = postIndex > 0 ? chronological[postIndex - 1] : null;
 const nextPost =
 	postIndex !== -1 && postIndex < chronological.length - 1 ? chronological[postIndex + 1] : null;
 
-const neighbour = async (other: typeof post | null) =>
-	other
+const neighbour = async (near: typeof post | null) =>
+	near
 		? {
-				label: other.data.title,
-				href: entryPath(locale, "posts", other),
-				image: await coverImage(other.data.featured_image, Astro.url),
+				label: near.data.title,
+				href: entryPath(locale, "posts", near),
+				image: await coverImage(near.data.featured_image, Astro.url),
 			}
 		: null;
 
@@ -150,7 +147,7 @@ const meta: ArticleMetaData = {
 	type="article"
 	publishedTime={post.data.publishedAt?.toISOString() ?? null}
 	modifiedTime={post.data.updatedAt.toISOString()}
-	other={await otherEntry(locale, "posts", post.data.id)}
+	other={other}
 	content={{ collection: "posts", id: post.data.id, slug }}
 >
 	<ArticleLayout locale={locale} meta={meta}>

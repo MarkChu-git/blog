@@ -28,10 +28,13 @@ if (term.locale !== locale) {
 	return Astro.redirect(localePath(toLocale(term.locale), `/series/${term.slug}`));
 }
 
-const { entries, cacheHint } = await getEmDashCollection("posts", {
-	locale,
-	where: { series: term.slug },
-});
+const [{ entries, cacheHint }, other] = await Promise.all([
+	getEmDashCollection("posts", {
+		locale,
+		where: { series: term.slug },
+	}),
+	otherTerm(locale, term),
+]);
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
@@ -43,7 +46,7 @@ const posts = inOrder(entries);
 <Base
 	title={t.series.title(term.label)}
 	description={term.description || t.series.description(term.label, posts.length)}
-	other={await otherTerm(locale, term)}
+	other={other}
 >
 	<SeriesPage
 		locale={locale}

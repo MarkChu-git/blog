@@ -52,7 +52,8 @@ export default defineConfig({
 		chinesePages,
 		react(),
 		emdash({
-			database: d1({ binding: "DB", session: "auto" }),
+			// Reads asked for together share one trip to the database; else each waits for the last one.
+			database: d1({ binding: "DB", session: "auto", coalesce: true }),
 			storage: r2({ binding: "MEDIA" }),
 			plugins: [formsPlugin(), blogBlocksPlugin()],
 			sandboxed: [webhookNotifier],

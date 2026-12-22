@@ -24,11 +24,14 @@ if (term.locale !== locale) {
 	return Astro.redirect(localePath(toLocale(term.locale), `/category/${term.slug}`));
 }
 
-const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
-	locale,
-	where: { category: term.slug },
-	orderBy: { published_at: "desc" },
-});
+const [{ entries: posts, cacheHint }, other] = await Promise.all([
+	getEmDashCollection("posts", {
+		locale,
+		where: { category: term.slug },
+		orderBy: { published_at: "desc" },
+	}),
+	otherTerm(locale, term),
+]);
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
@@ -49,7 +52,7 @@ const cards = await Promise.all(
 <Base
 	title={t.category.title(term.label)}
 	description={t.category.description(term.label)}
-	other={await otherTerm(locale, term)}
+	other={other}
 >
 	<TermPage locale={locale} taxonomy="category" label={term.label} posts={cards} />
 </Base>
