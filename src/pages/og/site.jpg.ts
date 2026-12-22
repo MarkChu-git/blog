@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { getSiteSettingsWithCacheHint } from "emdash";
 
 import { toLocale } from "../../i18n/locale";
-import { shareImage } from "../../utils/share-image";
+import { shareImage } from "../../ui/share/draw";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 
 /** The share card of the site: the home page, and every page that is no entry of its own. */

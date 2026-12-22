@@ -1,13 +1,13 @@
 import geistRanges from "@fontsource-variable/geist/unicode.json";
 import chineseRanges from "@fontsource-variable/noto-sans-sc/unicode.json";
 
-import { CHINESE_WEIGHTS } from "../../config/chinese-font";
+import { CHINESE_WEIGHTS } from "../../../config/chinese-font";
 
 /** The files the pages use too, cut up by character. */
 const files = import.meta.glob<string>(
 	[
-		"../../node_modules/@fontsource-variable/geist/files/*-wght-normal.woff2",
-		"../../node_modules/@fontsource-variable/noto-sans-sc/files/*-wght-normal.woff2",
+		"../../../node_modules/@fontsource-variable/geist/files/*-wght-normal.woff2",
+		"../../../node_modules/@fontsource-variable/noto-sans-sc/files/*-wght-normal.woff2",
 	],
 	{ query: "?url&no-inline", import: "default", eager: true },
 );
@@ -56,7 +56,7 @@ export function subsetsFor(text: string): Subset[] {
 				wanted.delete(code);
 			}
 			const file = `${folder}-${subset.replaceAll(/[[\]]/gu, "")}-wght-normal.woff2`;
-			const url = files[`../../node_modules/@fontsource-variable/${folder}/files/${file}`];
+			const url = files[`../../../node_modules/@fontsource-variable/${folder}/files/${file}`];
 			return found.length > 0 && url ? [{ name, url, unicodeRange, weights }] : [];
 		}),
 	);

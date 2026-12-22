@@ -2,6 +2,8 @@ import { env } from "cloudflare:workers";
 import { createElement } from "react";
 import { measure, render, type FontLoader } from "takumi-js";
 
+import { toImage } from "../showcase/media";
+import { subsetsFor } from "./fonts";
 import {
 	BESIDE_IMAGE,
 	CARD,
@@ -13,12 +15,10 @@ import {
 	WALL_IMAGE,
 	WALLS,
 	type Companion,
-} from "../ui/share/places";
-import { ShareCard, ShareTitle, type ShareCardProps } from "../ui/share/ShareCard";
-import { toImage } from "../ui/showcase/media";
-import { subsetsFor } from "./share-fonts";
+} from "./places";
+import { ShareCard, ShareTitle, type ShareCardProps } from "./ShareCard";
 
-const walls = import.meta.glob<string>("../ui/share/walls/*.webp", {
+const walls = import.meta.glob<string>("./walls/*.webp", {
 	query: "?url&no-inline",
 	import: "default",
 	eager: true,
@@ -91,7 +91,7 @@ export async function shareImage(
 	const wall = pick(content.title, WALLS[companion].length) + 1;
 	const text = [content.title, content.line, content.site, content.date].join("");
 	const [background, beside, fonts] = await Promise.all([
-		asset(walls[`../ui/share/walls/${companion}-${wall}.webp`], origin),
+		asset(walls[`./walls/${companion}-${wall}.webp`], origin),
 		uploaded ?? asset("/cat.webp", origin),
 		Promise.all(
 			subsetsFor(text).map(async ({ url, weights = [undefined], ...subset }) => {

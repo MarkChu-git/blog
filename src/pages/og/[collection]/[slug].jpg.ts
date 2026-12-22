@@ -4,7 +4,7 @@ import { decodeSlug, getEmDashEntry, getSiteSettingsWithCacheHint } from "emdash
 import { toLocale } from "../../../i18n/locale";
 import { pageStrings } from "../../../i18n/page";
 import { formatDate } from "../../../ui/format";
-import { shareImage } from "../../../utils/share-image";
+import { shareImage } from "../../../ui/share/draw";
 import { resolveBlogSiteIdentity } from "../../../utils/site-identity";
 import { hasPages } from "../../../utils/translations";
 

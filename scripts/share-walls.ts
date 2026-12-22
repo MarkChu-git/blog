@@ -23,7 +23,8 @@ const css = await Bun.file(path.join(root, "src/styles/global.css")).text();
 
 /** The daylight half of a colour of the keys, "rgb(1, 2, 3)". */
 function material(name: string): string {
-	const hex = new RegExp(`--${name}: light-dark\\(#([0-9a-f]{6})`, "u").exec(css)?.[1];
+	const [, value = ""] = css.split(`--${name}: light-dark(#`);
+	const hex = /^[0-9a-f]{6}/u.exec(value)?.[0];
 	if (!hex) {
 		throw new Error(`No --${name} in global.css`);
 	}
@@ -75,7 +76,7 @@ for (const [companion, seeds] of Object.entries(WALLS) as [Companion, string[]][
 			.resize(CARD.width, CARD.height)
 			.webp({ quality: 96 })
 			.toFile(file);
-		console.log(path.relative(root, file), `${Math.round(size / 1024)} KB`);
+		console.log(`${path.relative(root, file)} ${Math.round(size / 1024)} KB`);
 	}
 }
 await browser.close();

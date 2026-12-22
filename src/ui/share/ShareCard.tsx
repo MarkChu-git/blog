@@ -23,7 +23,7 @@ export interface ShareCardProps {
 	site?: string;
 	date?: string;
 	companion: Companion;
-	/** Size of the title in px: the largest of `TITLE_SIZES` that fits (src/utils/share-image.ts). */
+	/** Size of the title in px: the largest of `TITLE_SIZES` that fits (src/ui/share/draw.ts). */
 	size: number;
 }
 
@@ -55,7 +55,7 @@ const fill: CSSProperties = { position: "absolute", display: "flex" };
 /**
  * What a link to the site looks like where it is shared: a close-up of the wall of keys, with the
  * title on the largest key and beside it the cat, or the entry's own picture on a key of its own.
- * Not drawn by a browser but by Takumi (src/utils/share-image.ts), which reads inline styles only.
+ * Not drawn by a browser but by Takumi (src/ui/share/draw.ts), which reads inline styles only.
  */
 export function ShareCard({ title, line, site, date, companion, size }: ShareCardProps) {
 	const { title: key, beside } = PLACES[companion];

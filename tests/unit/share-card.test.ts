@@ -3,9 +3,9 @@ import { existsSync } from "node:fs";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 
+import { subsetsFor } from "../../src/ui/share/fonts";
 import { CARD, pick, PLACES, toPixels, WALLS, type Companion } from "../../src/ui/share/places";
 import { words } from "../../src/ui/share/title";
-import { subsetsFor } from "../../src/utils/share-fonts";
 import { cardPath, hasPages } from "../../src/utils/translations";
 
 const COMPANIONS: Companion[] = ["cat", "picture"];

@@ -8,7 +8,7 @@ import type { Plugin } from "vite-plus";
  *
  * An element has one `font-weight` for both fonts. But a face can say it has a single weight, and
  * then CSS picks the face: 400 to 500 gets 450, above 500 the next one up. So 510 gets 569, and
- * from 570 on it is 660. The share cards are drawn by the same rule (src/utils/share-fonts.ts).
+ * from 570 on it is 660. The share cards are drawn by the same rule (src/ui/share/fonts.ts).
  */
 export const CHINESE_WEIGHTS = [450, 569, 660];
 

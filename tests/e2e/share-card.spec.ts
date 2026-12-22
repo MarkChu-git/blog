@@ -38,6 +38,17 @@ test.describe("share cards", () => {
 		});
 	}
 
+	test("is described by the words on it, not by the page it stands for", async ({ request }) => {
+		const alt = async (path: string) => {
+			const page = await request.get(path);
+			return metaContent(await page.text(), "og:image:alt");
+		};
+		const site = await alt("/");
+		expect(await alt("/posts")).toBe(site);
+		expect(await alt("/search?q=something")).toBe(site);
+		expect(await alt("/posts/designing-with-constraints")).toBe("Designing with Constraints");
+	});
+
 	test("is set in the theme's ink: the small print is lighter than the title", async ({
 		request,
 	}) => {
