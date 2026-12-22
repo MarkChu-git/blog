@@ -106,6 +106,26 @@ function openPalette() {
 	void loadPalette();
 }
 
+/** Fetches the palette when it looks as if it will be asked for. If that fails, asking tries again. */
+async function expectPalette() {
+	try {
+		await importPalette();
+	} catch {
+		// Nobody has asked for it yet.
+	}
+}
+for (const type of ["pointerover", "pointerdown", "focusin"]) {
+	document.addEventListener(
+		type,
+		(e) => {
+			if ((e.target as Element).closest("[data-search]")) {
+				void expectPalette();
+			}
+		},
+		{ passive: true },
+	);
+}
+
 /* The list of shortcuts --------------------------------------------- */
 
 let sheet: ((props: ShortcutSheetProps) => void) | null = null;
@@ -157,6 +177,11 @@ function runShortcut(key: string): boolean {
 }
 
 document.addEventListener("keydown", (e) => {
+	// The first half of ⌘K.
+	if (e.key === "Meta" || e.key === "Control") {
+		void expectPalette();
+		return;
+	}
 	if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
 		e.preventDefault();
 		if (isOpen) {

@@ -90,6 +90,16 @@ test.describe("opening and closing", () => {
 		expect(chunks.length).toBeGreaterThan(0);
 	});
 
+	test("pointing at the search icon already fetches the palette, without opening it", async ({
+		page,
+	}) => {
+		await open(page, "/");
+		const fetched = page.waitForRequest(/CommandMenu/u);
+		await page.getByRole("link", { name: "Search (⌘K)" }).hover();
+		await fetched;
+		await expect(dialog(page)).toBeHidden();
+	});
+
 	test("Escape returns focus to the search icon that opened it", async ({ page }) => {
 		await open(page, "/");
 		await page.getByRole("link", { name: "Search (⌘K)" }).click();
