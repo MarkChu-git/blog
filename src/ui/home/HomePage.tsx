@@ -9,6 +9,7 @@ import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
 import { SeriesCards, type SeriesCardProps } from "../article/SeriesCards";
 import { Container } from "../Container";
+import { wall } from "../keys";
 import { enter } from "../motion";
 import { PostIndex, type IndexEntry } from "./PostIndex";
 import { Section } from "./Section";
@@ -116,7 +117,7 @@ export function HomePage({
 				</div>
 			</div>
 			<div {...stylex.props(styles.wall)}>
-				<Wall seed={seed} />
+				<Wall keys={wall(seed)} />
 			</div>
 
 			{posts.length > 0 ? (

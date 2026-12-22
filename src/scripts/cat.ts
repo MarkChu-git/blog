@@ -42,7 +42,7 @@ function setupToy(cat: HTMLElement) {
 	const settle = (before: number) => {
 		raf = requestAnimationFrame((now) => {
 			// Two half steps, and never a long one: a throttled tab must not make the spring explode.
-			const dt = Math.min(0.032, (now - before) / 1000) / 2;
+			const dt = Math.min(0.032, Math.max(0, now - before) / 1000) / 2;
 			for (let i = 0; i < 2; i++) {
 				vx += (-STIFFNESS * x - DAMPING * vx) * dt;
 				vy += (-STIFFNESS * y - DAMPING * vy) * dt;

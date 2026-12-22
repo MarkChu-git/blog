@@ -1,5 +1,6 @@
 import { Mesh, Program, Renderer, Texture, Triangle } from "ogl";
 
+import { elapsed } from "../clock";
 import { onTheme, parseColor } from "../wall/rig";
 import { fragment, vertex } from "./shader";
 
@@ -100,7 +101,7 @@ export async function light(view: HTMLElement, canvas: HTMLCanvasElement): Promi
 		renderer.render({ scene: mesh });
 	};
 	const tick = (now: number) => {
-		const passed = Math.min(0.04, (now - before) / 1000);
+		const passed = elapsed(before, now);
 		before = now;
 		lamp.x += (lamp.goal - lamp.x) * (1 - Math.exp(-RATE * passed));
 		draw();

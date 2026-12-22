@@ -19,7 +19,7 @@ export interface MeshKey extends Block {
  * The keys as one lit mesh. `raise` sets how high a key stands over the wall, in cells; the change
  * is seen after `update`.
  */
-export function wallMesh(gl: OGLRenderingContext, keys: readonly MeshKey[]) {
+export function wallMesh(gl: OGLRenderingContext, keys: readonly MeshKey[], seat: Block = SEAT) {
 	const shape = keyShape();
 	const count = keys.length + 1;
 	const rects = new Float32Array(count * 4);
@@ -78,8 +78,8 @@ export function wallMesh(gl: OGLRenderingContext, keys: readonly MeshKey[]) {
 		uWindowColor: { value: RIGS.dark.windowColor },
 		uSky: { value: RIGS.dark.sky },
 		uStudio: { value: 1 },
-		uSeat: { value: [SEAT.x + SEAT.w / 2, SEAT.y + SEAT.h / 2, (SEAT.w + SEAM) / 2] },
-		uCat: { value: [SEAT.x + SEAT.w / 2, SEAT.y + SEAT.h / 2, 1.6, 0] },
+		uSeat: { value: [seat.x + seat.w / 2, seat.y + seat.h / 2, (seat.w + SEAM) / 2] },
+		uCat: { value: [seat.x + seat.w / 2, seat.y + seat.h / 2, 1.6, 0] },
 		uExposure: { value: 1 },
 	};
 	const program = new Program(gl, { vertex, fragment, uniforms, cullFace: false });

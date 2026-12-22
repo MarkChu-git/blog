@@ -109,3 +109,32 @@ export function layKeys(
 /** The wall on the home page. Its nose is near the left edge of the picture, across from the cat. */
 export const wall = (seed: string) =>
 	layKeys(seed, [SEAT], (k) => k.y > 1 && k.y < WALL.rows - 1 && k.x > 2 && k.x < SEAT.x - 3);
+
+/** The cat's place where a page is missing: it is the zero of 404. */
+export const ZERO: Block = { x: 10, y: 2, w: 4, h: 4 };
+/** A four of three keys, from its left upper corner. */
+const FOUR: Block[] = [
+	{ x: 0, y: 0, w: 1, h: 3 },
+	{ x: 0, y: 3, w: 3, h: 1 },
+	{ x: 3, y: 0, w: 1, h: 6 },
+];
+const FOURS = [5, 15].flatMap((left) =>
+	FOUR.map(({ x, y, w, h }) => ({ x: x + left, y: y + 1, w, h })),
+);
+
+/**
+ * The wall of a missing page: 404 in milk, which is nowhere else in it and stands out in either
+ * theme.
+ */
+export function missingWall(seed: string): (Block & { tone: Tone })[] {
+	const keys = layKeys(seed, [ZERO, ...FOURS], (k) => k.y > 1 && k.x > 2 && k.x < WALL.columns - 4);
+	for (const key of keys) {
+		if (key.tone === "milk") {
+			key.tone = "slate";
+		}
+	}
+	for (const four of FOURS) {
+		keys.push({ ...four, tone: "milk" });
+	}
+	return keys;
+}

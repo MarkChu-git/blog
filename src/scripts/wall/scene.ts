@@ -1,6 +1,7 @@
 import { Renderer } from "ogl";
 
-import { SEAT, WALL } from "../../ui/keys";
+import { WALL, type Block } from "../../ui/keys";
+import { elapsed } from "../clock";
 import { holdStill } from "./hold";
 import { EYE, SEAM, wallMesh, type MeshKey } from "./mesh";
 import { onTheme, parseColor, RIGS, TONES } from "./rig";
@@ -79,6 +80,13 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		return;
 	}
 
+	/** The cat's place, in cells. */
+	const place: Block = {
+		x: number(seat, "--x"),
+		y: number(seat, "--y"),
+		w: number(seat, "--w"),
+		h: number(seat, "--h"),
+	};
 	const renderer = new Renderer({ canvas, antialias: true, powerPreference: "low-power" });
 	const { gl } = renderer;
 
@@ -86,6 +94,7 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 	const { mesh, uniforms, raise, update, lightWith } = wallMesh(
 		gl,
 		read.map(({ block }) => block),
+		place,
 	);
 
 	let rig = RIGS.dark;
@@ -109,12 +118,12 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 	};
 	const measure = () => {
 		const box = face.getBoundingClientRect();
-		const place = seat.getBoundingClientRect();
+		const empty = seat.getBoundingClientRect();
 		// The seam is a length in px.
 		const next = Number(getComputedStyle(seat).getPropertyValue("--gap").trim().slice(0, -2));
-		cell = (place.width + next) / SEAT.w;
-		left = place.left - box.left - next / 2 - SEAT.x * cell;
-		top = place.top - box.top - next / 2 - SEAT.y * cell;
+		cell = (empty.width + next) / place.w;
+		left = empty.left - box.left - next / 2 - place.x * cell;
+		top = empty.top - box.top - next / 2 - place.y * cell;
 		({ width, height } = box);
 		setSharpness(SHARP);
 		uniforms.uView.value = [-left / cell, -top / cell, box.width / cell, box.height / cell];
@@ -227,6 +236,7 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 	const tick = (now: number) => {
 		frame = 0;
 		const passed = now - before;
+		const seconds = elapsed(before, now);
 		before = now;
 		// A machine that cannot keep up gets fewer pixels, not fewer frames.
 		slow = passed > SLOW && passed < 200 ? slow + 1 : 0;
@@ -237,10 +247,10 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		}
 		const busy = isCatBusy();
 		if (catWasBusy && !busy) {
-			strike(SEAT.x + SEAT.w / 2, SEAT.y + SEAT.h / 2, 2.6);
+			strike(place.x + place.w / 2, place.y + place.h / 2, 2.6);
 		}
 		catWasBusy = busy;
-		const again = step(Math.min(0.04, passed / 1000));
+		const again = step(seconds);
 		draw();
 		if (again && visible) {
 			frame = requestAnimationFrame(tick);
@@ -316,6 +326,6 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 		wake();
 	}).observe(face);
 
-	strike(SEAT.x + SEAT.w / 2, SEAT.y + SEAT.h / 2, 3);
+	strike(place.x + place.w / 2, place.y + place.h / 2, 3);
 	wake();
 }

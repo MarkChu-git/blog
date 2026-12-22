@@ -48,7 +48,7 @@ export function SeriesPage({
 		<Container>
 			<PageHeader kicker={t.kicker} title={title} description={description} />
 			{image ? (
-				<div style={seriesCoverStyle(slug)} {...stylex.props(styles.cover)}>
+				<div data-keycap style={seriesCoverStyle(slug)} {...stylex.props(styles.cover)}>
 					<img
 						src={image.src}
 						srcSet={image.srcSet}

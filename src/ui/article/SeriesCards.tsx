@@ -111,6 +111,7 @@ function SeriesCard({
 				<div {...stylex.props(styles.media)}>
 					<Cover
 						image={image}
+						keycap
 						sizes="(min-width: 1250px) 590px, (min-width: 840px) 48vw, 92vw"
 						style={seriesCoverStyle(href.slice(href.lastIndexOf("/") + 1))}
 					/>

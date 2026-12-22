@@ -12,16 +12,19 @@ export type CoverImage = ShowcaseImage;
 export function Cover({
 	image,
 	sizes,
+	keycap = false,
 	style,
 }: {
 	image: CoverImage;
 	/** How wide it is shown, as in `<img sizes>`. */
 	sizes: string;
+	/** Printed on a key like those of the wall (src/scripts/cover/). */
+	keycap?: boolean;
 	/** The shared-element name, so a list's cover grows into the page's. */
 	style?: CSSProperties;
 }) {
 	return (
-		<span className="cover" aria-hidden="true" style={style}>
+		<span className="cover" data-keycap={keycap ? "" : undefined} aria-hidden="true" style={style}>
 			<img
 				src={image.src}
 				srcSet={image.srcSet}

@@ -1091,6 +1091,36 @@ a:active:not(.astryx-button) {
 	object-fit: cover;
 }
 
+/* Keycap: the picture of a series is printed on a key. The light on it is rendered
+   (src/scripts/cover/); without a graphics card the edge alone is lit from above. */
+[data-keycap] {
+	box-shadow:
+		0 0 0 1px var(--color-border),
+		0 1px 2px light-dark(#0f10182e, #000000),
+		0 10px 18px -10px light-dark(#0f10184d, #000000);
+}
+[data-keycap]::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow:
+		inset 0 1px 0 #ffffff59,
+		inset 0 -2px 3px #00000040;
+	transition: opacity 700ms ease-out;
+}
+[data-keycap][data-live]::after {
+	opacity: 0;
+}
+.keycap-light {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	pointer-events: none;
+	animation: fade-in 700ms ease-out;
+}
+
 /* Beside a list of posts (src/ui/home/PostIndex.tsx): only the preview of the current row shows,
    and only its picture grows into the one on the page. */
 [data-preview] {
@@ -1111,15 +1141,11 @@ a:active:not(.astryx-button) {
 			opacity 260ms ease-out,
 			visibility 260ms;
 	}
-	[data-preview] .cover img,
-	[data-cover-host] .cover img {
+	[data-preview] .cover img {
 		transition: scale 900ms var(--ease-out);
 	}
 	[data-preview]:not([data-active]) .cover img {
 		scale: 1.05;
-	}
-	[data-cover-host]:hover .cover img {
-		scale: 1.03;
 	}
 }
 
@@ -1188,8 +1214,8 @@ a:active:not(.astryx-button) {
 	container-type: inline-size;
 }
 .wall-face {
-	--cell: max(100cqw / 24, 1.9375rem);
-	--shift: min(0px, max(100cqw - 24 * var(--cell), 50cqw - 17 * var(--cell)));
+	--cell: max(100cqw / 24, min(1.9375rem, 100cqw / var(--fit, 1)));
+	--shift: min(0px, max(100cqw - 24 * var(--cell), 50cqw - var(--middle) * var(--cell)));
 	position: relative;
 	height: calc(8 * var(--cell) + var(--gap));
 	overflow: hidden;
@@ -1237,8 +1263,8 @@ a:active:not(.astryx-button) {
 		inset 0 -1px 0 var(--key-lit);
 }
 .wall-cat {
-	--cell: max(100cqw / 24, 1.9375rem);
-	--shift: min(0px, max(100cqw - 24 * var(--cell), 50cqw - 17 * var(--cell)));
+	--cell: max(100cqw / 24, min(1.9375rem, 100cqw / var(--fit, 1)));
+	--shift: min(0px, max(100cqw - 24 * var(--cell), 50cqw - var(--middle) * var(--cell)));
 	z-index: 3;
 	box-sizing: border-box;
 	padding: calc(var(--cell) * 0.4);
@@ -1341,6 +1367,7 @@ a:active:not(.astryx-button) {
 	.glide-pill,
 	.cat--peek,
 	.wall,
+	.keycap-light,
 	.quote-link,
 	.ec-comment-form {
 		display: none !important;
