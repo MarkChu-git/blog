@@ -161,7 +161,14 @@ const styles = stylex.create({
 		transitionProperty: "color, background-color",
 		transitionDuration: "120ms",
 	},
-	language: { fontSize: "0.8125rem", fontWeight: 510, textDecoration: "none" },
+	language: {
+		// Letters sit a little high in their line, and the icons beside them do not.
+		paddingBlockStart: "1px",
+		boxSizing: "border-box",
+		fontSize: "0.8125rem",
+		fontWeight: 510,
+		textDecoration: "none",
+	},
 });
 
 function isActive(pathname: string, url: string) {

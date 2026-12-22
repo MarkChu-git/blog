@@ -30,6 +30,9 @@ const styles = stylex.create({
 		display: { default: "none", [WIDE]: "block" },
 	},
 	sticky: { position: "sticky", top: "6rem" },
+	// The small type beside the text stands on the same line as the first line of the text.
+	meta: { paddingBlockStart: spacingVars["--spacing-1"] },
+	contents: { paddingBlockStart: spacingVars["--spacing-1-5"] },
 	main: { minWidth: 0 },
 });
 
@@ -65,13 +68,13 @@ export function ArticleLayout({
 				<div {...stylex.props(styles.opening)}>{opening}</div>
 				<div {...stylex.props(styles.grid)}>
 					<aside aria-label={pageStrings[locale].article.details} {...stylex.props(styles.side)}>
-						<div {...stylex.props(styles.sticky)}>
+						<div {...stylex.props(styles.sticky, styles.meta)}>
 							<ArticleMeta locale={locale} meta={meta} />
 						</div>
 					</aside>
 					<div {...stylex.props(styles.main)}>{children}</div>
 					<aside {...stylex.props(styles.side)}>
-						<div {...stylex.props(styles.sticky)}>{toc}</div>
+						<div {...stylex.props(styles.sticky, styles.contents)}>{toc}</div>
 					</aside>
 				</div>
 				{ending}

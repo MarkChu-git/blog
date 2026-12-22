@@ -36,6 +36,8 @@ const styles = stylex.create({
 	},
 	close: {
 		padding: spacingVars["--spacing-1"],
+		// The word, not the button around it, ends where the keys do.
+		margin: `calc(-1 * ${spacingVars["--spacing-1"]})`,
 		borderWidth: 0,
 		backgroundColor: "transparent",
 		color: {

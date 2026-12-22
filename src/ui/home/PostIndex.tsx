@@ -91,6 +91,8 @@ const styles = stylex.create({
 		color: colorVars["--color-text-secondary"],
 		textWrap: "pretty",
 	},
+	// Without a picture the first line is level with the title of the first row.
+	alone: { paddingBlockStart: spacingVars["--spacing-0-5"] },
 	time: { fontSize: "0.875rem", lineHeight: 1.5, color: colorVars["--color-text-disabled"] },
 });
 
@@ -121,7 +123,7 @@ function Preview({ entry, first, locale }: { entry: IndexEntry; first: boolean; 
 				</span>
 			) : null}
 			{entry.summary ? (
-				<p id={previewId(slug)} {...stylex.props(styles.summary)}>
+				<p id={previewId(slug)} {...stylex.props(styles.summary, !entry.image && styles.alone)}>
 					{entry.summary}
 				</p>
 			) : null}

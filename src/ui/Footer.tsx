@@ -84,6 +84,8 @@ const styles = stylex.create({
 		insetBlockEnd: 0,
 		insetInlineEnd: spacingVars["--spacing-6"],
 		lineHeight: 0,
+		// The painting has a clear edge, a 32nd of its width; its ears end where the text does.
+		translate: "3%",
 	},
 });
 

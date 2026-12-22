@@ -21,6 +21,8 @@ const styles = stylex.create({
 		color: "inherit",
 		textDecoration: "none",
 		padding: spacingVars["--spacing-5"],
+		// Lines are taller than their letters, so this looks the same as the sides.
+		paddingBlock: spacingVars["--spacing-4"],
 		borderWidth: "1px",
 		borderStyle: "solid",
 		borderColor: colorVars["--color-border"],

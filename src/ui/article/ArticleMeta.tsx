@@ -1,5 +1,4 @@
 import { Avatar } from "@astryxdesign/core/Avatar";
-import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
@@ -24,6 +23,13 @@ const styles = stylex.create({
 		marginBlockEnd: spacingVars["--spacing-3"],
 	},
 	byline: { display: "flex", alignItems: "center", gap: spacingVars["--spacing-2"] },
+	part: {
+		color: {
+			default: colorVars["--color-text-secondary"],
+			":hover": colorVars["--color-text-primary"],
+		},
+		textDecoration: "none",
+	},
 	bylineText: { display: "flex", flexDirection: "column" },
 });
 
@@ -61,14 +67,13 @@ export function ArticleMeta({
 			{date ? <time dateTime={dateTime ?? undefined}>{date}</time> : null}
 			<span>{t.minRead(readingTime)}</span>
 			{series ? (
-				<Link
+				<a
 					href={series.href}
-					size="sm"
-					color="secondary"
+					{...stylex.props(styles.part)}
 					aria-label={t.article.partOf(series.part, series.total, series.label)}
 				>
 					{t.article.part(series.part, series.total)}
-				</Link>
+				</a>
 			) : null}
 		</div>
 	);

@@ -23,7 +23,6 @@ const styles = stylex.create({
 	months: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-6"] },
 	monthName: {
 		margin: 0,
-		paddingBlockStart: "0.45rem",
 		fontSize: "0.9375rem",
 		fontWeight: 400,
 		lineHeight: 1.5,
@@ -31,6 +30,7 @@ const styles = stylex.create({
 	},
 	month: {
 		display: "grid",
+		alignItems: "baseline",
 		gridTemplateColumns: {
 			default: "7rem minmax(0, 1fr)",
 			"@media (max-width: 600px)": "minmax(0, 1fr)",

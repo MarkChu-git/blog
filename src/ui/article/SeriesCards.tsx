@@ -65,8 +65,10 @@ const styles = stylex.create({
 	parts: {
 		listStyle: "none",
 		margin: 0,
-		padding: spacingVars["--spacing-4"],
-		paddingBlockStart: 0,
+		// The rows have air of their own: with more, the card is deeper under the last title than
+		// beside it.
+		padding: 0,
+		paddingInline: spacingVars["--spacing-4"],
 	},
 	partLink: {
 		display: "grid",

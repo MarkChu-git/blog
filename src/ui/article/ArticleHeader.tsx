@@ -7,6 +7,7 @@ import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
 import { keepNumbers } from "../format";
 import { enter, postTitleStyle } from "../motion";
+import { hangTitle } from "../optical";
 import type { EditAttrs } from "./types";
 
 const styles = stylex.create({
@@ -15,7 +16,7 @@ const styles = stylex.create({
 		flexDirection: "column",
 		gap: spacingVars["--spacing-5"],
 	},
-	title: { maxWidth: "62rem", marginInlineStart: "-0.04em" },
+	title: { maxWidth: "62rem" },
 	excerpt: { maxWidth: "42rem" },
 	// The side column already shows these on desktop.
 	line: {
@@ -55,7 +56,7 @@ export function ArticleHeader({
 					level={1}
 					type="display-2"
 					textWrap="balance"
-					style={postTitleStyle(slug ?? null)}
+					style={{ ...postTitleStyle(slug ?? null), ...hangTitle(title) }}
 					{...(editTitle as object)}
 				>
 					{/* The visual editor writes back what it reads, so it gets the title untouched. */}

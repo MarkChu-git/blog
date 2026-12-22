@@ -10,6 +10,7 @@ import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
 import { pageStrings, type PageStrings } from "../../i18n/page";
 import { Container, Split } from "../Container";
 import { projectMediaStyle, projectTitleStyle } from "../motion";
+import { hangTitle } from "../optical";
 import type { EditAttrs, ShowcaseImage } from "./media";
 import { StageBadge } from "./StageBadge";
 
@@ -22,7 +23,6 @@ const styles = stylex.create({
 		alignItems: "flex-start",
 		gap: spacingVars["--spacing-5"],
 	},
-	title: { marginInlineStart: "-0.04em" },
 	summary: { maxWidth: "42rem" },
 	actions: { display: "flex", flexWrap: "wrap", gap: spacingVars["--spacing-3"] },
 	hero: {
@@ -92,9 +92,9 @@ export function ProjectDetail({
 						</BreadcrumbItem>
 						<BreadcrumbItem isCurrent>{title}</BreadcrumbItem>
 					</Breadcrumbs>
-					<div {...stylex.props(styles.title)} {...edit?.title}>
+					<div {...edit?.title}>
 						<div style={projectTitleStyle(slug ?? null)}>
-							<Heading level={1} type="display-2" textWrap="balance">
+							<Heading level={1} type="display-2" textWrap="balance" style={hangTitle(title)}>
 								{title}
 							</Heading>
 						</div>

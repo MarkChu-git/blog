@@ -10,6 +10,7 @@ import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
 import { Container } from "../Container";
 import { formatDate } from "../format";
+import { hangTitle } from "../optical";
 import type { DocGroup, DocLink } from "./docs-types";
 import type { EditAttrs } from "./media";
 
@@ -91,7 +92,14 @@ const styles = stylex.create({
 		gap: spacingVars["--spacing-4"],
 	},
 	pagerNext: { gridColumnStart: 2, textAlign: "end" },
-	pagerText: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-1"] },
+	pagerText: {
+		display: "flex",
+		flexDirection: "column",
+		gap: spacingVars["--spacing-1"],
+		// The lines are taller than their letters: without this there is more air above and below
+		// the words than beside them.
+		marginBlock: `calc(-1 * ${spacingVars["--spacing-1"]})`,
+	},
 });
 
 export interface DocsPageProps {
@@ -160,7 +168,13 @@ export function DocsPage({
 				<article {...stylex.props(styles.main)}>
 					<header {...stylex.props(styles.header)}>
 						<div {...edit?.title}>
-							<Heading level={1} type="display-3" textWrap="balance" xstyle={styles.title}>
+							<Heading
+								level={1}
+								type="display-3"
+								textWrap="balance"
+								xstyle={styles.title}
+								style={hangTitle(title)}
+							>
 								{title}
 							</Heading>
 						</div>

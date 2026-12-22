@@ -3,6 +3,8 @@ import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
+import { hangTitle } from "./optical";
+
 /*
  * The page grid. Titles, covers and lists span the whole 1200px and start where the masthead does.
  * Running text sits in the middle of three columns: a margin for meta, 680px of text, and a gutter.
@@ -40,7 +42,8 @@ const styles = stylex.create({
 		},
 		columnGap: spacingVars["--spacing-10"],
 		rowGap: spacingVars["--spacing-4"],
-		alignItems: "end",
+		// The description stands on the last line of the title.
+		alignItems: "last baseline",
 		marginBlockEnd: { default: spacingVars["--spacing-10"], [MEDIUM]: "4.5rem" },
 	},
 	title: {
@@ -48,8 +51,6 @@ const styles = stylex.create({
 		flexDirection: "column",
 		gap: spacingVars["--spacing-2"],
 		minWidth: 0,
-		// Large type carries its own side bearing; pull it back onto the margin line.
-		marginInlineStart: "-0.05em",
 	},
 	description: {
 		margin: 0,
@@ -57,8 +58,6 @@ const styles = stylex.create({
 		lineHeight: 1.6,
 		color: colorVars["--color-text-secondary"],
 		textWrap: "pretty",
-		// Sits on the baseline of a one-line title.
-		paddingBlockEnd: { default: 0, [MEDIUM]: "0.25rem" },
 	},
 	kicker: {
 		fontSize: "0.9375rem",
@@ -110,7 +109,7 @@ export function PageHeader({
 		<header {...stylex.props(styles.header)}>
 			<div {...stylex.props(styles.title)}>
 				{kicker ? <span {...stylex.props(styles.kicker)}>{kicker}</span> : null}
-				<Heading level={1} type="display-2" textWrap="balance">
+				<Heading level={1} type="display-2" textWrap="balance" style={hangTitle(title)}>
 					{titleEditProps ? <span {...titleEditProps}>{title}</span> : title}
 				</Heading>
 			</div>
