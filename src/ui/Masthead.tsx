@@ -13,6 +13,7 @@ export interface NavItem {
 	target?: string;
 }
 
+const FORCED = "@media (forced-colors: active)";
 const TABLET = "@media (min-width: 640px)";
 // On a very short window (a phone on its side, high zoom) the page needs the room more.
 const TALL = "@media (min-height: 480px)";
@@ -105,10 +106,10 @@ const styles = stylex.create({
 		inset: 0,
 		boxSizing: "border-box",
 		borderRadius: "10px",
-		// A border and not only a fill, so it is still there in forced colours.
-		borderWidth: "1px",
+		// Forced colours drop the fill, the shadow and the pink line: there the border is the mark.
+		borderWidth: { default: "1px", [FORCED]: "2px" },
 		borderStyle: "solid",
-		borderColor: colorVars["--color-border"],
+		borderColor: { default: colorVars["--color-border"], [FORCED]: "Highlight" },
 		backgroundColor: `light-dark(${colorVars["--color-background-card"]}, color-mix(in srgb, ${colorVars["--color-text-primary"]} 10%, transparent))`,
 		boxShadow: "inset 0 1px 0 light-dark(#ffffff, #ffffff1f), var(--shadow-low)",
 		viewTransitionName: "nav-mark",
