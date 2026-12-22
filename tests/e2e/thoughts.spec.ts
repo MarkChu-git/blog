@@ -108,6 +108,8 @@ test("a mouse takes hold of the ring, and it comes to rest on a thought", async 
 		await page.mouse.up();
 		await expect(slider(page)).not.toHaveAttribute("aria-valuenow", "1", { timeout: 2000 });
 	}).toPass();
+	// Thrown, it runs on past others: where it is counts once it is at rest.
+	await expect(page.locator("[data-focus]")).not.toHaveAttribute("data-loose");
 	const place = Number(await slider(page).getAttribute("aria-valuenow"));
 	await expectSeen(page, [place - 1]);
 });

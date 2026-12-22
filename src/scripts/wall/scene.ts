@@ -1,6 +1,7 @@
 import { Renderer } from "ogl";
 
 import { SEAT, WALL } from "../../ui/keys";
+import { holdStill } from "./hold";
 import { EYE, SEAM, wallMesh, type MeshKey } from "./mesh";
 import { parseColor, RIGS, TONES } from "./rig";
 import { advance, isStill, pressure, push, WAVE, type Spring, type Wave } from "./springs";
@@ -312,6 +313,7 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 	};
 	area.addEventListener("pointerleave", leave);
 	area.addEventListener("pointercancel", leave);
+	holdStill(area);
 	new IntersectionObserver(([entry]) => {
 		visible = entry.isIntersecting;
 		wake();

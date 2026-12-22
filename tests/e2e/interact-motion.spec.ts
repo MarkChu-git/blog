@@ -185,6 +185,53 @@ test.describe("the wall on the home page", () => {
 		await expect.poll(brightness).toBeLessThan(80);
 		expect(said).toEqual([]);
 	});
+
+	test("a resting finger takes the light and the page stays put, a flick scrolls it", async ({
+		browser,
+		baseURL,
+	}) => {
+		const context = await browser.newContext({
+			baseURL,
+			viewport: { width: 390, height: 844 },
+			hasTouch: true,
+			isMobile: true,
+		});
+		const page = await context.newPage();
+		await page.addInitScript(pretendGraphicsCard);
+		await open(page, "/");
+		const face = page.locator(".wall-face[data-live]");
+		await expect(face).toBeAttached();
+		await face.evaluate((el) => {
+			el.scrollIntoView({ block: "center", behavior: "instant" });
+		});
+		const cdp = await context.newCDPSession(page);
+		/** Puts a finger on the keys, waits, and pulls it up by 160px; says how far the page went. */
+		const pull = async (rest: number) => {
+			const box = await face.boundingBox();
+			const x = box!.x + 40;
+			const y = box!.y + box!.height - 30;
+			const before = await page.evaluate(() => scrollY);
+			// With the time of each written on it: how busy this machine is must not count.
+			const now = Date.now() / 1000;
+			const touch = (type: "touchStart" | "touchMove" | "touchEnd", up: number, after: number) =>
+				cdp.send("Input.dispatchTouchEvent", {
+					type,
+					touchPoints: type === "touchEnd" ? [] : [{ x, y: y - up }],
+					timestamp: now + after / 1000,
+				});
+			await touch("touchStart", 0, 0);
+			for (let i = 1; i <= 8; i++) {
+				await touch("touchMove", i * 20, rest + i * 8);
+			}
+			await touch("touchEnd", 160, rest + 400);
+			await page.waitForTimeout(300);
+			const after = await page.evaluate(() => scrollY);
+			return after - before;
+		};
+		expect(await pull(300)).toBe(0);
+		expect(await pull(0)).toBeGreaterThan(80);
+		await context.close();
+	});
 });
 
 test.describe("glide highlight on the home page", () => {
