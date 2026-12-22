@@ -200,6 +200,11 @@ export default defineConfig({
 				},
 			},
 			{
+				// What tla-ts reads: a rule about a step, not about a state.
+				files: ["tests/model/*.tla.ts"],
+				rules: { "jsdoc/check-tag-names": ["error", { definedTags: ["always"] }] },
+			},
+			{
 				// Tooling tests assert through helpers (expectDenied, expectAllowed, ...) and pass a
 				// message to expect() so a failing spawn shows its stderr.
 				files: ["tests/tooling/**"],

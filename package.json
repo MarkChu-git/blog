@@ -31,6 +31,7 @@
 		"semgrep": "./scripts/semgrep.sh",
 		"check:bundle": "bun scripts/check-bundle.ts",
 		"check:bundle:suggest": "bun scripts/check-bundle.ts --suggest",
+		"test:models": "bun scripts/models.ts",
 		"test:load": "bun scripts/load.ts",
 		"test:load:suggest": "bun scripts/load.ts --suggest",
 		"audit:gate": "bun scripts/audit-gate.ts",
@@ -57,7 +58,7 @@
 		"entities": "^7.0.1",
 		"fuse.js": "^7.5.0",
 		"html-escaper": "^3.0.3",
-		"htmlparser2": "^10.1.0",
+		"htmlparser2": "^12.0.0",
 		"oembed-providers": "^1.0.20260604",
 		"ogl": "1.0.11",
 		"react": "19.3.1",
@@ -67,6 +68,7 @@
 		"takumi-js": "^2.23.2"
 	},
 	"devDependencies": {
+		"@anomaly/tear": "0.3.1",
 		"@astrojs/check": "^0.9.12",
 		"@astryxdesign/cli": "^0.7.32",
 		"@axe-core/playwright": "^4.14.1",
@@ -84,6 +86,7 @@
 		"@types/autocannon": "^7.12.7",
 		"@types/bun": "^1.5.0",
 		"@types/html-escaper": "^3.0.4",
+		"@types/jsdom": "^30.0.0",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
 		"@vitest/coverage-v8": "5.1.2",
@@ -95,12 +98,14 @@
 		"linkedom": "^0.18.15",
 		"purgecss": "9.1.0",
 		"sharp": "^0.35.6",
+		"tla": "0.0.21",
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
 		"vite-plus": "1.11.1",
 		"wrangler": "^4.176.2",
 		"yaml": "^2.9.1"
 	},
 	"overrides": {
+		"domutils": "^4.1.2",
 		"parse5": "^8.1.1",
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001"
 	},

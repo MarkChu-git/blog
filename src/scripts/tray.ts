@@ -8,10 +8,7 @@
  * make it stutter, and turning round half way is the browser's work.
  */
 
-/** How far a scroll has to go in one direction before it counts as meant. */
-const MEANT = 24;
-/** The tray never draws in above this line. */
-const TOP = 160;
+import { follow, type Way } from "./way";
 
 const reduceMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -54,7 +51,7 @@ function makeEnd(tray: HTMLElement, card: HTMLElement) {
 	return { half, shell };
 }
 
-function setupTray(tray: HTMLElement) {
+export function setupTray(tray: HTMLElement) {
 	const card = tray.querySelector<HTMLElement>(".border-glow-card");
 	if (!card) {
 		return;
@@ -110,10 +107,10 @@ function setupTray(tray: HTMLElement) {
 		}
 	};
 
-	let isAway = false;
+	let way: Way = { isAway: false, turned: window.scrollY, last: window.scrollY };
 	let hasFocus = false;
 	const update = () => {
-		const isTucked = isAway && !hasFocus && !("open" in dataset);
+		const isTucked = way.isAway && !hasFocus && !("open" in dataset);
 		if (isTucked !== "tucked" in dataset) {
 			if (!("flight" in dataset)) {
 				prepare();
@@ -155,20 +152,12 @@ function setupTray(tray: HTMLElement) {
 		setTimeout(early, 300);
 	}
 
-	let turned = window.scrollY;
-	let last = turned;
 	window.addEventListener(
 		"scroll",
 		() => {
-			const y = window.scrollY;
-			// Measured from where the scroll last went the way that would change nothing.
-			if (isAway ? y > last : y < last) {
-				turned = y;
-			}
-			last = y;
-			if (y < TOP || Math.abs(y - turned) > MEANT) {
-				isAway = y >= TOP && y > turned;
-				turned = y;
+			const { isAway } = way;
+			way = follow(way, window.scrollY);
+			if (way.isAway !== isAway) {
 				update();
 			}
 		},
@@ -216,8 +205,7 @@ function setupTray(tray: HTMLElement) {
 			isOpening = false;
 			e.preventDefault();
 			e.stopPropagation();
-			isAway = false;
-			turned = window.scrollY;
+			way = { ...way, isAway: false, turned: window.scrollY };
 			update();
 		},
 		{ capture: true },
