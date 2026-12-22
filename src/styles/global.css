@@ -168,9 +168,9 @@ a:active:not(.astryx-button) {
 	}
 }
 
-/* The masthead's tray draws in while the page is read downwards (src/scripts/motion.ts): the cat
-   and the key you are on stay, everything else folds away. The pointer, a tap or the keyboard
-   opens it again. What is folded is only narrow and clear, so the Tab key still finds it. */
+/* The masthead's tray draws in while the page is read downwards (src/scripts/tray.ts): the cat and
+   the key you are on stay, everything else folds away. The pointer, a tap or the keyboard opens it
+   again. What is folded is only narrow and clear, so the Tab key still finds it. */
 [data-tray] {
 	transform-origin: 50% 0;
 }
@@ -185,32 +185,105 @@ a:active:not(.astryx-button) {
 [data-fold] {
 	grid-template-columns: 1fr;
 }
-[data-fold] > * {
+[data-fold] > div {
 	min-width: 0;
 	white-space: nowrap;
 }
-[data-tucked] [data-tray]:not([data-open], :has(:focus-visible)) {
+[data-tray][data-tucked] {
 	scale: 0.92;
+	/* What two lines leave over: without it the page would move up, count as scrolled, and open it. */
+	margin-block-end: var(--spare);
 }
-[data-tucked]
-	[data-tray]:not([data-open], :has(:focus-visible))
-	:is([data-tray-row], [data-tray-menu]) {
-	column-gap: 0;
-}
-/* The gap goes with the key you are on: where there is none, the cat stands alone in the middle. */
-[data-tucked]
-	[data-tray]:not([data-open], :has(:focus-visible))
-	[data-tray-menu]
-	> :not([data-fold]) {
-	margin-inline-start: 0.25rem;
-}
-[data-tucked] [data-tray]:not([data-open], :has(:focus-visible)) [data-fold] {
-	grid-template-columns: 0fr;
+[data-tray][data-tucked] [data-fold] {
 	opacity: 0;
 	pointer-events: none;
 }
-[data-tucked] [data-tray]:not([data-open], :has(:focus-visible)) [data-fold] > * {
+[data-tray][data-tucked]:not([data-flight]) :is([data-tray-row], [data-tray-menu]) {
+	column-gap: 0;
+}
+/* The gap goes with the key you are on: where there is none, the cat stands alone in the middle. */
+[data-tray][data-tucked]:not([data-flight]) [data-tray-menu] > li:not([data-fold]) {
+	margin-inline-start: 0.25rem;
+}
+[data-tray][data-tucked]:not([data-flight]) [data-fold] {
+	grid-template-columns: 0fr;
+}
+[data-tray][data-tucked]:not([data-flight]) [data-fold] > div {
 	overflow: clip;
+}
+
+/* On its way (data-flight) the tray stays laid out open. What is in it slides; a thing that folds
+   away is cut off at its right edge; and the glass is two empty trays, each half hidden, that slide
+   under the middle of it. Transforms and opacity only, so the page is not laid out or painted. */
+.tray-half {
+	position: absolute;
+	inset: -5rem 50% -5rem -5rem;
+	display: none;
+	overflow: clip;
+	pointer-events: none;
+}
+.tray-half + .tray-half {
+	inset-inline: 50% -5rem;
+}
+.tray-depth {
+	position: absolute;
+	inset-block: 5rem;
+	inset-inline-start: 5rem;
+	width: calc(200% - 10rem);
+}
+/* Whole pixels, so that the right edge is on the pixel it is on at rest. */
+.tray-half + .tray-half > .tray-depth {
+	inset-inline: auto 5rem;
+	width: round(up, 200% - 10rem, 1px);
+}
+.tray-end,
+.tray-end > .border-glow-card {
+	box-sizing: border-box;
+	height: 100%;
+}
+[data-flight] > .tray-half {
+	display: block;
+}
+/* StyleX output wins on specificity, so !important is required. The name goes too: inside a named
+   element glass has nothing to blur. What is in the tray shrinks instead of the tray, or the line
+   between the halves would lie between two pixels. */
+[data-tray][data-flight] {
+	position: relative;
+	scale: none;
+	view-transition-name: none !important;
+	backdrop-filter: none !important;
+	box-shadow: none !important;
+}
+:root [data-flight] > .border-glow-card {
+	border-color: transparent;
+	background: none;
+}
+[data-flight] > .border-glow-card,
+.tray-depth {
+	transform-origin: 50% 0;
+}
+[data-flight][data-tucked] > .border-glow-card,
+[data-flight][data-tucked] .tray-depth {
+	scale: 0.92;
+}
+:root [data-flight] > .border-glow-card::before,
+:root [data-flight] > .border-glow-card > .edge-light {
+	visibility: hidden;
+}
+[data-flight][data-tucked] [data-slides] {
+	translate: var(--slide) 0;
+}
+[data-flight][data-tucked] [data-fold] {
+	overflow: clip;
+}
+[data-flight][data-tucked] [data-fold] > div {
+	translate: var(--cut) 0;
+}
+[data-flight][data-tucked] .tray-end {
+	translate: calc(var(--slide) * -1) 0;
+}
+[data-flight][data-tucked] .tray-half + .tray-half .tray-end {
+	translate: var(--slide) 0;
 }
 
 /* Theme button: src/ui/ThemeToggle.tsx. The icon is that of the mode the page is in. */
@@ -275,11 +348,11 @@ a:active:not(.astryx-button) {
 }
 /* The light has a box only while it can be seen: it would otherwise count as part of the page
    around it, and it is costly to draw. */
-:root .border-glow-card:not(:hover) > .edge-light {
+:root .border-glow-card:not(:hover, .sweep-active) > .edge-light {
 	display: none;
 }
 @media (min-width: 1024px) {
-	:root .border-glow-card:not(:hover) > .edge-light {
+	:root .border-glow-card:not(:hover, .sweep-active) > .edge-light {
 		transition:
 			opacity 750ms ease-in-out,
 			display 750ms allow-discrete;
@@ -310,19 +383,15 @@ a:active:not(.astryx-button) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	[data-tray] {
-		transition: scale 420ms var(--ease-out);
-	}
-	[data-tray-row],
-	[data-tray-menu] {
-		transition: column-gap 420ms var(--ease-out);
-	}
-	[data-tray-menu] > :not([data-fold]) {
-		transition: margin 420ms var(--ease-out);
-	}
-	[data-fold] {
+	[data-flight="go"]
+		:is(.border-glow-card, .tray-depth, .tray-end, [data-slides], [data-fold] > div) {
 		transition:
-			grid-template-columns 420ms var(--ease-out),
+			translate 420ms var(--ease-out),
+			scale 420ms var(--ease-out);
+	}
+	[data-flight="go"] [data-slides][data-fold] {
+		transition:
+			translate 420ms var(--ease-out),
 			opacity 200ms var(--ease-out);
 	}
 	html {

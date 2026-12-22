@@ -219,6 +219,7 @@ export function Masthead({
 						<a
 							href={home}
 							title={siteTitle}
+							data-slides=""
 							aria-current={isHome ? "page" : undefined}
 							{...stylex.props(styles.home)}
 						>
@@ -237,6 +238,7 @@ export function Masthead({
 								{menu.map((item) => (
 									<li
 										key={item.url}
+										data-slides=""
 										data-fold={isActive(pathname, item.url) ? undefined : ""}
 										{...stylex.props(styles.item)}
 									>
@@ -262,7 +264,7 @@ export function Masthead({
 									</li>
 								))}
 								{isLoggedIn ? (
-									<li data-fold="" {...stylex.props(styles.item)}>
+									<li data-slides="" data-fold="" {...stylex.props(styles.item)}>
 										<div>
 											<a href="/_emdash/admin" {...stylex.props(styles.link)}>
 												{t.admin}
@@ -272,7 +274,7 @@ export function Masthead({
 								) : null}
 							</ul>
 						</nav>
-						<div data-fold="" {...stylex.props(styles.toolsFold)}>
+						<div data-slides="" data-fold="" {...stylex.props(styles.toolsFold)}>
 							<div {...stylex.props(styles.tools)}>
 								<a
 									href={localePath(locale, "/search")}

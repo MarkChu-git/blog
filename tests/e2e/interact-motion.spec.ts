@@ -341,6 +341,124 @@ test.describe("the masthead while reading", () => {
 		await expect.poll(() => width(page)).toBeLessThan(full / 2);
 	});
 
+	test("slides without laying the page out again, and only with what the compositor can do alone", async ({
+		page,
+	}) => {
+		await open(page, "/docs/installation");
+		await page.mouse.move(5, 500);
+		const full = await width(page);
+		// Long enough for whatever the page still does after loading.
+		await page.waitForTimeout(1000);
+		const cdp = await page.context().newCDPSession(page);
+		await cdp.send("Performance.enable");
+		const layouts = async () => {
+			const { metrics } = await cdp.send("Performance.getMetrics");
+			return metrics.find(({ name }) => name === "LayoutCount")?.value ?? 0;
+		};
+		const inMotion = () =>
+			page
+				.locator("[data-tray]")
+				.evaluate((tray) => [
+					...new Set(
+						tray
+							.getAnimations({ subtree: true })
+							.map((a) => (a as CSSTransition).transitionProperty),
+					),
+				]);
+		for (const by of [300, -100]) {
+			const before = await layouts();
+			await scrollBy(page, by);
+			await expect.poll(inMotion).toContain("translate");
+			const moving = await inMotion();
+			expect(moving.filter((p) => !/^(?:translate|scale|opacity)$/u.test(p))).toEqual([]);
+			await (by > 0
+				? expect.poll(() => width(page)).toBeLessThan(full / 2)
+				: expect.poll(inMotion).toEqual([]));
+			// Before, there was one for each of the 25 frames.
+			expect((await layouts()) - before, `scrolled by ${by}`).toBeLessThan(12);
+		}
+	});
+
+	test("turned round half way, it goes back from where it is", async ({ page }) => {
+		await open(page, ARTICLE);
+		await page.mouse.move(5, 500);
+		await page.waitForTimeout(500);
+		/** How wide the glass is drawn, in each frame of a fold that is called back after 100 ms. */
+		const seen = await page.evaluateHandle(() => {
+			const widths: number[] = [];
+			const tray = document.querySelector<HTMLElement>("[data-tray]");
+			const start = performance.now();
+			let isBack = false;
+			const look = () => {
+				if (tray && "flight" in tray.dataset) {
+					const [left, right] = [...tray.querySelectorAll(".tray-end")].map((end) =>
+						end.getBoundingClientRect(),
+					);
+					widths.push(right.right - left.left);
+				}
+				const passed = performance.now() - start;
+				if (!isBack && passed > 100) {
+					isBack = true;
+					window.scrollTo({ top: 800, behavior: "instant" });
+				}
+				if (passed < 900) {
+					requestAnimationFrame(look);
+				}
+			};
+			window.scrollTo({ top: 900, behavior: "instant" });
+			look();
+			return widths;
+		});
+		await page.waitForTimeout(1000);
+		await expect(page.locator("[data-tray]")).not.toHaveAttribute("data-flight");
+		const widths = await seen.jsonValue();
+		const least = Math.min(...widths);
+		const turn = widths.indexOf(least);
+		expect(widths.length).toBeGreaterThan(5);
+		expect(least).toBeLessThan(widths[0] * 0.8);
+		// Narrower up to the turn and wider after it: no jump to either end.
+		const steps = widths.slice(1).map((w, i) => (i < turn ? widths[i] - w : w - widths[i]));
+		expect(Math.min(...steps), widths.join(" ")).toBeGreaterThan(-0.5);
+	});
+
+	test("reading on changes nothing in the page", async ({ page }) => {
+		await open(page, "/docs/installation");
+		await page.mouse.move(5, 500);
+		await scrollBy(page, 300);
+		await expect.poll(() => width(page)).toBeLessThan(150);
+		const changes = await page.evaluateHandle(() => {
+			const seen: string[] = [];
+			new MutationObserver((records) => {
+				seen.push(
+					...records.map(({ target, attributeName }) => `${target.nodeName} ${attributeName}`),
+				);
+			}).observe(document, { subtree: true, attributes: true, childList: true });
+			return seen;
+		});
+		for (let i = 0; i < 10; i++) {
+			// oxlint-disable-next-line no-await-in-loop -- one scroll after the other
+			await scrollBy(page, 5);
+		}
+		await page.waitForTimeout(100);
+		expect(await changes.jsonValue()).toEqual([]);
+	});
+
+	test("on two lines, in a very narrow window, it still draws in and opens", async ({ page }) => {
+		await page.setViewportSize({ width: 300, height: 700 });
+		await open(page, ARTICLE);
+		const tray = page.locator("[data-tray]");
+		const height = () => tray.evaluate((el) => el.getBoundingClientRect().height);
+		const full = await height();
+		expect(full).toBeGreaterThan(60);
+		await scrollBy(page, 900);
+		await expect.poll(height).toBeLessThan(50);
+		// The page has not moved, or that would open it again.
+		await page.waitForTimeout(300);
+		expect(await height()).toBeLessThan(50);
+		await scrollBy(page, -120);
+		await expect.poll(height).toBe(full);
+	});
+
 	test("a tap opens it before it follows a link", async ({ browser, baseURL }) => {
 		const context = await browser.newContext({
 			baseURL,

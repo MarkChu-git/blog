@@ -37,7 +37,6 @@ beforeAll(async () => {
 	container.getBoundingClientRect = () => rect(100, 200);
 	items[0].getBoundingClientRect = () => rect(110, 40);
 	items[1].getBoundingClientRect = () => rect(170, 60);
-	// @ts-expect-error -- a side-effect script with no exports, so TypeScript sees no module
 	await import("../../src/scripts/motion");
 	pill = must(container.querySelector<HTMLElement>(".glide-pill"));
 });
@@ -105,7 +104,7 @@ describe("previews", () => {
 	});
 });
 
-const isTucked = () => "tucked" in document.documentElement.dataset;
+const isTucked = () => "tucked" in must(document.querySelector<HTMLElement>("[data-tray]")).dataset;
 const scrollTo = (y: number) => {
 	Object.defineProperty(globalThis, "scrollY", { value: y, configurable: true });
 	globalThis.dispatchEvent(new Event("scroll"));
