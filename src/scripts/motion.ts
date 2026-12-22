@@ -7,6 +7,8 @@
  *
  * Previews: in a [data-index] the nth [data-preview] belongs to the nth item, and shows when the
  * pointer or the focus is on it. The last one stays when the pointer leaves.
+ *
+ * Tray: the masthead steps aside while you read on, and comes back as soon as you scroll up.
  */
 
 const reduceMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
@@ -79,3 +81,32 @@ function setupGlide(container: HTMLElement) {
 for (const el of document.querySelectorAll<HTMLElement>("[data-glide]")) {
 	setupGlide(el);
 }
+
+/** How far a scroll has to go in one direction before it counts as meant. */
+const MEANT = 24;
+/** The tray never leaves above this line. */
+const TOP = 160;
+
+let turned = window.scrollY;
+let last = turned;
+window.addEventListener(
+	"scroll",
+	() => {
+		const y = window.scrollY;
+		const { dataset } = document.documentElement;
+		const isTucked = "tucked" in dataset;
+		// Measured from where the scroll last went the way that would change nothing.
+		if (isTucked ? y > last : y < last) {
+			turned = y;
+		}
+		last = y;
+		if (y < TOP || (isTucked && turned - y > MEANT)) {
+			delete dataset.tucked;
+			turned = y;
+		} else if (!isTucked && y - turned > MEANT) {
+			dataset.tucked = "";
+			turned = y;
+		}
+	},
+	{ passive: true },
+);

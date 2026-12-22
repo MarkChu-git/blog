@@ -24,9 +24,8 @@ for (const path of ROUTES) {
 			await expect(page.getByRole("banner")).toMatchAriaSnapshot(`
 				- banner:
 				  - /children: equal
-				  - link /Mark’s Blog/:
+				  - link "Mark’s Blog":
 				    - /url: /
-				    - img "Mark’s Blog"
 				  - navigation "Primary":
 				    - list:
 				      - /children: equal

@@ -109,7 +109,19 @@ body {
 	z-index: 100;
 }
 
+/* The masthead's tray steps aside while the page is read downwards (src/scripts/motion.ts). It is
+   there for the keyboard whatever the scroll did. */
+[data-tucked] [data-tray]:not(:focus-within) {
+	translate: 0 -5rem;
+	visibility: hidden;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+	[data-tray] {
+		transition:
+			translate 420ms var(--ease-out),
+			visibility 420ms;
+	}
 	html {
 		scroll-behavior: smooth;
 		scroll-padding-block-start: 6rem;

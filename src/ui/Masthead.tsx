@@ -1,6 +1,6 @@
 import { Avatar } from "@astryxdesign/core/Avatar";
-import { Kbd } from "@astryxdesign/core/Kbd";
 import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import * as stylex from "@stylexjs/stylex";
 
 import { Cat } from "./Cat";
@@ -14,76 +14,82 @@ export interface NavItem {
 }
 
 const TABLET = "@media (min-width: 640px)";
-const DESKTOP = "@media (min-width: 900px)";
+// On a very short window (a phone on its side, high zoom) the page needs the room more.
+const TALL = "@media (min-height: 480px)";
 
 const styles = stylex.create({
-	// Glass with a hairline under it. On a phone it is two rows, too much to keep on screen.
-	glass: {
-		position: { default: "relative", [TABLET]: "sticky" },
+	// Only holds the tray in place: the page shows, and can be clicked, on both sides of it.
+	header: {
+		position: { default: "relative", [TALL]: "sticky" },
 		top: 0,
 		zIndex: 10,
-		backgroundColor: `color-mix(in srgb, ${colorVars["--color-background-body"]} 86%, transparent)`,
-		backdropFilter: "blur(16px) saturate(1.6)",
-		borderBlockEndWidth: "1px",
-		borderBlockEndStyle: "solid",
-		borderBlockEndColor: colorVars["--color-border"],
-		viewTransitionName: "masthead",
+		display: "flex",
+		justifyContent: "center",
+		paddingBlockStart: spacingVars["--spacing-3"],
+		paddingInline: spacingVars["--spacing-3"],
+		pointerEvents: "none",
 	},
-	bar: {
+	// A tray of keys, in the proportions of the wall on the home page.
+	tray: {
 		display: "flex",
 		flexWrap: "wrap",
 		alignItems: "center",
-		justifyContent: "space-between",
-		columnGap: spacingVars["--spacing-6"],
-		rowGap: spacingVars["--spacing-2"],
-		maxWidth: "calc(1200px + 2 * 1.5rem)",
-		marginInline: "auto",
+		justifyContent: "center",
+		columnGap: { default: 0, [TABLET]: spacingVars["--spacing-1"] },
 		boxSizing: "border-box",
-		width: "100%",
-		paddingBlock: spacingVars["--spacing-3"],
-		paddingInline: spacingVars["--spacing-6"],
+		maxWidth: "100%",
+		padding: spacingVars["--spacing-1"],
+		borderRadius: "14px",
+		borderWidth: "1px",
+		borderStyle: "solid",
+		borderColor: colorVars["--color-border"],
+		backgroundColor: `color-mix(in srgb, light-dark(${colorVars["--color-background-muted"]}, color-mix(in srgb, ${colorVars["--color-text-primary"]} 6%, ${colorVars["--color-background-card"]})) 82%, transparent)`,
+		// On the same element as the name below: an ancestor with a view-transition name would leave
+		// the blur nothing to see.
+		backdropFilter: "blur(20px) saturate(1.6)",
+		viewTransitionName: "masthead",
+		boxShadow: "var(--shadow-low), 0 12px 32px -16px light-dark(#0f101833, #000000b3)",
+		pointerEvents: "auto",
 	},
-	name: {
+	home: {
+		position: "relative",
 		display: "inline-flex",
 		alignItems: "center",
-		gap: spacingVars["--spacing-2"],
-		color: colorVars["--color-text-primary"],
-		textDecoration: "none",
-		fontWeight: 570,
-		letterSpacing: "-0.014em",
-		fontSize: "0.9375rem",
+		justifyContent: "center",
+		width: { default: "2rem", [TABLET]: "2.25rem" },
+		height: "2.25rem",
+		borderRadius: "10px",
+		// The cat is as dark as a dark tray, so there it sits on something lighter.
+		backgroundColor: `light-dark(transparent, color-mix(in srgb, ${colorVars["--color-text-primary"]} 9%, transparent))`,
 	},
-	face: { display: "inline-flex" },
-	right: {
-		display: "flex",
-		alignItems: "center",
-		flexWrap: "wrap",
-		// On a phone this is the second row: nav on the left, tools at the right edge.
-		justifyContent: "space-between",
-		flexGrow: { default: 1, [TABLET]: 0 },
-		columnGap: {
-			default: spacingVars["--spacing-2"],
-			[TABLET]: spacingVars["--spacing-4"],
-		},
-		rowGap: spacingVars["--spacing-1"],
+	face: {
+		position: "relative",
+		display: "inline-flex",
+		transform: { default: "none", ":hover": "translateY(-2px) rotate(-6deg)" },
+		transitionProperty: "transform",
+		transitionDuration: "240ms",
+		transitionTimingFunction: "var(--ease-out)",
 	},
 	nav: {
 		display: "flex",
 		flexWrap: "wrap",
 		alignItems: "center",
-		columnGap: { default: "1rem", [TABLET]: spacingVars["--spacing-6"] },
 		margin: 0,
 		padding: 0,
 		listStyle: "none",
 	},
 	item: { position: "relative" },
 	link: {
-		display: "inline-block",
-		fontSize: "0.875rem",
+		position: "relative",
+		display: "flex",
+		alignItems: "center",
+		height: "2.25rem",
+		paddingInline: { default: "0.375rem", [TABLET]: spacingVars["--spacing-3"] },
+		borderRadius: "10px",
+		fontSize: { default: "0.8125rem", [TABLET]: "0.875rem" },
+		fontWeight: 510,
 		letterSpacing: "-0.006em",
 		textDecoration: "none",
-		borderRadius: radiusVars["--radius-element"],
-		paddingBlock: spacingVars["--spacing-1"],
 		color: {
 			default: colorVars["--color-text-secondary"],
 			":hover": colorVars["--color-text-primary"],
@@ -92,24 +98,48 @@ const styles = stylex.create({
 		transitionDuration: "120ms",
 	},
 	linkActive: { color: colorVars["--color-text-primary"] },
-	// Its own view-transition name (global.css), so it slides from the old item to the new one.
+	// The key you are on stands up from the tray. Its own view-transition name (global.css), so it
+	// slides from the old item to the new one.
 	navMark: {
 		position: "absolute",
-		insetInline: 0,
-		// On the bar's own hairline.
-		insetBlockEnd: { default: "-2px", [TABLET]: "calc(-0.875rem - 1px)" },
-		// A border and not a fill, so it is still there in forced colours.
-		borderBlockEndWidth: "2px",
-		borderBlockEndStyle: "solid",
-		borderBlockEndColor: colorVars["--color-accent"],
+		inset: 0,
+		boxSizing: "border-box",
+		borderRadius: "10px",
+		// A border and not only a fill, so it is still there in forced colours.
+		borderWidth: "1px",
+		borderStyle: "solid",
+		borderColor: colorVars["--color-border"],
+		backgroundColor: `light-dark(${colorVars["--color-background-card"]}, color-mix(in srgb, ${colorVars["--color-text-primary"]} 10%, transparent))`,
+		boxShadow: "inset 0 1px 0 light-dark(#ffffff, #ffffff1f), var(--shadow-low)",
 		viewTransitionName: "nav-mark",
 	},
-	tools: {
-		display: "flex",
+	underline: {
+		position: "absolute",
+		insetInlineStart: "calc(50% - 0.375rem)",
+		insetBlockEnd: "2px",
+		width: "0.75rem",
+		height: "2px",
+		borderRadius: "1px",
+		backgroundColor: colorVars["--color-accent"],
+	},
+	tools: { display: "flex", alignItems: "center" },
+	search: {
+		display: "inline-flex",
 		alignItems: "center",
-		gap: spacingVars["--spacing-1"],
-		// The last icon, not its box, lines up with the page edge.
-		marginInlineEnd: "-0.5rem",
+		justifyContent: "center",
+		width: "2rem",
+		height: "2rem",
+		borderRadius: radiusVars["--radius-element"],
+		color: {
+			default: colorVars["--color-text-disabled"],
+			":hover": colorVars["--color-text-primary"],
+		},
+		backgroundColor: {
+			default: "transparent",
+			":hover": colorVars["--color-background-muted"],
+		},
+		transitionProperty: "color, background-color",
+		transitionDuration: "120ms",
 	},
 });
 
@@ -137,48 +167,9 @@ const SearchIcon = () => (
 	</svg>
 );
 
-const search = stylex.create({
-	// A field to look at, an icon where there is no room for one.
-	link: {
-		boxSizing: "border-box",
-		display: "inline-flex",
-		alignItems: "center",
-		justifyContent: { default: "center", [DESKTOP]: "flex-start" },
-		gap: spacingVars["--spacing-2"],
-		width: { default: "2rem", [DESKTOP]: "11rem" },
-		height: "2rem",
-		paddingInlineStart: { default: 0, [DESKTOP]: spacingVars["--spacing-2"] },
-		paddingInlineEnd: { default: 0, [DESKTOP]: spacingVars["--spacing-1"] },
-		marginInlineEnd: { default: 0, [DESKTOP]: spacingVars["--spacing-2"] },
-		borderRadius: radiusVars["--radius-element"],
-		fontSize: "0.8125rem",
-		textDecoration: "none",
-		color: {
-			default: colorVars["--color-text-disabled"],
-			":hover": colorVars["--color-text-primary"],
-		},
-		backgroundColor: {
-			default: "transparent",
-			":hover": colorVars["--color-background-muted"],
-			[DESKTOP]: {
-				default: colorVars["--color-background-card"],
-				":hover": colorVars["--color-background-muted"],
-			},
-		},
-		boxShadow: {
-			default: "none",
-			[DESKTOP]: `inset 0 0 0 1px ${colorVars["--color-border"]}, var(--shadow-low)`,
-		},
-		transitionProperty: "color, background-color",
-		transitionDuration: "120ms",
-	},
-	words: { display: { default: "none", [DESKTOP]: "contents" } },
-	hint: { flexGrow: 1 },
-});
-
 /**
- * The site's header: a person's name with their face (the site logo, or the cat when none is set),
- * plain text links. A small pink block marks where you are.
+ * The site's header: a small tray that floats over the page. The face (the site logo, or the cat
+ * when none is set) leads home, the key that stands up marks where you are.
  */
 export function Masthead({
 	siteTitle,
@@ -201,69 +192,69 @@ export function Masthead({
 	onSearch?: () => void;
 }) {
 	return (
-		<header {...stylex.props(styles.glass)}>
-			<div {...stylex.props(styles.bar)}>
-				<a href="/" {...stylex.props(styles.name)}>
-					{logo ? (
-						<Avatar name={siteTitle} src={logo.url} size="sm" tooltip={false} />
-					) : (
-						<span role="img" aria-label={siteTitle} {...stylex.props(styles.face)}>
+		<header {...stylex.props(styles.header)}>
+			<div data-tray="" {...stylex.props(styles.tray)}>
+				<a
+					href="/"
+					title={siteTitle}
+					aria-current={pathname === "/" ? "page" : undefined}
+					{...stylex.props(styles.home)}
+				>
+					{pathname === "/" ? <span aria-hidden="true" {...stylex.props(styles.navMark)} /> : null}
+					<span aria-hidden="true" {...stylex.props(styles.face)}>
+						{logo ? (
+							<Avatar name={siteTitle} src={logo.url} size="sm" tooltip={false} />
+						) : (
 							<Cat size="1.5rem" />
-						</span>
-					)}
-					<span>{siteTitle}</span>
+						)}
+					</span>
+					<VisuallyHidden>{siteTitle}</VisuallyHidden>
 				</a>
-				<div {...stylex.props(styles.right)}>
-					<nav aria-label="Primary">
-						<ul {...stylex.props(styles.nav)}>
-							{menu.map((item) => (
-								<li key={item.url} {...stylex.props(styles.item)}>
-									<a
-										href={item.url}
-										target={item.target}
-										aria-current={isActive(pathname, item.url) ? "page" : undefined}
-										{...stylex.props(
-											styles.link,
-											isActive(pathname, item.url) && styles.linkActive,
-										)}
-									>
-										{item.label}
-									</a>
-									{isActive(pathname, item.url) ? (
-										<span aria-hidden="true" {...stylex.props(styles.navMark)} />
-									) : null}
-								</li>
-							))}
-							{isLoggedIn ? (
-								<li>
-									<a href="/_emdash/admin" {...stylex.props(styles.link)}>
-										Admin
-									</a>
-								</li>
-							) : null}
-						</ul>
-					</nav>
-					<div {...stylex.props(styles.tools)}>
-						<a
-							href="/search"
-							aria-label="Search (⌘K)"
-							onClick={(e) => {
-								if (!onSearch || e.metaKey || e.ctrlKey || e.shiftKey) {
-									return;
-								}
-								e.preventDefault();
-								onSearch();
-							}}
-							{...stylex.props(search.link)}
-						>
-							<SearchIcon />
-							<span aria-hidden="true" {...stylex.props(search.words)}>
-								<span {...stylex.props(search.hint)}>Search</span>
-								<Kbd keys="mod+k" />
-							</span>
-						</a>
-						<ThemeToggle mode={mode} onChange={onModeChange} />
-					</div>
+				<nav aria-label="Primary">
+					<ul {...stylex.props(styles.nav)}>
+						{menu.map((item) => (
+							<li key={item.url} {...stylex.props(styles.item)}>
+								{isActive(pathname, item.url) ? (
+									<span aria-hidden="true" {...stylex.props(styles.navMark)}>
+										<span {...stylex.props(styles.underline)} />
+									</span>
+								) : null}
+								<a
+									href={item.url}
+									target={item.target}
+									aria-current={isActive(pathname, item.url) ? "page" : undefined}
+									{...stylex.props(styles.link, isActive(pathname, item.url) && styles.linkActive)}
+								>
+									{item.label}
+								</a>
+							</li>
+						))}
+						{isLoggedIn ? (
+							<li>
+								<a href="/_emdash/admin" {...stylex.props(styles.link)}>
+									Admin
+								</a>
+							</li>
+						) : null}
+					</ul>
+				</nav>
+				<div {...stylex.props(styles.tools)}>
+					<a
+						href="/search"
+						aria-label="Search (⌘K)"
+						title="Search (⌘K)"
+						onClick={(e) => {
+							if (!onSearch || e.metaKey || e.ctrlKey || e.shiftKey) {
+								return;
+							}
+							e.preventDefault();
+							onSearch();
+						}}
+						{...stylex.props(styles.search)}
+					>
+						<SearchIcon />
+					</a>
+					<ThemeToggle mode={mode} onChange={onModeChange} />
 				</div>
 			</div>
 		</header>

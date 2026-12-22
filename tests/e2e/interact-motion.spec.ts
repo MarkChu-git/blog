@@ -1,7 +1,7 @@
 import { expect, test, type Browser } from "@playwright/test";
 
 import { SLUG } from "../support/seed-content";
-import { watchErrors } from "./helpers";
+import { ARTICLE, watchErrors } from "./helpers";
 import { open, POSTS } from "./interact-support";
 
 async function withMotion(browser: Browser, baseURL: string | undefined, reduce: boolean) {
@@ -283,6 +283,31 @@ test.describe("previews beside a list", () => {
 	});
 });
 
+test.describe("the masthead while reading", () => {
+	test("steps aside on the way down, comes back on the way up, and is there for the keyboard", async ({
+		page,
+	}) => {
+		await open(page, ARTICLE);
+		const tray = page.locator("[data-tray]");
+		await expect(tray).toBeVisible();
+		await page.evaluate(() => {
+			window.scrollTo({ top: 900, behavior: "instant" });
+		});
+		await expect(tray).toBeHidden();
+		await page.evaluate(() => {
+			window.scrollBy({ top: -120, behavior: "instant" });
+		});
+		await expect(tray).toBeVisible();
+		await expect(tray).toBeInViewport({ ratio: 1 });
+		await page.getByRole("link", { name: "Search (⌘K)" }).focus();
+		await page.evaluate(() => {
+			window.scrollBy({ top: 300, behavior: "instant" });
+		});
+		await expect(page.locator("html")).toHaveAttribute("data-tucked", "");
+		await expect(tray).toBeInViewport({ ratio: 1 });
+	});
+});
+
 test.describe("page transitions", () => {
 	test("pages opt into cross-document view transitions, the masthead stays put during them", async ({
 		page,
@@ -310,7 +335,7 @@ test.describe("page transitions", () => {
 		expect(css).toMatch(/@view-transition\s*\{\s*navigation:\s*auto/u);
 		expect(css).toMatch(/view-transition-group\(masthead\)/u);
 		expect(
-			await page.getByRole("banner").evaluate((el) => getComputedStyle(el).viewTransitionName),
+			await page.locator("[data-tray]").evaluate((el) => getComputedStyle(el).viewTransitionName),
 		).toBe("masthead");
 	});
 

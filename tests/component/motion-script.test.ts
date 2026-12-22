@@ -102,3 +102,52 @@ describe("previews", () => {
 		expect(active()).toStrictEqual([true, false]);
 	});
 });
+
+const isTucked = () => "tucked" in document.documentElement.dataset;
+const scrollTo = (y: number) => {
+	Object.defineProperty(globalThis, "scrollY", { value: y, configurable: true });
+	globalThis.dispatchEvent(new Event("scroll"));
+};
+
+describe("the masthead's tray", () => {
+	it("stays near the top of the page", () => {
+		scrollTo(0);
+		scrollTo(150);
+		expect(isTucked()).toBe(false);
+	});
+
+	it("steps aside on the way down and returns on the way up", () => {
+		scrollTo(0);
+		scrollTo(400);
+		expect(isTucked()).toBe(true);
+		scrollTo(600);
+		expect(isTucked()).toBe(true);
+		scrollTo(560);
+		expect(isTucked()).toBe(false);
+	});
+
+	it("ignores a scroll too small to be meant, in either direction", () => {
+		scrollTo(0);
+		scrollTo(600);
+		scrollTo(590);
+		expect(isTucked()).toBe(true);
+		scrollTo(500);
+		scrollTo(510);
+		expect(isTucked()).toBe(false);
+	});
+
+	it("adds up many small steps", () => {
+		scrollTo(0);
+		scrollTo(600);
+		for (let y = 595; y > 560; y -= 5) {
+			scrollTo(y);
+		}
+		expect(isTucked()).toBe(false);
+	});
+
+	it("is always back at the top", () => {
+		scrollTo(600);
+		scrollTo(0);
+		expect(isTucked()).toBe(false);
+	});
+});

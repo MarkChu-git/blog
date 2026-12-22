@@ -82,6 +82,18 @@ describe("masthead navigation", () => {
 	});
 });
 
+describe("masthead face", () => {
+	it("leads home under the site's name, and is the current page there", () => {
+		const { unmount } = setup({ pathname: "/" });
+		const home = screen.getByRole("link", { name: "Mark Chu" });
+		expect(home.getAttribute("href")).toBe("/");
+		expect(home.getAttribute("aria-current")).toBe("page");
+		unmount();
+		setup({ pathname: "/posts" });
+		expect(screen.getByRole("link", { name: "Mark Chu" }).hasAttribute("aria-current")).toBe(false);
+	});
+});
+
 describe("masthead search link", () => {
 	it("calls onSearch and cancels navigation on a plain click", async () => {
 		const { onSearch } = setup();
