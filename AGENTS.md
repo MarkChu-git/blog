@@ -126,8 +126,10 @@ A writing + portfolio site: blog posts, short notes, docs, and projects, with fu
 **The target is Linear's finish, on one person's site:** quiet, exact, lit from above, with a light touch of a product site (a line about the newest post, one solid button, framed panels). Depth comes from light and hairlines, not from colour or big shadows.
 
 - **Colour:** a near-neutral cool canvas (`#fbfbfd` / `#08090c`), three steps of ink, hairline borders. One accent, the pink nose of the painted cat in `public/favicon.png` (`#f5909b`): the mark under the current nav item, the underline of a link, one key in the wall. As text it is `--color-text-accent`, darkened or lightened until it is readable. The solid button is ink on the canvas, never pink.
-- **Type:** Inter, one variable file with its optical size axis, so large titles get their own tighter letterforms. Weights sit between the usual ones (510 and 570). Titles are tight and moderate in size. JetBrains Mono is for code and keyboard hints only.
+- **Type:** Geist, one variable file; Chinese is Noto Sans SC, also variable, so both carry the same weights. Weights sit between the usual ones (510 and 570). Titles are tight and moderate in size. Geist Mono is for code only.
 - **Masthead:** no bar. A small glass tray of keys floats in the middle: the cat (home), the menu, search and theme as icons. The key you are on stands up, with a short pink line; the cat's key has none, nothing is drawn on the painting. Don't add a site name, a search field or a full-width line: that is what makes a documentation site.
+- **Code blocks:** the header is the language's own logo and name, or the logo and the file name (`src/utils/languages.ts`; the marks and their colours come from `simple-icons`).
+- **Pressed:** links dim, buttons and the tray's keys shrink a little (`global.css`, "Pressed"). No box behind a pressed link.
 - **Panels:** a card is `--color-background-card`, a 1px border (`--color-border-emphasized` on hover), a 12-14px radius and `--shadow-low`.
 - **Keys:** the site's one piece of illustration, and only on the home page: caps with a lit upper edge in a bed, in four tones named after the painting (fur, slate, milk, nose; milk is the contrasting one in either theme). Their colours are in `global.css`, "Keys", for the CSS wall and the rendered one.
 - **Pictures:** a post or project shows the picture uploaded as its `featured_image`: beside the title in lists, under the title on its page. Without one there is no picture. Never generate a stand-in.
@@ -200,7 +202,7 @@ Fresh checkouts have an empty local database: run `bun run seed:local` before `b
 ## Customisation
 
 - **Colours, type, radius, motion:** edit `src/ui/theme/cat.ts`, then `bun run theme:build`. Colours are `[light, dark]` tuples, so both modes live in one token. Don't hand-edit the generated `cat.css/.js/.d.ts`.
-- **Fonts:** configured in `astro.config.ts` under `fonts:` (`--font-body`, `--font-mono`); the theme refers to them via those variables.
+- **Fonts:** configured in `astro.config.ts` under `fonts:` (`--font-body`, `--font-mono`, `--font-chinese`); the theme refers to them via those variables. The rules of the Chinese font are long (about 30 KB compressed), so `Base.astro` adds them only to a page with Chinese on it, and the browser then fetches only the pieces it needs.
 - **Component look:** use Astryx component props and StyleX. If a one-off needs tokens, import them from `@astryxdesign/core/theme/tokens.stylex`.
 - **Legacy aliases:** `src/styles/global.css` maps old names (`--color-bg`, `--color-text`, `--color-muted`, `--color-brand`, `--emdash-search-*`) to Astryx tokens, only because EmDash-owned markup (search UI, comments, admin toolbar) still uses them. Don't use them in new code.
 
@@ -213,7 +215,7 @@ Fresh checkouts have an empty local database: run `bun run seed:local` before `b
 - **No AI co-author trailers.** A `Co-Authored-By:` line naming a model, assistant or vendor must never appear in a commit message, PR title/body or tracked file, and agents must not add one even when their default instructions say to. `.agents/hooks/check-no-coauthor.ts` enforces it: agent pre-tool hooks (same five agent configs as the no-JS hook, covering shell commands too), the `.vite-hooks/commit-msg` git hook, and the CI `commit-policy` job (which scans the full history of `main`). If a bad commit reaches `main`, rewrite history to remove it (`git filter-branch --msg-filter` or `git rebase`, then a force push with lease) rather than leaving it.
 - Don't add a second accent colour, or tint the neutrals (code highlighting and callout statuses aside).
 - Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX (view-transition, scroll-timeline and prose CSS in `global.css` are the exceptions).
-- Don't hard-code colours outside `src/ui/theme/`. The exception is the material of the keys in `global.css` and the lights in `src/scripts/wall/rig.ts`. The favicon is a painted image in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`), linked from `Base.astro`.
+- Don't hard-code colours outside `src/ui/theme/`. The exceptions are the material of the keys in `global.css`, the lights in `src/scripts/wall/rig.ts` and the language logos. The favicon is a painted image in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`), linked from `Base.astro`.
 - Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more").
 - Don't enable comments without a plan to moderate them.
 - Don't re-add `wrangler.jsonc` or a committed `worker-configuration.d.ts`; bindings live in `cloudflare.config.ts`.

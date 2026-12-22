@@ -18,9 +18,9 @@ export const catTheme = defineTheme({
 		scale: { base: 16, ratio: 1.2 },
 		// Loaded by Astro's font pipeline (astro.config.ts) and exposed as --font-body and
 		// --font-mono; the tokens below point at those.
-		body: { family: "Inter", fallbacks: "system-ui, -apple-system, sans-serif" },
+		body: { family: "Geist", fallbacks: "system-ui, -apple-system, sans-serif" },
 		heading: { weight: "semibold", weights: { 1: "semibold", 2: "semibold" } },
-		code: { family: "JetBrains Mono", fallbacks: "ui-monospace, monospace" },
+		code: { family: "Geist Mono", fallbacks: "ui-monospace, monospace" },
 	},
 
 	// Crisp: 4 / 8 / 12px, no pills.
@@ -39,6 +39,9 @@ export const catTheme = defineTheme({
 				color: "var(--color-background-body)",
 			},
 		},
+		// Astryx paints a square-cornered box behind a pressed link. Here a link answers a press by
+		// dimming instead (global.css, "Pressed").
+		link: { base: { "--color-overlay-pressed": "transparent" } },
 		// The hint sits in the masthead of every page: the text font, so it does not fetch the code one.
 		kbd: {
 			base: {
@@ -65,9 +68,9 @@ export const catTheme = defineTheme({
 	},
 
 	tokens: {
-		"--font-family-body": "var(--font-body, Inter), system-ui, sans-serif",
-		"--font-family-heading": "var(--font-body, Inter), system-ui, sans-serif",
-		"--font-family-code": "var(--font-mono, 'JetBrains Mono'), ui-monospace, monospace",
+		"--font-family-body": "var(--font-body, Geist), system-ui, sans-serif",
+		"--font-family-heading": "var(--font-body, Geist), system-ui, sans-serif",
+		"--font-family-code": "var(--font-mono, 'Geist Mono'), ui-monospace, monospace",
 
 		// The variable font has the weights between the usual ones; these two read as crisp, not bold.
 		"--font-weight-medium": "510",

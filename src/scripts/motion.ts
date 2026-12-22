@@ -87,6 +87,12 @@ const MEANT = 24;
 /** The tray never leaves above this line. */
 const TOP = 160;
 
+// Safari on a phone only applies :active on a page that listens for touches.
+function listen() {
+	// Listening is all it takes.
+}
+document.addEventListener("touchstart", listen, { passive: true });
+
 let turned = window.scrollY;
 let last = turned;
 window.addEventListener(

@@ -77,6 +77,11 @@ const pageCtx = createPublicPageContext({
 	siteName: siteTitle,
 });
 
+// The rules that cut the Chinese font into pieces are long, so only a page with Chinese on it has
+// them.
+const body = await Astro.slots.render("default");
+const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${body}`);
+
 // Check if user is logged in (for showing admin link)
 const isLoggedIn = !!Astro.locals.user;
 ---
@@ -91,6 +96,7 @@ const isLoggedIn = !!Astro.locals.user;
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<Font cssVariable="--font-body" preload={[{ subset: "latin", style: "normal" }]} />
 		<Font cssVariable="--font-mono" />
+		{hasChinese && <Font cssVariable="--font-chinese" />}
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
 		<link rel="alternate" type="application/rss+xml" title={`${siteTitle} feed`} href={feedUrl} />
@@ -138,7 +144,8 @@ const isLoggedIn = !!Astro.locals.user;
 			year={year}
 			credit={siteConfig.credit}
 		>
-			<slot />
+			{/* nosemgrep: site.no-set-html-in-astro -- the page's own slot, already rendered above */}
+			<Fragment set:html={body} />
 		</SiteShell>
 		<EmDashBodyEnd page={pageCtx} />
 

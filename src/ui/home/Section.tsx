@@ -38,7 +38,10 @@ export function Section({
 					{title}
 				</Heading>
 				<Link href={href} color="secondary">
-					{linkLabel} <span aria-hidden="true">&rarr;</span>
+					{linkLabel}{" "}
+					<span aria-hidden="true" data-arrow="">
+						&rarr;
+					</span>
 				</Link>
 			</div>
 			{children}

@@ -109,6 +109,43 @@ body {
 	z-index: 100;
 }
 
+/* Pressed: links dim, keys and buttons give way a little. No boxes: neither the browser's grey one
+   on a phone, nor the square one Astryx paints behind a link (switched off in cat.ts). */
+a,
+button,
+summary,
+label {
+	-webkit-tap-highlight-color: transparent;
+}
+a:active:not(.astryx-button) {
+	opacity: 0.6;
+}
+[data-tray] a:active {
+	opacity: 1;
+	scale: 0.94;
+}
+.astryx-button:active {
+	scale: 0.97;
+}
+[data-arrow] {
+	display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+	[data-tray] a,
+	.astryx-button {
+		transition-property: color, background-color, scale;
+	}
+	[data-arrow] {
+		transition: translate 240ms var(--ease-out);
+	}
+	a:hover [data-arrow] {
+		translate: 0.2em 0;
+	}
+	a:active [data-arrow] {
+		translate: 0.4em 0;
+	}
+}
+
 /* The masthead's tray steps aside while the page is read downwards (src/scripts/motion.ts). It is
    there for the keyboard whatever the scroll did. */
 [data-tucked] [data-tray]:not(:focus-within) {

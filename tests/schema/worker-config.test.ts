@@ -111,6 +111,7 @@ describe("astro.config.ts agrees with cloudflare.config.ts", () => {
 	it("configures the site's fonts through Astro's font pipeline", () => {
 		expect(astro).toContain('cssVariable: "--font-body"');
 		expect(astro).toContain('cssVariable: "--font-mono"');
+		expect(astro).toContain('cssVariable: "--font-chinese"');
 	});
 });
 

@@ -47,24 +47,30 @@ export function getHighlighter(): Promise<Highlighter> {
 	return promise;
 }
 
+const ALIASES = new Map([
+	["plain", "text"],
+	["plaintext", "text"],
+	["txt", "text"],
+	["sh", "bash"],
+	["zsh", "bash"],
+	["shellscript", "bash"],
+	["typescript", "ts"],
+	["javascript", "js"],
+	["markdown", "md"],
+	["py", "python"],
+	["yml", "yaml"],
+	["docker", "dockerfile"],
+]);
+
+/** The one spelling this site uses for a language: "TypeScript" and "ts" are both "ts". */
+export function canonicalLanguage(language: string): string {
+	const lang = language.toLowerCase();
+	return ALIASES.get(lang) ?? lang;
+}
+
 /** Resolve an editor-provided language string to a loaded grammar. */
 export function resolveLanguage(highlighter: Highlighter, language?: string): string {
-	const lang = (language ?? "text").toLowerCase();
-	const aliases: Record<string, string> = {
-		plain: "text",
-		plaintext: "text",
-		txt: "text",
-		sh: "bash",
-		zsh: "bash",
-		shellscript: "bash",
-		typescript: "ts",
-		javascript: "js",
-		markdown: "md",
-		py: "python",
-		yml: "yaml",
-		docker: "dockerfile",
-	};
-	const resolved = aliases[lang] ?? lang;
+	const resolved = canonicalLanguage(language ?? "text");
 	if (resolved === "text") {
 		return "text";
 	}

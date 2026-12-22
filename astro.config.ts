@@ -30,21 +30,32 @@ export default defineConfig({
 	fonts: [
 		{
 			provider: fontProviders.google(),
-			name: "Inter",
+			name: "Geist",
 			cssVariable: "--font-body",
-			// One variable file: any weight, and an optical size axis that gives titles their own,
-			// tighter letterforms.
+			// One variable file: any weight.
 			weights: ["100 900"],
 			styles: ["normal", "italic"],
-			fallbacks: ["sans-serif"],
-			options: { experimental: { variableAxis: { opsz: [["14", "32"]] } } },
+			// Geist has no Chinese; those characters come from Noto Sans SC on the pages that load it.
+			// No space in the var(), or Astro takes it for a family name and puts it in quotes.
+			fallbacks: ["var(--font-chinese,sans-serif)", "sans-serif"],
 		},
 		{
 			provider: fontProviders.google(),
-			name: "JetBrains Mono",
+			name: "Geist Mono",
 			cssVariable: "--font-mono",
-			weights: [400, 500],
-			fallbacks: ["monospace"],
+			weights: ["100 900"],
+			styles: ["normal"],
+			fallbacks: ["var(--font-chinese,monospace)", "monospace"],
+		},
+		{
+			// Cut into about a hundred files by character; a browser fetches those a page needs.
+			provider: fontProviders.google(),
+			name: "Noto Sans SC",
+			cssVariable: "--font-chinese",
+			weights: ["100 900"],
+			styles: ["normal"],
+			subsets: ["chinese-simplified"],
+			fallbacks: [],
 		},
 	],
 	vite: {
