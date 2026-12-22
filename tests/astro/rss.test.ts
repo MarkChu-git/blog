@@ -5,7 +5,7 @@ import { GET as getFeed } from "../../src/pages/rss.xml";
 
 interface Post {
 	id: string;
-	data: { title?: string; excerpt?: string; publishedAt: Date | null };
+	data: { id?: string; slug?: string; title?: string; excerpt?: string; publishedAt: Date | null };
 }
 
 const collection = vi.hoisted(() => ({ entries: [] as Post[], options: [] as unknown[] }));
@@ -28,6 +28,8 @@ const NOW = new Date("2026-03-01T12:00:00Z");
 const post = (id: string, overrides: Partial<Post["data"]> = {}): Post => ({
 	id,
 	data: {
+		id: `ulid-${id}`,
+		slug: id,
 		title: `Title of ${id}`,
 		excerpt: `Excerpt of ${id}`,
 		publishedAt: new Date("2026-01-15T08:30:00Z"),
@@ -91,7 +93,7 @@ describe("rss.xml response", () => {
 	it("asks for the 20 newest posts by publish date", async () => {
 		await feed();
 		expect(collection.options).toStrictEqual([
-			["posts", { orderBy: { published_at: "desc" }, limit: 20 }],
+			["posts", { locale: "en", orderBy: { published_at: "desc" }, limit: 20 }],
 		]);
 	});
 });

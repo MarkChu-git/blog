@@ -59,11 +59,11 @@ export const catTheme = defineTheme({
 		},
 		// Large type is set tight.
 		heading: {
-			"type:display-1": { letterSpacing: "-0.04em" },
-			"type:display-2": { letterSpacing: "-0.036em" },
-			"type:display-3": { letterSpacing: "-0.03em" },
-			"level:2": { letterSpacing: "-0.018em" },
-			"level:3": { letterSpacing: "-0.012em" },
+			"type:display-1": { letterSpacing: "calc(var(--tracking) * -0.04em)" },
+			"type:display-2": { letterSpacing: "calc(var(--tracking) * -0.036em)" },
+			"type:display-3": { letterSpacing: "calc(var(--tracking) * -0.03em)" },
+			"level:2": { letterSpacing: "calc(var(--tracking) * -0.018em)" },
+			"level:3": { letterSpacing: "calc(var(--tracking) * -0.012em)" },
 		},
 	},
 
@@ -73,8 +73,8 @@ export const catTheme = defineTheme({
 		"--font-family-code": "var(--font-mono, 'Geist Mono'), ui-monospace, monospace",
 
 		// The variable font has the weights between the usual ones; these two read as crisp, not bold.
-		"--font-weight-medium": "510",
-		"--font-weight-semibold": "570",
+		"--font-weight-medium": "var(--weight-medium, 510)",
+		"--font-weight-semibold": "var(--weight-semibold, 570)",
 
 		// Canvas and panels, each one step nearer to the light.
 		"--color-background-body": ["#fbfbfd", "#08090c"],
@@ -109,8 +109,8 @@ export const catTheme = defineTheme({
 
 		// One fluid scale for titles: list pages, then articles and projects. The rem half of each sum
 		// is large enough for the title to follow when a reader doubles their text size.
-		"--text-display-2-size": "clamp(2.375rem, 1.75rem + 2.6vw, 4rem)",
-		"--text-display-2-leading": "1.04",
+		"--text-display-2-size": "calc(var(--title-scale) * clamp(2.375rem, 1.75rem + 2.6vw, 4rem))",
+		"--text-display-2-leading": "var(--title-leading, 1.04)",
 		"--text-display-3-size": "clamp(1.375rem, 1.3rem + 0.35vw, 1.625rem)",
 		"--text-display-3-leading": "1.2",
 		// "large" is for introductions, which are prose and not headings.

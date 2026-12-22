@@ -3,7 +3,17 @@ import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tok
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import * as stylex from "@stylexjs/stylex";
 
+import {
+	DEFAULT_LOCALE,
+	HTML_LANG,
+	localePath,
+	otherLocale,
+	splitLocale,
+	type Locale,
+} from "../i18n/locale";
+import { shellStrings } from "../i18n/shell";
 import { Cat } from "./Cat";
+import { Glow } from "./Glow";
 import type { ThemeMode } from "./theme-mode";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -18,6 +28,10 @@ const TABLET = "@media (min-width: 640px)";
 // On a very short window (a phone on its side, high zoom) the page needs the room more.
 const TALL = "@media (min-height: 480px)";
 
+// Glass: the page shows through a little.
+const SURFACE =
+	"color-mix(in srgb, light-dark(var(--color-background-muted), color-mix(in srgb, var(--color-text-primary) 6%, var(--color-background-card))) 82%, transparent)";
+
 const styles = stylex.create({
 	// Only holds the tray in place: the page shows, and can be clicked, on both sides of it.
 	header: {
@@ -27,30 +41,26 @@ const styles = stylex.create({
 		display: "flex",
 		justifyContent: "center",
 		paddingBlockStart: spacingVars["--spacing-3"],
-		paddingInline: spacingVars["--spacing-3"],
+		paddingInline: { default: spacingVars["--spacing-2"], [TABLET]: spacingVars["--spacing-3"] },
 		pointerEvents: "none",
 	},
 	// A tray of keys, in the proportions of the wall on the home page.
 	tray: {
-		display: "flex",
-		flexWrap: "wrap",
-		alignItems: "center",
-		justifyContent: "center",
-		columnGap: { default: 0, [TABLET]: spacingVars["--spacing-1"] },
-		boxSizing: "border-box",
 		maxWidth: "100%",
-		padding: spacingVars["--spacing-1"],
 		borderRadius: "14px",
-		borderWidth: "1px",
-		borderStyle: "solid",
-		borderColor: colorVars["--color-border"],
-		backgroundColor: `color-mix(in srgb, light-dark(${colorVars["--color-background-muted"]}, color-mix(in srgb, ${colorVars["--color-text-primary"]} 6%, ${colorVars["--color-background-card"]})) 82%, transparent)`,
 		// On the same element as the name below: an ancestor with a view-transition name would leave
 		// the blur nothing to see.
 		backdropFilter: "blur(20px) saturate(1.6)",
 		viewTransitionName: "masthead",
 		boxShadow: "var(--shadow-low), 0 12px 32px -16px light-dark(#0f101833, #000000b3)",
 		pointerEvents: "auto",
+	},
+	row: {
+		display: "flex",
+		flexWrap: "wrap",
+		alignItems: "center",
+		justifyContent: "center",
+		padding: spacingVars["--spacing-1"],
 	},
 	home: {
 		position: "relative",
@@ -79,7 +89,7 @@ const styles = stylex.create({
 		padding: 0,
 		listStyle: "none",
 	},
-	item: { position: "relative" },
+	item: { position: "relative", display: "grid" },
 	link: {
 		position: "relative",
 		display: "flex",
@@ -89,7 +99,7 @@ const styles = stylex.create({
 		borderRadius: "10px",
 		fontSize: { default: "0.8125rem", [TABLET]: "0.875rem" },
 		fontWeight: 510,
-		letterSpacing: "-0.006em",
+		letterSpacing: "calc(var(--tracking) * -0.006em)",
 		textDecoration: "none",
 		color: {
 			default: colorVars["--color-text-secondary"],
@@ -123,12 +133,14 @@ const styles = stylex.create({
 		borderRadius: "1px",
 		backgroundColor: colorVars["--color-accent"],
 	},
+	toolsFold: { display: "grid" },
 	tools: { display: "flex", alignItems: "center" },
-	search: {
+	tool: {
 		display: "inline-flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "2rem",
+		flexShrink: 0,
+		width: { default: "1.75rem", [TABLET]: "2rem" },
 		height: "2rem",
 		borderRadius: radiusVars["--radius-element"],
 		color: {
@@ -142,11 +154,12 @@ const styles = stylex.create({
 		transitionProperty: "color, background-color",
 		transitionDuration: "120ms",
 	},
+	language: { fontSize: "0.8125rem", fontWeight: 510, textDecoration: "none" },
 });
 
 function isActive(pathname: string, url: string) {
-	if (url === "/") {
-		return pathname === "/";
+	if (splitLocale(url).path === "/") {
+		return pathname === url;
 	}
 	return pathname === url || pathname.startsWith(`${url}/`);
 }
@@ -173,6 +186,8 @@ const SearchIcon = () => (
  * when none is set) leads home, the key that stands up marks where you are.
  */
 export function Masthead({
+	locale = DEFAULT_LOCALE,
+	otherHref,
 	siteTitle,
 	logo,
 	menu,
@@ -182,6 +197,9 @@ export function Masthead({
 	onModeChange,
 	onSearch,
 }: {
+	locale?: Locale;
+	/** This page, or the nearest thing to it, in the other language. */
+	otherHref?: string;
 	siteTitle: string;
 	logo?: { url: string; alt: string } | null;
 	menu: NavItem[];
@@ -192,71 +210,103 @@ export function Masthead({
 	/** Opens the command palette; the link still works as /search without JS. */
 	onSearch?: () => void;
 }) {
+	const t = shellStrings[locale];
+	const home = localePath(locale, "/");
+	const isHome = pathname.replace(/(?<=.)\/$/u, "") === home;
 	return (
 		<header {...stylex.props(styles.header)}>
 			<div data-tray="" {...stylex.props(styles.tray)}>
-				<a
-					href="/"
-					title={siteTitle}
-					aria-current={pathname === "/" ? "page" : undefined}
-					{...stylex.props(styles.home)}
-				>
-					{pathname === "/" ? <span aria-hidden="true" {...stylex.props(styles.navMark)} /> : null}
-					<span aria-hidden="true" {...stylex.props(styles.face)}>
-						{logo ? (
-							<Avatar name={siteTitle} src={logo.url} size="sm" tooltip={false} />
-						) : (
-							<Cat size="1.5rem" />
-						)}
-					</span>
-					<VisuallyHidden>{siteTitle}</VisuallyHidden>
-				</a>
-				<nav aria-label="Primary">
-					<ul {...stylex.props(styles.nav)}>
-						{menu.map((item) => (
-							<li key={item.url} {...stylex.props(styles.item)}>
-								{isActive(pathname, item.url) ? (
-									<span aria-hidden="true" {...stylex.props(styles.navMark)}>
-										<span {...stylex.props(styles.underline)} />
-									</span>
+				<Glow surface={SURFACE}>
+					<div data-tray-row="" {...stylex.props(styles.row)}>
+						<a
+							href={home}
+							title={siteTitle}
+							aria-current={isHome ? "page" : undefined}
+							{...stylex.props(styles.home)}
+						>
+							{isHome ? <span aria-hidden="true" {...stylex.props(styles.navMark)} /> : null}
+							<span aria-hidden="true" {...stylex.props(styles.face)}>
+								{logo ? (
+									<Avatar name={siteTitle} src={logo.url} size="sm" tooltip={false} />
+								) : (
+									<Cat size="1.5rem" />
+								)}
+							</span>
+							<VisuallyHidden>{siteTitle}</VisuallyHidden>
+						</a>
+						<nav aria-label={t.nav}>
+							<ul {...stylex.props(styles.nav)}>
+								{menu.map((item) => (
+									<li
+										key={item.url}
+										data-fold={isActive(pathname, item.url) ? undefined : ""}
+										{...stylex.props(styles.item)}
+									>
+										{isActive(pathname, item.url) ? (
+											<span aria-hidden="true" {...stylex.props(styles.navMark)}>
+												<span {...stylex.props(styles.underline)} />
+											</span>
+										) : null}
+										<div>
+											<a
+												href={item.url}
+												target={item.target}
+												aria-current={isActive(pathname, item.url) ? "page" : undefined}
+												{...stylex.props(
+													styles.link,
+													isActive(pathname, item.url) && styles.linkActive,
+												)}
+											>
+												{item.label}
+											</a>
+										</div>
+									</li>
+								))}
+								{isLoggedIn ? (
+									<li data-fold="" {...stylex.props(styles.item)}>
+										<div>
+											<a href="/_emdash/admin" {...stylex.props(styles.link)}>
+												{t.admin}
+											</a>
+										</div>
+									</li>
 								) : null}
+							</ul>
+						</nav>
+						<div data-fold="" {...stylex.props(styles.toolsFold)}>
+							<div {...stylex.props(styles.tools)}>
 								<a
-									href={item.url}
-									target={item.target}
-									aria-current={isActive(pathname, item.url) ? "page" : undefined}
-									{...stylex.props(styles.link, isActive(pathname, item.url) && styles.linkActive)}
+									href={localePath(locale, "/search")}
+									aria-label={t.search}
+									title={t.search}
+									onClick={(e) => {
+										if (!onSearch || e.metaKey || e.ctrlKey || e.shiftKey) {
+											return;
+										}
+										e.preventDefault();
+										onSearch();
+									}}
+									{...stylex.props(styles.tool)}
 								>
-									{item.label}
+									<SearchIcon />
 								</a>
-							</li>
-						))}
-						{isLoggedIn ? (
-							<li>
-								<a href="/_emdash/admin" {...stylex.props(styles.link)}>
-									Admin
-								</a>
-							</li>
-						) : null}
-					</ul>
-				</nav>
-				<div {...stylex.props(styles.tools)}>
-					<a
-						href="/search"
-						aria-label="Search (⌘K)"
-						title="Search (⌘K)"
-						onClick={(e) => {
-							if (!onSearch || e.metaKey || e.ctrlKey || e.shiftKey) {
-								return;
-							}
-							e.preventDefault();
-							onSearch();
-						}}
-						{...stylex.props(styles.search)}
-					>
-						<SearchIcon />
-					</a>
-					<ThemeToggle mode={mode} onChange={onModeChange} />
-				</div>
+								{otherHref ? (
+									<a
+										href={otherHref}
+										hrefLang={HTML_LANG[otherLocale(locale)]}
+										lang={HTML_LANG[otherLocale(locale)]}
+										aria-label={t.otherLanguage.name}
+										title={t.otherLanguage.name}
+										{...stylex.props(styles.tool, styles.language)}
+									>
+										{t.otherLanguage.short}
+									</a>
+								) : null}
+								<ThemeToggle locale={locale} mode={mode} onChange={onModeChange} />
+							</div>
+						</div>
+					</div>
+				</Glow>
 			</div>
 		</header>
 	);

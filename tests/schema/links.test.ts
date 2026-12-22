@@ -37,7 +37,7 @@ describe("menus", () => {
 
 	it("defines the primary menu, which Base.astro renders", () => {
 		expect(seed.menus?.map((m) => m.name)).toContain("primary");
-		expect(read("src/layouts/Base.astro")).toContain('getMenu("primary")');
+		expect(read("src/layouts/Base.astro")).toContain('getMenu("primary", { locale })');
 	});
 
 	it.each(items.map(({ menu, item }) => [`${menu}: ${item.label}`, item] as const))(
@@ -164,7 +164,10 @@ describe("literal internal links in the source", () => {
 	);
 	const found = files.flatMap((file) => {
 		const source = read(file);
-		return [...source.matchAll(/\b(?:href|to)(?:=|: ?)["'`](\/[^"'`]*)["'`]/gu)].map((m) => ({
+		return [
+			...source.matchAll(/\b(?:href|to)(?:=|: ?)["'`](\/[^"'`]*)["'`]/gu),
+			...source.matchAll(/\blocalePath\([\w.()]+, "(\/[^"]*)"/gu),
+		].map((m) => ({
 			file,
 			href: (m[1] ?? "").replaceAll(/\$\{[^}]*\}/gu, "__PARAM__"),
 		}));

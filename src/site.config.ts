@@ -1,3 +1,5 @@
+import type { Locale } from "./i18n/locale";
+
 /**
  * What the site shows before the CMS has any settings, and its footer credit. Everything else a
  * fork changes is elsewhere: the Cloudflare names are in `cloudflare.config.ts` (and the package
@@ -13,6 +15,11 @@ export interface SiteConfig {
 	/** Shown when the CMS has no site settings yet (a fresh database before seeding). */
 	fallbackTitle: string;
 	fallbackTagline: string;
+	/**
+	 * Title and tagline in the other languages. The CMS settings hold them once, for English. Leave a
+	 * language out to use the settings there too.
+	 */
+	translations: Partial<Record<Locale, { title: string; tagline: string }>>;
 	/** The footer link. Set to `null` to remove it. */
 	credit: SiteCredit | null;
 }
@@ -20,5 +27,6 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
 	fallbackTitle: "Mark’s Blog",
 	fallbackTagline: "Thoughts, stories, and ideas.",
+	translations: { zh: { title: "Mark 的博客", tagline: "关于为 Web 做设计和开发的一些想法" } },
 	credit: { label: "Built with EmDash", href: "https://emdashcms.com" },
 };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { ARTICLES, ROUTES } from "../e2e/routes";
+import { splitLocale } from "../../src/i18n/locale";
+import { ARTICLES, CHINESE_ROUTES, ROUTES } from "../e2e/routes";
 import { allEntries, seed } from "./support/seed";
 import {
 	matchesPattern,
@@ -22,6 +23,11 @@ const EXEMPT: Record<string, { reason: string; coveredBy: string; mention: RegEx
 		reason: "error page: reached only by an unknown URL",
 		coveredBy: "tests/e2e/smoke.spec.ts",
 		mention: /404/u,
+	},
+	"/zh/search.json": {
+		reason: "JSON for the command palette, not a page",
+		coveredBy: "tests/e2e/i18n.spec.ts",
+		mention: /\/zh\/search\.json/u,
 	},
 	"/rss.xml": {
 		reason: "XML feed, not an HTML page the matrix can axe-scan",
@@ -66,6 +72,11 @@ describe("every page in src/pages is in the e2e route matrix", () => {
 
 	it("reports nothing uncovered for the real tree", () => {
 		expect(uncovered(pages, ROUTES)).toStrictEqual([]);
+	});
+
+	it("covers every page in Chinese too", () => {
+		const chinese = CHINESE_ROUTES.map((route) => splitLocale(route).path);
+		expect(uncovered(pages, chinese)).toStrictEqual([]);
 	});
 
 	it("fails when a new page is added without tests (mutation)", () => {
@@ -172,7 +183,7 @@ describe("the route matrix stays in step with the seed", () => {
 
 	it("derives ARTICLES from the post routes only", () => {
 		expect(ARTICLES.length).toBeGreaterThan(0);
-		expect(ARTICLES.every((a) => a.startsWith("/posts/") && ROUTES.includes(a))).toBe(true);
+		expect(ARTICLES.every((a) => /^(?:\/zh)?\/posts\//u.test(a) && ROUTES.includes(a))).toBe(true);
 		expect(ARTICLES).toHaveLength(published("posts").length);
 	});
 

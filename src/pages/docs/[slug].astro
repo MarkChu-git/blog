@@ -10,18 +10,29 @@ import {
 } from "emdash";
 
 import Prose from "../../components/Prose.astro";
+import { localePath, toLocale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { DocsPage } from "../../ui/showcase/DocsPage";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+import { entryPath, otherEntry } from "../../utils/translations";
+
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
 }
 
-const { entry: doc, cacheHint } = await getEmDashEntry("docs", slug);
+const { entry: doc, cacheHint, fallbackLocale } = await getEmDashEntry("docs", slug, { locale });
 if (!doc) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
+}
+
+// No translation: the page is the original's, at its own address.
+if (fallbackLocale) {
+	return Astro.redirect(entryPath(toLocale(fallbackLocale), "docs", doc));
 }
 
 if (Astro.cache?.enabled) {
@@ -30,8 +41,8 @@ if (Astro.cache?.enabled) {
 
 // Sidebar data: every doc, grouped by section.
 const [{ entries: allDocs, cacheHint: docsHint }, sections, settings] = await Promise.all([
-	getEmDashCollection("docs", {}),
-	getTaxonomyTerms("section"),
+	getEmDashCollection("docs", { locale }),
+	getTaxonomyTerms("section", { locale }),
 	getSiteSettings(),
 ]);
 if (Astro.cache?.enabled) {
@@ -41,6 +52,7 @@ const termsByEntry = await getTermsForEntries(
 	"docs",
 	allDocs.map((d) => d.data.id),
 	"section",
+	{ locale },
 );
 
 const sortDocs = (list: typeof allDocs) =>
@@ -49,7 +61,7 @@ const sortDocs = (list: typeof allDocs) =>
 	);
 
 const toLink = (d: (typeof allDocs)[number]) => ({
-	href: `/docs/${d.id}`,
+	href: entryPath(locale, "docs", d),
 	title: d.data.title,
 	summary: d.data.summary,
 });
@@ -57,7 +69,9 @@ const toLink = (d: (typeof allDocs)[number]) => ({
 const docsBySection = sections.map((section) => ({
 	section,
 	docs: sortDocs(
-		allDocs.filter((d) => (termsByEntry.get(d.data.id) ?? []).some((t) => t.slug === section.slug)),
+		allDocs.filter((d) =>
+			(termsByEntry.get(d.data.id) ?? []).some((term) => term.slug === section.slug),
+		),
 	),
 }));
 const uncategorized = sortDocs(
@@ -66,23 +80,23 @@ const uncategorized = sortDocs(
 
 const groups = [
 	...docsBySection.map(({ section, docs }) => ({ label: section.label, docs: docs.map(toLink) })),
-	{ label: "Other", docs: uncategorized.map(toLink) },
+	{ label: t.docs.other, docs: uncategorized.map(toLink) },
 ].filter((g) => g.docs.length > 0);
 
 // Prev/next within the current doc's section (falling back to the full list).
 const currentSections = termsByEntry.get(doc.data.id) ?? [];
 const siblings =
-	docsBySection.find((g) => currentSections.some((t) => t.slug === g.section.slug))?.docs ??
+	docsBySection.find((g) => currentSections.some((term) => term.slug === g.section.slug))?.docs ??
 	sortDocs(allDocs);
 const index = siblings.findIndex((d) => d.id === doc.id);
 const prev = index > 0 ? toLink(siblings[index - 1]) : null;
 const next = index !== -1 && index < siblings.length - 1 ? toLink(siblings[index + 1]) : null;
 
-const { siteTitle } = resolveBlogSiteIdentity(settings);
+const { siteTitle } = resolveBlogSiteIdentity(settings, locale);
 const seo = getSeoMeta(doc, {
 	siteTitle,
 	siteUrl: Astro.url.origin,
-	path: `/docs/${slug}`,
+	path: entryPath(locale, "docs", doc),
 });
 ---
 
@@ -92,13 +106,15 @@ const seo = getSeoMeta(doc, {
 	canonical={seo.canonical}
 	type="article"
 	modifiedTime={doc.data.updatedAt.toISOString()}
+	other={await otherEntry(locale, "docs", doc.data.id)}
 	content={{ collection: "docs", id: doc.data.id, slug }}
 >
 	<DocsPage
+		locale={locale}
 		title={doc.data.title}
 		summary={doc.data.summary}
 		updatedAt={doc.data.updatedAt.toISOString()}
-		currentHref={`/docs/${doc.id}`}
+		currentHref={entryPath(locale, "docs", doc)}
 		groups={groups}
 		prev={prev}
 		next={next}

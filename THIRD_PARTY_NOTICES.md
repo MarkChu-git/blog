@@ -6,9 +6,10 @@ This repository is licensed under the [Apache License 2.0](LICENSE). It contains
 
 `src/ui/vendor/reactbits/` holds TypeScript and CSS from [React Bits](https://reactbits.dev) (Copyright (c) 2026 David Haz), copied from its TS-CSS registry, with local patches marked `LOCAL PATCH` in the source. Its licence text is kept next to the code in [`src/ui/vendor/reactbits/LICENSE.md`](src/ui/vendor/reactbits/LICENSE.md).
 
-| File                                                                   | Used by             |
-| ---------------------------------------------------------------------- | ------------------- |
-| `BranchedMenu.tsx`, `BranchedMenu.css` (with documented local patches) | the article outline |
+| File                                                                   | Used by                                        |
+| ---------------------------------------------------------------------- | ---------------------------------------------- |
+| `BranchedMenu.tsx`, `BranchedMenu.css` (with documented local patches) | the article outline                            |
+| `BorderGlow.tsx`, `BorderGlow.css` (unmodified)                        | the masthead and the cards (`src/ui/Glow.tsx`) |
 
 **These files are not under Apache-2.0.** The Commons Clause condition allows using them in an application, website or product, including commercial ones, but not selling, sublicensing or redistributing "the components themselves, whether alone, in a bundle, or as a ported version".
 
@@ -17,7 +18,7 @@ What that means for you:
 - Building and deploying a site from this template is within the licence.
 - Making your fork's repository public redistributes these files with it. This template ships them as they are; whether that is acceptable for your fork is your decision, and a lawyer's, not this file's.
 - Do not extract these files into a component library, package or template pack.
-- To avoid the question, delete the component and its call site (`ArticleOutline.tsx`) or replace it with your own.
+- To avoid the question, delete the components and their call sites (`ArticleOutline.tsx`, `Glow.tsx`) or replace it with your own.
 
 ## Runtime dependencies
 

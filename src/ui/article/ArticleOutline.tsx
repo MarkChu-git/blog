@@ -38,7 +38,14 @@ function scrollToHeading(h: Heading | undefined) {
  * carry no ids, so on mount this collects the h2/h3 inside `.prose`, gives each an id, and follows
  * the scroll position to light the current branch. Hydrate with `client:idle`.
  */
-export default function ArticleOutline({ selector = ".prose" }: { selector?: string }) {
+export default function ArticleOutline({
+	selector = ".prose",
+	label = "On this page",
+}: {
+	selector?: string;
+	/** What stands over the list. */
+	label?: string;
+}) {
 	const [headings, setHeadings] = useState<Heading[]>([]);
 	const [active, setActive] = useState("");
 	// After a click the page may not be able to scroll far enough for the spy to
@@ -54,9 +61,9 @@ export default function ArticleOutline({ selector = ".prose" }: { selector?: str
 			if (!el.id) {
 				el.id = `heading-${i}`;
 			}
-			const label = el.textContent.trim();
+			const text = el.textContent.trim();
 			const level: 2 | 3 = el.tagName === "H2" ? 2 : 3;
-			return label ? [{ id: el.id, label, level, el }] : [];
+			return text ? [{ id: el.id, label: text, level, el }] : [];
 		});
 		setHeadings(found);
 	}, [selector]);
@@ -124,7 +131,7 @@ export default function ArticleOutline({ selector = ".prose" }: { selector?: str
 	}
 	return (
 		<div {...stylex.props(styles.wrap)}>
-			<span {...stylex.props(styles.label)}>On this page</span>
+			<span {...stylex.props(styles.label)}>{label}</span>
 			<BranchedMenu
 				items={items}
 				active={active}

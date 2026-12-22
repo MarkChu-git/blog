@@ -10,6 +10,7 @@ import {
 	type ReactNode,
 } from "react";
 
+import { DEFAULT_LOCALE, localePath, type Locale } from "../i18n/locale";
 import type { CommandMenuProps } from "./CommandMenu";
 import { Footer } from "./Footer";
 import { Masthead, type NavItem } from "./Masthead";
@@ -27,6 +28,9 @@ type PaletteComponent = ComponentType<CommandMenuProps>;
 const importPalette = () => import("./CommandMenu");
 
 export interface SiteShellProps {
+	locale?: Locale;
+	/** This page, or the nearest thing to it, in the other language. */
+	otherHref?: string;
 	siteTitle: string;
 	logo?: { url: string; alt: string } | null;
 	menu: NavItem[];
@@ -55,6 +59,8 @@ const styles = stylex.create({
 });
 
 export default function SiteShell({
+	locale = DEFAULT_LOCALE,
+	otherHref,
 	siteTitle,
 	logo,
 	menu,
@@ -108,10 +114,11 @@ export default function SiteShell({
 			const query = typed.current?.trim();
 			setOpen(false);
 			if (stillWanted && navigator.onLine) {
-				location.assign(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
+				const search = localePath(locale, "/search");
+				location.assign(query ? `${search}?q=${encodeURIComponent(query)}` : search);
 			}
 		}
-	}, [setOpen]);
+	}, [locale, setOpen]);
 
 	const takeTyped = () => {
 		const text = typed.current ?? "";
@@ -139,7 +146,7 @@ export default function SiteShell({
 				}
 				case "t": {
 					// Through the button, so the new theme grows out of it as it does on a click.
-					document.querySelector<HTMLElement>("button[aria-label^='Theme:']")?.click();
+					document.querySelector<HTMLElement>("[data-theme-toggle]")?.click();
 					return true;
 				}
 				case "j":
@@ -195,6 +202,8 @@ export default function SiteShell({
 		<Theme theme={catTheme} mode={mode}>
 			<div {...stylex.props(styles.page)}>
 				<Masthead
+					locale={locale}
+					otherHref={otherHref}
 					siteTitle={siteTitle}
 					logo={logo}
 					menu={menu}
@@ -206,6 +215,7 @@ export default function SiteShell({
 				/>
 				<main {...stylex.props(styles.main)}>{children}</main>
 				<Footer
+					locale={locale}
 					siteTitle={siteTitle}
 					year={year}
 					credit={credit}
@@ -215,6 +225,7 @@ export default function SiteShell({
 				/>
 			</div>
 			<ShortcutSheet
+				locale={locale}
 				isOpen={sheetOpen}
 				onClose={() => {
 					setSheetOpen(false);
@@ -222,6 +233,8 @@ export default function SiteShell({
 			/>
 			{Palette ? (
 				<Palette
+					locale={locale}
+					otherHref={otherHref}
 					isOpen={paletteOpen}
 					onOpenChange={setOpen}
 					menu={menu}

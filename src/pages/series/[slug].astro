@@ -1,22 +1,34 @@
 ---
 import { getTerm, getEmDashCollection, decodeSlug } from "emdash";
 
+import { localePath, toLocale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { SeriesPage } from "../../ui/article/SeriesPage";
 import { toImage } from "../../ui/showcase/media";
 import { getReadingTime } from "../../utils/reading-time";
+import { entryPath, otherTerm } from "../../utils/translations";
+
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
 }
 
-const term = await getTerm("series", slug);
+const term = await getTerm("series", slug, { locale });
 if (!term) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
+}
+
+// A term without a translation has only its own page.
+if (term.locale !== locale) {
+	return Astro.redirect(localePath(toLocale(term.locale), `/series/${term.slug}`));
 }
 
 const { entries, cacheHint } = await getEmDashCollection("posts", {
+	locale,
 	where: { series: term.slug },
 });
 
@@ -33,13 +45,15 @@ const posts = entries.toSorted((a, b) => {
 ---
 
 <Base
-	title={`${term.label} — Series`}
-	description={`All ${posts.length} parts of the ${term.label} series`}
+	title={t.series.title(term.label)}
+	description={t.series.description(term.label, posts.length)}
+	other={await otherTerm(locale, term)}
 >
 	<SeriesPage
+		locale={locale}
 		title={term.label}
 		parts={posts.map((post) => ({
-			href: `/posts/${post.id}`,
+			href: entryPath(locale, "posts", post),
 			title: post.data.title,
 			summary: post.data.excerpt,
 			image: toImage(post.data.featured_image),

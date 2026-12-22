@@ -1,0 +1,54 @@
+- main:
+  - article:
+    - heading "从零开始用 EmDash（1）：内容模型" [level=1]
+    - paragraph: EmDash 的一切都从种子文件开始。怎样设计集合、字段和分类法，以后才不会跟自己过不去。
+    - complementary "文章信息":
+      - time: /\d+年6月\d+日/
+      - text: 2 分钟读完
+      - link "第 1 篇，共 3 篇：从零开始用 EmDash":
+        - /url: /zh/series/emdash-from-scratch
+        - text: ""
+    - paragraph: 这是用 EmDash 搭建网站系列的第一篇，一共三篇。我们会从一个空的种子文件开始，一直走到上线的网站。哪些地方花的时间比应该的更久，我也会尽量如实说。
+    - heading "从结构开始" [level=2]
+    - paragraph: 集合就是一种内容类型：文章、页面、笔记，需要什么就建什么。每个字段都有类型，类型同时决定数据库的列和编辑界面。下面是这个网站自己的文章集合：
+    - text: JSON
+    - code: "{ \"slug\": \"posts\", \"label\": \"Posts\", \"supports\": [\"drafts\", \"revisions\", \"search\", \"seo\"], \"fields\": [ { \"slug\": \"title\", \"label\": \"Title\", \"type\": \"string\", \"required\": true }, { \"slug\": \"featured_image\", \"label\": \"Featured Image\", \"type\": \"image\" }, { \"slug\": \"content\", \"label\": \"Content\", \"type\": \"portableText\" }, { \"slug\": \"excerpt\", \"label\": \"Excerpt\", \"type\": \"text\" } ] }"
+    - button "复制代码"
+    - paragraph:
+      - code: supports
+      - text: 这个数组很容易被忽略，事后改主意却很贵。写了半年才打开
+      - code: revisions
+      - text: ，就意味着这半年的内容都没有历史记录。早点决定，哪怕现在还用不上。
+    - heading "分类法不是字段" [level=2]
+    - paragraph: 我的第一反应是把标签做成文章上的一个多选字段。这样确实能用，直到你想给每个标签做一个归档页，或者统计每个分类有多少文章，或者想给标签改名又不想逐篇去改。
+    - paragraph: 在 EmDash 里，分类法是一等公民：每个条目有自己的 slug、自己的页面、自己的查询。字段存的是一个值，分类法表达的是一种关系。只要你将来想列出“归在 X 下的所有东西”，X 就应该是分类法。
+    - complementary:
+      - text: 给分类法起名要小心
+      - paragraph: 代码里查询用的是分类法的 name。种子文件里写的是 category，就要查 getTerm("category", slug)，而不是 categories。名字写错，结果为空，也不会报错。
+    - heading "命名的坑" [level=3]
+    - paragraph:
+      - text: 上面的提示不是假设出来的。我曾经盯着一个空白的归档页看了二十分钟，才发现种子里写的是
+      - code: category
+      - text: ，查的却是
+      - code: categories
+      - text: 。它不会报错，因为一个不存在的分类法名字只会得到空的结果。现在我的命名都很短，用单数，并且到处保持一致。
+    - heading "如果重来一次" [level=2]
+    - paragraph: 我会一口气写完种子文件，而不是一个字段一个字段地加。空数据库上改结构是免费的，录入了真实内容之后再改就是迁移。先把你觉得会用到的集合都画出来，删掉那些只是为了好看的，然后再启动服务器。
+    - paragraph: 第二篇会用 Portable Text 把这些内容渲染出来，包括像上面那个提示框一样的自定义块。
+    - link "Web 开发":
+      - /url: /zh/tag/webdev
+    - navigation "系列导航":
+      - group: 从零开始用 EmDash，第 1 篇，共 3 篇
+    - group: 写评论
+    - complementary:
+      - text: 本页目录
+      - navigation:
+        - button "从结构开始"
+        - button "分类法不是字段" [expanded]
+        - button "命名的坑"
+        - button "如果重来一次"
+    - navigation "更多文章":
+      - link "下一篇 从零开始用 EmDash（2）：渲染 Portable Text":
+        - /url: /zh/posts/emdash-from-scratch-part-2
+      - link "上一篇 关于简单的笔记":
+        - /url: /zh/posts/notes-on-simplicity

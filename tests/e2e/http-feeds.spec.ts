@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { splitLocale } from "../../src/i18n/locale";
 import { PATH } from "../support/seed-content";
 import {
 	SITE,
@@ -15,6 +16,7 @@ import {
 	finalStatusOf,
 	statusOf,
 } from "./http-util";
+import { ROUTES } from "./routes";
 
 // RSS, sitemaps, robots.txt and the usual discovery files.
 
@@ -158,6 +160,10 @@ async function urlsOf(request: APIRequestContext, path: string) {
 	return { root, locs: [...root.children].map((c) => childText(c, "loc")) };
 }
 
+/** The published entries of a collection in both languages. */
+const listed = (collection: string) =>
+	ROUTES.filter((r) => splitLocale(r).path.startsWith(`/${collection}/`)).toSorted();
+
 test.describe("sitemaps", () => {
 	test("sitemap.xml is a well-formed sitemapindex whose children all resolve", async ({
 		request,
@@ -177,17 +183,15 @@ test.describe("sitemaps", () => {
 	test("sitemap-posts lists exactly the published posts, no drafts", async ({ request }) => {
 		const { locs } = await urlsOf(request, "/sitemap-posts.xml");
 		const paths = locs.map((l) => new URL(l).pathname).toSorted();
-		expect(paths).toEqual(publishedPosts.map((p) => `/posts/${p.slug}`).toSorted());
+		expect(paths).toEqual(listed("posts"));
 	});
 
 	test("sitemap-docs and sitemap-projects list the published entries", async ({ request }) => {
 		for (const collection of ["docs", "projects"]) {
 			const { locs } = await urlsOf(request, `/sitemap-${collection}.xml`);
-			expect.soft(locs.map((l) => new URL(l).pathname).toSorted(), collection).toEqual(
-				published(collection)
-					.map((p) => `/${collection}/${p.slug}`)
-					.toSorted(),
-			);
+			expect
+				.soft(locs.map((l) => new URL(l).pathname).toSorted(), collection)
+				.toEqual(listed(collection));
 		}
 	});
 
@@ -228,7 +232,7 @@ test.describe("sitemaps", () => {
 		}
 		// The sitemap must never list anything that is not a real public page.
 		for (const p of all) {
-			expect.soft(p).toMatch(/^\/(?:posts|docs|projects|pages)\/[a-z0-9-]+$/u);
+			expect.soft(p).toMatch(/^(?:\/zh)?\/(?:posts|docs|projects|pages)\/[a-z0-9-]+$/u);
 		}
 	});
 });

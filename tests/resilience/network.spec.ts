@@ -1,5 +1,6 @@
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
 
+import { localePath, splitLocale } from "../../src/i18n/locale";
 import { ARTICLE } from "../e2e/helpers";
 import { ROUTES } from "../e2e/routes";
 import { SAMPLE_ROUTES } from "../support/routes";
@@ -16,7 +17,7 @@ import {
 async function expectReadable(page: Page) {
 	await expect(page.locator("h1").first()).toBeVisible();
 	await expect(page.locator("main")).toContainText(/\S{3,}/u);
-	await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+	await expect(page.getByRole("navigation", { name: /^(?:Primary|主导航)$/u })).toBeVisible();
 	await expect(page.getByRole("contentinfo")).toBeVisible();
 }
 
@@ -216,10 +217,13 @@ test.describe("JavaScript blocked", () => {
 			await expectReadable(page);
 			// Links are real links, so navigation works without any script.
 			const hrefs = await page
-				.getByRole("navigation", { name: "Primary" })
+				.getByRole("navigation", { name: /^(?:Primary|主导航)$/u })
 				.getByRole("link")
 				.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-			expect(hrefs).toEqual(["/posts", "/notes", "/projects", PATH.page]);
+			const { locale } = splitLocale(path);
+			expect(hrefs).toEqual(
+				["/posts", "/notes", "/projects", PATH.page].map((url) => localePath(locale, url)),
+			);
 		});
 	}
 

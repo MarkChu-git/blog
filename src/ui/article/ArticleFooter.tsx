@@ -4,6 +4,8 @@ import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import { Cover, type CoverImage } from "../Cover";
 import { keepNumbers } from "../format";
 import { postCoverStyle, postSlugFromHref, postTitleStyle } from "../motion";
@@ -66,7 +68,7 @@ const styles = stylex.create({
 		fontSize: "1.0625rem",
 		fontWeight: 540,
 		lineHeight: 1.4,
-		letterSpacing: "-0.015em",
+		letterSpacing: "calc(var(--tracking) * -0.015em)",
 		textWrap: "balance",
 	},
 });
@@ -81,21 +83,20 @@ export function ArticleTags({ tags }: { tags: ArticleLink[] }) {
 }
 
 export interface SeriesNavProps {
+	locale?: Locale;
 	series: ArticleLink;
 	/** Every part in reading order. */
 	parts: { title: string; href: string; isCurrent: boolean }[];
 }
 
 /** One line that says which part this is; the other parts are behind it. */
-export function SeriesNav({ series, parts }: SeriesNavProps) {
+export function SeriesNav({ locale = DEFAULT_LOCALE, series, parts }: SeriesNavProps) {
+	const t = pageStrings[locale].article;
 	const part = parts.findIndex((p) => p.isCurrent) + 1;
 	return (
-		<nav aria-label="Series navigation" {...stylex.props(styles.discussion)}>
+		<nav aria-label={t.seriesNav} {...stylex.props(styles.discussion)}>
 			<details className="more">
-				<summary>
-					{part > 0 ? `Part ${part} of ${parts.length} in ` : null}
-					{series.label}
-				</summary>
+				<summary>{part > 0 ? t.partIn(part, parts.length, series.label) : series.label}</summary>
 				<ol {...stylex.props(styles.list)}>
 					{parts.map((p, i) => (
 						<li key={p.href}>
@@ -115,7 +116,7 @@ export function SeriesNav({ series, parts }: SeriesNavProps) {
 				</ol>
 				<div {...stylex.props(styles.all)}>
 					<Link href={series.href} color="secondary">
-						See the series <span aria-hidden="true">&rarr;</span>
+						{t.seeSeries} <span aria-hidden="true">&rarr;</span>
 					</Link>
 				</div>
 			</details>
@@ -127,20 +128,22 @@ export interface NextPost extends ArticleLink {
 	image?: CoverImage;
 }
 export interface PrevNextProps {
+	locale?: Locale;
 	prev: NextPost | null;
 	next: NextPost | null;
 }
 
 /** Previous / next post in publish order, with its picture if it has one. */
-export function PrevNext({ prev, next }: PrevNextProps) {
+export function PrevNext({ locale = DEFAULT_LOCALE, prev, next }: PrevNextProps) {
+	const t = pageStrings[locale].article;
 	if (!prev && !next) {
 		return null;
 	}
 	return (
-		<nav aria-label="More posts" {...stylex.props(styles.pair)}>
+		<nav aria-label={t.morePosts} {...stylex.props(styles.pair)}>
 			{[
-				{ post: next, label: "Next" },
-				{ post: prev, label: "Previous" },
+				{ post: next, label: t.next },
+				{ post: prev, label: t.previous },
 			].map(({ post, label }) => {
 				if (!post) {
 					return null;
@@ -167,12 +170,20 @@ export function PrevNext({ prev, next }: PrevNextProps) {
 }
 
 /** Frame for the emdash comments (rendered by the page): what was said, then a way to answer. */
-export function CommentsSection({ form, children }: { form?: ReactNode; children?: ReactNode }) {
+export function CommentsSection({
+	locale = DEFAULT_LOCALE,
+	form,
+	children,
+}: {
+	locale?: Locale;
+	form?: ReactNode;
+	children?: ReactNode;
+}) {
 	return (
 		<section {...stylex.props(styles.discussion)}>
 			{children}
 			<details className="more more--form">
-				<summary>Leave a comment</summary>
+				<summary>{pageStrings[locale].article.comment}</summary>
 				{form}
 			</details>
 		</section>

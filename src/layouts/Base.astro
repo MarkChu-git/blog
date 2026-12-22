@@ -4,6 +4,16 @@ import { getMenu, getSiteSettings } from "emdash";
 import { createPublicPageContext } from "emdash/page";
 import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 
+import {
+	DEFAULT_LOCALE,
+	HTML_LANG,
+	localePath,
+	LOCALES,
+	otherLocale,
+	splitLocale,
+	toLocale,
+} from "../i18n/locale";
+import { pageStrings } from "../i18n/page";
 import { siteConfig } from "../site.config";
 
 import "@astryxdesign/core/reset.css";
@@ -12,6 +22,7 @@ import "../ui/theme/cat.css";
 import "../styles/global.css";
 import SiteShell from "../ui/SiteShell";
 import { documentTitle, resolveBlogSiteIdentity } from "../utils/site-identity";
+import type { OtherVersion } from "../utils/translations";
 
 interface Props {
 	title: string;
@@ -24,6 +35,11 @@ interface Props {
 	publishedTime?: string | null;
 	modifiedTime?: string | null;
 	author?: string | null;
+	/**
+	 * This page in the other language, or the nearest thing to it. Left out, the page exists in both
+	 * languages at the same address (the lists).
+	 */
+	other?: OtherVersion;
 	/** Pass content reference for plugin page contributions on content pages */
 	content?: { collection: string; id: string; slug?: string | null };
 }
@@ -40,23 +56,49 @@ const {
 	modifiedTime,
 	author,
 	content,
+	other: givenOther,
 } = Astro.props;
-const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(await getSiteSettings());
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
+const path = Astro.url.pathname.replace(/(?<=.)\/$/u, "");
+const other = givenOther ?? {
+	href: localePath(otherLocale(locale), splitLocale(path).path),
+	isTranslation: true,
+};
+const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(
+	await getSiteSettings(),
+	locale,
+);
 const fullTitle = documentTitle(title, siteTitle);
 
 // Every indexable page names its own canonical URL (path only, no query string or trailing
 // slash) unless the page supplied one; pages that opt out of indexing carry none.
 const indexable = !/noindex/iu.test(robots ?? "");
-const canonicalUrl =
-	canonical ??
-	(indexable
-		? new URL(Astro.url.pathname.replace(/(?<=.)\/$/u, ""), Astro.url.origin).href
-		: undefined);
+const canonicalUrl = canonical ?? (indexable ? new URL(path, Astro.url.origin).href : undefined);
 const metaDescription = description ?? siteTagline;
-const feedUrl = new URL("/rss.xml", Astro.url.origin).href;
+const feedUrl = new URL(localePath(locale, "/rss.xml"), Astro.url.origin).href;
 
-// Fetch primary menu defined in seed
-const menu = await getMenu("primary");
+// The menu in this language. Until there is one in the CMS, the default menu with its known pages
+// translated.
+const [ownMenu, defaultMenu] = await Promise.all([
+	getMenu("primary", { locale }),
+	getMenu("primary", { locale: DEFAULT_LOCALE }),
+]);
+const menu =
+	(ownMenu ?? defaultMenu)?.items.map((item) => ({
+		label: (ownMenu ? undefined : t.menu[item.url]) ?? item.label,
+		url: localePath(locale, item.url),
+		target: item.target,
+	})) ?? [];
+
+// Search engines get the two addresses of a page. For an entry EmDash writes them itself.
+const alternates =
+	indexable && !content && other.isTranslation
+		? new Map([
+				[locale, path],
+				[otherLocale(locale), other.href],
+			])
+		: null;
 
 const year = new Date().getFullYear();
 
@@ -87,7 +129,7 @@ const isLoggedIn = !!Astro.locals.user;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={HTML_LANG[locale]}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -99,7 +141,18 @@ const isLoggedIn = !!Astro.locals.user;
 		{hasChinese && <Font cssVariable="--font-chinese" />}
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
-		<link rel="alternate" type="application/rss+xml" title={`${siteTitle} feed`} href={feedUrl} />
+		<link rel="alternate" type="application/rss+xml" title={t.feed(siteTitle)} href={feedUrl} />
+		{alternates &&
+			[...LOCALES, "x-default" as const].map((l) => (
+				<link
+					rel="alternate"
+					hreflang={l}
+					href={
+						new URL(alternates.get(l === "x-default" ? DEFAULT_LOCALE : l) ?? "/", Astro.url.origin)
+							.href
+					}
+				/>
+			))}
 		{import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
 		<script
 			type="speculationrules"
@@ -112,7 +165,17 @@ const isLoggedIn = !!Astro.locals.user;
 						where: {
 							and: [
 								{ href_matches: "/*" },
-								{ not: { href_matches: ["/_emdash/*", "/rss.xml", "/search*"] } },
+								{
+									not: {
+										href_matches: [
+											"/_emdash/*",
+											"/rss.xml",
+											"/search*",
+											"/zh/rss.xml",
+											"/zh/search*",
+										],
+									},
+								},
 							],
 						},
 						eagerness: "moderate",
@@ -136,9 +199,11 @@ const isLoggedIn = !!Astro.locals.user;
 		<EmDashBodyStart page={pageCtx} />
 		<SiteShell
 			client:load
+			locale={locale}
+			otherHref={other.href}
 			siteTitle={siteTitle}
 			logo={siteLogo?.url ? { url: siteLogo.url, alt: siteLogo.alt || siteTitle } : null}
-			menu={(menu?.items ?? []).map((i) => ({ label: i.label, url: i.url, target: i.target }))}
+			menu={menu}
 			pathname={Astro.url.pathname}
 			isLoggedIn={isLoggedIn}
 			year={year}

@@ -3,7 +3,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 
+import type { Locale } from "../../i18n/locale";
 import { Cover } from "../Cover";
+import { Glow } from "../Glow";
 import { projectMediaStyle, projectSlugFromHref, projectTitleStyle } from "../motion";
 import type { ShowcaseImage } from "./media";
 import { StageBadge } from "./StageBadge";
@@ -21,6 +23,7 @@ const styles = stylex.create({
 		columnGap: spacingVars["--spacing-6"],
 		rowGap: spacingVars["--spacing-6"],
 	},
+	cell: { display: "grid", minWidth: 0 },
 	// A card without a picture next to one with a picture is not stretched to its height.
 	mixed: { alignItems: "start" },
 	card: {
@@ -31,17 +34,6 @@ const styles = stylex.create({
 		minWidth: 0,
 		boxSizing: "border-box",
 		padding: spacingVars["--spacing-2"],
-		borderWidth: "1px",
-		borderStyle: "solid",
-		borderColor: {
-			default: colorVars["--color-border"],
-			":hover": colorVars["--color-border-emphasized"],
-		},
-		transitionProperty: "border-color",
-		transitionDuration: "160ms",
-		borderRadius: "14px",
-		backgroundColor: colorVars["--color-background-card"],
-		boxShadow: "var(--shadow-low)",
 	},
 	media: { position: "relative", aspectRatio: "16 / 9" },
 	words: {
@@ -79,12 +71,13 @@ const styles = stylex.create({
 	title: {
 		fontSize: "1.1875rem",
 		lineHeight: 1.35,
-		letterSpacing: "-0.017em",
+		letterSpacing: "calc(var(--tracking) * -0.017em)",
 	},
 	summary: { maxWidth: "34rem" },
 });
 
 export interface ProjectCardProps {
+	locale?: Locale;
 	title: string;
 	href: string;
 	summary?: string | null;
@@ -94,6 +87,7 @@ export interface ProjectCardProps {
 
 /** One project: its picture if it has one, title and stage, summary. The links are on its page. */
 export function ProjectCard({
+	locale,
 	title,
 	href,
 	summary,
@@ -118,7 +112,7 @@ export function ProjectCard({
 							</a>
 						</Heading>
 					</div>
-					<StageBadge stage={stage} />
+					<StageBadge stage={stage} locale={locale} />
 				</div>
 				{summary ? (
 					<Text color="secondary" textWrap="pretty" xstyle={styles.summary}>
@@ -132,9 +126,11 @@ export function ProjectCard({
 
 /** Projects side by side. */
 export function ProjectCards({
+	locale,
 	projects,
 	level = 2,
 }: {
+	locale?: Locale;
 	projects: ProjectCardProps[];
 	/** Heading level of the titles: 2 under a page's h1, 3 under a section's h2. */
 	level?: 2 | 3;
@@ -142,8 +138,10 @@ export function ProjectCards({
 	return (
 		<ul {...stylex.props(styles.grid, projects.some((p) => p.image) && styles.mixed)}>
 			{projects.map((p) => (
-				<li key={p.href}>
-					<ProjectCard {...p} level={level} />
+				<li key={p.href} {...stylex.props(styles.cell)}>
+					<Glow>
+						<ProjectCard {...p} locale={locale} level={level} />
+					</Glow>
 				</li>
 			))}
 		</ul>

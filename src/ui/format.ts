@@ -1,5 +1,10 @@
-/** One date format for the whole site: "December 20, 2026". */
-export function formatDate(date: Date | string | null | undefined): string {
+import { DATE_LOCALE, DEFAULT_LOCALE, type Locale } from "../i18n/locale";
+
+/** One date format for the whole site: "December 20, 2026", "2026年12月20日". */
+export function formatDate(
+	date: Date | string | null | undefined,
+	locale: Locale = DEFAULT_LOCALE,
+): string {
 	if (!date) {
 		return "";
 	}
@@ -7,11 +12,18 @@ export function formatDate(date: Date | string | null | undefined): string {
 	if (Number.isNaN(d.getTime())) {
 		return "";
 	}
-	return d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+	return d.toLocaleDateString(DATE_LOCALE[locale], {
+		year: "numeric",
+		month: "long",
+		day: "numeric",
+	});
 }
 
 /** Compact date for meta text, on the UTC calendar: "Dec 20, 2026". */
-export function formatDateShort(date: Date | string | null | undefined): string {
+export function formatDateShort(
+	date: Date | string | null | undefined,
+	locale: Locale = DEFAULT_LOCALE,
+): string {
 	if (!date) {
 		return "";
 	}
@@ -19,7 +31,7 @@ export function formatDateShort(date: Date | string | null | undefined): string 
 	if (Number.isNaN(d.getTime())) {
 		return "";
 	}
-	return d.toLocaleDateString("en-US", {
+	return d.toLocaleDateString(DATE_LOCALE[locale], {
 		year: "numeric",
 		month: "short",
 		day: "numeric",

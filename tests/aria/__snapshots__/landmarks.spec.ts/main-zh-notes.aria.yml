@@ -1,0 +1,19 @@
+- main:
+  - heading "笔记" [level=1]
+  - paragraph: 比文章短，也更粗糙。都是还不够写成一篇文章的想法，有些永远也不会写成，那也没关系。
+  - article:
+    - time: /\d+年6月\d+日/
+    - text: 刚发芽
+    - paragraph: 读得比写得多的那几周，总觉得没有产出，其实很少真的浪费。笔记就是为此准备的：那些还不够写成一篇文章的想法。
+  - article:
+    - time: /\d+年6月\d+日/
+    - text: 生长中
+    - heading "今天学到：light-dark() 可以省掉大部分深色模式的 CSS" [level=2]
+    - paragraph: "这个网站的颜色都是成对的 light-dark(#浅色, #深色)。一个变量，管两种模式。用普通颜色覆盖它，两种模式一起变；用 light-dark() 覆盖它，两种模式各自不同。不用再单独维护一套深色配色。"
+    - text: CSS
+    - code: ":root { --color-brand: light-dark(#0066cc, #4d9fff); }"
+    - button "复制代码"
+  - article:
+    - time: /\d+年6月\d+日/
+    - text: 常青
+    - paragraph: 提醒自己：发布出去的版本会让你有一点不好意思，这点不好意思刚刚好。一直没发布的版本，会让你永远不好意思。

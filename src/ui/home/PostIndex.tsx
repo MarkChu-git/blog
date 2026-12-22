@@ -2,6 +2,8 @@ import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { CSSProperties } from "react";
 
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import { Cover, type CoverImage } from "../Cover";
 import { DateLabel } from "../DateLabel";
 import type { Entry } from "../EntryList";
@@ -52,7 +54,7 @@ const styles = stylex.create({
 		fontSize: { default: "1.0625rem", [MEDIUM]: "1.1875rem" },
 		lineHeight: 1.4,
 		fontWeight: 540,
-		letterSpacing: "-0.017em",
+		letterSpacing: "calc(var(--tracking) * -0.017em)",
 		textWrap: "balance",
 	},
 	link: {
@@ -105,7 +107,7 @@ export interface IndexEntry extends Entry {
 const previewId = (slug: string | null) => (slug ? `about-${slug}` : undefined);
 
 /** What a row holds back until it is pointed at: the picture, the excerpt, how long it takes. */
-function Preview({ entry, first }: { entry: IndexEntry; first: boolean }) {
+function Preview({ entry, first, locale }: { entry: IndexEntry; first: boolean; locale: Locale }) {
 	const slug = postSlugFromHref(entry.href);
 	return (
 		<div
@@ -125,7 +127,7 @@ function Preview({ entry, first }: { entry: IndexEntry; first: boolean }) {
 				</p>
 			) : null}
 			{entry.readingTime ? (
-				<span {...stylex.props(styles.time)}>{entry.readingTime} min read</span>
+				<span {...stylex.props(styles.time)}>{pageStrings[locale].minRead(entry.readingTime)}</span>
 			) : null}
 		</div>
 	);
@@ -140,12 +142,14 @@ export function PostIndex({
 	entries,
 	level = 3,
 	ordered = false,
+	locale = DEFAULT_LOCALE,
 }: {
 	entries: IndexEntry[];
 	/** Heading level of the titles: 2 under a page's h1, 3 under a section's h2. */
 	level?: 2 | 3;
 	/** The order matters (the parts of a series). */
 	ordered?: boolean;
+	locale?: Locale;
 }) {
 	const Title = level === 2 ? "h2" : "h3";
 	const List = ordered ? "ol" : "ul";
@@ -175,7 +179,7 @@ export function PostIndex({
 									{e.mark ? (
 										<span {...stylex.props(styles.mark)}>{e.mark}</span>
 									) : (
-										<DateLabel date={e.date} />
+										<DateLabel date={e.date} locale={locale} />
 									)}
 								</div>
 								{e.image ? (
@@ -191,7 +195,7 @@ export function PostIndex({
 			{hasPreviews ? (
 				<div aria-hidden="true" {...stylex.props(styles.previews)}>
 					{entries.map((e, i) => (
-						<Preview key={e.href ?? i} entry={e} first={i === 0} />
+						<Preview key={e.href ?? i} entry={e} first={i === 0} locale={locale} />
 					))}
 				</div>
 			) : null}

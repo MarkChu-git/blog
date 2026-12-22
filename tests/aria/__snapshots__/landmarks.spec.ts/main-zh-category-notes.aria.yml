@@ -1,0 +1,10 @@
+- main:
+  - text: 分类
+  - heading "随笔" [level=1]
+  - paragraph: 1 篇文章
+  - list:
+    - listitem:
+      - heading "关于简单的笔记" [level=2]:
+        - link "关于简单的笔记":
+          - /url: /zh/posts/notes-on-simplicity
+      - time: /\d+年6月\d+日/

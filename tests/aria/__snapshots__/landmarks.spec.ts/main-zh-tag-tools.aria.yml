@@ -1,0 +1,10 @@
+- main:
+  - text: 标签
+  - heading "工具" [level=1]
+  - paragraph: 1 篇文章
+  - list:
+    - listitem:
+      - heading "从零开始用 EmDash（3）：部署到边缘" [level=2]:
+        - link "从零开始用 EmDash（3）：部署到边缘":
+          - /url: /zh/posts/emdash-from-scratch-part-3
+      - time: /\d+年6月\d+日/

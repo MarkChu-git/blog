@@ -1,19 +1,31 @@
 ---
 import { getTerm, getEmDashCollection, decodeSlug } from "emdash";
 
+import { localePath, toLocale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { TermPage } from "../../ui/lists/TermPage";
 import { toImage } from "../../ui/showcase/media";
 import { getReadingTime } from "../../utils/reading-time";
+import { entryPath, otherTerm } from "../../utils/translations";
+
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
 
 const slug = decodeSlug(Astro.params.slug);
-const term = slug ? await getTerm("category", slug) : null;
+const term = slug ? await getTerm("category", slug, { locale }) : null;
 
 if (!term) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
+}
+
+// A term without a translation has only its own page.
+if (term.locale !== locale) {
+	return Astro.redirect(localePath(toLocale(term.locale), `/category/${term.slug}`));
 }
 
 const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
+	locale,
 	where: { category: term.slug },
 	orderBy: { published_at: "desc" },
 });
@@ -23,7 +35,7 @@ if (Astro.cache?.enabled) {
 }
 
 const cards = posts.map((post) => ({
-	href: `/posts/${post.id}`,
+	href: entryPath(locale, "posts", post),
 	title: post.data.title,
 	summary: post.data.excerpt,
 	date: post.data.publishedAt,
@@ -32,11 +44,10 @@ const cards = posts.map((post) => ({
 }));
 ---
 
-<Base title={`${term.label} posts`} description={`All posts in ${term.label}`}>
-	<TermPage
-		kind="Category"
-		label={term.label}
-		posts={cards}
-		emptyMessage="No posts in this category yet."
-	/>
+<Base
+	title={t.category.title(term.label)}
+	description={t.category.description(term.label)}
+	other={await otherTerm(locale, term)}
+>
+	<TermPage locale={locale} taxonomy="category" label={term.label} posts={cards} />
 </Base>

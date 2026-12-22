@@ -1,0 +1,15 @@
+- main:
+  - text: 标签
+  - heading "观点" [level=1]
+  - paragraph: 2 篇文章
+  - list:
+    - listitem:
+      - heading "关于简单的笔记" [level=2]:
+        - link "关于简单的笔记":
+          - /url: /zh/posts/notes-on-simplicity
+      - time: /\d+年6月\d+日/
+    - listitem:
+      - heading "为静态网站说几句" [level=2]:
+        - link "为静态网站说几句":
+          - /url: /zh/posts/the-case-for-static
+      - time: /\d+年6月\d+日/

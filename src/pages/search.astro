@@ -3,9 +3,15 @@ export const prerender = false;
 
 import { search } from "emdash";
 
+import { localePath, toLocale } from "../i18n/locale";
+import { pageStrings } from "../i18n/page";
 import Base from "../layouts/Base.astro";
 import { SearchPage } from "../ui/lists/SearchPage";
+import { searchChinese } from "../utils/chinese-search";
 import { cleanQuery, isQueryParseError } from "../utils/search-query";
+
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
 
 const query = cleanQuery(Astro.url.searchParams.get("q"));
 
@@ -17,10 +23,13 @@ const query = cleanQuery(Astro.url.searchParams.get("q"));
 // FTS can reject input it cannot parse. That is the visitor's typo, not a server fault, so it
 // shows "no results" instead of a 500. Any other failure (a locked database, a missing index
 // table) is a real fault and is not hidden behind an empty page.
-let results: Awaited<ReturnType<typeof search>>["items"] = [];
-if (query) {
+let results: { slug?: string | null; id?: string; title?: string | null; snippet?: string }[] = [];
+if (locale === "zh") {
+	// EmDash's index does not cut Chinese into words.
+	results = await searchChinese(query, { collections: ["posts"] });
+} else if (query) {
 	try {
-		({ items: results } = await search(query, { collections: ["posts"], limit: 30 }));
+		({ items: results } = await search(query, { collections: ["posts"], locale, limit: 30 }));
 	} catch (error) {
 		if (!isQueryParseError(error)) {
 			throw error;
@@ -30,12 +39,12 @@ if (query) {
 }
 
 const hits = results.map((r) => ({
-	href: `/posts/${r.slug ?? r.id}`,
-	title: r.title ?? "Untitled",
+	href: localePath(locale, `/posts/${r.slug ?? r.id}`),
+	title: r.title ?? t.untitled,
 	snippet: r.snippet,
 }));
 ---
 
-<Base title={query ? `Search: ${query}` : "Search"} description="Search blog posts">
-	<SearchPage query={query} results={hits} />
+<Base title={query ? t.search.titleFor(query) : t.search.title} description={t.search.meta}>
+	<SearchPage locale={locale} query={query} results={hits} />
 </Base>

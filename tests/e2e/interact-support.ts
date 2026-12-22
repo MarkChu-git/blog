@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 
 import type { Page } from "@playwright/test";
 
+import { seedIn } from "../support/seed-locale";
+
 interface PortableTextNode {
 	_type: string;
 	style?: string;
@@ -24,7 +26,7 @@ interface Seed {
 	menus: { name: string; items: { label: string; url: string }[] }[];
 }
 
-const seed = JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed;
+const seed = seedIn(JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed);
 
 const text = (node: PortableTextNode) => (node.children ?? []).map((c) => c.text ?? "").join("");
 

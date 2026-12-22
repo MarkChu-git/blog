@@ -6,6 +6,7 @@ Source: https://reactbits.dev (https://github.com/DavidHDev/react-bits), the
 | File | Component |
 | --- | --- |
 | `BranchedMenu.tsx` / `BranchedMenu.css` | BranchedMenu (needs `@hugeicons/*`), **locally patched**, see below |
+| `BorderGlow.tsx` / `BorderGlow.css` | BorderGlow, unmodified |
 
 License: MIT + Commons Clause, see `LICENSE.md` (Copyright (c) 2026 David Haz).
 Using the components in this website is allowed; selling, sublicensing or
@@ -15,7 +16,7 @@ not. Keep `LICENSE.md` next to the code.
 Rules for this folder:
 
 - Don't edit the vendored files (apart from the documented local patches below). Wrap them (see
-  `src/ui/article/ArticleOutline.tsx`) so they can be re-fetched and diffed:
+  `src/ui/article/ArticleOutline.tsx` and `src/ui/Glow.tsx`) so they can be re-fetched and diffed:
   `https://reactbits.dev/r/<Name>-TS-CSS.json`.
 - Only TypeScript variants. Only components that run without extra
   dependencies, or whose dependency we are happy to ship.

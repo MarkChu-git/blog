@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 import { d1, r2, sandbox } from "@emdash-cms/cloudflare";
@@ -5,19 +7,43 @@ import { formsPlugin } from "@emdash-cms/plugin-forms";
 import webhookNotifier from "@emdash-cms/plugin-webhook-notifier";
 import { blogBlocksPlugin } from "@local/blog-blocks";
 import stylex from "@stylexjs/unplugin";
+import type { AstroIntegration } from "astro";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
+
+import { DEFAULT_LOCALE, LOCALES } from "./src/i18n/locale";
+
+/**
+ * Serves every page of the site again under `/zh`, from the same files; `Astro.currentLocale` tells
+ * them which language to speak. What is in `src/pages/zh` exists in Chinese only.
+ */
+const chinesePages: AstroIntegration = {
+	name: "chinese-pages",
+	hooks: {
+		"astro:config:setup": ({ injectRoute }) => {
+			for (const file of readdirSync("src/pages", { recursive: true, encoding: "utf8" })) {
+				if (!/\.(?:astro|ts)$/u.test(file) || file.startsWith("zh/")) {
+					continue;
+				}
+				const route = file.replace(/\.(?:astro|ts)$/u, "").replace(/\/?index$/u, "");
+				injectRoute({ pattern: `/zh/${route}`, entrypoint: `./src/pages/${file}` });
+			}
+		},
+	},
+};
 
 const installedFonts = fontProviders.npm({ remote: false });
 
 export default defineConfig({
 	output: "server",
+	i18n: { defaultLocale: DEFAULT_LOCALE, locales: [...LOCALES] },
 	adapter: cloudflare(),
 	image: {
 		layout: "constrained",
 		responsiveStyles: true,
 	},
 	integrations: [
+		chinesePages,
 		react(),
 		emdash({
 			database: d1({ binding: "DB", session: "auto" }),

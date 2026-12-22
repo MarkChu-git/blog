@@ -1,4 +1,4 @@
-import { expect, test, type Browser } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { SLUG } from "../support/seed-content";
 import { ARTICLE, watchErrors } from "./helpers";
@@ -283,29 +283,95 @@ test.describe("previews beside a list", () => {
 	});
 });
 
+const width = (page: Page) =>
+	page.locator("[data-tray]").evaluate((el) => el.getBoundingClientRect().width);
+const scrollBy = (page: Page, top: number) =>
+	page.evaluate((y) => {
+		window.scrollBy({ top: y, behavior: "instant" });
+	}, top);
+
 test.describe("the masthead while reading", () => {
-	test("steps aside on the way down, comes back on the way up, and is there for the keyboard", async ({
-		page,
-	}) => {
+	test("draws in on the way down, opens on the way up and for the keyboard", async ({ page }) => {
 		await open(page, ARTICLE);
 		const tray = page.locator("[data-tray]");
-		await expect(tray).toBeVisible();
-		await page.evaluate(() => {
-			window.scrollTo({ top: 900, behavior: "instant" });
-		});
-		await expect(tray).toBeHidden();
-		await page.evaluate(() => {
-			window.scrollBy({ top: -120, behavior: "instant" });
-		});
-		await expect(tray).toBeVisible();
-		await expect(tray).toBeInViewport({ ratio: 1 });
-		await page.getByRole("link", { name: "Search (⌘K)" }).focus();
-		await page.evaluate(() => {
-			window.scrollBy({ top: 300, behavior: "instant" });
-		});
-		await expect(page.locator("html")).toHaveAttribute("data-tucked", "");
+		const full = await width(page);
+		await scrollBy(page, 900);
+		await expect.poll(() => width(page)).toBeLessThan(full / 2);
+		await expect(tray.getByRole("link", { name: "Writing" })).toBeInViewport({ ratio: 0.9 });
+		await scrollBy(page, -120);
+		await expect.poll(() => width(page)).toBe(full);
+		await scrollBy(page, 300);
+		await expect.poll(() => width(page)).toBeLessThan(full / 2);
+		await tray.getByRole("link", { name: "Writing" }).focus();
+		await page.keyboard.press("Tab");
+		await expect(tray.getByRole("link", { name: "Notes" })).toBeFocused();
+		await expect.poll(() => width(page)).toBe(full);
 		await expect(tray).toBeInViewport({ ratio: 1 });
 	});
+
+	test("opens under the pointer", async ({ page }) => {
+		await open(page, ARTICLE);
+		const full = await width(page);
+		await scrollBy(page, 900);
+		await expect.poll(() => width(page)).toBeLessThan(full / 2);
+		// Not hover(): that scrolls the page to the tray first, which opens it by itself.
+		const box = await page.locator("[data-tray]").boundingBox();
+		await page.mouse.move((box?.x ?? 0) + 20, (box?.y ?? 0) + 20);
+		await expect.poll(() => width(page)).toBe(full);
+		await page.mouse.move(2, 400);
+		await expect.poll(() => width(page)).toBeLessThan(full / 2);
+	});
+
+	test("a tap opens it before it follows a link", async ({ browser, baseURL }) => {
+		const context = await browser.newContext({
+			baseURL,
+			viewport: { width: 390, height: 844 },
+			hasTouch: true,
+			isMobile: true,
+		});
+		const page = await context.newPage();
+		await open(page, ARTICLE);
+		const full = await width(page);
+		await scrollBy(page, 900);
+		await expect.poll(() => width(page)).toBeLessThan(full / 2);
+		await page.touchscreen.tap(195, 30);
+		await expect.poll(() => width(page)).toBe(full);
+		await expect(page).toHaveURL(ARTICLE);
+		await page.locator("[data-tray]").getByRole("link", { name: "Notes" }).tap();
+		await expect(page).toHaveURL("/notes");
+		await context.close();
+	});
+});
+
+test.describe("the border glow", () => {
+	test("follows the pointer round a card and goes out behind it", async ({ page }) => {
+		await open(page, "/projects");
+		const card = page.locator("main .border-glow-card").first();
+		const light = card.locator("> .edge-light");
+		await expect(light).toHaveCSS("opacity", "0");
+		const box = await card.boundingBox();
+		if (!box) {
+			throw new Error("no card");
+		}
+		await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2);
+		await expect
+			.poll(() => light.evaluate((el) => Number(getComputedStyle(el).opacity)))
+			.toBeGreaterThan(0.9);
+		await page.mouse.move(2, 2);
+		await expect(light).toHaveCSS("opacity", "0");
+	});
+
+	for (const size of [360, 700, 1024, 1300]) {
+		test(`does not make a ${size}px window scroll sideways`, async ({ page }) => {
+			await page.setViewportSize({ width: size, height: 800 });
+			for (const path of ["/", "/projects"]) {
+				await open(page, path);
+				expect(
+					await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+				).toBeLessThanOrEqual(0);
+			}
+		});
+	}
 });
 
 test.describe("page transitions", () => {

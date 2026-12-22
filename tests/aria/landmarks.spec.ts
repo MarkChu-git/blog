@@ -1,21 +1,48 @@
 import { expect, test } from "@playwright/test";
 
+import { localePath, splitLocale } from "../../src/i18n/locale";
 import { ROUTES } from "../e2e/routes";
 import { openStable, routeSlug } from "../support/stabilize";
 
-// The nav item that should carry aria-current for a route (mirrors Masthead's isActive()).
-const NAV: { label: string; url: string }[] = [
-	{ label: "Writing", url: "/posts" },
-	{ label: "Notes", url: "/notes" },
-	{ label: "Projects", url: "/projects" },
-	{ label: "About", url: "/pages/about" },
-];
+// What the masthead and the footer say, spelled out rather than read from the dictionaries.
+const CHROME = {
+	en: {
+		site: "Mark’s Blog",
+		nav: "Primary",
+		menu: ["Writing", "Notes", "Projects", "About"],
+		search: "Search (⌘K)",
+		other: "中文",
+		theme: String.raw`/Theme: (Auto|Light|Dark)\. Switch to (Auto|Light|Dark)\./`,
+		archive: "Archive",
+		shortcuts: "Shortcuts",
+		credit: "Built with EmDash (opens in new tab)",
+	},
+	zh: {
+		site: "Mark 的博客",
+		nav: "主导航",
+		menu: ["文章", "笔记", "项目", "关于"],
+		search: "搜索（⌘K）",
+		other: "English",
+		theme: "/主题：(跟随系统|浅色|深色)。切换到(跟随系统|浅色|深色)。/",
+		archive: "归档",
+		shortcuts: "快捷键",
+		credit: "Built with EmDash （在新标签页打开）",
+	},
+} as const;
 
+const MENU = ["/posts", "/notes", "/projects", "/pages/about"];
+
+// The nav item that should carry aria-current for a route (mirrors Masthead's isActive()).
 function expectedCurrent(path: string): string | null {
-	return NAV.find((n) => path === n.url || path.startsWith(`${n.url}/`))?.label ?? null;
+	const { locale, path: page } = splitLocale(path);
+	const at = MENU.findIndex((url) => page === url || page.startsWith(`${url}/`));
+	return at === -1 ? null : CHROME[locale].menu[at];
 }
 
 for (const path of ROUTES) {
+	const { locale } = splitLocale(path);
+	const chrome = CHROME[locale];
+	const href = (url: string) => localePath(locale, url);
 	test.describe(path, () => {
 		test("the masthead exposes the name, primary nav, search and theme toggle", async ({
 			page,
@@ -24,26 +51,28 @@ for (const path of ROUTES) {
 			await expect(page.getByRole("banner")).toMatchAriaSnapshot(`
 				- banner:
 				  - /children: equal
-				  - link "Mark’s Blog":
-				    - /url: /
-				  - navigation "Primary":
+				  - link "${chrome.site}":
+				    - /url: ${href("/")}
+				  - navigation "${chrome.nav}":
 				    - list:
 				      - /children: equal
 				      - listitem:
-				        - link "Writing":
-				          - /url: /posts
+				        - link "${chrome.menu[0]}":
+				          - /url: ${href("/posts")}
 				      - listitem:
-				        - link "Notes":
-				          - /url: /notes
+				        - link "${chrome.menu[1]}":
+				          - /url: ${href("/notes")}
 				      - listitem:
-				        - link "Projects":
-				          - /url: /projects
+				        - link "${chrome.menu[2]}":
+				          - /url: ${href("/projects")}
 				      - listitem:
-				        - link "About":
-				          - /url: /pages/about
-				  - link "Search (⌘K)":
-				    - /url: /search
-				  - 'button /Theme: (Auto|Light|Dark)\\. Switch to (Auto|Light|Dark)\\./'
+				        - link "${chrome.menu[3]}":
+				          - /url: ${href("/pages/about")}
+				  - link "${chrome.search}":
+				    - /url: ${href("/search")}
+				  - link "${chrome.other}":
+				    - /url: /^\\/./
+				  - 'button ${chrome.theme}'
 			`);
 		});
 
@@ -57,15 +86,15 @@ for (const path of ROUTES) {
 				  - list:
 				    - listitem:
 				      - link "RSS":
-				        - /url: /rss.xml
+				        - /url: ${href("/rss.xml")}
 				    - listitem:
-				      - link "Archive":
-				        - /url: /archive
+				      - link "${chrome.archive}":
+				        - /url: ${href("/archive")}
 				    - listitem:
-				      - button "Shortcuts"
+				      - button "${chrome.shortcuts}"
 				  - paragraph:
-				    - text: /© \\d{4} Mark’s Blog/
-				    - link "Built with EmDash (opens in new tab)":
+				    - text: /© \\d{4} ${chrome.site}/
+				    - link "${chrome.credit}":
 				      - /url: https://emdashcms.com
 			`);
 		});
@@ -75,12 +104,12 @@ for (const path of ROUTES) {
 			await expect(page.getByRole("banner")).toHaveCount(1);
 			await expect(page.getByRole("main")).toHaveCount(1);
 			await expect(page.getByRole("contentinfo")).toHaveCount(1);
-			await expect(page.getByRole("navigation", { name: "Primary" })).toHaveCount(1);
+			await expect(page.getByRole("navigation", { name: chrome.nav })).toHaveCount(1);
 		});
 
 		test("marks the current section in the nav with aria-current", async ({ page }) => {
 			await openStable(page, path, "light");
-			const current = page.getByRole("navigation", { name: "Primary" }).locator("[aria-current]");
+			const current = page.getByRole("navigation", { name: chrome.nav }).locator("[aria-current]");
 			const expected = expectedCurrent(path);
 			if (expected) {
 				await expect(current).toHaveCount(1);

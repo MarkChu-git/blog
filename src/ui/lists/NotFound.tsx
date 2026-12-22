@@ -3,6 +3,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 
+import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import { Cat } from "../Cat";
 import { Container } from "../Container";
 
@@ -24,12 +26,13 @@ const styles = stylex.create({
 		fontSize: "clamp(8rem, 30vw, 22rem)",
 		fontWeight: 600,
 		lineHeight: 0.9,
-		letterSpacing: "-0.05em",
+		letterSpacing: "calc(var(--tracking) * -0.05em)",
 	},
 });
 
 /** 404, with the cat as its zero. */
-export function NotFound() {
+export function NotFound({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
+	const t = pageStrings[locale].notFound;
 	return (
 		<Container>
 			<div {...stylex.props(styles.center)}>
@@ -39,9 +42,9 @@ export function NotFound() {
 					<span aria-hidden="true">4</span>
 				</h1>
 				<Text type="large" color="secondary">
-					The page you&apos;re looking for doesn&apos;t exist.
+					{t.text}
 				</Text>
-				<Button label="Go back home" href="/" />
+				<Button label={t.home} href={localePath(locale, "/")} />
 			</div>
 		</Container>
 	);

@@ -1,12 +1,14 @@
+import type { ShellStrings } from "../i18n/shell";
+
 /** What the single-key shortcuts are, and the reader's choice to have them (WCAG 2.1.4). */
 const KEY = "shortcuts";
 
-export const SHORTCUTS: { keys: string[]; label: string }[] = [
-	{ keys: ["mod+k", "/"], label: "Search, or go anywhere" },
-	{ keys: ["j", "k"], label: "Next and previous in a list" },
-	{ keys: ["enter"], label: "Open it" },
-	{ keys: ["t"], label: "Change the theme" },
-	{ keys: ["?"], label: "This list" },
+export const SHORTCUTS: { keys: string[]; name: keyof ShellStrings["sheet"]["keys"] }[] = [
+	{ keys: ["mod+k", "/"], name: "search" },
+	{ keys: ["j", "k"], name: "step" },
+	{ keys: ["enter"], name: "open" },
+	{ keys: ["t"], name: "theme" },
+	{ keys: ["?"], name: "help" },
 ];
 
 export function shortcutsEnabled(): boolean {

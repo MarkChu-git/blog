@@ -40,10 +40,3 @@ export function toImage(value: unknown): ShowcaseImage | undefined {
 	}
 	return { src, alt, width: dimension(img.width), height: dimension(img.height) };
 }
-
-export const stageLabels: Record<string, string> = {
-	active: "Active",
-	maintained: "Maintained",
-	archived: "Archived",
-	idea: "Idea",
-};

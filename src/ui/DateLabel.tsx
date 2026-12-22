@@ -1,6 +1,7 @@
 import { colorVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 
+import type { Locale } from "../i18n/locale";
 import { formatDateShort } from "./format";
 
 const styles = stylex.create({
@@ -14,8 +15,14 @@ const styles = stylex.create({
 });
 
 /** A date as quiet meta text: Dec 20, 2026. */
-export function DateLabel({ date }: { date: Date | string | null | undefined }) {
-	const text = formatDateShort(date);
+export function DateLabel({
+	date,
+	locale,
+}: {
+	date: Date | string | null | undefined;
+	locale?: Locale;
+}) {
+	const text = formatDateShort(date, locale);
 	if (!text) {
 		return null;
 	}

@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 
+import { splitLocale } from "../i18n/locale";
+
 /** A slug as part of a <custom-ident>. */
 const safe = (slug: string) => slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "_");
 
@@ -13,9 +15,9 @@ export function postTitleName(slug: string): string {
 	return `post-title-${safe(slug)}`;
 }
 
-/** Slug of a /posts/<slug> href, or null for anything else. */
+/** Slug of a /posts/<slug> href in any language, or null for anything else. */
 export function postSlugFromHref(href: string | undefined): string | null {
-	const m = href?.match(/^\/posts\/([^/?#]+)/u);
+	const m = /^\/posts\/([^/?#]+)/u.exec(splitLocale(href ?? "").path);
 	if (!m) {
 		return null;
 	}
@@ -52,9 +54,9 @@ export function enter(index: number): CSSProperties {
 	return { ["--i" as string]: index };
 }
 
-/** Slug of a /projects/<slug> href, or null for anything else. */
+/** Slug of a /projects/<slug> href in any language, or null for anything else. */
 export function projectSlugFromHref(href: string | undefined): string | null {
-	const m = href?.match(/^\/projects\/([^/?#]+)/u);
+	const m = /^\/projects\/([^/?#]+)/u.exec(splitLocale(href ?? "").path);
 	if (!m) {
 		return null;
 	}

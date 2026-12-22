@@ -6,6 +6,8 @@ import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tok
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
+import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import { Container } from "../Container";
 import { formatDate } from "../format";
 import type { DocGroup, DocLink } from "./docs-types";
@@ -13,9 +15,9 @@ import type { EditAttrs } from "./media";
 
 const styles = stylex.create({
 	title: {
-		fontSize: "clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem)",
-		lineHeight: 1.12,
-		letterSpacing: "-0.034em",
+		fontSize: "calc(var(--title-scale) * clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem))",
+		lineHeight: "var(--title-leading, 1.12)",
+		letterSpacing: "calc(var(--tracking) * -0.034em)",
 	},
 	layout: {
 		display: "grid",
@@ -93,6 +95,7 @@ const styles = stylex.create({
 });
 
 export interface DocsPageProps {
+	locale?: Locale;
 	title: string;
 	summary?: string | null;
 	/** ISO timestamp of the last update. */
@@ -108,6 +111,7 @@ export interface DocsPageProps {
 
 /** /docs/[slug]: section sidebar, article, last-updated and prev/next. */
 export function DocsPage({
+	locale = DEFAULT_LOCALE,
 	title,
 	summary,
 	updatedAt,
@@ -118,13 +122,14 @@ export function DocsPage({
 	edit,
 	children,
 }: DocsPageProps) {
+	const t = pageStrings[locale].docs;
 	return (
 		<Container>
 			<div {...stylex.props(styles.layout)}>
 				<aside {...stylex.props(styles.aside)}>
-					<a href="/docs" {...stylex.props(styles.home)}>
+					<a href={localePath(locale, "/docs")} {...stylex.props(styles.home)}>
 						<Text weight="semibold" color="inherit">
-							Docs
+							{t.title}
 						</Text>
 					</a>
 					{groups.map((group) => (
@@ -172,15 +177,15 @@ export function DocsPage({
 
 					<footer {...stylex.props(styles.footer)}>
 						<Text size="sm" color="disabled">
-							<time dateTime={updatedAt}>Last updated {formatDate(updatedAt)}</time>
+							<time dateTime={updatedAt}>{t.updated(formatDate(updatedAt, locale))}</time>
 						</Text>
 						<Divider />
-						<nav aria-label="More docs" {...stylex.props(styles.pager)}>
+						<nav aria-label={t.more} {...stylex.props(styles.pager)}>
 							{prev ? (
-								<ClickableCard label={`Previous: ${prev.title}`} href={prev.href} padding={4}>
+								<ClickableCard label={`${t.previous}: ${prev.title}`} href={prev.href} padding={4}>
 									<div {...stylex.props(styles.pagerText)}>
 										<Text size="sm" color="disabled">
-											Previous
+											{t.previous}
 										</Text>
 										<Text weight="medium">{prev.title}</Text>
 									</div>
@@ -188,10 +193,10 @@ export function DocsPage({
 							) : null}
 							{next ? (
 								<div {...stylex.props(styles.pagerNext)}>
-									<ClickableCard label={`Next: ${next.title}`} href={next.href} padding={4}>
+									<ClickableCard label={`${t.next}: ${next.title}`} href={next.href} padding={4}>
 										<div {...stylex.props(styles.pagerText)}>
 											<Text size="sm" color="disabled">
-												Next
+												{t.next}
 											</Text>
 											<Text weight="medium">{next.title}</Text>
 										</div>

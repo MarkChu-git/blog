@@ -116,7 +116,7 @@ describe("notFound and TermPage", () => {
 	});
 
 	it("termPage shows the kind, the label and a pluralised count", () => {
-		render(<TermPage kind="Tag" label="astro" posts={[post]} emptyMessage="none" />);
+		render(<TermPage taxonomy="tag" label="astro" posts={[post]} />);
 		expect(screen.getByText("Tag")).toBeInstanceOf(HTMLElement);
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("astro");
 		expect(screen.getByText("1 post")).toBeInstanceOf(HTMLElement);

@@ -3,6 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vite-plus/test";
 
+import { LOCALES, splitLocale } from "../../src/i18n/locale";
+import { seedIn } from "../support/seed-locale";
+
 interface Field {
 	slug: string;
 	label: string;
@@ -26,12 +29,15 @@ interface Taxonomy {
 	name: string;
 	label: string;
 	labelSingular: string;
-	collections: string[];
+	locale?: string;
+	translationOf?: string;
+	collections?: string[];
 	terms: Term[];
 }
 interface Entry {
 	id: string;
 	slug: string;
+	locale?: string;
 	status: string;
 	data: Record<string, unknown>;
 	bylines?: { byline: string; roleLabel?: string }[];
@@ -52,7 +58,12 @@ interface Seed {
 	collections: Collection[];
 	taxonomies: Taxonomy[];
 	bylines: { id: string; slug: string; displayName: string; isGuest?: boolean }[];
-	menus: { name: string; label: string; items: { type: string; label: string; url: string }[] }[];
+	menus: {
+		name: string;
+		locale?: string;
+		label: string;
+		items: { type: string; label: string; url: string }[];
+	}[];
 	widgetAreas: { name: string; widgets: { type: string; componentId?: string; title: string }[] }[];
 	sections: { slug: string; title: string; keywords: string[]; content: PtNode[] }[];
 	content: Record<string, Entry[]>;
@@ -62,6 +73,8 @@ const seed = JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed;
 const entries = Object.entries(seed.content).flatMap(([collection, list]) =>
 	list.map((entry) => ({ collection, entry })),
 );
+/** The checks on names and order hold inside one language: a translation shares its slug. */
+const LANGUAGES = LOCALES.map((locale) => [locale, seedIn(seed, locale)] as const);
 const collection = (slug: string) => seed.collections.find((c) => c.slug === slug);
 const taxonomy = (name: string) => seed.taxonomies.find((t) => t.name === name);
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
@@ -163,23 +176,27 @@ describe("seed: collections", () => {
 });
 
 describe("seed: taxonomies and bylines", () => {
-	it("has unique taxonomy names and unique term slugs within each", () => {
-		const names = seed.taxonomies.map((t) => t.name);
-		expect(new Set(names).size).toBe(names.length);
-		for (const t of seed.taxonomies) {
-			const slugs = t.terms.map((x) => x.slug);
-			expect(new Set(slugs).size, `[${t.name}]`).toBe(slugs.length);
-			for (const term of t.terms) {
-				expect(term.slug, `${t.name}/${term.slug}`).toMatch(SLUG);
-				expect(term.label.trim(), `${t.name}/${term.slug}`).not.toBe("");
+	it.each(LANGUAGES)(
+		"has unique taxonomy names and unique term slugs within each (%s)",
+		(_locale, local) => {
+			const names = local.taxonomies.map((t) => t.name);
+			expect(new Set(names).size).toBe(names.length);
+			for (const t of local.taxonomies) {
+				const slugs = t.terms.map((x) => x.slug);
+				expect(new Set(slugs).size, `[${t.name}]`).toBe(slugs.length);
+				for (const term of t.terms) {
+					expect(term.slug, `${t.name}/${term.slug}`).toMatch(SLUG);
+					expect(term.label.trim(), `${t.name}/${term.slug}`).not.toBe("");
+				}
 			}
-		}
-	});
+		},
+	);
 
 	it("attaches taxonomies only to collections that exist", () => {
 		for (const t of seed.taxonomies) {
-			expect(t.collections.length, `[${t.name}]`).toBeGreaterThan(0);
-			for (const slug of t.collections) {
+			// A translated taxonomy takes its collections from the original.
+			expect(t.translationOf ?? t.collections?.length, `[${t.name}]`).toBeTruthy();
+			for (const slug of t.collections ?? []) {
 				expect(collection(slug), `${t.name} -> ${slug}`).toBeDefined();
 			}
 		}
@@ -219,7 +236,7 @@ describe("seed: menus, widgets and sections", () => {
 
 	/** Does a site-internal URL resolve to a page file (and, for [slug] routes, to a seeded entry)? */
 	function resolves(url: string): boolean {
-		const path = url.replace(/^\//u, "");
+		const path = splitLocale(url).path.replace(/^\//u, "");
 		if (path === "") {
 			return existsSync("src/pages/index.astro");
 		}
@@ -240,14 +257,17 @@ describe("seed: menus, widgets and sections", () => {
 		expect(seed.menus.some((m) => m.name === "primary")).toBeTruthy();
 	});
 
-	it("has unique menu names and unique labels within each menu", () => {
-		const names = seed.menus.map((m) => m.name);
-		expect(new Set(names).size).toBe(names.length);
-		for (const m of seed.menus) {
-			const labels = m.items.map((i) => i.label);
-			expect(new Set(labels).size, `[${m.name}]`).toBe(labels.length);
-		}
-	});
+	it.each(LANGUAGES)(
+		"has unique menu names and unique labels within each menu (%s)",
+		(_locale, local) => {
+			const names = local.menus.map((m) => m.name);
+			expect(new Set(names).size).toBe(names.length);
+			for (const m of local.menus) {
+				const labels = m.items.map((i) => i.label);
+				expect(new Set(labels).size, `[${m.name}]`).toBe(labels.length);
+			}
+		},
+	);
 
 	it("only links to site-internal paths", () => {
 		for (const { menu, item } of menuItems) {
@@ -299,7 +319,7 @@ describe("seed: content entries", () => {
 	it("has globally unique ids and per-collection unique slugs", () => {
 		const ids = entries.map((e) => e.entry.id);
 		expect(new Set(ids).size).toBe(ids.length);
-		for (const [name, list] of Object.entries(seed.content)) {
+		for (const [name, list] of LANGUAGES.flatMap(([, local]) => Object.entries(local.content))) {
 			const slugs = list.map((e) => e.slug);
 			expect(new Set(slugs).size, `[${name}]`).toBe(slugs.length);
 			for (const slug of slugs) {
@@ -363,8 +383,8 @@ describe("seed: content entries", () => {
 		}
 	});
 
-	it("keeps titles unique within a collection", () => {
-		for (const [name, list] of Object.entries(seed.content)) {
+	it.each(LANGUAGES)("keeps titles unique within a collection (%s)", (_locale, local) => {
+		for (const [name, list] of Object.entries(local.content)) {
 			const titles = list.flatMap((e) => (typeof e.data.title === "string" ? [e.data.title] : []));
 			expect(new Set(titles).size, `[${name}]`).toBe(titles.length);
 		}
@@ -400,8 +420,16 @@ describe("seed: content entries", () => {
 			expect((media?.alt ?? "").trim().length, `[${where}]`).toBeGreaterThan(5);
 			expect(media?.filename, `[${where}]`).toMatch(/^[a-z0-9-]+\.(?:jpg|png|webp)$/u);
 		}
-		const urls = images.map((i) => i.media?.url);
-		expect(new Set(urls).size).toBe(urls.length);
+		// A translation shows the picture of its original, so the count is per language.
+		for (const [, local] of LANGUAGES) {
+			const urls = Object.values(local.content).flatMap((list) =>
+				list.flatMap((e) => {
+					const image = e.data.featured_image as { $media?: { url: string } } | undefined;
+					return image?.$media?.url ?? [];
+				}),
+			);
+			expect(new Set(urls).size).toBe(urls.length);
+		}
 	});
 
 	it("keeps URL fields as absolute https links", () => {
@@ -414,14 +442,17 @@ describe("seed: content entries", () => {
 		expect(bad).toStrictEqual([]);
 	});
 
-	it("orders docs with a positive order unique inside each section", () => {
-		const seen = new Set<string>();
-		for (const doc of seed.content.docs) {
-			const key = `${doc.taxonomies?.section?.join(",")}:${String(doc.data.order)}`;
-			expect(seen.has(key), `[${key}]`).toBeFalsy();
-			seen.add(key);
-		}
-	});
+	it.each(LANGUAGES)(
+		"orders docs with a positive order unique inside each section (%s)",
+		(_locale, local) => {
+			const seen = new Set<string>();
+			for (const doc of local.content.docs) {
+				const key = `${doc.taxonomies?.section?.join(",")}:${String(doc.data.order)}`;
+				expect(seen.has(key), `[${key}]`).toBeFalsy();
+				seen.add(key);
+			}
+		},
+	);
 
 	it("keeps at least one draft so draft filtering stays exercised", () => {
 		expect(entries.some(({ entry }) => entry.status === "draft")).toBeTruthy();
@@ -487,12 +518,15 @@ describe("seed: references between entries", () => {
 		}
 	});
 
-	it("keeps the series taxonomy to posts and lists parts in order", () => {
-		const series = seed.content.posts.filter((p) => p.taxonomies?.series);
-		expect(series.length).toBeGreaterThan(1);
-		const parts = series.map((p) => /Part (\d+)/u.exec(p.data.title as string)?.[1]);
-		expect(parts).toStrictEqual(parts.map((_, i) => String(i + 1)));
-	});
+	it.each(LANGUAGES)(
+		"keeps the series taxonomy to posts and lists parts in order (%s)",
+		(_locale, local) => {
+			const series = local.content.posts.filter((p) => p.taxonomies?.series);
+			expect(series.length).toBeGreaterThan(1);
+			const parts = series.map((p) => /(?:Part |（)(\d+)/u.exec(p.data.title as string)?.[1]);
+			expect(parts).toStrictEqual(parts.map((_, i) => String(i + 1)));
+		},
+	);
 });
 
 describe("seed: Portable Text bodies", () => {

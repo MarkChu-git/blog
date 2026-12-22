@@ -14,6 +14,8 @@ export const FIXED = {
 	year: "2025",
 	month: "June",
 	day: "15",
+	chinese: "2025年6月15日",
+	chineseMonth: "六月",
 } as const;
 
 /** `/posts/my-post` -> `posts-my-post`; `/` -> `home`. Used to name snapshot files. */
@@ -47,7 +49,11 @@ export async function settle(page: Page, theme?: Theme): Promise<void> {
 	});
 	if (theme) {
 		await page
-			.locator(`button[aria-label^="Theme: ${theme === "light" ? "Light" : "Dark"}"]`)
+			.locator(
+				theme === "light"
+					? '[data-theme-toggle]:is([aria-label^="Theme: Light"], [aria-label^="主题：浅色"])'
+					: '[data-theme-toggle]:is([aria-label^="Theme: Dark"], [aria-label^="主题：深色"])',
+			)
 			.waitFor({ state: "attached" });
 	}
 }
@@ -62,8 +68,9 @@ export async function freezeVolatileText(page: Page): Promise<void> {
 			String.raw`\b(?:${months.replaceAll(/([A-Z][a-z]{2})[a-z]*/gu, "$1")}) \d{1,2}, \d{4}\b`,
 			"gu",
 		);
+		const chinese = /\d{4}年\d{1,2}月\d{1,2}日/gu;
 		const copyright = /©\s*\d{4}/gu;
-		const archive = location.pathname === "/archive";
+		const archive = /^(?:\/zh)?\/archive$/u.test(location.pathname);
 		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 		const nodes: Text[] = [];
 		for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -76,6 +83,7 @@ export async function freezeVolatileText(page: Page): Promise<void> {
 			let text = node.data
 				.replaceAll(long, fixed.long)
 				.replaceAll(short, fixed.short)
+				.replaceAll(chinese, fixed.chinese)
 				.replaceAll(copyright, `© ${fixed.year}`);
 			if (archive) {
 				const trimmed = text.trim();
@@ -83,6 +91,8 @@ export async function freezeVolatileText(page: Page): Promise<void> {
 					text = fixed.year;
 				} else if (new RegExp(`^(?:${months})$`, "u").test(trimmed)) {
 					text = fixed.month;
+				} else if (/^[一二三四五六七八九十]{1,2}月$/u.test(trimmed)) {
+					text = fixed.chineseMonth;
 				} else if (/^\d{1,2}$/u.test(trimmed)) {
 					text = fixed.day;
 				}

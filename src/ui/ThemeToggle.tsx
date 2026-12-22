@@ -3,6 +3,8 @@ import * as stylex from "@stylexjs/stylex";
 import { useEffect, useState, type MouseEvent, type ReactElement } from "react";
 import { flushSync } from "react-dom";
 
+import { DEFAULT_LOCALE, type Locale } from "../i18n/locale";
+import { shellStrings } from "../i18n/shell";
 import { nextThemeMode, type ThemeMode } from "./theme-mode";
 
 const styles = stylex.create({
@@ -10,7 +12,8 @@ const styles = stylex.create({
 		display: "inline-flex",
 		alignItems: "center",
 		justifyContent: "center",
-		width: "2rem",
+		flexShrink: 0,
+		width: { default: "1.75rem", "@media (min-width: 640px)": "2rem" },
 		height: "2rem",
 		padding: 0,
 		borderWidth: 0,
@@ -47,20 +50,17 @@ const icons: Record<ThemeMode, ReactElement> = {
 	),
 };
 
-const labels: Record<ThemeMode, string> = {
-	light: "Light",
-	dark: "Dark",
-	system: "Auto",
-};
-
 /** One button that cycles Auto -> Light -> Dark. The mode itself lives in SiteShell. */
 export function ThemeToggle({
+	locale = DEFAULT_LOCALE,
 	mode,
 	onChange,
 }: {
+	locale?: Locale;
 	mode: ThemeMode;
 	onChange: (mode: ThemeMode) => void;
 }) {
+	const t = shellStrings[locale];
 	// Avoid a hydration mismatch: show the real mode only after mount.
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => {
@@ -114,9 +114,10 @@ export function ThemeToggle({
 	return (
 		<button
 			type="button"
+			data-theme-toggle=""
 			{...stylex.props(styles.button)}
-			aria-label={`Theme: ${labels[shown]}. Switch to ${labels[nextThemeMode(shown)]}.`}
-			title={`Theme: ${labels[shown]}`}
+			aria-label={t.themeButton(t.theme[shown], t.theme[nextThemeMode(shown)])}
+			title={t.themeNow(t.theme[shown])}
 			onClick={toggle}
 		>
 			<svg

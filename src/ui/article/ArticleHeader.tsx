@@ -3,6 +3,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import { keepNumbers } from "../format";
 import { enter, postTitleStyle } from "../motion";
 import type { EditAttrs } from "./types";
@@ -22,6 +24,7 @@ const styles = stylex.create({
 });
 
 export interface ArticleHeaderProps {
+	locale?: Locale;
 	/** Post slug: ties the h1 to its row on the list pages (shared-element transition). */
 	slug?: string;
 	title: string;
@@ -35,6 +38,7 @@ export interface ArticleHeaderProps {
 
 /** The one h1, across the page, the excerpt, and the date line (narrow screens only). */
 export function ArticleHeader({
+	locale = DEFAULT_LOCALE,
 	slug,
 	title,
 	excerpt,
@@ -77,7 +81,7 @@ export function ArticleHeader({
 				<Text color="disabled">
 					{date ? <time dateTime={dateTime ?? undefined}>{date}</time> : null}
 					{date ? " · " : null}
-					{readingTime} min read
+					{pageStrings[locale].minRead(readingTime)}
 				</Text>
 			</div>
 		</header>

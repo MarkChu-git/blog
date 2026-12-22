@@ -1,0 +1,15 @@
+- main:
+  - article:
+    - navigation "面包屑导航":
+      - list:
+        - listitem:
+          - link "项目":
+            - /url: /zh/projects
+        - listitem: Dotfiles
+    - heading "Dotfiles" [level=1]
+    - text: 十年的命令行配置，慢慢变得朴素无趣。 维护中
+    - link "源代码":
+      - /url: https://github.com/example/dotfiles
+      - text: ""
+      - status
+    - paragraph: 配置每年都更短一点。最终目标是一个安装脚本，加上五十行 zshrc。

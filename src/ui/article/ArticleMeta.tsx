@@ -4,6 +4,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import type { ArticleMetaData } from "./types";
 
 const styles = stylex.create({
@@ -26,7 +28,14 @@ const styles = stylex.create({
 });
 
 /** Left column of the article: when, how long, which part. Tags wait at the end of the text. */
-export function ArticleMeta({ meta }: { meta: ArticleMetaData }) {
+export function ArticleMeta({
+	meta,
+	locale = DEFAULT_LOCALE,
+}: {
+	meta: ArticleMetaData;
+	locale?: Locale;
+}) {
+	const t = pageStrings[locale];
 	const { bylines, date, dateTime, readingTime, series } = meta;
 	return (
 		<div {...stylex.props(styles.column)}>
@@ -50,15 +59,15 @@ export function ArticleMeta({ meta }: { meta: ArticleMetaData }) {
 				</div>
 			) : null}
 			{date ? <time dateTime={dateTime ?? undefined}>{date}</time> : null}
-			<span>{readingTime} min read</span>
+			<span>{t.minRead(readingTime)}</span>
 			{series ? (
 				<Link
 					href={series.href}
 					size="sm"
 					color="secondary"
-					aria-label={`Part ${series.part} of ${series.total}: ${series.label}`}
+					aria-label={t.article.partOf(series.part, series.total, series.label)}
 				>
-					Part {series.part} of {series.total}
+					{t.article.part(series.part, series.total)}
 				</Link>
 			) : null}
 		</div>

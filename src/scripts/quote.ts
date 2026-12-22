@@ -4,6 +4,8 @@
  * open the page). For mouse and keyboard selections only: on touch the system's own menu sits
  * there.
  */
+import { words as dictionary } from "../i18n/scripts";
+
 const MIN = 12;
 /** Longer selections, and ones across blocks, are addressed by their first and last words. */
 const WHOLE = 120;
@@ -25,13 +27,12 @@ export function passageUrl(base: string, selected: string): string {
 	return `${url}#:~:text=${encode(start)},${encode(end)}`;
 }
 
-const LABEL = "Copy link to this passage";
-
 function setup() {
+	const label = dictionary();
 	const button = document.createElement("button");
 	button.type = "button";
 	button.className = "quote-link";
-	button.textContent = LABEL;
+	button.textContent = label.passage;
 	button.hidden = true;
 	document.body.appendChild(button);
 
@@ -53,7 +54,7 @@ function setup() {
 			hide();
 			return;
 		}
-		button.textContent = LABEL;
+		button.textContent = label.passage;
 		button.hidden = false;
 		const box = range.getBoundingClientRect();
 		const left = Math.min(
@@ -73,10 +74,10 @@ function setup() {
 		const url = passageUrl(location.href, getSelection()?.toString() ?? "");
 		try {
 			await navigator.clipboard.writeText(url);
-			button.textContent = "Link copied";
+			button.textContent = label.linkCopied;
 			setTimeout(hide, 1200);
 		} catch {
-			button.textContent = "Could not copy";
+			button.textContent = label.copyFailed;
 		}
 	};
 	button.addEventListener("click", () => {

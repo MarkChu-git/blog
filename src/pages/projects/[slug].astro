@@ -2,31 +2,44 @@
 import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
 
 import Prose from "../../components/Prose.astro";
+import { localePath, toLocale } from "../../i18n/locale";
 import Base from "../../layouts/Base.astro";
 import { toImage } from "../../ui/showcase/media";
 import { ProjectDetail } from "../../ui/showcase/ProjectDetail";
 import { safeHref } from "../../utils/safe-href";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+import { entryPath, otherEntry } from "../../utils/translations";
+
+const locale = toLocale(Astro.currentLocale);
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
 }
 
-const { entry: project, cacheHint } = await getEmDashEntry("projects", slug);
+const {
+	entry: project,
+	cacheHint,
+	fallbackLocale,
+} = await getEmDashEntry("projects", slug, { locale });
 if (!project) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
+}
+
+// No translation: the page is the original's, at its own address.
+if (fallbackLocale) {
+	return Astro.redirect(entryPath(toLocale(fallbackLocale), "projects", project));
 }
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
 }
 
-const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
+const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings(), locale);
 const seo = getSeoMeta(project, {
 	siteTitle,
 	siteUrl: Astro.url.origin,
-	path: `/projects/${slug}`,
+	path: entryPath(locale, "projects", project),
 });
 
 // CMS-supplied URLs run through sanitizeHref (via safeHref) before linking.
@@ -38,9 +51,11 @@ const repoHref = safeHref(project.data.repo);
 	title={seo.title}
 	description={seo.description || project.data.summary}
 	canonical={seo.canonical}
+	other={await otherEntry(locale, "projects", project.data.id)}
 	content={{ collection: "projects", id: project.data.id, slug }}
 >
 	<ProjectDetail
+		locale={locale}
 		title={project.data.title}
 		summary={project.data.summary}
 		stage={project.data.stage}

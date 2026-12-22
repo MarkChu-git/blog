@@ -28,7 +28,7 @@ for (const path of ROUTES) {
 			await expect(page.locator("main")).toHaveCount(1);
 			await expect(page.locator("header").first()).toBeVisible();
 			await expect(page.locator("footer").first()).toBeVisible();
-			await expect(page.getByRole("navigation", { name: "Primary" })).toHaveCount(1);
+			await expect(page.getByRole("navigation", { name: /^(?:Primary|主导航)$/u })).toHaveCount(1);
 		});
 
 		test("heading levels never skip downwards", async ({ page }) => {

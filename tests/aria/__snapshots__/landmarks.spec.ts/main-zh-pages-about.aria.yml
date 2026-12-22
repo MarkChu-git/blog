@@ -1,0 +1,5 @@
+- main:
+  - article:
+    - heading "关于" [level=1]
+    - paragraph: 这里写软件、设计，偶尔也写些零碎的念头。没有固定的更新时间，也不推销订阅，只是把我想记下来的东西写下来。
+    - paragraph: 网站用 Astro 和 EmDash 搭建。源代码是公开的，想看它怎么运作可以去翻。

@@ -3,6 +3,8 @@ import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tok
 import * as stylex from "@stylexjs/stylex";
 import { useEffect, useRef, useState } from "react";
 
+import { DEFAULT_LOCALE, type Locale } from "../i18n/locale";
+import { shellStrings } from "../i18n/shell";
 import { setShortcutsEnabled, SHORTCUTS, shortcutsEnabled } from "./shortcuts";
 
 const styles = stylex.create({
@@ -26,7 +28,12 @@ const styles = stylex.create({
 		justifyContent: "space-between",
 		marginBlockEnd: spacingVars["--spacing-4"],
 	},
-	title: { margin: 0, fontSize: "1rem", fontWeight: 600, letterSpacing: "-0.01em" },
+	title: {
+		margin: 0,
+		fontSize: "1rem",
+		fontWeight: 600,
+		letterSpacing: "calc(var(--tracking) * -0.01em)",
+	},
 	close: {
 		padding: spacingVars["--spacing-1"],
 		borderWidth: 0,
@@ -58,7 +65,16 @@ const styles = stylex.create({
 });
 
 /** The list of keyboard shortcuts, with the switch that turns the single-key ones off. */
-export function ShortcutSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export function ShortcutSheet({
+	locale = DEFAULT_LOCALE,
+	isOpen,
+	onClose,
+}: {
+	locale?: Locale;
+	isOpen: boolean;
+	onClose: () => void;
+}) {
+	const t = shellStrings[locale].sheet;
 	const ref = useRef<HTMLDialogElement>(null);
 	const [on, setOn] = useState(true);
 
@@ -97,22 +113,17 @@ export function ShortcutSheet({ isOpen, onClose }: { isOpen: boolean; onClose: (
 		ref.current?.close();
 	};
 	return (
-		<dialog
-			ref={ref}
-			aria-label="Keyboard shortcuts"
-			onClose={onClose}
-			{...stylex.props(styles.dialog)}
-		>
+		<dialog ref={ref} aria-label={t.title} onClose={onClose} {...stylex.props(styles.dialog)}>
 			<div {...stylex.props(styles.head)}>
-				<h2 {...stylex.props(styles.title)}>Keyboard shortcuts</h2>
+				<h2 {...stylex.props(styles.title)}>{t.title}</h2>
 				<button type="button" onClick={close} {...stylex.props(styles.close)}>
-					Close
+					{t.close}
 				</button>
 			</div>
 			<dl {...stylex.props(styles.list)}>
 				{SHORTCUTS.map((s) => (
-					<div key={s.label} {...stylex.props(styles.row)}>
-						<dt {...stylex.props(styles.label)}>{s.label}</dt>
+					<div key={s.name} {...stylex.props(styles.row)}>
+						<dt {...stylex.props(styles.label)}>{t.keys[s.name]}</dt>
 						<dd {...stylex.props(styles.keys)}>
 							{s.keys.map((k) => (
 								<Kbd key={k} keys={k} />
@@ -131,7 +142,7 @@ export function ShortcutSheet({ isOpen, onClose }: { isOpen: boolean; onClose: (
 					}}
 					{...stylex.props(styles.box)}
 				/>
-				Single-key shortcuts
+				{t.single}
 			</label>
 		</dialog>
 	);

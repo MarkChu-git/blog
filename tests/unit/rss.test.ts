@@ -14,12 +14,20 @@ const getFeed = GET;
 
 interface FakePost {
 	id: string;
-	data: { title?: string | null; excerpt?: string | null; publishedAt?: Date | null };
+	data: {
+		id?: string;
+		slug?: string;
+		title?: string | null;
+		excerpt?: string | null;
+		publishedAt?: Date | null;
+	};
 }
 
 const post = (id: string, data: FakePost["data"] = {}): FakePost => ({
 	id,
 	data: {
+		id: `ulid-${id}`,
+		slug: id,
 		title: `Title ${id}`,
 		excerpt: `Excerpt ${id}`,
 		publishedAt: new Date("2026-12-20T12:00:00Z"),
@@ -29,10 +37,14 @@ const post = (id: string, data: FakePost["data"] = {}): FakePost => ({
 
 async function feed(
 	posts: FakePost[],
-	{ site, origin = "https://blog.example" }: { site?: URL; origin?: string } = {},
+	{
+		site,
+		origin = "https://blog.example",
+		currentLocale,
+	}: { site?: URL; origin?: string; currentLocale?: string } = {},
 ) {
 	mocks.getEmDashCollection.mockResolvedValue({ entries: posts });
-	const res = await getFeed({ site, url: new URL("/rss.xml", origin) } as never);
+	const res = await getFeed({ site, currentLocale, url: new URL("/rss.xml", origin) } as never);
 	return { res, xml: await res.text() };
 }
 
@@ -58,9 +70,22 @@ describe("rss.xml: response", () => {
 	it("asks for the 20 newest posts by publish date", async () => {
 		await feed([]);
 		expect(mocks.getEmDashCollection).toHaveBeenCalledWith("posts", {
+			locale: "en",
 			orderBy: { published_at: "desc" },
 			limit: 20,
 		});
+	});
+
+	it("is a feed of its own in Chinese", async () => {
+		const { xml } = await feed([post("hello")], { currentLocale: "zh" });
+		expect(mocks.getEmDashCollection).toHaveBeenCalledWith(
+			"posts",
+			expect.objectContaining({ locale: "zh" }),
+		);
+		expect(xml).toContain("<language>zh-cn</language>");
+		expect(xml).toContain("<link>https://blog.example/zh</link>");
+		expect(xml).toContain('href="https://blog.example/zh/rss.xml"');
+		expect(xml).toContain("<link>https://blog.example/zh/posts/hello</link>");
 	});
 
 	it("starts with an XML declaration and declares the atom namespace", async () => {

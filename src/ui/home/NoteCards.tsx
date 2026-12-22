@@ -1,7 +1,9 @@
-import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 
+import type { Locale } from "../../i18n/locale";
 import { DateLabel } from "../DateLabel";
+import { Glow } from "../Glow";
 
 const WIDE = "@media (min-width: 800px)";
 
@@ -18,10 +20,7 @@ const styles = stylex.create({
 		},
 		gap: "1px",
 		overflow: "hidden",
-		borderWidth: "1px",
-		borderStyle: "solid",
-		borderColor: colorVars["--color-border"],
-		borderRadius: radiusVars["--radius-container"],
+		borderRadius: "13px",
 		backgroundColor: colorVars["--color-border"],
 	},
 	card: {
@@ -40,7 +39,7 @@ const styles = stylex.create({
 		fontSize: "1.0625rem",
 		lineHeight: 1.35,
 		fontWeight: 570,
-		letterSpacing: "-0.014em",
+		letterSpacing: "calc(var(--tracking) * -0.014em)",
 		textWrap: "balance",
 	},
 	text: {
@@ -55,7 +54,7 @@ const styles = stylex.create({
 		fontSize: "1.0625rem",
 		fontWeight: 450,
 		lineHeight: 1.5,
-		letterSpacing: "-0.012em",
+		letterSpacing: "calc(var(--tracking) * -0.012em)",
 		color: colorVars["--color-text-primary"],
 	},
 });
@@ -68,20 +67,24 @@ export interface Note {
 }
 
 /** Short notes side by side: optional title, first paragraph, date. Not linked. */
-export function NoteCards({ notes }: { notes: Note[] }) {
+export function NoteCards({ notes, locale }: { notes: Note[]; locale?: Locale }) {
 	return (
-		<ul data-reveal {...stylex.props(styles.list)}>
-			{notes.map((n) => (
-				<li key={n.id} {...stylex.props(styles.card)}>
-					<div>
-						{n.title ? <h3 {...stylex.props(styles.title)}>{n.title}</h3> : null}
-						{n.text ? (
-							<p {...stylex.props(styles.text, !n.title && styles.alone)}>{n.text}</p>
-						) : null}
-					</div>
-					<DateLabel date={n.date} />
-				</li>
-			))}
-		</ul>
+		<div data-reveal>
+			<Glow>
+				<ul {...stylex.props(styles.list)}>
+					{notes.map((n) => (
+						<li key={n.id} {...stylex.props(styles.card)}>
+							<div>
+								{n.title ? <h3 {...stylex.props(styles.title)}>{n.title}</h3> : null}
+								{n.text ? (
+									<p {...stylex.props(styles.text, !n.title && styles.alone)}>{n.text}</p>
+								) : null}
+							</div>
+							<DateLabel date={n.date} locale={locale} />
+						</li>
+					))}
+				</ul>
+			</Glow>
+		</div>
 	);
 }

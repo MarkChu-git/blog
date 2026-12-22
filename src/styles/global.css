@@ -12,6 +12,10 @@
 */
 
 :root {
+	/* How much of the tight spacing of the titles applies, and their size: see :lang(zh) below. */
+	--tracking: 1;
+	--title-scale: 1;
+
 	/* Legacy aliases used by EmDash's built-in components. */
 	--color-bg: var(--color-background-body);
 	--color-bg-subtle: var(--color-background-surface);
@@ -26,6 +30,17 @@
 	--emdash-search-border: var(--color-border);
 	--emdash-search-hover: var(--color-background-muted);
 	--emdash-search-highlight: var(--color-text-primary);
+}
+
+/* Chinese is set differently from English: every character fills its square, so letters pulled
+   together collide, the same weight looks darker, the same size larger, and lines need more air. */
+:root:lang(zh) {
+	--tracking: 0;
+	--title-scale: 0.88;
+	--title-weight: 500;
+	--title-leading: 1.2;
+	--weight-medium: 500;
+	--weight-semibold: 510;
 }
 
 html {
@@ -146,18 +161,85 @@ a:active:not(.astryx-button) {
 	}
 }
 
-/* The masthead's tray steps aside while the page is read downwards (src/scripts/motion.ts). It is
-   there for the keyboard whatever the scroll did. */
-[data-tucked] [data-tray]:not(:focus-within) {
-	translate: 0 -5rem;
-	visibility: hidden;
+/* The masthead's tray draws in while the page is read downwards (src/scripts/motion.ts): the cat
+   and the key you are on stay, everything else folds away. The pointer, a tap or the keyboard
+   opens it again. What is folded is only narrow and clear, so the Tab key still finds it. */
+[data-tray] {
+	transform-origin: 50% 0;
+}
+@media (min-width: 640px) {
+	[data-tray-row] {
+		column-gap: 0.25rem;
+	}
+}
+[data-fold] {
+	grid-template-columns: 1fr;
+}
+[data-fold] > * {
+	min-width: 0;
+	white-space: nowrap;
+}
+[data-tucked] [data-tray]:not([data-open], :has(:focus-visible)) {
+	scale: 0.92;
+}
+[data-tucked] [data-tray]:not([data-open], :has(:focus-visible)) [data-tray-row] {
+	column-gap: 0;
+}
+[data-tucked] [data-tray]:not([data-open], :has(:focus-visible)) [data-fold] {
+	grid-template-columns: 0fr;
+	opacity: 0;
+	pointer-events: none;
+}
+[data-tucked] [data-tray]:not([data-open], :has(:focus-visible)) [data-fold] > * {
+	overflow: clip;
+}
+
+/* Border glow: src/ui/Glow.tsx. The light is the component's own; the panel under it is the
+   site's, and its styles for a light surface follow the theme instead of a fixed colour. */
+:root .border-glow-card {
+	min-width: 0;
+	border-color: var(--color-border);
+	box-shadow: var(--shadow-low);
+}
+:root [data-tray] .border-glow-card {
+	box-shadow: none;
+}
+/* The light reaches 40px out. Where the margin beside the panel is narrower than that, it stops at
+   the edge of the page instead of making it scroll sideways. */
+@media (max-width: 1280px) {
+	:root .border-glow-card {
+		--glow-padding: 1.5rem !important;
+	}
+}
+@media (max-width: 640px) {
+	:root [data-tray] .border-glow-card {
+		--glow-padding: 0.5rem !important;
+	}
+}
+:root .border-glow-inner {
+	min-width: 0;
+	overflow: visible;
+}
+:root[data-theme="light"] :is(.border-glow-card::after, .border-glow-card > .edge-light) {
+	mix-blend-mode: normal;
+}
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme="dark"]) :is(.border-glow-card::after, .border-glow-card > .edge-light) {
+		mix-blend-mode: normal;
+	}
 }
 
 @media (prefers-reduced-motion: no-preference) {
 	[data-tray] {
+		transition: scale 420ms var(--ease-out);
+	}
+	[data-tray-row] {
+		transition: column-gap 420ms var(--ease-out);
+	}
+	[data-fold] {
 		transition:
-			translate 420ms var(--ease-out),
-			visibility 420ms;
+			grid-template-columns 420ms var(--ease-out),
+			opacity 200ms var(--ease-out);
 	}
 	html {
 		scroll-behavior: smooth;

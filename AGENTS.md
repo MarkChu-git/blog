@@ -51,6 +51,7 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 | `config/`                | Tool configs that need not sit at the root (knip, Lighthouse CI, Stryker + its Vitest config, gitleaks) and the gate policies (audit waivers, bundle, licence and load budgets) |
 | `tsconfig.json`          | Extends `astro/tsconfigs/strict`; keep `bun run typecheck` at 0 errors                                                                                                          |
 | `src/styles/global.css`  | Only global CSS: html/body defaults + legacy token aliases for EmDash-owned markup                                                                                              |
+| `src/i18n/`              | The two languages: addresses, and every word of the interface                                                                                                                   |
 | `src/ui/keys.ts`         | The home page's wall of keys, laid by rule from the site's name (rendered by `home/Wall.tsx`)                                                                                   |
 | `src/scripts/wall/`      | The same wall as a lit WebGL scene (`ogl`): shaders, springs, one rig of lights per theme; loaded by `src/scripts/wall.ts`                                                      |
 | `src/components/`        | Astro-only content renderers (`Prose.astro`, `CodeBlock.astro`)                                                                                                                 |
@@ -98,22 +99,38 @@ Dev note: StyleX CSS is linked from `/virtual:stylex.css` in dev (see `Base.astr
 
 A writing + portfolio site: blog posts, short notes, docs, and projects, with full-text search and RSS. The home page is the site title, one sentence and the wall, then two projects, the latest writing and notes.
 
+## Languages
+
+English is the default and has no prefix; Chinese lives under `/zh` (`src/i18n/locale.ts`).
+
+- **Routes:** every file in `src/pages` is served again under `/zh` by the `chinesePages` integration in `astro.config.ts`; `Astro.currentLocale` says which language to speak. `src/pages/zh/` holds only what exists in Chinese alone (`search.json`, for the palette).
+- **Content:** a translation is an EmDash entry of its own (`locale: "zh"`, linked by `translationOf`), made in the admin with "Translate", which copies the original into a draft; nothing is translated automatically. Lists show only what is translated. The Chinese address of an untranslated entry redirects to the original.
+- **In a page:** pass `locale` to every query, build links with `localePath` / `entryPath`, and give `Base` its `other` (`otherEntry` / `otherTerm`) so that the switch and `hreflang` are right.
+- **Words:** `src/i18n/page.ts` (server only), `shell.ts` (the islands; keep it small), `scripts.ts` (the small scripts). Both languages have the same type, so a missing string is a type error. The Chinese title and tagline are in `src/site.config.ts`.
+- **Search:** EmDash's index cannot cut Chinese into words, so `src/utils/chinese-search.ts` looks through the texts with Fuse.
+- **Seed:** the Chinese demo entries make the seed too long for one request's query budget; `seed:local` asks again until it is done.
+
+## Libraries
+
+Be inventive in design, not in plumbing: before writing a helper, look for one in EmDash, Astryx or the platform, then for a well-known library. Write it only when none fits, and say why next to it.
+
 ## Pages
 
-| Page         | Path                              | What it shows                                                            |
-| ------------ | --------------------------------- | ------------------------------------------------------------------------ |
-| Home         | `/`                               | Site title, one sentence, the wall, projects, writing, notes             |
-| All posts    | `/posts`                          | Titles and dates; picture and excerpt of the current row beside them     |
-| Post detail  | `/posts/[slug]`                   | Three-column reading view: meta (date, length, part) / body / TOC gutter |
-| Series       | `/series/[slug]`                  | Posts in a series                                                        |
-| Notes        | `/notes`                          | Short-form notes timeline                                                |
-| Projects     | `/projects`, `/projects/[slug]`   | Portfolio grid and project detail                                        |
-| Docs         | `/docs`, `/docs/[slug]`           | Sectioned docs with sidebar and prev/next                                |
-| Archive      | `/archive`                        | All posts by year/month                                                  |
-| Search       | `/search`                         | Full-text search (SSR GET form, no JS)                                   |
-| Page         | `/pages/[slug]`                   | Static page content (Portable Text), e.g. About                          |
-| Category/Tag | `/category/[slug]`, `/tag/[slug]` | Posts filtered by taxonomy term                                          |
-| RSS          | `/rss.xml`                        | Generated feed                                                           |
+| Page           | Path                              | What it shows                                                            |
+| -------------- | --------------------------------- | ------------------------------------------------------------------------ |
+| Home           | `/`                               | Site title, one sentence, the wall, projects, writing, notes             |
+| All posts      | `/posts`                          | Titles and dates; picture and excerpt of the current row beside them     |
+| Post detail    | `/posts/[slug]`                   | Three-column reading view: meta (date, length, part) / body / TOC gutter |
+| Series         | `/series/[slug]`                  | Posts in a series                                                        |
+| Notes          | `/notes`                          | Short-form notes timeline                                                |
+| Projects       | `/projects`, `/projects/[slug]`   | Portfolio grid and project detail                                        |
+| Docs           | `/docs`, `/docs/[slug]`           | Sectioned docs with sidebar and prev/next                                |
+| Archive        | `/archive`                        | All posts by year/month                                                  |
+| Search         | `/search`                         | Full-text search (SSR GET form, no JS)                                   |
+| Page           | `/pages/[slug]`                   | Static page content (Portable Text), e.g. About                          |
+| Category/Tag   | `/category/[slug]`, `/tag/[slug]` | Posts filtered by taxonomy term                                          |
+| RSS            | `/rss.xml`                        | Generated feed                                                           |
+| Chinese search | `/zh/search.json`                 | Chinese search results as JSON, for the palette                          |
 
 ## Schema
 
@@ -126,11 +143,11 @@ A writing + portfolio site: blog posts, short notes, docs, and projects, with fu
 **The target is Linear's finish, on one person's site:** quiet, exact, lit from above, with a light touch of a product site (a line about the newest post, one solid button, framed panels). Depth comes from light and hairlines, not from colour or big shadows.
 
 - **Colour:** a near-neutral cool canvas (`#fbfbfd` / `#08090c`), three steps of ink, hairline borders. One accent, the pink nose of the painted cat in `public/favicon.png` (`#f5909b`): the mark under the current nav item, the underline of a link, one key in the wall. As text it is `--color-text-accent`, darkened or lightened until it is readable. The solid button is ink on the canvas, never pink.
-- **Type:** Geist, one variable file; Chinese is Noto Sans SC, also variable, so both carry the same weights. Weights sit between the usual ones (510 and 570). Titles are tight and moderate in size. Geist Mono is for code only.
+- **Type:** Geist, one variable file; Chinese is Noto Sans SC, also variable, so both carry the same weights. Weights sit between the usual ones (510 and 570). Titles are tight and moderate in size. Chinese is set differently (`:root:lang(zh)` in `global.css`): no negative tracking, lighter, a little smaller, more leading. So write tracking as `calc(var(--tracking) * -0.02em)`, never a bare negative value. Geist Mono is for code only.
 - **Masthead:** no bar. A small glass tray of keys floats in the middle: the cat (home), the menu, search and theme as icons. The key you are on stands up, with a short pink line; the cat's key has none, nothing is drawn on the painting. Don't add a site name, a search field or a full-width line: that is what makes a documentation site.
 - **Code blocks:** the header is the language's own logo and name, or the logo and the file name (`src/utils/languages.ts`; the marks and their colours come from `simple-icons`).
 - **Pressed:** links dim, buttons and the tray's keys shrink a little (`global.css`, "Pressed"). No box behind a pressed link.
-- **Panels:** a card is `--color-background-card`, a 1px border (`--color-border-emphasized` on hover), a 12-14px radius and `--shadow-low`.
+- **Panels:** a card is `--color-background-card`, a 1px border that lights up under the pointer (`Glow`), a 12-14px radius and `--shadow-low`.
 - **Keys:** the site's one piece of illustration, and only on the home page: caps with a lit upper edge in a bed, in four tones named after the painting (fur, slate, milk, nose; milk is the contrasting one in either theme). Their colours are in `global.css`, "Keys", for the CSS wall and the rendered one.
 - **Pictures:** a post or project shows the picture uploaded as its `featured_image`: beside the title in lists, under the title on its page. Without one there is no picture. Never generate a stand-in.
 - **Progressive disclosure:** a page opens with what is needed to choose or to start reading, and the rest comes when asked for. Lists are titles and dates, with a preview for the row under the pointer or focus; series parts and the comment form are behind one line (`details.more`); tags stand at the end of the text; a project's links are on its page. Don't add a second place that says the same thing.
@@ -146,7 +163,8 @@ Layout: titles, covers and lists span 1200px and start at the page's left edge. 
 One system, defined in `src/styles/global.css` ("Motion system") plus small helpers; all of it is progressive enhancement and off under `prefers-reduced-motion`. Easing is `--ease-out` (expo-out) and `--ease-in-out`; durations 140-900ms. Don't add new curves. Things that move on load or hover use transforms, not insets, so they never count as layout shift.
 
 - **Page transitions:** cross-document view transitions (`@view-transition { navigation: auto }`, no JS router). The masthead's tray has `view-transition-name: masthead` so it stays put, and the key under the current nav item slides (`nav-mark`). A title and a cover morph between a list and the page: both ends carry `postTitleStyle(slug)` / `postCoverStyle(slug)` (projects: `projectTitleStyle` / `projectMediaStyle`) from `src/ui/motion.ts`. Any new list of posts should use `PostIndex`.
-- **Masthead:** `src/scripts/motion.ts` sets `<html data-tucked>` while the page is scrolled down, and the tray steps aside; scrolling up, the top of the page or keyboard focus bring it back.
+- **Masthead:** `src/scripts/motion.ts` sets `<html data-tucked>` while the page is scrolled down, and the tray draws in to the cat and the key you are on (`[data-fold]` is what folds away). Scrolling up, the top of the page, the pointer, a first tap or keyboard focus opens it. It is plain CSS (grid tracks and `scale`): an animation library would cost every page about 30 KB for this one thing.
+- **Border glow:** React Bits' `BorderGlow`, unmodified and in its own colours, through `src/ui/Glow.tsx`: the tray, project cards and the notes panel. Cards are not hydrated, so `motion.ts` tells them where the pointer is. Its colours are the one exception to "one accent"; don't recolour it, and don't put it on more than cards and the tray.
 - **Previews:** beside a `PostIndex`, `src/scripts/motion.ts` marks the `[data-preview]` of the row under the pointer or focus `data-active`; they lie on top of each other, so nothing moves. Only the active one carries the cover's transition name.
 - **Light:** the wall is rendered (`src/scripts/wall/scene.ts`): keycaps with a rounded bevel, a window and a lamp that follows the pointer, GGX highlights as wide as the light, soft shadows and occlusion marched over the heights of the keys. Faces stay exactly where the CSS keys are (an off-axis projection), so only the seams show depth. Nothing is drawn unless something moves; a slow machine gets fewer pixels. It loads when idle, only on the home page and only with a graphics card (`failIfMajorPerformanceCaveat` and the driver's name); everyone else, forced colours and print keep the CSS keys. With reduced motion it is one still frame.
 - **The wall:** keys are springs: they give way under the pointer at once and come back slowly, a click sends a wave through them, and so does the cat when it lands. Between visits of the pointer the lamp moves with the scroll. The cat stays the untouched image, unlit; it only casts a shadow.
@@ -163,7 +181,7 @@ One system, defined in `src/styles/global.css` ("Motion system") plus small help
 
 ## Vendored ReactBits
 
-`src/ui/vendor/reactbits/` holds `BranchedMenu` (TS+CSS source from reactbits.dev, `https://reactbits.dev/r/<Name>-TS-CSS.json`, with `LOCAL PATCH` markers), licence MIT + Commons Clause (`LICENSE.md` sits next to it; keep it). Using it in this site is fine; don't redistribute it as a component library. Don't edit vendored files beyond the documented patches: wrap them (see `ArticleOutline.tsx`) and pass colours as CSS variables. Unused vendored files are deleted, not kept.
+`src/ui/vendor/reactbits/` holds `BorderGlow` (unmodified) and `BranchedMenu` (TS+CSS source from reactbits.dev, `https://reactbits.dev/r/<Name>-TS-CSS.json`, with `LOCAL PATCH` markers), licence MIT + Commons Clause (`LICENSE.md` sits next to it; keep it). Using it in this site is fine; don't redistribute it as a component library. Don't edit vendored files beyond the documented patches: wrap them (see `ArticleOutline.tsx`) and pass colours as CSS variables. Unused vendored files are deleted, not kept.
 
 ## CI
 

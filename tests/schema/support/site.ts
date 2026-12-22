@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import nodePath from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { splitLocale } from "../../../src/i18n/locale";
 import type { PortableTextNode } from "./seed";
 
 export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
@@ -90,7 +91,12 @@ export function isInjected(path: string): boolean {
 /** Whether `path` is served by a file in `src/pages` (or by EmDash itself). */
 export function resolvesToPage(path: string, routes: PageRoute[] = pageRoutes()): boolean {
 	const normalised = normalisePath(path);
-	return isInjected(normalised) || routes.some((r) => matchesPattern(r.pattern, normalised));
+	// Every page is served a second time under /zh (astro.config.ts).
+	const { path: page } = splitLocale(normalised);
+	return (
+		isInjected(normalised) ||
+		routes.some((r) => matchesPattern(r.pattern, normalised) || matchesPattern(r.pattern, page))
+	);
 }
 
 /** Every string value stored under a `href`/`url` key, anywhere in a Portable Text tree. */

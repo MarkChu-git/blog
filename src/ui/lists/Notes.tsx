@@ -3,6 +3,8 @@ import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import { Split } from "../Container";
 import { formatDate } from "../format";
 import { StatusMark, type Level } from "../StatusMark";
@@ -36,15 +38,11 @@ const styles = stylex.create({
 		marginBlockEnd: spacingVars["--spacing-3"],
 		fontSize: "clamp(1.25rem, 1.2rem + 0.3vw, 1.5rem)",
 		lineHeight: 1.3,
-		letterSpacing: "-0.02em",
+		letterSpacing: "calc(var(--tracking) * -0.02em)",
 	},
 });
 
-const growthMarks: Record<string, { label: string; level: Level } | undefined> = {
-	seedling: { label: "Seedling", level: 1 },
-	budding: { label: "Budding", level: 2 },
-	evergreen: { label: "Evergreen", level: 3 },
-};
+const growthLevels: Record<string, Level | undefined> = { seedling: 1, budding: 2, evergreen: 3 };
 
 /** The notes, one under the other. */
 export function NotesTimeline({ children }: { children?: ReactNode }) {
@@ -53,6 +51,7 @@ export function NotesTimeline({ children }: { children?: ReactNode }) {
 
 /** One note: date and growth stage in the margin, optional title, then its body as children. */
 export function NoteEntry({
+	locale = DEFAULT_LOCALE,
 	id,
 	title,
 	date,
@@ -62,6 +61,7 @@ export function NoteEntry({
 }: {
 	/** The note's slug: notes have no page of their own, so links go to `/notes#slug`. */
 	id?: string;
+	locale?: Locale;
 	title?: string | null;
 	date?: Date | string | null;
 	growth?: string | null;
@@ -76,13 +76,13 @@ export function NoteEntry({
 						<header {...stylex.props(styles.meta)}>
 							{date ? (
 								<time dateTime={new Date(date).toISOString()} {...stylex.props(styles.date)}>
-									{formatDate(date)}
+									{formatDate(date, locale)}
 								</time>
 							) : null}
 							{growth ? (
 								<StatusMark
-									label={growthMarks[growth]?.label ?? growth}
-									level={growthMarks[growth]?.level ?? 0}
+									label={pageStrings[locale].notes.growth[growth] ?? growth}
+									level={growthLevels[growth] ?? 0}
 									accent={growth === "evergreen"}
 								/>
 							) : null}

@@ -2,6 +2,8 @@ import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import * as stylex from "@stylexjs/stylex";
 
+import { DEFAULT_LOCALE, localePath, type Locale } from "../i18n/locale";
+import { shellStrings } from "../i18n/shell";
 import { Cat } from "./Cat";
 
 const MEDIUM = "@media (min-width: 800px)";
@@ -48,7 +50,7 @@ const styles = stylex.create({
 		fontSize: "0.875rem",
 		fontWeight: 510,
 		lineHeight: 1.5,
-		letterSpacing: "-0.006em",
+		letterSpacing: "calc(var(--tracking) * -0.006em)",
 		color: {
 			default: colorVars["--color-text-secondary"],
 			":hover": colorVars["--color-text-primary"],
@@ -87,33 +89,36 @@ const styles = stylex.create({
 
 /** The end of every page: a few quiet links, and the cat looking over the edge. */
 export function Footer({
+	locale = DEFAULT_LOCALE,
 	siteTitle,
 	year,
 	credit,
 	onShortcuts,
 }: {
+	locale?: Locale;
 	siteTitle: string;
 	year: number;
 	credit?: { label: string; href: string } | null;
 	onShortcuts: () => void;
 }) {
+	const t = shellStrings[locale];
 	return (
 		<footer {...stylex.props(styles.footer)}>
 			<div {...stylex.props(styles.inner)}>
 				<ul {...stylex.props(styles.links)}>
 					<li>
-						<a href="/rss.xml" {...stylex.props(styles.link)}>
-							RSS
+						<a href={localePath(locale, "/rss.xml")} {...stylex.props(styles.link)}>
+							{t.rss}
 						</a>
 					</li>
 					<li>
-						<a href="/archive" {...stylex.props(styles.link)}>
-							Archive
+						<a href={localePath(locale, "/archive")} {...stylex.props(styles.link)}>
+							{t.archive}
 						</a>
 					</li>
 					<li>
 						<button type="button" onClick={onShortcuts} {...stylex.props(styles.link, styles.keys)}>
-							Shortcuts
+							{t.shortcuts}
 						</button>
 					</li>
 				</ul>
@@ -129,7 +134,7 @@ export function Footer({
 							{...stylex.props(styles.credit)}
 						>
 							{credit.label}
-							<VisuallyHidden> (opens in new tab)</VisuallyHidden>
+							<VisuallyHidden> {t.newTab}</VisuallyHidden>
 						</a>
 					) : null}
 				</p>

@@ -29,7 +29,9 @@ beforeAll(async () => {
 		<p id="plain">not an item</p>
 	</div>
 	<div data-preview data-active></div>
-	<div data-preview></div></div>`;
+	<div data-preview></div></div>
+	<div data-tray><div class="border-glow-card" id="in-tray"><a href="#x" id="key">key</a></div></div>
+	<div class="border-glow-card" id="card"><p id="inside">text</p></div>`;
 	container = must(document.querySelector<HTMLElement>("#g"));
 	items = [...document.querySelectorAll<HTMLElement>("[data-glide-item]")];
 	container.getBoundingClientRect = () => rect(100, 200);
@@ -116,7 +118,7 @@ describe("the masthead's tray", () => {
 		expect(isTucked()).toBe(false);
 	});
 
-	it("steps aside on the way down and returns on the way up", () => {
+	it("draws in on the way down and opens on the way up", () => {
 		scrollTo(0);
 		scrollTo(400);
 		expect(isTucked()).toBe(true);
@@ -149,5 +151,60 @@ describe("the masthead's tray", () => {
 		scrollTo(600);
 		scrollTo(0);
 		expect(isTucked()).toBe(false);
+	});
+
+	it("opens for a mouse, and closes when it leaves", () => {
+		const tray = must(document.querySelector<HTMLElement>("[data-tray]"));
+		fireEvent.pointerEnter(tray, { pointerType: "touch" });
+		expect(tray.dataset.open).toBeUndefined();
+		fireEvent.pointerEnter(tray, { pointerType: "mouse" });
+		expect(tray.dataset.open).toBe("");
+		fireEvent.pointerLeave(tray);
+		expect(tray.dataset.open).toBeUndefined();
+	});
+
+	it("only opens on the first tap; the second one follows the link", () => {
+		const key = must(document.querySelector<HTMLElement>("#key"));
+		const tap = (pointerType: string) => {
+			fireEvent.pointerDown(key, { pointerType });
+			return fireEvent.click(key);
+		};
+		scrollTo(0);
+		scrollTo(600);
+		expect(tap("touch")).toBe(false);
+		expect(isTucked()).toBe(false);
+		expect(tap("touch")).toBe(true);
+		scrollTo(0);
+		scrollTo(600);
+		expect(tap("mouse")).toBe(true);
+		expect(isTucked()).toBe(true);
+	});
+});
+
+const move = (target: string, init: object) =>
+	fireEvent.pointerMove(must(document.querySelector(target)), init);
+
+const read = (el: HTMLElement) => [
+	el.style.getPropertyValue("--edge-proximity"),
+	el.style.getPropertyValue("--cursor-angle"),
+];
+
+describe("the border glow", () => {
+	it("tells a panel the angle to the pointer and how near an edge it is", () => {
+		const card = must(document.querySelector<HTMLElement>("#card"));
+		card.getBoundingClientRect = () => rect(0, 100);
+		move("#inside", { pointerType: "mouse", clientX: 100, clientY: 50 });
+		expect(read(card)).toStrictEqual(["100.000", "90.000deg"]);
+		move("#inside", { pointerType: "mouse", clientX: 50, clientY: 75 });
+		expect(read(card)).toStrictEqual(["50.000", "180.000deg"]);
+	});
+
+	it("leaves fingers, and the masthead React looks after, alone", () => {
+		const card = must(document.querySelector<HTMLElement>("#card"));
+		const before = read(card);
+		move("#inside", { pointerType: "touch", clientX: 0, clientY: 0 });
+		expect(read(card)).toStrictEqual(before);
+		move("#key", { pointerType: "mouse", clientX: 0, clientY: 0 });
+		expect(read(must(document.querySelector<HTMLElement>("#in-tray")))).toStrictEqual(["", ""]);
 	});
 });

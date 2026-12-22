@@ -3,6 +3,8 @@ import { Text } from "@astryxdesign/core/Text";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import { Container, PageHeader, Split } from "../Container";
 
 const styles = stylex.create({
@@ -61,7 +63,7 @@ const styles = stylex.create({
 		fontSize: "1rem",
 		fontWeight: 510,
 		lineHeight: 1.4,
-		letterSpacing: "-0.012em",
+		letterSpacing: "calc(var(--tracking) * -0.012em)",
 		"::after": { content: '""', position: "absolute", inset: 0 },
 	},
 });
@@ -82,15 +84,21 @@ export interface ArchiveYear {
 }
 
 /** Every post grouped by year and month. */
-export function ArchivePage({ total, years }: { total: number; years: ArchiveYear[] }) {
+export function ArchivePage({
+	total,
+	years,
+	locale = DEFAULT_LOCALE,
+}: {
+	total: number;
+	years: ArchiveYear[];
+	locale?: Locale;
+}) {
+	const t = pageStrings[locale].archive;
 	return (
 		<Container>
-			<PageHeader
-				title="Archive"
-				description={`${total} ${total === 1 ? "post" : "posts"} total.`}
-			/>
+			<PageHeader title={t.title} description={t.total(total)} />
 			{years.length === 0 ? (
-				<Text color="secondary">No posts yet.</Text>
+				<Text color="secondary">{t.empty}</Text>
 			) : (
 				years.map((y) => (
 					<section key={y.year} {...stylex.props(styles.year)}>

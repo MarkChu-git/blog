@@ -1,8 +1,17 @@
 ---
+import { localePath, otherLocale, toLocale } from "../i18n/locale";
+import { pageStrings } from "../i18n/page";
 import Base from "../layouts/Base.astro";
 import { NotFound } from "../ui/lists/NotFound";
+
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
 ---
 
-<Base title="Page not found" robots="noindex">
-	<NotFound />
+<Base
+	title={t.notFound.title}
+	other={{ href: localePath(otherLocale(locale), "/"), isTranslation: false }}
+	robots="noindex"
+>
+	<NotFound locale={locale} />
 </Base>

@@ -1,11 +1,17 @@
 ---
-import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
+import { extractPlainText, getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
 
+import { toLocale } from "../i18n/locale";
+import { pageStrings } from "../i18n/page";
 import Base from "../layouts/Base.astro";
 import { HomePage } from "../ui/home/HomePage";
 import { toImage } from "../ui/showcase/media";
 import { getReadingTime } from "../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
+import { entryPath } from "../utils/translations";
+
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
 
 // Home page: a name and one sentence, then two projects, recent writing
 // and recent notes. Everything else is one click further in.
@@ -16,13 +22,13 @@ const [
 	{ entry: about, cacheHint: aboutHint },
 	settings,
 ] = await Promise.all([
-	getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: 5 }),
-	getEmDashCollection("notes", { orderBy: { published_at: "desc" }, limit: 3 }),
-	getEmDashCollection("projects", { orderBy: { published_at: "desc" }, limit: 2 }),
-	getEmDashEntry("pages", "about"),
+	getEmDashCollection("posts", { locale, orderBy: { published_at: "desc" }, limit: 5 }),
+	getEmDashCollection("notes", { locale, orderBy: { published_at: "desc" }, limit: 3 }),
+	getEmDashCollection("projects", { locale, orderBy: { published_at: "desc" }, limit: 2 }),
+	getEmDashEntry("pages", "about", { locale }),
 	getSiteSettings(),
 ]);
-const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
+const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings, locale);
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(postsHint);
@@ -30,34 +36,25 @@ if (Astro.cache?.enabled) {
 	Astro.cache.set(projectsHint);
 	Astro.cache.set(aboutHint);
 }
-
-interface Block {
-	_type: string;
-	children?: { text?: string }[];
-}
-// Plain text of a note's first paragraph.
-function firstText(content: unknown): string {
-	const blocks = (content ?? []) as Block[];
-	const block = blocks.find((b) => b._type === "block");
-	return block?.children?.map((c) => c.text ?? "").join("") ?? "";
-}
 ---
 
 <Base title={siteTitle} description={siteTagline}>
 	<HomePage
+		locale={locale}
+		seed={resolveBlogSiteIdentity(settings).siteTitle}
 		name={siteTitle}
 		tagline={siteTagline}
 		hasAbout={!!about}
 		projects={projects.map((project) => ({
-			title: project.data.title ?? "Untitled",
-			href: `/projects/${project.id}`,
+			title: project.data.title ?? t.untitled,
+			href: entryPath(locale, "projects", project),
 			summary: project.data.summary,
 			stage: project.data.stage,
 			image: toImage(project.data.featured_image),
 		}))}
 		posts={posts.map((post) => ({
-			href: `/posts/${post.id}`,
-			title: post.data.title ?? "Untitled",
+			href: entryPath(locale, "posts", post),
+			title: post.data.title ?? t.untitled,
 			summary: post.data.excerpt,
 			date: post.data.publishedAt,
 			image: toImage(post.data.featured_image),
@@ -66,7 +63,7 @@ function firstText(content: unknown): string {
 		notes={notes.map((note) => ({
 			id: note.id,
 			title: note.data.title,
-			text: firstText(note.data.content),
+			text: extractPlainText(note.data.content?.filter((b) => b._type === "block").slice(0, 1)),
 			date: note.data.publishedAt,
 		}))}
 	/>

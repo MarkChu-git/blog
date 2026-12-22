@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { stageLabels, toImage } from "../../src/ui/showcase/media";
+import { pageStrings } from "../../src/i18n/page";
+import { toImage } from "../../src/ui/showcase/media";
+
+const stageLabels = pageStrings.en.projects.stage;
 
 describe("toImage: no image", () => {
 	it("is undefined for anything that is not a usable image object", () => {

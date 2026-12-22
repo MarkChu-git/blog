@@ -42,11 +42,17 @@ try {
 	if (status.data?.needsSetup === false) {
 		console.log("Database already set up; nothing to do.");
 	} else {
-		const res = await fetch(`${BASE}/_emdash/api/setup/dev-bypass?redirect=/`, {
-			redirect: "manual",
-		});
-		if (res.status >= 400) {
-			throw new Error(`dev-bypass failed: HTTP ${res.status}`);
+		// EmDash allows a request only so many queries, and the seed in two languages needs more than
+		// one request's worth. What is there already is skipped, so asking again finishes the job.
+		let httpStatus = 0;
+		for (let attempt = 0; attempt < 3 && (httpStatus === 0 || httpStatus >= 500); attempt++) {
+			const res = await fetch(`${BASE}/_emdash/api/setup/dev-bypass?redirect=/`, {
+				redirect: "manual",
+			});
+			httpStatus = res.status;
+		}
+		if (httpStatus >= 400) {
+			throw new Error(`dev-bypass failed: HTTP ${httpStatus}`);
 		}
 		// Rendering the home page runs migrations and the seed if they are still pending.
 		const home = await fetch(`${BASE}/posts`);

@@ -86,7 +86,7 @@ describe("commandMenu filtering", () => {
 			expect(fetchMock.mock.calls.length).toBeGreaterThan(0);
 		});
 		const urls = fetchMock.mock.calls.map((c) => c[0]);
-		expect(urls.at(-1)).toBe("/_emdash/api/search?q=a%26b%20c&limit=8");
+		expect(urls.at(-1)).toBe("/_emdash/api/search?q=a%26b%20c&limit=8&locale=en");
 	});
 
 	it("shows API results in groups named after their collection", async () => {

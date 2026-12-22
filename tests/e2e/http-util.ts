@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 
+import { seedIn } from "../support/seed-locale";
+
 interface SeedEntry {
 	slug: string;
 	status?: string;
@@ -20,7 +22,7 @@ interface Seed {
 	taxonomies: SeedTaxonomy[];
 }
 
-export const seed = JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed;
+export const seed = seedIn(JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed);
 
 /** Site title and tagline from the seed settings. */
 export const SITE = seed.settings;

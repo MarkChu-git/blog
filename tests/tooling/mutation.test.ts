@@ -86,6 +86,7 @@ describe("config/stryker.config.json", () => {
 				"src/ui/format.ts",
 				"src/ui/motion.ts",
 				"src/ui/theme-mode.ts",
+				"src/utils/chinese-search.ts",
 				"src/utils/highlighter.ts",
 				"src/utils/internal-path.ts",
 				"src/utils/languages.ts",
@@ -95,6 +96,7 @@ describe("config/stryker.config.json", () => {
 				"src/utils/security-headers.ts",
 				"src/utils/site-identity.ts",
 				"src/utils/snippet.ts",
+				"src/utils/translations.ts",
 			].toSorted(),
 		);
 	});

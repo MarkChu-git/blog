@@ -1,31 +1,34 @@
 import { Text } from "@astryxdesign/core/Text";
 
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import { Container, PageHeader } from "../Container";
 import { PostIndex, type IndexEntry } from "../home/PostIndex";
 
 /** Posts filtered by a taxonomy term (category or tag). */
 export function TermPage({
-	kind,
+	locale = DEFAULT_LOCALE,
+	taxonomy,
 	label,
 	posts,
-	emptyMessage,
 }: {
-	kind: "Category" | "Tag";
+	locale?: Locale;
+	taxonomy: "category" | "tag";
 	label: string;
 	posts: IndexEntry[];
-	emptyMessage: string;
 }) {
+	const t = pageStrings[locale];
 	return (
 		<Container>
 			<PageHeader
-				kicker={kind}
+				kicker={t[taxonomy].kicker}
 				title={label}
-				description={`${posts.length} ${posts.length === 1 ? "post" : "posts"}`}
+				description={t.postCount(posts.length)}
 			/>
 			{posts.length === 0 ? (
-				<Text color="secondary">{emptyMessage}</Text>
+				<Text color="secondary">{t[taxonomy].empty}</Text>
 			) : (
-				<PostIndex level={2} entries={posts} />
+				<PostIndex locale={locale} level={2} entries={posts} />
 			)}
 		</Container>
 	);

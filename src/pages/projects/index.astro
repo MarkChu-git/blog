@@ -1,11 +1,18 @@
 ---
 import { getEmDashCollection } from "emdash";
 
+import { toLocale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { toImage } from "../../ui/showcase/media";
 import { ProjectGrid } from "../../ui/showcase/ProjectGrid";
+import { entryPath } from "../../utils/translations";
+
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
 
 const { entries: projects, cacheHint } = await getEmDashCollection("projects", {
+	locale,
 	orderBy: { published_at: "desc" },
 });
 
@@ -14,14 +21,14 @@ if (Astro.cache?.enabled) {
 }
 
 const cards = projects.map((project) => ({
-	title: project.data.title ?? "Untitled",
-	href: `/projects/${project.id}`,
+	title: project.data.title ?? t.untitled,
+	href: entryPath(locale, "projects", project),
 	summary: project.data.summary,
 	stage: project.data.stage,
 	image: toImage(project.data.featured_image),
 }));
 ---
 
-<Base title="Projects" description="Things I've built or am building">
-	<ProjectGrid projects={cards} />
+<Base title={t.projects.title} description={t.projects.meta}>
+	<ProjectGrid locale={locale} projects={cards} />
 </Base>

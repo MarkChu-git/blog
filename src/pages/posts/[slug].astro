@@ -10,6 +10,9 @@ import { Image } from "emdash/ui";
 import { Comments, CommentForm } from "emdash/ui/comments";
 
 import Prose from "../../components/Prose.astro";
+import { localePath, toLocale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
+import { shellStrings } from "../../i18n/shell";
 import Base from "../../layouts/Base.astro";
 import { ArticleFigure } from "../../ui/article/ArticleFigure";
 import { ArticleTags, SeriesNav, PrevNext, CommentsSection } from "../../ui/article/ArticleFooter";
@@ -21,19 +24,28 @@ import { formatDate } from "../../ui/format";
 import { toImage } from "../../ui/showcase/media";
 import { getReadingTime } from "../../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+import { entryPath, otherEntry } from "../../utils/translations";
 
 import "../../ui/article/comments.css";
+
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
 
 const slug = decodeSlug(Astro.params.slug);
 
 if (!slug) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
 }
 
-const { entry: post, cacheHint } = await getEmDashEntry("posts", slug);
+const { entry: post, cacheHint, fallbackLocale } = await getEmDashEntry("posts", slug, { locale });
 
 if (!post) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
+}
+
+// No translation: the page is the original's, at its own address.
+if (fallbackLocale) {
+	return Astro.redirect(entryPath(toLocale(fallbackLocale), "posts", post));
 }
 
 if (Astro.cache?.enabled) {
@@ -62,13 +74,13 @@ function getImageUrl(img: unknown): string | undefined {
 	return undefined;
 }
 const featuredImageUrl = getImageUrl(post.data.featured_image);
-const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
+const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings(), locale);
 
 // Generate SEO meta from content
 const seo = getSeoMeta(post, {
 	siteTitle,
 	siteUrl: Astro.url.origin,
-	path: `/posts/${slug}`,
+	path: entryPath(locale, "posts", post),
 	defaultOgImage: featuredImageUrl,
 });
 
@@ -88,6 +100,7 @@ const seriesTerm = post.data.terms?.series?.[0] ?? null;
 let seriesPosts: (typeof post)[] = [];
 if (seriesTerm) {
 	const { entries, cacheHint: seriesHint } = await getEmDashCollection("posts", {
+		locale,
 		where: { series: seriesTerm.slug },
 	});
 	if (Astro.cache?.enabled) {
@@ -102,6 +115,7 @@ const seriesIndex = seriesPosts.findIndex((p) => p.id === post.id);
 
 // Previous / next post in chronological order.
 const { entries: allPosts, cacheHint: allPostsHint } = await getEmDashCollection("posts", {
+	locale,
 	orderBy: { published_at: "asc" },
 });
 if (Astro.cache?.enabled) {
@@ -120,12 +134,12 @@ const neighbour = (other: typeof post | null) =>
 	other
 		? {
 				label: other.data.title,
-				href: `/posts/${other.id}`,
+				href: entryPath(locale, "posts", other),
 				image: toImage(other.data.featured_image),
 			}
 		: null;
 
-const publishDate = formatDate(post.data.publishedAt) || null;
+const publishDate = formatDate(post.data.publishedAt, locale) || null;
 const readingTime = getReadingTime(post.data.content);
 
 const meta: ArticleMetaData = {
@@ -145,7 +159,7 @@ const meta: ArticleMetaData = {
 		seriesTerm && seriesIndex !== -1
 			? {
 					label: seriesTerm.label,
-					href: `/series/${seriesTerm.slug}`,
+					href: localePath(locale, `/series/${seriesTerm.slug}`),
 					part: seriesIndex + 1,
 					total: seriesPosts.length,
 				}
@@ -163,11 +177,13 @@ const meta: ArticleMetaData = {
 	type="article"
 	publishedTime={post.data.publishedAt?.toISOString() ?? null}
 	modifiedTime={post.data.updatedAt.toISOString()}
+	other={await otherEntry(locale, "posts", post.data.id)}
 	content={{ collection: "posts", id: post.data.id, slug }}
 >
-	<ArticleLayout meta={meta}>
+	<ArticleLayout locale={locale} meta={meta}>
 		<Fragment slot="opening">
 			<ArticleHeader
+				locale={locale}
 				slug={slug}
 				title={post.data.title}
 				excerpt={post.data.excerpt}
@@ -184,28 +200,36 @@ const meta: ArticleMetaData = {
 			)}
 		</Fragment>
 		<div slot="toc">
-			<ArticleOutline client:idle />
+			<ArticleOutline client:idle label={shellStrings[locale].onThisPage} />
 		</div>
 
 		<Prose value={post.data.content} />
-		<ArticleTags tags={tags.map((t) => ({ label: t.label, href: `/tag/${t.slug}` }))} />
+		<ArticleTags
+			tags={tags.map((tag) => ({ label: tag.label, href: localePath(locale, `/tag/${tag.slug}`) }))}
+		/>
 
 		{seriesTerm && seriesPosts.length > 1 && (
 			<SeriesNav
-				series={{ label: seriesTerm.label, href: `/series/${seriesTerm.slug}` }}
+				locale={locale}
+				series={{ label: seriesTerm.label, href: localePath(locale, `/series/${seriesTerm.slug}`) }}
 				parts={seriesPosts.map((p) => ({
 					title: p.data.title,
-					href: `/posts/${p.id}`,
+					href: entryPath(locale, "posts", p),
 					isCurrent: p.id === post.id,
 				}))}
 			/>
 		)}
 
-		<CommentsSection>
-			<Comments collection="posts" contentId={post.data.id} threaded />
-			<CommentForm slot="form" collection="posts" contentId={post.data.id} />
+		<CommentsSection locale={locale}>
+			<Comments collection="posts" contentId={post.data.id} threaded labels={t.comments?.list} />
+			<CommentForm
+				slot="form"
+				collection="posts"
+				contentId={post.data.id}
+				labels={t.comments?.form}
+			/>
 		</CommentsSection>
 
-		<PrevNext slot="ending" prev={neighbour(prevPost)} next={neighbour(nextPost)} />
+		<PrevNext locale={locale} slot="ending" prev={neighbour(prevPost)} next={neighbour(nextPost)} />
 	</ArticleLayout>
 </Base>

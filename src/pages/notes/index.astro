@@ -3,11 +3,17 @@ import { Text } from "@astryxdesign/core/Text";
 import { getEmDashCollection } from "emdash";
 
 import Prose from "../../components/Prose.astro";
+import { toLocale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { Container, PageHeader } from "../../ui/Container";
 import { NotesTimeline, NoteEntry } from "../../ui/lists/Notes";
 
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
+
 const { entries: notes, cacheHint } = await getEmDashCollection("notes", {
+	locale,
 	orderBy: { published_at: "desc" },
 });
 
@@ -16,19 +22,17 @@ if (Astro.cache?.enabled) {
 }
 ---
 
-<Base title="Notes" description="Short notes, half-formed thoughts, and things worth writing down">
+<Base title={t.notes.title} description={t.notes.meta}>
 	<Container>
-		<PageHeader
-			title="Notes"
-			description="Shorter than posts, rougher too. Thoughts that haven't earned a full article yet — some of them never will, and that's fine."
-		/>
+		<PageHeader title={t.notes.title} description={t.notes.description} />
 		{notes.length === 0 ? (
-			<Text color="secondary">No notes yet.</Text>
+			<Text color="secondary">{t.notes.empty}</Text>
 		) : (
 			<NotesTimeline>
 				{notes.map((note) => (
 					<NoteEntry
-						id={note.id}
+						locale={locale}
+						id={note.data.slug ?? note.data.id}
 						title={note.data.title}
 						date={note.data.publishedAt}
 						growth={note.data.growth}

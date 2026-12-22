@@ -6,6 +6,8 @@ import { radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex"
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
+import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
+import { pageStrings, type PageStrings } from "../../i18n/page";
 import { Container, Split } from "../Container";
 import { projectMediaStyle, projectTitleStyle } from "../motion";
 import type { EditAttrs, ShowcaseImage } from "./media";
@@ -35,6 +37,7 @@ const styles = stylex.create({
 });
 
 export interface ProjectDetailProps {
+	locale?: Locale;
 	title: string;
 	summary?: string | null;
 	stage?: string | null;
@@ -48,20 +51,18 @@ export interface ProjectDetailProps {
 	children?: ReactNode;
 }
 
-type Links = Pick<ProjectDetailProps, "urlHref" | "repoHref">;
+type Links = Pick<ProjectDetailProps, "urlHref" | "repoHref"> & { t: PageStrings["projects"] };
 
-function Actions({ urlHref, repoHref }: Links) {
+function Actions({ urlHref, repoHref, t }: Links) {
 	if (!urlHref && !repoHref) {
 		return null;
 	}
 	const external = { target: "_blank", rel: "noopener noreferrer" };
 	return (
 		<div {...stylex.props(styles.actions)}>
-			{urlHref ? (
-				<Button label="Visit site" variant="primary" href={urlHref} {...external} />
-			) : null}
+			{urlHref ? <Button label={t.visit} variant="primary" href={urlHref} {...external} /> : null}
 			{repoHref ? (
-				<Button label="Source code" variant="secondary" href={repoHref} {...external} />
+				<Button label={t.source} variant="secondary" href={repoHref} {...external} />
 			) : null}
 		</div>
 	);
@@ -69,6 +70,7 @@ function Actions({ urlHref, repoHref }: Links) {
 
 /** /projects/[slug]: title, stage, links, picture, and the rendered body as children. */
 export function ProjectDetail({
+	locale = DEFAULT_LOCALE,
 	title,
 	summary,
 	stage,
@@ -79,12 +81,15 @@ export function ProjectDetail({
 	edit,
 	children,
 }: ProjectDetailProps) {
+	const t = pageStrings[locale];
 	return (
 		<Container>
 			<article>
 				<header {...stylex.props(styles.header)}>
-					<Breadcrumbs variant="supporting">
-						<BreadcrumbItem href="/projects">Projects</BreadcrumbItem>
+					<Breadcrumbs variant="supporting" label={t.breadcrumbs}>
+						<BreadcrumbItem href={localePath(locale, "/projects")}>
+							{t.projects.title}
+						</BreadcrumbItem>
 						<BreadcrumbItem isCurrent>{title}</BreadcrumbItem>
 					</Breadcrumbs>
 					<div {...stylex.props(styles.title)} {...edit?.title}>
@@ -101,8 +106,8 @@ export function ProjectDetail({
 							</Text>
 						</div>
 					) : null}
-					<StageBadge stage={stage} />
-					<Actions urlHref={urlHref} repoHref={repoHref} />
+					<StageBadge stage={stage} locale={locale} />
+					<Actions t={t.projects} urlHref={urlHref} repoHref={repoHref} />
 				</header>
 
 				{image ? (

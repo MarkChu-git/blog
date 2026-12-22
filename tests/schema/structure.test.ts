@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { ROUTES } from "../e2e/routes";
+import { seedIn } from "../support/seed-locale";
 import { seed } from "./support/seed";
 import { pageRoutes } from "./support/site";
 
@@ -9,6 +10,8 @@ import { pageRoutes } from "./support/site";
  * menus or the URL space shows up as a reviewable diff instead of slipping through. Update them
  * deliberately with `vp test run -u`.
  */
+const english = seedIn(seed);
+
 describe("structure snapshots", () => {
 	it("collections and their fields", () => {
 		const summary = (seed.collections ?? []).map((c) => ({
@@ -20,7 +23,7 @@ describe("structure snapshots", () => {
 	});
 
 	it("taxonomies and their terms", () => {
-		const summary = (seed.taxonomies ?? []).map((t) => ({
+		const summary = (english.taxonomies ?? []).map((t) => ({
 			name: t.name,
 			hierarchical: t.hierarchical,
 			collections: t.collections,
@@ -33,6 +36,7 @@ describe("structure snapshots", () => {
 		expect(
 			(seed.menus ?? []).map((m) => ({
 				name: m.name,
+				locale: m.locale ?? "en",
 				items: m.items.map((i) => `${i.label} → ${i.url}`),
 			})),
 		).toMatchInlineSnapshot(`
@@ -44,6 +48,17 @@ describe("structure snapshots", () => {
 			      "Projects → /projects",
 			      "About → /pages/about",
 			    ],
+			    "locale": "en",
+			    "name": "primary",
+			  },
+			  {
+			    "items": [
+			      "文章 → /zh/posts",
+			      "笔记 → /zh/notes",
+			      "项目 → /zh/projects",
+			      "关于 → /zh/pages/about",
+			    ],
+			    "locale": "zh",
 			    "name": "primary",
 			  },
 			]
@@ -55,7 +70,8 @@ describe("structure snapshots", () => {
 			Object.entries(seed.content ?? {}).map(([collection, entries]) => [
 				collection,
 				{
-					published: entries.filter((e) => (e.status ?? "published") === "published").length,
+					published: entries.filter((e) => e.status !== "draft" && !e.locale).length,
+					chinese: entries.filter((e) => e.locale === "zh").length,
 					draft: entries.filter((e) => e.status === "draft").length,
 				},
 			]),
@@ -63,22 +79,27 @@ describe("structure snapshots", () => {
 		expect(counts).toMatchInlineSnapshot(`
 			{
 			  "docs": {
+			    "chinese": 3,
 			    "draft": 0,
 			    "published": 3,
 			  },
 			  "notes": {
+			    "chinese": 3,
 			    "draft": 0,
 			    "published": 3,
 			  },
 			  "pages": {
+			    "chinese": 1,
 			    "draft": 0,
 			    "published": 1,
 			  },
 			  "posts": {
+			    "chinese": 6,
 			    "draft": 1,
 			    "published": 10,
 			  },
 			  "projects": {
+			    "chinese": 2,
 			    "draft": 0,
 			    "published": 2,
 			  },
@@ -105,6 +126,7 @@ describe("structure snapshots", () => {
 			  "/search",
 			  "/series/[slug]",
 			  "/tag/[slug]",
+			  "/zh/search.json",
 			]
 		`);
 	});

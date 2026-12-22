@@ -1,0 +1,16 @@
+- main:
+  - heading "项目" [level=1]
+  - paragraph: 我做过和正在做的东西。有些有用，每一个都教会了我一点什么。
+  - list:
+    - listitem:
+      - article:
+        - heading "Dotfiles" [level=2]:
+          - link "Dotfiles":
+            - /url: /zh/projects/dotfiles
+        - text: 维护中 十年的命令行配置，慢慢变得朴素无趣。
+    - listitem:
+      - article:
+        - heading "EmDash 博客模板" [level=2]:
+          - link "EmDash 博客模板":
+            - /url: /zh/projects/emdash-blog-template
+        - text: 进行中 这个网站所用的模板：文章、笔记、文档、系列和项目，基于 Astro 和 Cloudflare。

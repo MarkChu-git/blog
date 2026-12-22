@@ -2,6 +2,8 @@ import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import { Container } from "../Container";
 import { ArticleMeta } from "./ArticleMeta";
 import type { ArticleMetaData } from "./types";
@@ -32,6 +34,7 @@ const styles = stylex.create({
 });
 
 export interface ArticleLayoutProps {
+	locale?: Locale;
 	meta: ArticleMetaData;
 	/** Title, excerpt and picture, across all three columns. */
 	opening?: ReactNode;
@@ -47,16 +50,23 @@ export interface ArticleLayoutProps {
  * The reading view: title and picture across the page, then three columns (meta, 680px of text,
  * table of contents). The side columns fold away below 1100px.
  */
-export function ArticleLayout({ meta, opening, toc, ending, children }: ArticleLayoutProps) {
+export function ArticleLayout({
+	locale = DEFAULT_LOCALE,
+	meta,
+	opening,
+	toc,
+	ending,
+	children,
+}: ArticleLayoutProps) {
 	return (
 		<Container>
 			<article>
 				<div className="reading-progress" aria-hidden="true" />
 				<div {...stylex.props(styles.opening)}>{opening}</div>
 				<div {...stylex.props(styles.grid)}>
-					<aside aria-label="Post details" {...stylex.props(styles.side)}>
+					<aside aria-label={pageStrings[locale].article.details} {...stylex.props(styles.side)}>
 						<div {...stylex.props(styles.sticky)}>
-							<ArticleMeta meta={meta} />
+							<ArticleMeta locale={locale} meta={meta} />
 						</div>
 					</aside>
 					<div {...stylex.props(styles.main)}>{children}</div>

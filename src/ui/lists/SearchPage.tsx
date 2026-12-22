@@ -6,6 +6,8 @@ import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tok
 import * as stylex from "@stylexjs/stylex";
 import { Fragment } from "react";
 
+import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import { decodeSnippet, MARK_TAG } from "../../utils/snippet";
 import { Container, PageHeader, Split } from "../Container";
 
@@ -80,36 +82,48 @@ function Snippet({ html }: { html: string }) {
 }
 
 /** Server-rendered search: a plain GET form, results from the FTS index. */
-export function SearchPage({ query, results }: { query: string; results: SearchHit[] }) {
+export function SearchPage({
+	locale = DEFAULT_LOCALE,
+	query,
+	results,
+}: {
+	locale?: Locale;
+	query: string;
+	results: SearchHit[];
+}) {
+	const t = pageStrings[locale].search;
 	return (
 		<Container>
-			<PageHeader title="Search" />
+			<PageHeader title={t.title} />
 			<Split>
-				<form method="get" action="/search" role="search" {...stylex.props(styles.form)}>
+				<form
+					method="get"
+					action={localePath(locale, "/search")}
+					role="search"
+					{...stylex.props(styles.form)}
+				>
 					<TextInput
 						type="search"
-						label="Search posts"
+						label={t.label}
 						isLabelHidden
 						htmlName="q"
 						value={query}
-						placeholder="Search posts..."
+						placeholder={t.placeholder}
 						startIcon="search"
 						hasAutoFocus
 						containerXstyle={styles.field}
 					/>
 					<div {...stylex.props(styles.action)}>
-						<Button type="submit" label="Search" variant="primary" />
+						<Button type="submit" label={t.button} variant="primary" />
 					</div>
 				</form>
 
 				{query ? (
 					<Text color="secondary" display="block" xstyle={styles.summary}>
-						{results.length === 0
-							? `No results for "${query}"`
-							: `${results.length} result${results.length === 1 ? "" : "s"} for "${query}"`}
+						{results.length === 0 ? t.none(query) : t.found(results.length, query)}
 					</Text>
 				) : (
-					<Text color="secondary">Enter a search term to find posts.</Text>
+					<Text color="secondary">{t.start}</Text>
 				)}
 
 				{results.length > 0 ? (
