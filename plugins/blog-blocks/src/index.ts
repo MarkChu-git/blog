@@ -55,9 +55,9 @@ export function createPlugin(): ResolvedPlugin {
 			portableTextBlocks: [
 				{
 					type: "linkcard",
-					label: "Embed",
+					label: "Link",
 					icon: "link",
-					description: "Any link: music, video, a post, a map, a page",
+					description: "Embed music, a video, a post, a map or any page by its link",
 					placeholder: "Paste a link…",
 					fields: [
 						{
