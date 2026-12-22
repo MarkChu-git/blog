@@ -211,7 +211,7 @@ test.describe("JavaScript blocked", () => {
 				.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
 			const { locale } = splitLocale(path);
 			expect(hrefs).toEqual(
-				["/posts", "/notes", "/projects", PATH.page].map((url) => localePath(locale, url)),
+				["/posts", "/notes", "/series", PATH.page].map((url) => localePath(locale, url)),
 			);
 		});
 	}
