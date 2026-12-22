@@ -1,0 +1,30 @@
+- main:
+  - complementary:
+    - link "文档":
+      - /url: /zh/docs
+    - navigation "入门":
+      - text: ""
+      - list:
+        - listitem:
+          - link "安装":
+            - /url: /zh/docs/installation
+        - listitem:
+          - link "配置":
+            - /url: /zh/docs/configuration
+    - navigation "指南":
+      - text: ""
+      - list:
+        - listitem:
+          - link "部署到 Cloudflare":
+            - /url: /zh/docs/deploying-to-cloudflare
+  - article:
+    - heading "部署到 Cloudflare" [level=1]
+    - text: D1 做数据库，R2 存图片，一条命令完成部署。
+    - paragraph: 先登录 Cloudflare，再部署。第一次部署会创建 cloudflare.config.ts 里声明的 D1 数据库和 R2 存储桶：
+    - text: Bash
+    - code: bunx cf auth login bun run deploy
+    - button "复制代码"
+    - paragraph: 第一次访问线上网站的 /_emdash/admin 时，会出现同样的安装向导，所以请马上打开它，创建管理员账号。之后就可以在管理后台或命令行里管理内容。
+    - time: /最后更新于 \d+年6月\d+日/
+    - separator
+    - navigation "更多文档"

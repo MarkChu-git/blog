@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { ROUTES } from "../e2e/routes";
+import { seedIn } from "../support/seed-locale";
 import { seed } from "./support/seed";
 import { pageRoutes } from "./support/site";
 
@@ -9,6 +10,8 @@ import { pageRoutes } from "./support/site";
  * menus or the URL space shows up as a reviewable diff instead of slipping through. Update them
  * deliberately with `vp test run -u`.
  */
+const english = seedIn(seed);
+
 describe("structure snapshots", () => {
 	it("collections and their fields", () => {
 		const summary = (seed.collections ?? []).map((c) => ({
@@ -20,7 +23,7 @@ describe("structure snapshots", () => {
 	});
 
 	it("taxonomies and their terms", () => {
-		const summary = (seed.taxonomies ?? []).map((t) => ({
+		const summary = (english.taxonomies ?? []).map((t) => ({
 			name: t.name,
 			hierarchical: t.hierarchical,
 			collections: t.collections,
@@ -33,6 +36,7 @@ describe("structure snapshots", () => {
 		expect(
 			(seed.menus ?? []).map((m) => ({
 				name: m.name,
+				locale: m.locale ?? "en",
 				items: m.items.map((i) => `${i.label} → ${i.url}`),
 			})),
 		).toMatchInlineSnapshot(`
@@ -41,9 +45,20 @@ describe("structure snapshots", () => {
 			    "items": [
 			      "Writing → /posts",
 			      "Notes → /notes",
-			      "Projects → /projects",
+			      "Series → /series",
 			      "About → /pages/about",
 			    ],
+			    "locale": "en",
+			    "name": "primary",
+			  },
+			  {
+			    "items": [
+			      "文章 → /zh/posts",
+			      "随想 → /zh/notes",
+			      "专题 → /zh/series",
+			      "关于 → /zh/pages/about",
+			    ],
+			    "locale": "zh",
 			    "name": "primary",
 			  },
 			]
@@ -55,7 +70,8 @@ describe("structure snapshots", () => {
 			Object.entries(seed.content ?? {}).map(([collection, entries]) => [
 				collection,
 				{
-					published: entries.filter((e) => (e.status ?? "published") === "published").length,
+					published: entries.filter((e) => e.status !== "draft" && !e.locale).length,
+					chinese: entries.filter((e) => e.locale === "zh").length,
 					draft: entries.filter((e) => e.status === "draft").length,
 				},
 			]),
@@ -63,22 +79,27 @@ describe("structure snapshots", () => {
 		expect(counts).toMatchInlineSnapshot(`
 			{
 			  "docs": {
+			    "chinese": 3,
 			    "draft": 0,
 			    "published": 3,
 			  },
 			  "notes": {
+			    "chinese": 8,
 			    "draft": 0,
-			    "published": 3,
+			    "published": 8,
 			  },
 			  "pages": {
+			    "chinese": 6,
 			    "draft": 0,
-			    "published": 1,
+			    "published": 5,
 			  },
 			  "posts": {
+			    "chinese": 6,
 			    "draft": 1,
 			    "published": 10,
 			  },
-			  "projects": {
+			  "series_covers": {
+			    "chinese": 0,
 			    "draft": 0,
 			    "published": 2,
 			  },
@@ -96,15 +117,17 @@ describe("structure snapshots", () => {
 			  "/docs",
 			  "/",
 			  "/notes",
+			  "/og/[collection]/[slug].jpg",
+			  "/og/site.jpg",
 			  "/pages/[slug]",
 			  "/posts/[slug]",
 			  "/posts",
-			  "/projects/[slug]",
-			  "/projects",
 			  "/rss.xml",
 			  "/search",
 			  "/series/[slug]",
+			  "/series",
 			  "/tag/[slug]",
+			  "/zh/search.json",
 			]
 		`);
 	});

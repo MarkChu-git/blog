@@ -34,7 +34,7 @@ describe("the README", () => {
 		for (const file of [
 			"src/site.config.ts",
 			"seed/seed.json",
-			"src/ui/theme/linear.ts",
+			"src/ui/theme/cat.ts",
 			"astro.config.ts",
 			"cloudflare.config.ts",
 		]) {

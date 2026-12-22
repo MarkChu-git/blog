@@ -136,7 +136,7 @@ describe("getHighlighter (real Shiki, JavaScript regex engine)", () => {
 		const hl = await getHighlighter();
 		const html = hl.codeToHtml("const x: number = 1;", {
 			lang: resolveLanguage(hl, "ts"),
-			themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
+			themes: { light: "cat-light", dark: "cat-dark" },
 			defaultColor: false,
 		});
 		expect(html).toContain("--shiki-light");
@@ -148,7 +148,7 @@ describe("getHighlighter (real Shiki, JavaScript regex engine)", () => {
 		const hl = await getHighlighter();
 		const html = hl.codeToHtml("<script>alert(1)</script>", {
 			lang: "text",
-			themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
+			themes: { light: "cat-light", dark: "cat-dark" },
 			defaultColor: false,
 		});
 		expect(html).not.toContain("<script>");

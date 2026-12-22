@@ -116,7 +116,7 @@ test("stylesheets linked from pages are non-empty CSS", async ({ request }) => {
 });
 
 test("JavaScript modules referenced by islands are served as JavaScript", async ({ request }) => {
-	const { body } = await fetchPath(request, "/");
+	const { body } = await fetchPath(request, PATH.post);
 	const urls = [...body.matchAll(/(?:component-url|renderer-url)="([^"]+)"/gu)].map((m) => m[1]);
 	expect(urls.length).toBeGreaterThan(1);
 	for (const url of urls) {

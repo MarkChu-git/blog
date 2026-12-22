@@ -119,7 +119,7 @@ jobs:
       - name: Generated theme is up to date
         run: |
           bun run theme:build
-          git diff --exit-code -- src/ui/theme/linear.css src/ui/theme/linear.d.ts src/ui/theme/linear.css.d.ts \
+          git diff --exit-code -- src/ui/theme/cat.css src/ui/theme/cat.d.ts src/ui/theme/cat.css.d.ts \
             || { echo "::error::Theme output is stale. Run 'bun run theme:build' and commit."; exit 1; }
       - name: Seed content is valid JSON
         run: bun -e 'JSON.parse(await Bun.file("seed/seed.json").text())'
@@ -770,7 +770,7 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          for path in / /posts /projects /rss.xml; do
+          for path in / /posts /series /rss.xml; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 5 --retry-all-errors "$SITE_URL$path")
             echo "$path -> $code"
             [ "$code" = "200" ] || { echo "::error::$path returned $code"; exit 1; }

@@ -5,7 +5,7 @@ import { ARTICLE } from "./helpers";
 
 // Only serious and critical issues fail the build; minor ones are reported.
 for (const scheme of ["light", "dark"] as const) {
-	for (const path of ["/", "/posts", ARTICLE, "/projects", "/search"]) {
+	for (const path of ["/", "/posts", ARTICLE, "/series", "/search"]) {
 		test(`${path} has no serious accessibility violations (${scheme})`, async ({ page }) => {
 			await page.emulateMedia({ colorScheme: scheme });
 			await page.goto(path);

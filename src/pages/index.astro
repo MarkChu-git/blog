@@ -1,77 +1,102 @@
 ---
 import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
-import { PortableText } from "emdash/ui";
 
+import Prose from "../components/Prose.astro";
+import { localePath, toLocale } from "../i18n/locale";
+import { pageStrings } from "../i18n/page";
 import Base from "../layouts/Base.astro";
-import HeroBackdrop from "../ui/home/HeroBackdrop";
 import { HomePage } from "../ui/home/HomePage";
-import ShinyName from "../ui/home/ShinyName";
+import { Thought, Thoughts } from "../ui/home/Thoughts";
+import { coverImage } from "../utils/cover-image";
+import { homeSentence } from "../utils/page-intro";
+import { getReadingTime } from "../utils/reading-time";
+import { allSeries, seriesCard } from "../utils/series";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
+import { lookOf, prepareThought, saidIn } from "../utils/thought";
+import { entryPath } from "../utils/translations";
 
-// Home page: a short letter, not a landing page. It opens with a few
-// sentences about the person (pulled from the About page so it is
-// edited in one place), then recent writing and recent notes.
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
+
+// Home page: a name and one sentence, then recent writing, two series
+// and the newest thoughts. Everything else is one click further in.
 const [
 	{ entries: posts, cacheHint: postsHint },
 	{ entries: notes, cacheHint: notesHint },
+	{ series, cacheHints: seriesHints },
 	{ entry: about, cacheHint: aboutHint },
 	settings,
+	sentence,
 ] = await Promise.all([
-	getEmDashCollection("posts", { orderBy: { published_at: "desc" }, limit: 6 }),
-	getEmDashCollection("notes", { orderBy: { published_at: "desc" }, limit: 3 }),
-	getEmDashEntry("pages", "about"),
+	getEmDashCollection("posts", { locale, orderBy: { published_at: "desc" }, limit: 5 }),
+	getEmDashCollection("notes", { locale, orderBy: { published_at: "desc" }, limit: 7 }),
+	allSeries(locale),
+	getEmDashEntry("pages", "about", { locale }),
 	getSiteSettings(),
+	homeSentence(locale),
 ]);
-const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(settings);
+const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings, locale);
+const tagline = sentence.text || siteTagline;
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(postsHint);
 	Astro.cache.set(notesHint);
+	for (const hint of seriesHints) {
+		Astro.cache.set(hint);
+	}
 	Astro.cache.set(aboutHint);
+	Astro.cache.set(sentence.cacheHint);
 }
 
-// The intro is the opening paragraphs of the About page. Only plain
-// paragraphs are taken (no headings, images, or embeds) and at most two,
-// so the home page stays short even if About grows.
-interface Block {
-	_type: string;
-	style?: string;
-	children?: { text?: string }[];
-}
-const aboutBlocks = (about?.data.content ?? []) as Block[];
-const introBlocks = aboutBlocks
-	.filter((b) => b._type === "block" && (b.style ?? "normal") === "normal")
-	.slice(0, 2);
-
-// Plain text of a note's first paragraph.
-function firstText(content: unknown): string {
-	const blocks = (content ?? []) as Block[];
-	const block = blocks.find((b) => b._type === "block");
-	return block?.children?.map((c) => c.text ?? "").join("") ?? "";
-}
+const thoughts = notes
+	.map((note) => ({ note, shown: prepareThought(note.data.content, locale) }))
+	.filter(({ shown }) => shown.content.length > 0);
 ---
 
-<Base title={siteTitle} description={siteTagline}>
+<Base title={siteTitle} description={tagline}>
 	<HomePage
+		locale={locale}
+		seed={resolveBlogSiteIdentity(settings).siteTitle}
 		name={siteTitle}
-		logo={siteLogo?.url ? { url: siteLogo.url, alt: siteLogo.alt ?? siteTitle } : null}
-		tagline={siteTagline}
+		tagline={tagline}
 		hasAbout={!!about}
-		posts={posts.map((post) => ({
-			href: `/posts/${post.id}`,
-			title: post.data.title ?? "Untitled",
-			summary: post.data.excerpt,
-			date: post.data.publishedAt,
-		}))}
-		notes={notes.map((note) => ({
-			id: note.id,
-			title: note.data.title,
-			text: firstText(note.data.content),
-			date: note.data.publishedAt,
-		}))}
+		series={await Promise.all(
+			series.slice(0, 2).map((item) => seriesCard(locale, item, Astro.url)),
+		)}
+		posts={await Promise.all(
+			posts.map(async (post) => ({
+				href: entryPath(locale, "posts", post),
+				title: post.data.title ?? t.untitled,
+				summary: post.data.excerpt,
+				date: post.data.publishedAt,
+				image: await coverImage(post.data.featured_image, Astro.url),
+				readingTime: getReadingTime(post.data.content),
+			})),
+		)}
 	>
-		<HeroBackdrop slot="backdrop" client:idle />
-		<ShinyName slot="title" name={siteTitle} client:idle />
-		{introBlocks.length > 0 && <PortableText value={introBlocks} />}
+		{thoughts.length > 0 && (
+			<Thoughts
+				slot="thoughts"
+				locale={locale}
+				label={t.home.notes}
+				dates={thoughts.map(({ note }) => note.data.publishedAt)}
+				said={saidIn(thoughts[0]?.note.data.content ?? [])}
+			>
+				{thoughts.map(({ note, shown }, i) => (
+					<Thought
+						i={i}
+						look={lookOf(note.data.content)}
+						locale={locale}
+						rest={
+							shown.more
+								? `${localePath(locale, "/notes")}#${note.data.slug ?? note.data.id}`
+								: undefined
+						}
+					>
+						<Prose value={shown.content} />
+					</Thought>
+				))}
+			</Thoughts>
+		)}
 	</HomePage>
 </Base>

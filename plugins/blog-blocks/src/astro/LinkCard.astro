@@ -1,0 +1,14 @@
+---
+/** The "Link" block of the editor: any link, shown by LinkFace.astro. */
+import { linkOf } from "../link/show";
+import type { LinkBlock } from "../link/types";
+import LinkFace from "./LinkFace.astro";
+
+export interface Props {
+	node: LinkBlock;
+}
+
+const link = linkOf(Astro.props.node);
+---
+
+{link && <LinkFace link={link} />}

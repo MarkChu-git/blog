@@ -11,7 +11,6 @@ const PROTECTED_GROUPS: Record<string, string[]> = {
 		"/_emdash/api/content/pages",
 		"/_emdash/api/content/notes",
 		"/_emdash/api/content/docs",
-		"/_emdash/api/content/projects",
 	],
 	"schema and settings": [
 		"/_emdash/api/schema",
@@ -33,7 +32,7 @@ const PROTECTED_GROUPS: Record<string, string[]> = {
 	],
 };
 
-const SEED_STRINGS = [...published("posts"), ...published("docs"), ...published("projects")]
+const SEED_STRINGS = [...published("posts"), ...published("docs")]
 	.map((e) => str(e.data.title))
 	.filter((t) => t.length > 0);
 

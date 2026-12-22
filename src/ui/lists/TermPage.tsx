@@ -1,49 +1,34 @@
-import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
-import * as stylex from "@stylexjs/stylex";
 
-import { Container } from "../Container";
-import { PostGrid, type PostCardData } from "./PostGrid";
-
-const styles = stylex.create({
-	header: {
-		display: "flex",
-		flexDirection: "column",
-		gap: spacingVars["--spacing-2"],
-		marginBlockEnd: spacingVars["--spacing-10"],
-	},
-});
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
+import { Container, PageHeader } from "../Container";
+import { PostIndex, type IndexEntry } from "../home/PostIndex";
 
 /** Posts filtered by a taxonomy term (category or tag). */
 export function TermPage({
-	kind,
+	locale = DEFAULT_LOCALE,
+	taxonomy,
 	label,
 	posts,
-	emptyMessage,
 }: {
-	kind: "Category" | "Tag";
+	locale?: Locale;
+	taxonomy: "category" | "tag";
 	label: string;
-	posts: PostCardData[];
-	emptyMessage: string;
+	posts: IndexEntry[];
 }) {
+	const t = pageStrings[locale];
 	return (
-		<Container width="wide">
-			<header {...stylex.props(styles.header)}>
-				<Text size="sm" weight="medium" color="accent">
-					{kind}
-				</Text>
-				<Heading level={1} type="display-3">
-					{label}
-				</Heading>
-				<Text color="secondary">
-					{posts.length} {posts.length === 1 ? "post" : "posts"}
-				</Text>
-			</header>
+		<Container>
+			<PageHeader
+				kicker={t[taxonomy].kicker}
+				title={label}
+				description={t.postCount(posts.length)}
+			/>
 			{posts.length === 0 ? (
-				<Text color="secondary">{emptyMessage}</Text>
+				<Text color="secondary">{t[taxonomy].empty}</Text>
 			) : (
-				<PostGrid posts={posts} />
+				<PostIndex locale={locale} level={2} entries={posts} />
 			)}
 		</Container>
 	);

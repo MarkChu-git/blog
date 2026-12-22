@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { nextThemeMode, readThemeCookie } from "../../src/ui/theme-mode";
+import { currentThemeMode, nextThemeMode } from "../../src/ui/theme-mode";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -12,16 +12,21 @@ describe("nextThemeMode", () => {
 	});
 });
 
-describe("readThemeCookie", () => {
-	it("is `system` on the server", () => {
-		expect(readThemeCookie()).toBe("system");
+const page = (theme?: string) => {
+	vi.stubGlobal("document", { documentElement: { dataset: { theme } } });
+};
+
+describe("currentThemeMode", () => {
+	it("is what <html data-theme> says", () => {
+		page("dark");
+		expect(currentThemeMode()).toBe("dark");
+		page("light");
+		expect(currentThemeMode()).toBe("light");
 	});
-	it("reads a valid cookie", () => {
-		vi.stubGlobal("document", { cookie: "a=1; theme=dark; b=2" });
-		expect(readThemeCookie()).toBe("dark");
-	});
-	it("ignores unknown values", () => {
-		vi.stubGlobal("document", { cookie: "theme=purple" });
-		expect(readThemeCookie()).toBe("system");
+	it("is `system` without one, or with anything else", () => {
+		page();
+		expect(currentThemeMode()).toBe("system");
+		page("purple");
+		expect(currentThemeMode()).toBe("system");
 	});
 });

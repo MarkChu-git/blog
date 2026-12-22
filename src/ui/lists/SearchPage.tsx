@@ -6,7 +6,10 @@ import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tok
 import * as stylex from "@stylexjs/stylex";
 import { Fragment } from "react";
 
-import { Container, PageHeader } from "../Container";
+import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
+import { decodeSnippet, MARK_TAG } from "../../utils/snippet";
+import { Container, PageHeader, Split } from "../Container";
 
 const styles = stylex.create({
 	form: {
@@ -59,26 +62,19 @@ export interface SearchHit {
 	snippet?: string | null;
 }
 
-const ENTITIES: Record<string, string> = {
-	"&amp;": "&",
-	"&lt;": "<",
-	"&gt;": ">",
-	"&quot;": '"',
-	"&#39;": "'",
-	"&#x27;": "'",
-};
-const decode = (s: string) =>
-	s.replaceAll(/&(?:amp|lt|gt|quot|#39|#x27);/gu, (m) => ENTITIES[m] ?? m);
-
 /** Render an FTS snippet without innerHTML: even segments plain, odd segments marked. */
 function Snippet({ html }: { html: string }) {
-	const parts = html.split(/<\/?mark>/u);
+	const parts = html.split(MARK_TAG);
 	return (
 		<Text color="secondary" textWrap="pretty">
 			{parts.map((part, i) => (
 				// oxlint-disable-next-line react/no-array-index-key -- positional segments of one string, never reordered
 				<Fragment key={i}>
-					{i % 2 === 1 ? <mark {...stylex.props(styles.mark)}>{decode(part)}</mark> : decode(part)}
+					{i % 2 === 1 ? (
+						<mark {...stylex.props(styles.mark)}>{decodeSnippet(part)}</mark>
+					) : (
+						decodeSnippet(part)
+					)}
 				</Fragment>
 			))}
 		</Text>
@@ -86,51 +82,65 @@ function Snippet({ html }: { html: string }) {
 }
 
 /** Server-rendered search: a plain GET form, results from the FTS index. */
-export function SearchPage({ query, results }: { query: string; results: SearchHit[] }) {
+export function SearchPage({
+	locale = DEFAULT_LOCALE,
+	query,
+	results,
+}: {
+	locale?: Locale;
+	query: string;
+	results: SearchHit[];
+}) {
+	const t = pageStrings[locale].search;
 	return (
 		<Container>
-			<PageHeader title="Search" />
-			<form method="get" action="/search" role="search" {...stylex.props(styles.form)}>
-				<TextInput
-					type="search"
-					label="Search posts"
-					isLabelHidden
-					htmlName="q"
-					value={query}
-					placeholder="Search posts..."
-					startIcon="search"
-					hasAutoFocus
-					containerXstyle={styles.field}
-				/>
-				<div {...stylex.props(styles.action)}>
-					<Button type="submit" label="Search" variant="primary" />
-				</div>
-			</form>
+			<PageHeader title={t.title} />
+			<Split>
+				<form
+					method="get"
+					action={localePath(locale, "/search")}
+					role="search"
+					{...stylex.props(styles.form)}
+				>
+					<TextInput
+						type="search"
+						label={t.label}
+						isLabelHidden
+						htmlName="q"
+						value={query}
+						placeholder={t.placeholder}
+						startIcon="search"
+						hasAutoFocus
+						containerXstyle={styles.field}
+					/>
+					<div {...stylex.props(styles.action)}>
+						<Button type="submit" label={t.button} variant="primary" />
+					</div>
+				</form>
 
-			{query ? (
-				<Text color="secondary" display="block" xstyle={styles.summary}>
-					{results.length === 0
-						? `No results for "${query}"`
-						: `${results.length} result${results.length === 1 ? "" : "s"} for "${query}"`}
-				</Text>
-			) : (
-				<Text color="secondary">Enter a search term to find posts.</Text>
-			)}
+				{query ? (
+					<Text color="secondary" display="block" xstyle={styles.summary}>
+						{results.length === 0 ? t.none(query) : t.found(results.length, query)}
+					</Text>
+				) : (
+					<Text color="secondary">{t.start}</Text>
+				)}
 
-			{results.length > 0 ? (
-				<ol {...stylex.props(styles.list)}>
-					{results.map((r) => (
-						<li key={r.href}>
-							<a href={r.href} {...stylex.props(styles.link)}>
-								<Heading level={2} weight="semibold">
-									{r.title}
-								</Heading>
-								{r.snippet ? <Snippet html={r.snippet} /> : null}
-							</a>
-						</li>
-					))}
-				</ol>
-			) : null}
+				{results.length > 0 ? (
+					<ol {...stylex.props(styles.list)}>
+						{results.map((r) => (
+							<li key={r.href}>
+								<a href={r.href} {...stylex.props(styles.link)}>
+									<Heading level={2} weight="semibold">
+										{r.title}
+									</Heading>
+									{r.snippet ? <Snippet html={r.snippet} /> : null}
+								</a>
+							</li>
+						))}
+					</ol>
+				) : null}
+			</Split>
 		</Container>
 	);
 }

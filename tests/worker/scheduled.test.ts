@@ -9,12 +9,16 @@ import {
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vite-plus/test";
 
-import worker from "../../src/worker";
+import SiteWorker from "../../src/worker";
 import { scheduler } from "./stubs/emdash-middleware";
 
 const APP_KEY = Symbol.for("@emdash-cms/cloudflare:astro-app");
 const CACHE_PROVIDER_KEY = Symbol.for("@emdash-cms/cloudflare:cache-provider");
 const globals = globalThis as unknown as Record<symbol, unknown>;
+
+/** The handler as the runtime calls it: on a new instance of the default export. */
+const onSite: ExportedHandlerScheduledHandler = (controller, _env, ctx) =>
+	new SiteWorker(ctx, env).scheduled(controller);
 
 type Invalidate = (input: { tags: string[] }) => Promise<void>;
 
@@ -42,10 +46,7 @@ function installCacheProvider(options: { invalidate?: Invalidate; factoryCalls?:
 	return invalidations;
 }
 
-async function runScheduled(
-	handler: ExportedHandlerScheduledHandler = worker.scheduled,
-	cron = "* * * * *",
-) {
+async function runScheduled(handler: ExportedHandlerScheduledHandler = onSite, cron = "* * * * *") {
 	const ctx = createExecutionContext();
 	const controller = createScheduledController({ scheduledTime: Date.now(), cron });
 	const returned = handler(controller, env, ctx);
@@ -72,10 +73,6 @@ afterEach(() => {
 });
 
 describe("scheduled handler wiring", () => {
-	it("is exposed on the Worker's default export", () => {
-		expect(worker.scheduled).toBeTypeOf("function");
-	});
-
 	it("runs EmDash's scheduled tasks once per invocation", async () => {
 		await runScheduled();
 		expect(scheduler.calls).toHaveLength(1);
@@ -96,7 +93,7 @@ describe("scheduled handler wiring", () => {
 		};
 		const ctx = createExecutionContext();
 		const controller = createScheduledController({ scheduledTime: Date.now(), cron: "* * * * *" });
-		const returned = worker.scheduled(controller, env, ctx);
+		const returned = new SiteWorker(ctx, env).scheduled(controller);
 		expect(returned).toBeUndefined();
 		expect(finished).toBe(false);
 		await waitOnExecutionContext(ctx);

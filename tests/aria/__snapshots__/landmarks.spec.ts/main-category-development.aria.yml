@@ -1,65 +1,40 @@
 - main:
   - text: Category
   - heading "Development" [level=1]
-  - text: 7 posts
+  - paragraph: 7 posts
   - list:
     - listitem:
-      - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
-        - /url: /posts/emdash-from-scratch-part-3
-      - text: /June \d+, \d+ · 2 min/
-      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]'
-      - text: D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.
-      - link "Tools":
-        - /url: /tag/tools
-      - link "Web Development":
-        - /url: /tag/webdev
+      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]':
+        - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
+          - /url: /posts/emdash-from-scratch-part-3
+      - time: /Jun \d+, \d+/
     - listitem:
-      - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
-        - /url: /posts/emdash-from-scratch-part-2
-      - text: /June \d+, \d+ · 2 min/
-      - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=2]'
-      - text: Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.
-      - link "Web Development":
-        - /url: /tag/webdev
+      - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=2]':
+        - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
+          - /url: /posts/emdash-from-scratch-part-2
+      - time: /Jun \d+, \d+/
     - listitem:
-      - 'link "EmDash from Scratch, Part 1: Content Models"':
-        - /url: /posts/emdash-from-scratch-part-1
-      - text: /June \d+, \d+ · 2 min/
-      - 'heading "EmDash from Scratch, Part 1: Content Models" [level=2]'
-      - text: Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.
-      - link "Web Development":
-        - /url: /tag/webdev
+      - 'heading "EmDash from Scratch, Part 1: Content Models" [level=2]':
+        - 'link "EmDash from Scratch, Part 1: Content Models"':
+          - /url: /posts/emdash-from-scratch-part-1
+      - time: /Jun \d+, \d+/
     - listitem:
-      - link "A Weekend with a Side Project":
-        - /url: /posts/a-weekend-with-a-side-project
-      - text: /June \d+, \d+ · 2 min/
-      - heading "A Weekend with a Side Project" [level=2]
-      - text: No stakeholders, no deadlines, no Jira tickets. Just you and a dumb idea that might turn into something.
-      - link "Creativity":
-        - /url: /tag/creativity
+      - heading "A Weekend with a Side Project" [level=2]:
+        - link "A Weekend with a Side Project":
+          - /url: /posts/a-weekend-with-a-side-project
+      - time: /Jun \d+, \d+/
     - listitem:
-      - link "Small Tools, Big Impact":
-        - /url: /posts/small-tools-big-impact
-      - text: /June \d+, \d+ · 3 min/
-      - heading "Small Tools, Big Impact" [level=2]
-      - text: The best developer tools do one thing well and get out of your way. A love letter to focused software.
-      - link "Tools":
-        - /url: /tag/tools
+      - heading "Small Tools, Big Impact" [level=2]:
+        - link "Small Tools, Big Impact":
+          - /url: /posts/small-tools-big-impact
+      - time: /Jun \d+, \d+/
     - listitem:
-      - link "The Case for Static":
-        - /url: /posts/the-case-for-static
-      - text: /June \d+, \d+ · 2 min/
-      - heading "The Case for Static" [level=2]
-      - text: Static sites aren't a step backwards. They're what you get when you take performance and simplicity seriously.
-      - link "Opinion":
-        - /url: /tag/opinion
-      - link "Web Development":
-        - /url: /tag/webdev
+      - heading "The Case for Static" [level=2]:
+        - link "The Case for Static":
+          - /url: /posts/the-case-for-static
+      - time: /Jun \d+, \d+/
     - listitem:
-      - link "Building for the Long Term":
-        - /url: /posts/building-for-the-long-term
-      - text: /June \d+, \d+ · 3 min/
-      - heading "Building for the Long Term" [level=2]
-      - text: The frameworks will change. The databases will change. What survives is the clarity of your thinking.
-      - link "Opinion":
-        - /url: /tag/opinion
+      - heading "Building for the Long Term" [level=2]:
+        - link "Building for the Long Term":
+          - /url: /posts/building-for-the-long-term
+      - time: /Jun \d+, \d+/

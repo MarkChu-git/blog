@@ -1,8 +1,16 @@
-import { CommandPalette } from "@astryxdesign/core/CommandPalette";
+import {
+	CommandPalette,
+	CommandPaletteInput,
+	useCommandPaletteContext,
+} from "@astryxdesign/core/CommandPalette";
+import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import type { SearchableItem, SearchSource } from "@astryxdesign/core/Typeahead";
-import { useMemo } from "react";
+import { useEffect, useEffectEvent, useMemo } from "react";
 
+import { DEFAULT_LOCALE, localePath, type Locale } from "../i18n/locale";
+import { shellStrings } from "../i18n/shell";
 import { isFollowableHref, isInternalPath } from "../utils/internal-path";
+import { snippetLine } from "../utils/snippet";
 import type { NavItem } from "./Masthead";
 import type { ThemeMode } from "./theme-mode";
 
@@ -16,55 +24,114 @@ type Item = SearchableItem<Aux>;
 interface ApiItem {
 	url: string;
 	collection: string;
-	title: string;
+	/** A note can do without a slug; its place on the page is then its id. */
+	slug?: string | null;
+	id?: string;
+	/** Notes have none. */
+	title?: string | null;
+	snippet?: string | null;
 }
 
-const GROUP_LABEL: Record<string, string> = {
-	posts: "Writing",
-	notes: "Notes",
-	docs: "Docs",
-	projects: "Projects",
-	pages: "Pages",
+/** The palette's own words, the few of Astryx's catalogue that it uses. */
+const ASTRYX_ZH = {
+	"@astryx.commandPalette.input.label": "搜索命令",
+	"@astryx.commandPalette.list.label": "命令",
+	"@astryx.commandPalette.loading": "正在加载",
+	"@astryx.commandPalette.resultCount": "{count, number} 个结果",
+	"@astryx.commandPalette.footer.navigate": "移动",
+	"@astryx.commandPalette.footer.select": "选择",
+	"@astryx.commandPalette.footer.close": "关闭",
 };
 
-const THEMES: { mode: ThemeMode; label: string }[] = [
-	{ mode: "light", label: "Theme: Light" },
-	{ mode: "dark", label: "Theme: Dark" },
-	{ mode: "system", label: "Theme: System" },
-];
+const THEMES: ThemeMode[] = ["light", "dark", "system"];
+
+/** Notes share one page, so a note is a place on it. */
+const hitUrl = (r: ApiItem, locale: Locale) =>
+	r.collection === "notes"
+		? `${localePath(locale, "/notes")}#${encodeURIComponent(r.slug ?? r.id ?? "")}`
+		: r.url;
+
+/** Never empty: the palette filters by label and throws on a missing one. */
+const hitLabel = (r: ApiItem) => [r.title, snippetLine(r.snippet ?? "")].find(Boolean);
+
+/** EmDash's index does not cut Chinese into words, so Chinese has a search of its own. */
+const searchUrl = (query: string, locale: Locale) =>
+	locale === "zh"
+		? `/zh/search.json?q=${encodeURIComponent(query)}`
+		: `/_emdash/api/search?q=${encodeURIComponent(query)}&limit=8&locale=${locale}`;
 
 export interface CommandMenuProps {
+	locale?: Locale;
+	/** This page, or the nearest thing to it, in the other language. */
+	otherHref?: string;
 	isOpen: boolean;
 	onOpenChange: (open: boolean) => void;
 	menu: NavItem[];
 	onModeChange: (mode: ThemeMode) => void;
+	/** What was typed while this chunk was loading. Called once, when the input can take it. */
+	takeTyped?: () => string;
+}
+
+/** The palette's input, starting with what was typed before it existed. */
+function Input({
+	takeTyped,
+	placeholder,
+}: Pick<CommandMenuProps, "takeTyped"> & { placeholder: string }) {
+	const palette = useCommandPaletteContext();
+	const take = useEffectEvent(() => {
+		const typed = takeTyped?.();
+		if (typed) {
+			palette?.setSearch(typed);
+		}
+	});
+	useEffect(() => {
+		// A frame later: the palette's own first (empty) search runs after this effect and would win.
+		const frame = requestAnimationFrame(() => {
+			take();
+		});
+		return () => {
+			cancelAnimationFrame(frame);
+		};
+	}, []);
+	return <CommandPaletteInput placeholder={placeholder} />;
 }
 
 /**
  * Real in-place command palette (⌘K): jump to a page, switch theme, or search the site's content
- * through EmDash's search API. Loaded lazily by SiteShell, so it costs nothing until it is first
- * opened.
+ * through EmDash's search API. Loaded by src/scripts/shell.ts when it is first opened.
  */
 export default function CommandMenu({
+	locale = DEFAULT_LOCALE,
+	otherHref,
 	isOpen,
 	onOpenChange,
 	menu,
 	onModeChange,
+	takeTyped,
 }: CommandMenuProps) {
+	const t = shellStrings[locale].palette;
+	const language = shellStrings[locale].otherLanguage.name;
 	const source = useMemo<SearchSource<Item>>(() => {
 		const go: Item[] = [
 			...menu.map((m) => ({
 				id: `go:${m.url}`,
 				label: m.label,
-				auxiliaryData: { group: "Go to", href: m.url },
+				auxiliaryData: { group: t.goTo, href: m.url },
 			})),
-			{ id: "go:/archive", label: "Archive", auxiliaryData: { group: "Go to", href: "/archive" } },
-			{ id: "go:/rss.xml", label: "RSS feed", auxiliaryData: { group: "Go to", href: "/rss.xml" } },
+			...[
+				{ label: shellStrings[locale].archive, href: localePath(locale, "/archive") },
+				{ label: t.feed, href: localePath(locale, "/rss.xml") },
+				...(otherHref ? [{ label: language, href: otherHref }] : []),
+			].map(({ label, href }) => ({
+				id: `go:${href}`,
+				label,
+				auxiliaryData: { group: t.goTo, href },
+			})),
 		];
-		const theme: Item[] = THEMES.map((t) => ({
-			id: `theme:${t.mode}`,
-			label: t.label,
-			auxiliaryData: { group: "Appearance", mode: t.mode },
+		const theme: Item[] = THEMES.map((mode) => ({
+			id: `theme:${mode}`,
+			label: t.theme[mode],
+			auxiliaryData: { group: t.appearance, mode },
 		}));
 		// Menu entries may repeat the fixed ones (Archive, RSS): keep one item per id.
 		const local = [...new Map([...go, ...theme].map((i) => [i.id, i])).values()];
@@ -77,18 +144,15 @@ export default function CommandMenu({
 				const q = query.trim().toLowerCase();
 				const matches = local.filter((i) => i.label.toLowerCase().includes(q));
 				context?.update(matches);
-				if (q.length < 2) {
+				if (q.length < (locale === "zh" ? 1 : 2)) {
 					return matches;
 				}
 				controller?.abort();
 				controller = new AbortController();
 				try {
-					const res = await fetch(
-						`/_emdash/api/search?q=${encodeURIComponent(query.trim())}&limit=8`,
-						{
-							signal: controller.signal,
-						},
-					);
+					const res = await fetch(searchUrl(query.trim(), locale), {
+						signal: controller.signal,
+					});
 					if (!res.ok) {
 						return matches;
 					}
@@ -96,9 +160,12 @@ export default function CommandMenu({
 					const found: Item[] = (json.data?.items ?? [])
 						.filter((r) => isInternalPath(r.url))
 						.map((r) => ({
-							id: `go:${r.url}`,
-							label: r.title,
-							auxiliaryData: { group: GROUP_LABEL[r.collection] ?? "Content", href: r.url },
+							id: `go:${hitUrl(r, locale)}`,
+							label: hitLabel(r) ?? t.untitled,
+							auxiliaryData: {
+								group: t.collections[r.collection] ?? t.content,
+								href: hitUrl(r, locale),
+							},
 						}));
 					// A result can point at a page the menu already lists: keep one option per id.
 					const taken = new Set(matches.map((i) => i.id));
@@ -109,16 +176,17 @@ export default function CommandMenu({
 				}
 			},
 		};
-	}, [menu]);
+	}, [menu, locale, otherHref, language, t]);
 
-	return (
+	const dialog = (
 		<CommandPalette<Item>
 			isOpen={isOpen}
 			onOpenChange={onOpenChange}
 			searchSource={source}
-			label="Search and commands"
-			emptySearchText="Nothing found"
-			emptyBootstrapText="Type to search"
+			input={<Input takeTyped={takeTyped} placeholder={t.placeholder} />}
+			label={t.label}
+			emptySearchText={t.empty}
+			emptyBootstrapText={t.start}
 			onValueChange={(id) => {
 				onOpenChange(false);
 				if (id.startsWith("theme:")) {
@@ -131,5 +199,14 @@ export default function CommandMenu({
 				}
 			}}
 		/>
+	);
+
+	// Astryx speaks English unless told otherwise.
+	return locale === "zh" ? (
+		<InternationalizationProvider locale="zh-CN" overrides={{ "zh-CN": ASTRYX_ZH }}>
+			{dialog}
+		</InternationalizationProvider>
+	) : (
+		dialog
 	);
 }

@@ -13,7 +13,7 @@ describe("safeHref", () => {
 			"https://example.com/caf%C3%A9",
 			"mailto:ada@example.com",
 			"tel:+15551234567",
-			"/projects/dotfiles",
+			"/series/emdash-from-scratch",
 			"/",
 			"#section",
 			"https://github.com/emdash-cms/emdash",

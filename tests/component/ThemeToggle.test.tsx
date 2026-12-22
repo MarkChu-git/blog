@@ -2,9 +2,10 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import type { ThemeMode } from "../../src/ui/theme-mode";
+import { nameThemeButton, toggleTheme } from "../../src/scripts/theme";
+import { currentThemeMode, type ThemeMode } from "../../src/ui/theme-mode";
 import { ThemeToggle } from "../../src/ui/ThemeToggle";
-import { REDUCED_MOTION, stubMatchMedia } from "./helpers";
+import { clearCookies, REDUCED_MOTION, stubMatchMedia } from "./helpers";
 
 /** Install a fake View Transitions API; returns spies for the transition's lifecycle. */
 function installViewTransitions() {
@@ -29,8 +30,23 @@ function removeViewTransitions() {
 	Reflect.deleteProperty(document.documentElement, "animate");
 }
 
-const noop = vi.fn<(mode: ThemeMode) => void>();
+const { dataset } = document.documentElement;
 const button = () => screen.getByRole("button");
+
+/** The button as the page has it in this mode, with its script. */
+function setup(mode: ThemeMode) {
+	if (mode === "system") {
+		delete dataset.theme;
+	} else {
+		dataset.theme = mode;
+	}
+	const view = render(<ThemeToggle />);
+	button().addEventListener("click", () => {
+		toggleTheme();
+	});
+	nameThemeButton();
+	return view;
+}
 
 beforeEach(() => {
 	stubMatchMedia();
@@ -40,7 +56,9 @@ afterEach(() => {
 	removeViewTransitions();
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
-	delete document.documentElement.dataset.themeVt;
+	clearCookies();
+	delete dataset.themeVt;
+	delete dataset.theme;
 });
 
 describe("themeToggle labels", () => {
@@ -51,42 +69,39 @@ describe("themeToggle labels", () => {
 			["dark", "Dark", "Auto"],
 		];
 		for (const [mode, current, next] of expected) {
-			const { unmount } = render(<ThemeToggle mode={mode} onChange={noop} />);
+			const { unmount } = setup(mode);
 			expect(button().getAttribute("aria-label")).toBe(`Theme: ${current}. Switch to ${next}.`);
 			expect(button().getAttribute("title")).toBe(`Theme: ${current}`);
 			unmount();
 		}
 	});
 
-	it("draws a different icon for every mode", () => {
-		const markup = (["light", "dark", "system"] as const).map((mode) => {
-			const { container, unmount } = render(<ThemeToggle mode={mode} onChange={noop} />);
-			const svg = container.querySelector("svg")?.innerHTML ?? "";
-			unmount();
-			return svg;
-		});
-		expect(new Set(markup).size).toBe(3);
+	it("has a different icon for every mode", () => {
+		setup("system");
+		const icons = [...button().querySelectorAll("svg")];
+		expect(icons.map((svg) => svg.dataset.themeIcon)).toStrictEqual(["light", "dark", "system"]);
+		expect(new Set(icons.map((svg) => svg.innerHTML)).size).toBe(3);
 	});
 });
 
 describe("themeToggle without the View Transitions API", () => {
 	it("switches instantly to the next mode", async () => {
-		const onChange = vi.fn<(mode: ThemeMode) => void>();
-		render(<ThemeToggle mode="system" onChange={onChange} />);
+		setup("system");
 		await userEvent.setup().click(button());
-		expect(onChange).toHaveBeenCalledExactlyOnceWith("light");
+		expect(currentThemeMode()).toBe("light");
+		expect(document.cookie).toContain("theme=light");
 	});
 });
 
 describe("themeToggle with the View Transitions API", () => {
 	it("runs the mode change inside the transition and sets the marker attribute", async () => {
 		const vt = installViewTransitions();
-		const onChange = vi.fn<(mode: ThemeMode) => void>();
-		render(<ThemeToggle mode="dark" onChange={onChange} />);
+		setup("dark");
 		await userEvent.setup().click(button());
 		expect(vt.start).toHaveBeenCalledExactlyOnceWith(expect.any(Function));
-		expect(onChange).toHaveBeenCalledExactlyOnceWith("system");
-		expect(document.documentElement.dataset.themeVt).toBe("");
+		expect(currentThemeMode()).toBe("system");
+		expect(document.cookie).toContain("theme=system");
+		expect(dataset.themeVt).toBe("");
 	});
 
 	it("grows a circular clip-path from the button centre to the farthest corner", async () => {
@@ -102,7 +117,7 @@ describe("themeToggle with the View Transitions API", () => {
 			y: 20,
 			toJSON: () => ({}),
 		});
-		render(<ThemeToggle mode="light" onChange={noop} />);
+		setup("light");
 		await userEvent.setup().click(button());
 		await waitFor(() => {
 			expect(vt.animate).toHaveBeenCalledWith(expect.anything(), expect.anything());
@@ -122,23 +137,23 @@ describe("themeToggle with the View Transitions API", () => {
 
 	it("removes the marker attribute once the transition finishes", async () => {
 		const vt = installViewTransitions();
-		render(<ThemeToggle mode="light" onChange={noop} />);
+		setup("light");
 		await userEvent.setup().click(button());
-		expect(document.documentElement.dataset.themeVt).toBe("");
+		expect(dataset.themeVt).toBe("");
 		vt.finish(void 0);
 		await waitFor(() => {
-			expect(document.documentElement.dataset.themeVt).toBeUndefined();
+			expect(dataset.themeVt).toBeUndefined();
 		});
 	});
 
 	it("skips the animation when the user prefers reduced motion", async () => {
 		const vt = installViewTransitions();
 		stubMatchMedia([REDUCED_MOTION]);
-		const onChange = vi.fn<(mode: ThemeMode) => void>();
-		render(<ThemeToggle mode="light" onChange={onChange} />);
+		setup("light");
 		await userEvent.setup().click(button());
 		expect(vt.start).not.toHaveBeenCalled();
-		expect(onChange).toHaveBeenCalledExactlyOnceWith("dark");
-		expect(document.documentElement.dataset.themeVt).toBeUndefined();
+		expect(currentThemeMode()).toBe("dark");
+		expect(document.cookie).toContain("theme=dark");
+		expect(dataset.themeVt).toBeUndefined();
 	});
 });

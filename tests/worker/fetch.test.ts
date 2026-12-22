@@ -4,7 +4,7 @@ import { env } from "cloudflare:workers";
 import { CLOSE_CODES } from "emdash/internal/co-editing";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
-import worker from "../../src/worker";
+import SiteWorker from "../../src/worker";
 import { astroCalls } from "./stubs/astro-handler";
 
 /** Exactly as long as a room token a real room issues: 32 random bytes in unpadded base64url. */
@@ -35,12 +35,9 @@ function upgrade(path: string, init: RequestInit = {}) {
 	});
 }
 
-// The Workers runtime hands the handler a request carrying `cf` properties; a plain one is fine here.
-type WorkerRequest = Parameters<NonNullable<typeof worker.fetch>>[0];
-
 async function fetchThroughWorker(request: Request, bindings: object = env) {
 	const ctx = createExecutionContext();
-	const response = await worker.fetch?.(request as WorkerRequest, bindings, ctx);
+	const response = await new SiteWorker(ctx, bindings as Env).fetch(request);
 	await waitOnExecutionContext(ctx);
 	return response;
 }
@@ -66,7 +63,7 @@ describe("fetch routing to the Astro handler", () => {
 	it("passes the original request, bindings and execution context to Astro", async () => {
 		const request = new Request("https://site.test/posts");
 		const ctx = createExecutionContext();
-		await worker.fetch?.(request as WorkerRequest, env, ctx);
+		await new SiteWorker(ctx, env).fetch(request);
 		expect(astroCalls).toHaveLength(1);
 		expect(astroCalls[0]?.request).toBe(request);
 		expect(astroCalls[0]?.env).toBe(env);

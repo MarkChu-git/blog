@@ -51,8 +51,8 @@ describe("blogBlocksPlugin descriptor", () => {
 });
 
 describe("blog-blocks Portable Text blocks", () => {
-	it("registers exactly callout, youtube and button", () => {
-		expect(blocks.map((b) => b.type)).toStrictEqual(["callout", "youtube", "button"]);
+	it("registers exactly linkcard, callout, youtube and button", () => {
+		expect(blocks.map((b) => b.type)).toStrictEqual(["linkcard", "callout", "youtube", "button"]);
 	});
 
 	it("labels and describes every block", () => {

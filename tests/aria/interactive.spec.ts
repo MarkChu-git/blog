@@ -20,7 +20,7 @@ test.describe("command palette", () => {
 			    - group "Go to":
 			      - option "Writing"
 			      - option "Notes"
-			      - option "Projects"
+			      - option "Series"
 			      - option "About"
 			      - option "Archive"
 			      - option "RSS feed"
@@ -59,10 +59,13 @@ test.describe("command palette", () => {
 });
 
 test.describe("theme toggle", () => {
-	test("its icon is decorative: the button has a name and the svg is hidden", async ({ page }) => {
+	test("its icon is decorative: the button has a name and one hidden svg on show", async ({
+		page,
+	}) => {
 		await openStable(page, "/", "light");
 		const toggle = page.getByRole("button", { name: /^Theme:/u });
-		await expect(toggle.locator("svg")).toHaveAttribute("aria-hidden", "true");
+		await expect(toggle.locator("svg:visible")).toHaveCount(1);
+		await expect(toggle.locator("svg:not([aria-hidden=true])")).toHaveCount(0);
 	});
 });
 
@@ -97,10 +100,13 @@ test.describe("article", () => {
 
 	test("the post is described by a series navigation and a pager", async ({ page }) => {
 		await openStable(page, ARTICLE, "light");
-		await expect(page.getByRole("navigation", { name: "Series navigation" })).toMatchAriaSnapshot(`
+		const series = page.getByRole("navigation", { name: "Series navigation" });
+		await expect(series).toMatchAriaSnapshot(`
 			- navigation "Series navigation":
-			  - link "EmDash from Scratch":
-			    - /url: /series/emdash-from-scratch
+			  - group: Part 3 of 3 in EmDash from Scratch
+		`);
+		await series.getByText("Part 3 of 3").click();
+		await expect(series.getByRole("list")).toMatchAriaSnapshot(`
 			  - list:
 			    - listitem:
 			      - link /1\\. EmDash from Scratch, Part 1/
@@ -108,23 +114,21 @@ test.describe("article", () => {
 			      - link /2\\. EmDash from Scratch, Part 2/
 			    - listitem: /3\\. EmDash from Scratch, Part 3/
 		`);
+		await expect(series.getByRole("link", { name: "See the series" })).toHaveAttribute(
+			"href",
+			"/series/emdash-from-scratch",
+		);
 		await expect(page.getByRole("navigation", { name: "More posts" })).toBeVisible();
 	});
 
-	test("the details aside is labelled and lists published date, reading time and tags", async ({
-		page,
-	}) => {
+	test("the details aside is labelled and says when, how long and which part", async ({ page }) => {
 		await openStable(page, ARTICLE, "light");
 		await expect(page.getByRole("complementary", { name: "Post details" })).toMatchAriaSnapshot(`
 			- complementary "Post details":
-			  - text: Published
 			  - time
-			  - text: /Reading time .* min read/
-			  - link "EmDash from Scratch"
-			  - link "Tools":
-			    - /url: /tag/tools
-			  - link "Web Development":
-			    - /url: /tag/webdev
+			  - text: /\\d+ min read/
+			  - 'link "Part 3 of 3: EmDash from Scratch"':
+			    - /url: /series/emdash-from-scratch
 		`);
 	});
 
@@ -132,7 +136,7 @@ test.describe("article", () => {
 		await openStable(page, ARTICLE, "light");
 		const block = page.locator(".code-block").first();
 		await expect(block).toMatchAriaSnapshot(`
-			- text: bash
+			- text: Bash
 			- code
 			- button "Copy code to clipboard": Copy
 		`);
@@ -149,9 +153,9 @@ test.describe("article", () => {
 
 	test("the comment form has labelled, required fields and a submit button", async ({ page }) => {
 		await openStable(page, ARTICLE, "light");
-		await expect(page.locator(".ec-comments")).toMatchAriaSnapshot(`
-			- heading "No comments yet" [level=3]
-		`);
+		await expect(page.locator(".ec-comments")).toBeHidden();
+		await expect(page.locator(".ec-comment-form")).toBeHidden();
+		await page.getByText("Leave a comment").click();
 		await expect(page.locator(".ec-comment-form")).toMatchAriaSnapshot(`
 			- text: Name
 			- textbox "Name" [required]
@@ -198,32 +202,6 @@ test.describe("lists, search and detail pages", () => {
 		await expect(page.getByRole("searchbox", { name: "Search posts" })).toHaveValue("deploy");
 	});
 
-	test("a project page has a breadcrumb and labels its external links", async ({ page }) => {
-		await openStable(page, "/projects/dotfiles", "light");
-		await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toMatchAriaSnapshot(`
-			- navigation "Breadcrumb":
-			  - list:
-			    - listitem:
-			      - link "Projects":
-			        - /url: /projects
-			    - listitem: Dotfiles
-		`);
-		await expect(page.getByRole("link", { name: /Source code/u })).toHaveAttribute(
-			"href",
-			"https://github.com/example/dotfiles",
-		);
-	});
-
-	test("the projects list tells new-tab links apart from in-site ones", async ({ page }) => {
-		await openStable(page, "/projects", "light");
-		const external = page.getByRole("main").getByRole("link", { name: /\(opens in new tab\)/u });
-		expect(await external.count()).toBeGreaterThanOrEqual(2);
-		for (const link of await external.all()) {
-			await expect(link).toHaveAttribute("target", "_blank");
-			await expect(link).toHaveAttribute("rel", /noopener/u);
-		}
-	});
-
 	test("a docs page has a sidebar of labelled section navs and a pager", async ({ page }) => {
 		await openStable(page, "/docs/deploying-to-cloudflare", "light");
 		await expect(page.getByRole("complementary")).toMatchAriaSnapshot(`
@@ -268,7 +246,7 @@ test.describe("lists, search and detail pages", () => {
 			- main:
 			  - text: Category
 			  - heading "Development" [level=1]
-			  - text: /\\d+ posts/
+			  - paragraph: /\\d+ posts/
 		`);
 	});
 
@@ -287,7 +265,7 @@ test.describe("lists, search and detail pages", () => {
 		await openStable(page, "/", "light");
 		await expect(page.getByRole("main")).toMatchAriaSnapshot(`
 			- main:
-			  - heading "My Blog" [level=1]
+			  - heading "Mark’s Blog" [level=1]
 			  - heading "Writing" [level=2]
 			  - link "All writing":
 			    - /url: /posts

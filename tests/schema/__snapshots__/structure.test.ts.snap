@@ -33,7 +33,6 @@ exports[`structure snapshots > collections and their fields 1`] = `
     "fields": [
       "title:string",
       "content:portableText!",
-      "growth:select",
     ],
     "slug": "notes",
     "supports": [
@@ -59,18 +58,11 @@ exports[`structure snapshots > collections and their fields 1`] = `
   {
     "fields": [
       "title:string!",
-      "summary:text",
-      "url:string",
-      "repo:string",
-      "stage:select",
-      "featured_image:image",
-      "content:portableText",
+      "featured_image:image!",
     ],
-    "slug": "projects",
+    "slug": "series_covers",
     "supports": [
       "drafts",
-      "search",
-      "seo",
     ],
   },
 ]
@@ -106,11 +98,13 @@ exports[`structure snapshots > taxonomies and their terms 1`] = `
   {
     "collections": [
       "posts",
+      "series_covers",
     ],
     "hierarchical": false,
     "name": "series",
     "terms": [
       "emdash-from-scratch",
+      "just-enough",
     ],
   },
   {
@@ -132,7 +126,7 @@ exports[`structure snapshots > the e2e route matrix 1`] = `
   "/",
   "/posts",
   "/notes",
-  "/projects",
+  "/series",
   "/docs",
   "/search",
   "/archive",
@@ -147,8 +141,6 @@ exports[`structure snapshots > the e2e route matrix 1`] = `
   "/posts/emdash-from-scratch-part-1",
   "/posts/emdash-from-scratch-part-2",
   "/posts/emdash-from-scratch-part-3",
-  "/projects/emdash-blog-template",
-  "/projects/dotfiles",
   "/docs/installation",
   "/docs/configuration",
   "/docs/deploying-to-cloudflare",
@@ -160,5 +152,32 @@ exports[`structure snapshots > the e2e route matrix 1`] = `
   "/tag/tools",
   "/tag/creativity",
   "/series/emdash-from-scratch",
+  "/series/just-enough",
+  "/zh",
+  "/zh/posts",
+  "/zh/notes",
+  "/zh/series",
+  "/zh/docs",
+  "/zh/search",
+  "/zh/archive",
+  "/zh/pages/about",
+  "/zh/posts/the-case-for-static",
+  "/zh/posts/designing-with-constraints",
+  "/zh/posts/notes-on-simplicity",
+  "/zh/posts/emdash-from-scratch-part-1",
+  "/zh/posts/emdash-from-scratch-part-2",
+  "/zh/posts/emdash-from-scratch-part-3",
+  "/zh/docs/installation",
+  "/zh/docs/configuration",
+  "/zh/docs/deploying-to-cloudflare",
+  "/zh/category/development",
+  "/zh/category/design",
+  "/zh/category/notes",
+  "/zh/tag/webdev",
+  "/zh/tag/opinion",
+  "/zh/tag/tools",
+  "/zh/tag/creativity",
+  "/zh/series/emdash-from-scratch",
+  "/zh/series/just-enough",
 ]
 `;

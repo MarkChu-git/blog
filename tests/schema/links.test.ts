@@ -37,7 +37,7 @@ describe("menus", () => {
 
 	it("defines the primary menu, which Base.astro renders", () => {
 		expect(seed.menus?.map((m) => m.name)).toContain("primary");
-		expect(read("src/layouts/Base.astro")).toContain('getMenu("primary")');
+		expect(read("src/layouts/Base.astro")).toContain('getMenuWithCacheHint("primary", { locale })');
 	});
 
 	it.each(items.map(({ menu, item }) => [`${menu}: ${item.label}`, item] as const))(
@@ -97,7 +97,7 @@ describe("links inside seeded Portable Text", () => {
 				.map((e) => `/${e.collection}/${e.entry.slug}`),
 		);
 		for (const { from, href } of seededLinks.filter((l) =>
-			/^\/(posts|projects|docs|pages)\//u.test(l.href),
+			/^\/(posts|docs|pages)\//u.test(l.href),
 		)) {
 			expect(published.has(href.split(/[?#]/u)[0] ?? ""), `${from} → ${href}`).toBe(true);
 		}
@@ -136,27 +136,6 @@ describe("links inside seeded Portable Text", () => {
 	});
 });
 
-describe("project links", () => {
-	const projects = seed.content?.projects ?? [];
-
-	it("uses sanitiser-safe https urls for url and repo", () => {
-		for (const p of projects) {
-			for (const key of ["url", "repo"]) {
-				const value = p.data[key];
-				if (typeof value === "string") {
-					expect(isSafeHref(value), `${p.slug}.${key}`).toBe(true);
-				}
-			}
-		}
-	});
-
-	it("keeps repo and url on different addresses when both are set", () => {
-		for (const p of projects.filter((x) => x.data.url && x.data.repo)) {
-			expect(p.data.url).not.toBe(p.data.repo);
-		}
-	});
-});
-
 describe("literal internal links in the source", () => {
 	const files = walk(
 		"src",
@@ -164,7 +143,10 @@ describe("literal internal links in the source", () => {
 	);
 	const found = files.flatMap((file) => {
 		const source = read(file);
-		return [...source.matchAll(/\b(?:href|to)(?:=|: ?)["'`](\/[^"'`]*)["'`]/gu)].map((m) => ({
+		return [
+			...source.matchAll(/\b(?:href|to)(?:=|: ?)["'`](\/[^"'`]*)["'`]/gu),
+			...source.matchAll(/\blocalePath\([\w.()]+, "(\/[^"]*)"/gu),
+		].map((m) => ({
 			file,
 			href: (m[1] ?? "").replaceAll(/\$\{[^}]*\}/gu, "__PARAM__"),
 		}));
@@ -185,7 +167,10 @@ describe("literal internal links in the source", () => {
 		for (const href of staticLinks.filter(
 			(h) => !h.startsWith("/_emdash") && !h.startsWith("/virtual:") && !isPublicFile(h),
 		)) {
-			expect(ROUTES.includes(href) || ["/rss.xml", "/404"].includes(href), href).toBe(true);
+			expect(
+				ROUTES.includes(href) || ["/rss.xml", "/og/site.jpg", "/404"].includes(href),
+				href,
+			).toBe(true);
 		}
 	});
 

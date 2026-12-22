@@ -23,7 +23,6 @@ beforeAll(async () => {
 		<div class="prose"><img id="zoomable" src="/small.png" alt="A diagram"></div>
 		<div class="prose"><a href="/x"><img id="linked" src="/l.png" alt="linked"></a></div>
 		<img id="outside" src="/o.png" alt="outside">`;
-	// @ts-expect-error -- a side-effect script with no exports, so TypeScript sees no module
 	await import("../../src/scripts/article");
 });
 

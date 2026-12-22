@@ -1,6 +1,6 @@
 - main:
   - heading "Archive" [level=1]
-  - text: /\d+ posts total\./
+  - paragraph: /\d+ posts total\./
   - heading /\d+/ [level=2]
   - heading "June" [level=3]
   - list:

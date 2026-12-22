@@ -1,0 +1,48 @@
+- main:
+  - article:
+    - heading "从零开始用 EmDash（2）：渲染 Portable Text" [level=1]
+    - paragraph: Portable Text 是有结构的 JSON，不是 HTML。听起来麻烦，直到你发现任何一个块都可以用任何组件来渲染。
+    - complementary "文章信息":
+      - time: /\d+年6月\d+日/
+      - text: 2 分钟读完
+      - link "第 2 篇，共 3 篇：从零开始用 EmDash":
+        - /url: /zh/series/emdash-from-scratch
+        - text: ""
+    - paragraph: 第一篇我们设计好了结构，现在到了有意思的部分：把内容变成页面。EmDash 用 Portable Text 存储富文本，它是一个由带类型的块组成的数组，同时自带一个能渲染标准块的组件。
+    - heading "为什么不直接存 HTML" [level=2]
+    - paragraph:
+      - text: 把 HTML 存进数据库是 CMS 的经典做法，也会把你逼进死角。标记在发布的那一刻就固定了：想改代码块的样式，就得在数据库的一列里做查找替换。Portable Text 存的是结构，不是表现。一个代码块就是
+      - code: "{ _type: \"code\", language: \"ts\" }"
+      - text: ，而不是一堆嵌套的 div 和你两年前起的类名。
+    - paragraph: 第一次改版的时候，你就会看到回报：内容不变，变的只是渲染它的组件。
+    - heading "替换一种块" [level=2]
+    - paragraph: 默认的代码块只渲染普通的等宽文本。这个网站把它换成了用 Shiki 高亮的组件，本系列里的代码示例都是这样渲染出来的：
+    - text: TypeScript
+    - code: "import { PortableText } from \"emdash/ui\"; import CodeBlock from \"../../components/CodeBlock.astro\"; // User components take precedence over EmDash defaults <PortableText value={post.data.content} components={{ type: { code: CodeBlock } }} />"
+    - button "复制代码"
+    - complementary:
+      - text: Note
+      - paragraph: 插件提供的块（比如提示框）会自动合并进来，不需要写 components。只有替换内置类型，或者添加一次性的自定义类型时，才用得到它。
+    - heading "标记是另一半" [level=3]
+    - paragraph: 块是段落和标题，标记则是行内的注释，比如链接、粗体和行内代码。如果想让外部链接在新标签页打开，要替换的是标记，不是块。为了找到正确的键名，我读文档的时间说出来有点不好意思。
+    - heading "不太顺手的地方" [level=2]
+    - paragraph: 嵌套列表渲染没有问题，但在哪个编辑器里写都挺麻烦。Portable Text 把层级和列表类型写在块自己身上，所以嵌套太深的结构可能会让你意外。我的规矩是：一个列表要是需要三层，那它就不是列表，而是大纲，大纲应该写成标题。
+    - paragraph: 基础规范里没有表格。需要的话就得做一个自定义块，也就是写一个插件。在文章里答应别人放表格之前，最好先知道这一点。
+    - paragraph: 第三篇讲部署：用 D1 存数据，用 R2 存图片，以及为什么在 Workers 上做语法高亮时，正则引擎的选择很重要。
+    - link "Web 开发":
+      - /url: /zh/tag/webdev
+    - navigation "专题导航":
+      - group: 从零开始用 EmDash，第 2 篇，共 3 篇
+    - group: 写评论
+    - complementary:
+      - text: 本页目录
+      - navigation:
+        - button "为什么不直接存 HTML"
+        - button "替换一种块" [expanded]
+        - button "标记是另一半"
+        - button "不太顺手的地方"
+    - navigation "更多文章":
+      - link "下一篇 从零开始用 EmDash（3）：部署到边缘":
+        - /url: /zh/posts/emdash-from-scratch-part-3
+      - link "上一篇 从零开始用 EmDash（1）：内容模型":
+        - /url: /zh/posts/emdash-from-scratch-part-1

@@ -1,16 +1,13 @@
 - main:
   - article:
-    - complementary "Post details":
-      - text: Published
-      - time: /June \d+, \d+/
-      - text: Reading time 2 min read Series
-      - link "EmDash from Scratch":
-        - /url: /series/emdash-from-scratch
-      - text: Part 2 of 3 Tags
-      - link "Web Development":
-        - /url: /tag/webdev
     - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=1]'
     - paragraph: Portable Text is structured JSON, not HTML. That sounds like a hassle until you realize you can render any block as any component.
+    - complementary "Post details":
+      - time: /June \d+, \d+/
+      - text: 2 min read
+      - 'link "Part 2 of 3: EmDash from Scratch"':
+        - /url: /series/emdash-from-scratch
+        - text: ""
     - paragraph: "In part 1 we designed the schema. Now the fun part: turning content into pages. EmDash stores rich text as Portable Text, an array of typed blocks, and ships a component that renders the standard ones."
     - heading "Why not just store HTML" [level=2]
     - paragraph:
@@ -20,7 +17,7 @@
     - paragraph: The payoff shows up the first time you redesign. The content doesn't change; only the components that render it do.
     - heading "Overriding a block type" [level=2]
     - paragraph: "The default code block renders plain preformatted text. This site overrides it with a Shiki-highlighted component — the code samples in this series are rendered by exactly this mechanism:"
-    - text: ts
+    - text: TypeScript
     - code: "import { PortableText } from \"emdash/ui\"; import CodeBlock from \"../../components/CodeBlock.astro\"; // User components take precedence over EmDash defaults <PortableText value={post.data.content} components={{ type: { code: CodeBlock } }} />"
     - button "Copy code to clipboard"
     - complementary:
@@ -32,30 +29,11 @@
     - paragraph: "Nested lists render fine but are fiddly to author in any editor, and Portable Text's list model (level and list item type on the block itself) means deeply nested structures can surprise you. My rule: if a list needs three levels, it's not a list, it's an outline, and outlines belong in headings."
     - paragraph: Tables don't exist in the base spec. If you need them, that's a custom block type, which means a plugin. Worth knowing before you promise one in a post.
     - paragraph: "Part 3 covers deployment: D1 for the database, R2 for media, and why the JavaScript regex engine matters for syntax highlighting on Workers."
+    - link "Web Development":
+      - /url: /tag/webdev
     - navigation "Series navigation":
-      - link "EmDash from Scratch":
-        - /url: /series/emdash-from-scratch
-      - list:
-        - listitem:
-          - 'link "1. EmDash from Scratch, Part 1: Content Models"':
-            - /url: /posts/emdash-from-scratch-part-1
-        - listitem: "2. EmDash from Scratch, Part 2: Rendering Portable Text"
-        - listitem:
-          - 'link "3. EmDash from Scratch, Part 3: Deploying to the Edge"':
-            - /url: /posts/emdash-from-scratch-part-3
-    - navigation "More posts":
-      - 'link "Previous EmDash from Scratch, Part 1: Content Models"':
-        - /url: /posts/emdash-from-scratch-part-1
-      - 'link "Next EmDash from Scratch, Part 3: Deploying to the Edge"':
-        - /url: /posts/emdash-from-scratch-part-3
-    - heading "No comments yet" [level=3]
-    - text: Name
-    - textbox "Name" [required]
-    - text: Email
-    - textbox "Email" [required]
-    - text: Comment
-    - textbox "Comment" [required]
-    - button "Post Comment"
+      - group: Part 2 of 3 in EmDash from Scratch
+    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:
@@ -63,3 +41,8 @@
         - button "Overriding a block type" [expanded]
         - button "Marks are the other half"
         - button "The awkward bits"
+    - navigation "More posts":
+      - 'link "Next EmDash from Scratch, Part 3: Deploying to the Edge"':
+        - /url: /posts/emdash-from-scratch-part-3
+      - 'link "Previous EmDash from Scratch, Part 1: Content Models"':
+        - /url: /posts/emdash-from-scratch-part-1

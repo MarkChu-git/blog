@@ -625,7 +625,7 @@ describe("ci.yml: the deploy job is guarded", () => {
 	it("smoke-tests the live site on the key routes", () => {
 		const smoke = (deploy.steps ?? []).find((s) => (s.run ?? "").includes("SITE_URL"));
 		expect(smoke?.if).toBe("vars.SITE_URL != ''");
-		for (const route of ["/", "/posts", "/projects", "/rss.xml"]) {
+		for (const route of ["/", "/posts", "/series", "/rss.xml"]) {
 			expect(smoke?.run).toContain(route);
 		}
 		expect(smoke?.run).toContain("--retry");
@@ -783,7 +783,7 @@ describe("ci.yml: jobs wire the repo's scripts", () => {
 	it("checks the generated theme is committed", () => {
 		const step = CI.jobs.build.steps?.find((s) => s.name === "Generated theme is up to date");
 		expect(step?.run).toContain("git diff --exit-code");
-		for (const file of ["linear.css", "linear.d.ts", "linear.css.d.ts"]) {
+		for (const file of ["cat.css", "cat.d.ts", "cat.css.d.ts"]) {
 			expect(step?.run, file).toContain(file);
 		}
 	});
@@ -797,7 +797,7 @@ describe("ci.yml: jobs wire the repo's scripts", () => {
 		const pages = new Map([
 			["/", "src/pages/index.astro"],
 			["/posts", "src/pages/posts/index.astro"],
-			["/projects", "src/pages/projects/index.astro"],
+			["/series", "src/pages/series/index.astro"],
 			["/rss.xml", "src/pages/rss.xml.ts"],
 			["/search", "src/pages/search.astro"],
 		]);

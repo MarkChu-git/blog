@@ -7,14 +7,6 @@ const CHROMIUM_PATH = process.env.CHROMIUM_PATH ?? undefined;
 // Firefox and WebKit projects are opt-in: `BROWSERS=all bunx playwright test --project=firefox`.
 const ALL_BROWSERS = process.env.BROWSERS === "all";
 
-// Software WebGL so the shader backdrop can run in headless CI.
-const CHROMIUM_ARGS = [
-	"--use-gl=angle",
-	"--use-angle=swiftshader",
-	"--enable-unsafe-swiftshader",
-	"--ignore-gpu-blocklist",
-];
-
 // No `{platform}` suffix: there is one baseline per screenshot, and it is only valid for the machine
 // class that recorded it (CI's ubuntu runners). Regenerate it there, never locally.
 const VISUAL_SNAPSHOT_PATH = "{testDir}/__screenshots__/{projectName}/{testFileName}/{arg}{ext}";
@@ -25,8 +17,8 @@ const CROSS_BROWSER_MATCH = /(smoke|matrix-seo)\.spec\.ts/u;
 export default defineConfig({
 	testDir: "tests/e2e",
 	// Every test is read-only against the same preview server, so tests run in parallel and can
-	// be sharded one by one across CI runners (`--shard=i/N`). Locally one worker keeps the
-	// software-rendered WebGL hero from starving the machine.
+	// be sharded one by one across CI runners (`--shard=i/N`). Locally one worker by
+	// default, so a run does not take over the machine (`--workers=4` for a faster one).
 	fullyParallel: true,
 	workers: process.env.CI ? 2 : 1,
 	retries: process.env.CI ? 1 : 0,
@@ -54,7 +46,7 @@ export default defineConfig({
 			use: {
 				...devices["Desktop Chrome"],
 				viewport: { width: 1440, height: 900 },
-				launchOptions: { executablePath: CHROMIUM_PATH, args: CHROMIUM_ARGS },
+				launchOptions: { executablePath: CHROMIUM_PATH },
 			},
 		},
 		{
@@ -67,7 +59,7 @@ export default defineConfig({
 		},
 
 		// Visual regression: every route x light/dark once per viewport, plus key components. Motion
-		// is reduced and the WebGL backdrop and volatile text are neutralised by the specs, so the
+		// is reduced and volatile text is neutralised by the specs, so the
 		// pixels are deterministic on one machine class. Baselines are NOT committed from a
 		// developer machine: see tests/visual/README.md.
 		{
@@ -78,7 +70,7 @@ export default defineConfig({
 				...devices["Desktop Chrome"],
 				viewport: { width: 1440, height: 900 },
 				reducedMotion: "reduce",
-				launchOptions: { executablePath: CHROMIUM_PATH, args: CHROMIUM_ARGS },
+				launchOptions: { executablePath: CHROMIUM_PATH },
 			},
 		},
 		{
@@ -103,7 +95,7 @@ export default defineConfig({
 				...devices["Desktop Chrome"],
 				viewport: { width: 1440, height: 900 },
 				reducedMotion: "reduce",
-				launchOptions: { executablePath: CHROMIUM_PATH, args: CHROMIUM_ARGS },
+				launchOptions: { executablePath: CHROMIUM_PATH },
 			},
 		},
 
@@ -116,7 +108,7 @@ export default defineConfig({
 			use: {
 				...devices["Desktop Chrome"],
 				viewport: { width: 1440, height: 900 },
-				launchOptions: { executablePath: CHROMIUM_PATH, args: CHROMIUM_ARGS },
+				launchOptions: { executablePath: CHROMIUM_PATH },
 			},
 		},
 

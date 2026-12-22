@@ -1,0 +1,30 @@
+- main:
+  - heading "归档" [level=1]
+  - paragraph: 共 6 篇文章。
+  - heading /\d+/ [level=2]
+  - heading "六月" [level=3]
+  - list:
+    - listitem:
+      - text: /\d+/
+      - link "从零开始用 EmDash（3）：部署到边缘":
+        - /url: /zh/posts/emdash-from-scratch-part-3
+    - listitem:
+      - text: /\d+/
+      - link "从零开始用 EmDash（2）：渲染 Portable Text":
+        - /url: /zh/posts/emdash-from-scratch-part-2
+    - listitem:
+      - text: /\d+/
+      - link "从零开始用 EmDash（1）：内容模型":
+        - /url: /zh/posts/emdash-from-scratch-part-1
+    - listitem:
+      - text: /\d+/
+      - link "关于简单的笔记":
+        - /url: /zh/posts/notes-on-simplicity
+    - listitem:
+      - text: /\d+/
+      - link "在限制中做设计":
+        - /url: /zh/posts/designing-with-constraints
+    - listitem:
+      - text: /\d+/
+      - link "为静态网站说几句":
+        - /url: /zh/posts/the-case-for-static

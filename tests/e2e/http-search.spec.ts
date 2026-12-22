@@ -111,10 +111,10 @@ test.describe("search API", () => {
 	});
 
 	test("the collections filter restricts the result set", async ({ request }) => {
-		const { json } = await search(request, "the", "&collections=projects");
+		const { json } = await search(request, "the", "&collections=docs");
 		expect(json.data.items.length).toBeGreaterThan(0);
 		for (const item of json.data.items) {
-			expect(item.collection).toBe("projects");
+			expect(item.collection).toBe("docs");
 		}
 	});
 

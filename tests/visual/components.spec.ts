@@ -94,26 +94,18 @@ for (const theme of THEMES) {
 		});
 
 		test("tag chips", async ({ page }) => {
-			await openStable(page, "/tag/webdev", theme);
+			await openStable(page, ARTICLE, theme);
 			const chips = page.locator("a[href^='/tag/']").first().locator("..");
 			await chips.scrollIntoViewIfNeeded();
 			await expect(chips).toHaveScreenshot(`tag-chips-${theme}.webp`);
 		});
 
-		test.describe("project card", () => {
+		test.describe("series card", () => {
 			test("at rest", async ({ page }) => {
-				await openStable(page, "/projects", theme);
-				const card = page.locator(".spotlight-card").first();
+				await openStable(page, "/series", theme);
+				const card = page.locator("[data-series-card]").first();
 				await page.mouse.move(0, 0);
-				await expect(card).toHaveScreenshot(`project-card-${theme}.webp`);
-			});
-
-			test("hovered: the spotlight follows the pointer", async ({ page, isMobile }) => {
-				test.skip(isMobile, "hover does not exist on touch devices");
-				await openStable(page, "/projects", theme);
-				const card = page.locator(".spotlight-card").first();
-				await card.hover({ position: { x: 120, y: 70 } });
-				await expect(card).toHaveScreenshot(`project-card-hover-${theme}.webp`);
+				await expect(card).toHaveScreenshot(`series-card-${theme}.webp`);
 			});
 		});
 
@@ -217,7 +209,8 @@ for (const theme of THEMES) {
 
 			test("the comment form", async ({ page }) => {
 				await openStable(page, ARTICLE, theme);
-				const comments = page.locator(".ec-comments");
+				await page.getByText("Leave a comment").click();
+				const comments = page.locator(".ec-comment-form");
 				await comments.scrollIntoViewIfNeeded();
 				await expect(comments).toHaveScreenshot(`comments-${theme}.webp`);
 			});

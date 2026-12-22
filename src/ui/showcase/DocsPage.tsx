@@ -6,26 +6,35 @@ import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tok
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
+import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import { Container } from "../Container";
 import { formatDate } from "../format";
+import { hangTitle } from "../optical";
 import type { DocGroup, DocLink } from "./docs-types";
 import type { EditAttrs } from "./media";
 
 const styles = stylex.create({
+	title: {
+		fontSize: "calc(var(--title-scale) * clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem))",
+		lineHeight: "var(--title-leading, 1.12)",
+		letterSpacing: "calc(var(--tracking) * -0.034em)",
+	},
 	layout: {
 		display: "grid",
 		gridTemplateColumns: {
 			default: "minmax(0, 1fr)",
-			"@media (min-width: 900px)": "220px minmax(0, 680px)",
+			"@media (min-width: 900px)": "196px minmax(0, 680px)",
+			"@media (min-width: 1100px)": "minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr)",
 		},
-		columnGap: spacingVars["--spacing-12"],
+		columnGap: spacingVars["--spacing-10"],
 		rowGap: spacingVars["--spacing-8"],
 		justifyContent: "center",
 	},
 	aside: {
 		alignSelf: "start",
 		position: { default: "static", "@media (min-width: 900px)": "sticky" },
-		top: `calc(${spacingVars["--spacing-12"]} + ${spacingVars["--spacing-6"]})`,
+		top: spacingVars["--spacing-8"],
 		display: "flex",
 		flexDirection: "column",
 		gap: spacingVars["--spacing-6"],
@@ -51,7 +60,7 @@ const styles = stylex.create({
 		paddingInline: spacingVars["--spacing-2"],
 		marginInline: `calc(-1 * ${spacingVars["--spacing-2"]})`,
 		borderRadius: radiusVars["--radius-element"],
-		fontSize: "0.875rem",
+		fontSize: "0.9375rem",
 		textDecoration: "none",
 		color: {
 			default: colorVars["--color-text-secondary"],
@@ -62,14 +71,14 @@ const styles = stylex.create({
 	navLinkCurrent: {
 		color: colorVars["--color-text-primary"],
 		backgroundColor: colorVars["--color-background-muted"],
-		fontWeight: 500,
+		fontWeight: 510,
 	},
 	main: { minWidth: 0 },
 	header: {
 		display: "flex",
 		flexDirection: "column",
 		gap: spacingVars["--spacing-3"],
-		marginBlockEnd: spacingVars["--spacing-8"],
+		marginBlockEnd: spacingVars["--spacing-10"],
 	},
 	footer: {
 		display: "flex",
@@ -83,10 +92,18 @@ const styles = stylex.create({
 		gap: spacingVars["--spacing-4"],
 	},
 	pagerNext: { gridColumnStart: 2, textAlign: "end" },
-	pagerText: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-1"] },
+	pagerText: {
+		display: "flex",
+		flexDirection: "column",
+		gap: spacingVars["--spacing-1"],
+		// The lines are taller than their letters: without this there is more air above and below
+		// the words than beside them.
+		marginBlock: `calc(-1 * ${spacingVars["--spacing-1"]})`,
+	},
 });
 
 export interface DocsPageProps {
+	locale?: Locale;
 	title: string;
 	summary?: string | null;
 	/** ISO timestamp of the last update. */
@@ -102,6 +119,7 @@ export interface DocsPageProps {
 
 /** /docs/[slug]: section sidebar, article, last-updated and prev/next. */
 export function DocsPage({
+	locale = DEFAULT_LOCALE,
 	title,
 	summary,
 	updatedAt,
@@ -112,18 +130,19 @@ export function DocsPage({
 	edit,
 	children,
 }: DocsPageProps) {
+	const t = pageStrings[locale].docs;
 	return (
-		<Container width="wide">
+		<Container>
 			<div {...stylex.props(styles.layout)}>
 				<aside {...stylex.props(styles.aside)}>
-					<a href="/docs" {...stylex.props(styles.home)}>
+					<a href={localePath(locale, "/docs")} {...stylex.props(styles.home)}>
 						<Text weight="semibold" color="inherit">
-							Docs
+							{t.title}
 						</Text>
 					</a>
 					{groups.map((group) => (
 						<nav key={group.label} aria-label={group.label} {...stylex.props(styles.navSection)}>
-							<Text size="xsm" weight="medium" color="secondary">
+							<Text size="sm" color="disabled">
 								{group.label}
 							</Text>
 							<ul {...stylex.props(styles.navList)}>
@@ -149,7 +168,13 @@ export function DocsPage({
 				<article {...stylex.props(styles.main)}>
 					<header {...stylex.props(styles.header)}>
 						<div {...edit?.title}>
-							<Heading level={1} type="display-2">
+							<Heading
+								level={1}
+								type="display-3"
+								textWrap="balance"
+								xstyle={styles.title}
+								style={hangTitle(title)}
+							>
 								{title}
 							</Heading>
 						</div>
@@ -165,16 +190,16 @@ export function DocsPage({
 					{children}
 
 					<footer {...stylex.props(styles.footer)}>
-						<Text size="xsm" color="secondary">
-							<time dateTime={updatedAt}>Last updated {formatDate(updatedAt)}</time>
+						<Text size="sm" color="disabled">
+							<time dateTime={updatedAt}>{t.updated(formatDate(updatedAt, locale))}</time>
 						</Text>
 						<Divider />
-						<nav aria-label="More docs" {...stylex.props(styles.pager)}>
+						<nav aria-label={t.more} {...stylex.props(styles.pager)}>
 							{prev ? (
-								<ClickableCard label={`Previous: ${prev.title}`} href={prev.href} padding={4}>
+								<ClickableCard label={`${t.previous}: ${prev.title}`} href={prev.href} padding={4}>
 									<div {...stylex.props(styles.pagerText)}>
-										<Text size="xsm" color="secondary">
-											Previous
+										<Text size="sm" color="disabled">
+											{t.previous}
 										</Text>
 										<Text weight="medium">{prev.title}</Text>
 									</div>
@@ -182,10 +207,10 @@ export function DocsPage({
 							) : null}
 							{next ? (
 								<div {...stylex.props(styles.pagerNext)}>
-									<ClickableCard label={`Next: ${next.title}`} href={next.href} padding={4}>
+									<ClickableCard label={`${t.next}: ${next.title}`} href={next.href} padding={4}>
 										<div {...stylex.props(styles.pagerText)}>
-											<Text size="xsm" color="secondary">
-												Next
+											<Text size="sm" color="disabled">
+												{t.next}
 											</Text>
 											<Text weight="medium">{next.title}</Text>
 										</div>

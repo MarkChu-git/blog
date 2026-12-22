@@ -75,7 +75,7 @@ test.describe("theme toggle: one click moves one step along system → light →
 
 	test("the icon changes with every mode and comes back to the first one", async ({ page }) => {
 		await open(page, "/");
-		const icon = () => toggle(page).locator("svg").innerHTML();
+		const icon = () => toggle(page).locator("svg:visible").innerHTML();
 		const icons: string[] = [await icon()];
 		for (let i = 0; i < 2; i++) {
 			const before = icons.at(-1);

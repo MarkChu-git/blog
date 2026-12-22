@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 
 import type { Page } from "@playwright/test";
 
+import { seedIn } from "../support/seed-locale";
+
 interface PortableTextNode {
 	_type: string;
 	style?: string;
@@ -24,7 +26,7 @@ interface Seed {
 	menus: { name: string; items: { label: string; url: string }[] }[];
 }
 
-const seed = JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed;
+const seed = seedIn(JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed);
 
 const text = (node: PortableTextNode) => (node.children ?? []).map((c) => c.text ?? "").join("");
 
@@ -103,41 +105,21 @@ export const CALLOUTS: CalloutSeed[] = [
 export const MENU: { label: string; url: string }[] =
 	seed.menus.find((m) => m.name === "primary")?.items ?? [];
 
-export const PROJECTS: { slug: string; path: string; title: string }[] = published("projects").map(
-	(e) => ({ slug: e.slug, path: `/projects/${e.slug}`, title: e.data.title ?? e.slug }),
-);
-
 /**
- * Wait until the islands the tests depend on have hydrated: the site shell (`client:load`: key
- * handlers, theme toggle, palette) and the article outline (`client:idle`). The decorative home
- * backdrops are `client:idle` too, but under software WebGL their render loop can starve the idle
- * callback for tens of seconds, so waiting for them would make every home-page test flaky.
+ * Wait until everything that makes the page work is there: the small scripts, which run before the
+ * page counts as loaded, and the one island, the article outline, in a window wide enough for it.
  */
 export async function hydrated(page: Page): Promise<void> {
 	await page.waitForLoadState("networkidle");
 	await page.waitForFunction(() =>
-		[
-			...document.querySelectorAll(
-				'astro-island[client="load"], astro-island[component-url*="ArticleOutline"]',
-			),
-		].every((island) => !island.hasAttribute("ssr")),
+		[...document.querySelectorAll('astro-island[client="media"]')].every(
+			(island) =>
+				!island.hasAttribute("ssr") || !globalThis.matchMedia("(min-width: 1100px)").matches,
+		),
 	);
-	// React flushes effects (where the key handlers are attached) a frame after hydration.
-	await page.evaluate(() => {
-		const counter = globalThis as unknown as { __frames: number };
-		counter.__frames = 0;
-		const tick = () => {
-			counter.__frames += 1;
-			if (counter.__frames < 2) {
-				requestAnimationFrame(tick);
-			}
-		};
-		requestAnimationFrame(tick);
-	});
-	await page.waitForFunction(() => (globalThis as unknown as { __frames: number }).__frames >= 2);
 }
 
-/** Navigate and wait for hydration. */
+/** Navigate and wait for the page to work. */
 export async function open(page: Page, path: string): Promise<void> {
 	await page.goto(path);
 	await hydrated(page);
@@ -151,4 +133,23 @@ export function luminance(css: string): number {
 	const scale = css.startsWith("color(") ? 1 : 255;
 	const [r = 0, g = 0, b = 0] = nums.map((n) => n / scale);
 	return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** Runs in the page: headless browsers draw in software, and this hides it. */
+export function pretendGraphicsCard() {
+	const RENDERER = 0x92_46;
+	for (const [target, name] of [
+		[HTMLCanvasElement.prototype, "getContext"],
+		[WebGL2RenderingContext.prototype, "getParameter"],
+	] as const) {
+		const real = Reflect.get(target, name) as (...args: unknown[]) => unknown;
+		Reflect.set(target, name, function replaced(this: unknown, first: unknown, options?: object) {
+			return first === RENDERER
+				? "A graphics card"
+				: Reflect.apply(real, this, [
+						first,
+						options && { ...options, failIfMajorPerformanceCaveat: false },
+					]);
+		});
+	}
 }

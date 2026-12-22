@@ -3,16 +3,21 @@ import { Text } from "@astryxdesign/core/Text";
 import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
+import { keepNumbers } from "../format";
 import { enter, postTitleStyle } from "../motion";
+import { hangTitle } from "../optical";
 import type { EditAttrs } from "./types";
 
 const styles = stylex.create({
 	header: {
 		display: "flex",
 		flexDirection: "column",
-		gap: spacingVars["--spacing-3"],
-		marginBlockEnd: spacingVars["--spacing-10"],
+		gap: spacingVars["--spacing-5"],
 	},
+	title: { maxWidth: "62rem" },
+	excerpt: { maxWidth: "42rem" },
 	// The side column already shows these on desktop.
 	line: {
 		display: { default: "block", "@media (min-width: 1100px)": "none" },
@@ -20,6 +25,7 @@ const styles = stylex.create({
 });
 
 export interface ArticleHeaderProps {
+	locale?: Locale;
 	/** Post slug: ties the h1 to its row on the list pages (shared-element transition). */
 	slug?: string;
 	title: string;
@@ -31,8 +37,9 @@ export interface ArticleHeaderProps {
 	editExcerpt?: EditAttrs;
 }
 
-/** Date line (narrow screens only), the one h1, and the excerpt. */
+/** The one h1, across the page, the excerpt, and the date line (narrow screens only). */
 export function ArticleHeader({
+	locale = DEFAULT_LOCALE,
 	slug,
 	title,
 	excerpt,
@@ -44,22 +51,18 @@ export function ArticleHeader({
 }: ArticleHeaderProps) {
 	return (
 		<header {...stylex.props(styles.header)}>
-			<div {...stylex.props(styles.line)}>
-				<Text size="sm" color="disabled">
-					{date ? <time dateTime={dateTime ?? undefined}>{date}</time> : null}
-					{date ? " · " : null}
-					{readingTime} min read
-				</Text>
+			<div {...stylex.props(styles.title)}>
+				<Heading
+					level={1}
+					type="display-2"
+					textWrap="balance"
+					style={{ ...postTitleStyle(slug ?? null), ...hangTitle(title) }}
+					{...(editTitle as object)}
+				>
+					{/* The visual editor writes back what it reads, so it gets the title untouched. */}
+					{editTitle && Object.keys(editTitle).length > 0 ? title : keepNumbers(title)}
+				</Heading>
 			</div>
-			<Heading
-				level={1}
-				type="display-2"
-				textWrap="balance"
-				style={postTitleStyle(slug ?? null)}
-				{...(editTitle as object)}
-			>
-				{title}
-			</Heading>
 			{excerpt ? (
 				<Text
 					as="p"
@@ -69,11 +72,19 @@ export function ArticleHeader({
 					textWrap="pretty"
 					data-enter=""
 					style={enter(1)}
+					xstyle={styles.excerpt}
 					{...(editExcerpt as object)}
 				>
 					{excerpt}
 				</Text>
 			) : null}
+			<div {...stylex.props(styles.line)}>
+				<Text color="disabled">
+					{date ? <time dateTime={dateTime ?? undefined}>{date}</time> : null}
+					{date ? " · " : null}
+					{pageStrings[locale].minRead(readingTime)}
+				</Text>
+			</div>
 		</header>
 	);
 }

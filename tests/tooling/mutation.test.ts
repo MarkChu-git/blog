@@ -80,19 +80,27 @@ describe("config/stryker.config.json", () => {
 		expect(existsSync(fromRoot(CONFIG.vitest.configFile))).toBe(true);
 	});
 
-	it("mutates the pure utilities and the three pure UI modules", () => {
+	it("mutates the utilities and the three pure UI modules", () => {
 		expect(MUTATED.toSorted()).toStrictEqual(
 			[
 				"src/ui/format.ts",
 				"src/ui/motion.ts",
 				"src/ui/theme-mode.ts",
+				"src/utils/chinese-search.ts",
+				"src/utils/cover-image.ts",
 				"src/utils/highlighter.ts",
 				"src/utils/internal-path.ts",
+				"src/utils/languages.ts",
+				"src/utils/page-intro.ts",
 				"src/utils/reading-time.ts",
 				"src/utils/safe-href.ts",
 				"src/utils/search-query.ts",
 				"src/utils/security-headers.ts",
+				"src/utils/series.ts",
 				"src/utils/site-identity.ts",
+				"src/utils/snippet.ts",
+				"src/utils/translations.ts",
+				"src/utils/thought.ts",
 			].toSorted(),
 		);
 	});

@@ -1,53 +1,58 @@
 ---
-import { getTerm, getEmDashCollection, getTermsForEntries, decodeSlug } from "emdash";
+import { getTerm, getEmDashCollection, decodeSlug } from "emdash";
 
+import { localePath, toLocale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
-import { resolveImage } from "../../ui/lists/image";
 import { TermPage } from "../../ui/lists/TermPage";
+import { coverImage } from "../../utils/cover-image";
 import { getReadingTime } from "../../utils/reading-time";
+import { entryPath, otherTerm } from "../../utils/translations";
+
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
 
 const slug = decodeSlug(Astro.params.slug);
-const term = slug ? await getTerm("category", slug) : null;
+const term = slug ? await getTerm("category", slug, { locale }) : null;
 
 if (!term) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
 }
 
-const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
-	where: { category: term.slug },
-	orderBy: { published_at: "desc" },
-});
+// A term without a translation has only its own page.
+if (term.locale !== locale) {
+	return Astro.redirect(localePath(toLocale(term.locale), `/category/${term.slug}`));
+}
+
+const [{ entries: posts, cacheHint }, other] = await Promise.all([
+	getEmDashCollection("posts", {
+		locale,
+		where: { category: term.slug },
+		orderBy: { published_at: "desc" },
+	}),
+	otherTerm(locale, term),
+]);
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
 }
 
-// Single batched query for tags on every post, rather than calling
-// getEntryTerms() per post (one round-trip per post).
-const tagsByEntry = await getTermsForEntries(
-	"posts",
-	posts.map((p) => p.data.id),
-	"tag",
-);
-const cards = posts.map((post) => ({
-	href: `/posts/${post.id}`,
-	title: post.data.title,
-	excerpt: post.data.excerpt,
-	image: resolveImage(post.data.featured_image),
-	date: post.data.publishedAt,
-	readingTime: getReadingTime(post.data.content),
-	tags: (tagsByEntry.get(post.data.id) ?? []).map((t) => ({
-		label: t.label,
-		href: `/tag/${t.slug}`,
+const cards = await Promise.all(
+	posts.map(async (post) => ({
+		href: entryPath(locale, "posts", post),
+		title: post.data.title,
+		summary: post.data.excerpt,
+		date: post.data.publishedAt,
+		image: await coverImage(post.data.featured_image, Astro.url),
+		readingTime: getReadingTime(post.data.content),
 	})),
-}));
+);
 ---
 
-<Base title={`${term.label} posts`} description={`All posts in ${term.label}`}>
-	<TermPage
-		kind="Category"
-		label={term.label}
-		posts={cards}
-		emptyMessage="No posts in this category yet."
-	/>
+<Base
+	title={t.category.title(term.label)}
+	description={t.category.description(term.label)}
+	other={other}
+>
+	<TermPage locale={locale} taxonomy="category" label={term.label} posts={cards} />
 </Base>

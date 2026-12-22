@@ -1,16 +1,25 @@
 ---
 import { getEmDashCollection, getTaxonomyTerms, getTermsForEntries } from "emdash";
 
+import { toLocale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { DocsIndex } from "../../ui/showcase/DocsIndex";
+import { pageIntro } from "../../utils/page-intro";
+import { entryPath } from "../../utils/translations";
 
-const [{ entries: docs, cacheHint }, sections] = await Promise.all([
-	getEmDashCollection("docs", {}),
-	getTaxonomyTerms("section"),
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
+
+const [{ entries: docs, cacheHint }, sections, intro] = await Promise.all([
+	getEmDashCollection("docs", { locale }),
+	getTaxonomyTerms("section", { locale }),
+	pageIntro("docs", locale),
 ]);
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
+	Astro.cache.set(intro.cacheHint);
 }
 
 // One batched query for every doc's section, instead of N getEntryTerms calls.
@@ -18,6 +27,7 @@ const termsByEntry = await getTermsForEntries(
 	"docs",
 	docs.map((d) => d.data.id),
 	"section",
+	{ locale },
 );
 
 const sortDocs = (list: typeof docs) =>
@@ -27,7 +37,7 @@ const sortDocs = (list: typeof docs) =>
 
 const toLinks = (list: typeof docs) =>
 	sortDocs(list).map((d) => ({
-		href: `/docs/${d.id}`,
+		href: entryPath(locale, "docs", d),
 		title: d.data.title,
 		summary: d.data.summary,
 	}));
@@ -36,16 +46,18 @@ const groups = [
 	...sections.map((section) => ({
 		label: section.label,
 		docs: toLinks(
-			docs.filter((d) => (termsByEntry.get(d.data.id) ?? []).some((t) => t.slug === section.slug)),
+			docs.filter((d) =>
+				(termsByEntry.get(d.data.id) ?? []).some((term) => term.slug === section.slug),
+			),
 		),
 	})),
 	{
-		label: "Other",
+		label: t.docs.other,
 		docs: toLinks(docs.filter((d) => (termsByEntry.get(d.data.id) ?? []).length === 0)),
 	},
 ].filter((g) => g.docs.length > 0);
 ---
 
-<Base title="Docs" description="Guides and reference documentation">
-	<DocsIndex groups={groups} isEmpty={docs.length === 0} />
+<Base title={intro.title} description={intro.meta}>
+	<DocsIndex locale={locale} intro={intro} groups={groups} isEmpty={docs.length === 0} />
 </Base>

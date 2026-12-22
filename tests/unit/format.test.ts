@@ -17,8 +17,8 @@ describe("formatDate", () => {
 });
 
 describe("formatDateShort", () => {
-	it("formats as YYYY-MM-DD", () => {
-		expect(formatDateShort("2026-12-20T23:59:00Z")).toBe("2026-12-20");
+	it("formats as a short US date", () => {
+		expect(formatDateShort("2026-12-20T23:59:00Z")).toBe("Dec 20, 2026");
 	});
 	it("returns an empty string for missing or invalid input", () => {
 		expect(formatDateShort(null)).toBe("");

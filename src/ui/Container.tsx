@@ -1,51 +1,119 @@
 import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
-import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
+import { hangTitle } from "./optical";
+
+/*
+ * The page grid. Titles, covers and lists span the whole 1200px and start where the masthead does.
+ * Running text sits in the middle of three columns: a margin for meta, 680px of text, and a gutter.
+ * Below 1100px it is all one column.
+ */
+const WIDE = "@media (min-width: 1100px)";
+const MEDIUM = "@media (min-width: 800px)";
+
 const styles = stylex.create({
 	base: {
+		maxWidth: "calc(1200px + 2 * 1.5rem)",
 		marginInline: "auto",
 		paddingInline: spacingVars["--spacing-6"],
-		paddingBlockStart: spacingVars["--spacing-12"],
-		paddingBlockEnd: spacingVars["--spacing-8"],
+		paddingBlockStart: { default: spacingVars["--spacing-8"], [MEDIUM]: "5rem" },
+		paddingBlockEnd: { default: spacingVars["--spacing-12"], [MEDIUM]: "5rem" },
 		boxSizing: "border-box",
 		width: "100%",
 	},
-	content: { maxWidth: "calc(680px + 2 * 1.5rem)" },
-	wide: { maxWidth: "calc(1200px + 2 * 1.5rem)" },
+	split: {
+		display: "grid",
+		gridTemplateColumns: {
+			default: "minmax(0, 680px)",
+			[WIDE]: "minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr)",
+		},
+		columnGap: spacingVars["--spacing-10"],
+		rowGap: spacingVars["--spacing-3"],
+	},
+	margin: { minWidth: 0 },
+	body: { minWidth: 0, gridColumn: { default: "auto", [WIDE]: 2 } },
 	header: {
+		display: "grid",
+		gridTemplateColumns: {
+			default: "minmax(0, 1fr)",
+			[MEDIUM]: "minmax(0, 1fr) minmax(0, 21rem)",
+		},
+		columnGap: spacingVars["--spacing-10"],
+		rowGap: spacingVars["--spacing-4"],
+		// The description stands on the last line of the title.
+		alignItems: "last baseline",
+		marginBlockEnd: { default: spacingVars["--spacing-10"], [MEDIUM]: "4.5rem" },
+	},
+	title: {
 		display: "flex",
 		flexDirection: "column",
 		gap: spacingVars["--spacing-2"],
-		marginBlockEnd: spacingVars["--spacing-10"],
+		minWidth: 0,
+	},
+	description: {
+		margin: 0,
+		fontSize: "1rem",
+		lineHeight: 1.6,
+		color: colorVars["--color-text-secondary"],
+		textWrap: "pretty",
+	},
+	kicker: {
+		fontSize: "0.9375rem",
+		fontWeight: 510,
+		lineHeight: 1.4,
+		color: colorVars["--color-text-accent"],
 	},
 });
 
-/** Page column. `content` is the 680px reading column, `wide` the 1200px grid. */
-export function Container({
-	width = "content",
-	children,
-}: {
-	width?: "content" | "wide";
-	children?: ReactNode;
-}) {
-	return <div {...stylex.props(styles.base, styles[width])}>{children}</div>;
+/** The page column: 1200px of content, padded to the masthead's edges. */
+export function Container({ children }: { children?: ReactNode }) {
+	return <div {...stylex.props(styles.base)}>{children}</div>;
 }
 
-/** Title (h1) with an optional one-line description. */
-export function PageHeader({ title, description }: { title: ReactNode; description?: ReactNode }) {
+/** Running text: something small in the margin, the content in the 680px column. */
+export function Split({ margin, children }: { margin?: ReactNode; children?: ReactNode }) {
+	return (
+		<div {...stylex.props(styles.split)}>
+			{margin ? <div {...stylex.props(styles.margin)}>{margin}</div> : null}
+			<div {...stylex.props(styles.body)}>{children}</div>
+		</div>
+	);
+}
+
+export type EditProps = Partial<{ "data-emdash-ref": string }>;
+
+/** The words at the top of a list (src/utils/page-intro.ts). */
+export interface Intro {
+	title: string;
+	description?: string;
+	titleEditProps?: EditProps;
+}
+
+/** Title (h1) with an optional description beside it, on the title's last line. */
+export function PageHeader({
+	title,
+	titleEditProps,
+	description,
+	kicker,
+}: {
+	title: ReactNode;
+	/** What EmDash needs to edit the title on the page. */
+	titleEditProps?: EditProps;
+	description?: ReactNode;
+	/** What kind of page this is ("Tag", "Series"), over the title. */
+	kicker?: string;
+}) {
 	return (
 		<header {...stylex.props(styles.header)}>
-			<Heading level={1} type="display-3">
-				{title}
-			</Heading>
-			{description ? (
-				<Text type="large" weight="normal" color="secondary">
-					{description}
-				</Text>
-			) : null}
+			<div {...stylex.props(styles.title)}>
+				{kicker ? <span {...stylex.props(styles.kicker)}>{kicker}</span> : null}
+				<Heading level={1} type="display-2" textWrap="balance" style={hangTitle(title)}>
+					{titleEditProps ? <span {...titleEditProps}>{title}</span> : title}
+				</Heading>
+			</div>
+			{description ? <p {...stylex.props(styles.description)}>{description}</p> : null}
 		</header>
 	);
 }

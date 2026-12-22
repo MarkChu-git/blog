@@ -3,10 +3,12 @@
  *
  * Uses the JavaScript regex engine instead of the default Oniguruma WASM engine so it runs
  * everywhere, including Cloudflare Workers. Themes are emitted as CSS variables (--shiki-light /
- * --shiki-dark); the actual light/dark switch happens in CSS (see theme.css).
+ * --shiki-dark); the actual light/dark switch happens in CSS (CodeBlock.astro).
  */
 import { createHighlighter, type Highlighter } from "shiki";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+
+import { codeDark, codeLight } from "../ui/theme/code";
 
 const LANGS = [
 	"ts",
@@ -40,31 +42,37 @@ let promise: Promise<Highlighter> | null = null;
 
 export function getHighlighter(): Promise<Highlighter> {
 	promise ??= createHighlighter({
-		themes: ["github-light-high-contrast", "github-dark-high-contrast"],
+		themes: [codeLight, codeDark],
 		langs: [...LANGS],
 		engine: createJavaScriptRegexEngine(),
 	});
 	return promise;
 }
 
+const ALIASES = new Map([
+	["plain", "text"],
+	["plaintext", "text"],
+	["txt", "text"],
+	["sh", "bash"],
+	["zsh", "bash"],
+	["shellscript", "bash"],
+	["typescript", "ts"],
+	["javascript", "js"],
+	["markdown", "md"],
+	["py", "python"],
+	["yml", "yaml"],
+	["docker", "dockerfile"],
+]);
+
+/** The one spelling this site uses for a language: "TypeScript" and "ts" are both "ts". */
+export function canonicalLanguage(language: string): string {
+	const lang = language.toLowerCase();
+	return ALIASES.get(lang) ?? lang;
+}
+
 /** Resolve an editor-provided language string to a loaded grammar. */
 export function resolveLanguage(highlighter: Highlighter, language?: string): string {
-	const lang = (language ?? "text").toLowerCase();
-	const aliases: Record<string, string> = {
-		plain: "text",
-		plaintext: "text",
-		txt: "text",
-		sh: "bash",
-		zsh: "bash",
-		shellscript: "bash",
-		typescript: "ts",
-		javascript: "js",
-		markdown: "md",
-		py: "python",
-		yml: "yaml",
-		docker: "dockerfile",
-	};
-	const resolved = aliases[lang] ?? lang;
+	const resolved = canonicalLanguage(language ?? "text");
 	if (resolved === "text") {
 		return "text";
 	}

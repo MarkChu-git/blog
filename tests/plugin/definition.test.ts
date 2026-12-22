@@ -23,11 +23,20 @@ describe("createPlugin() resolved definition", () => {
 		expect(plugin.version).toBe("0.1.0");
 	});
 
-	it("requests no capabilities, hosts, storage, hooks, routes or MCP tools", () => {
-		expect(plugin.capabilities).toStrictEqual([]);
+	it("asks for what looking up a link needs, and for nothing else", () => {
+		// `content:read` and `media:read` come with the right to write, and
+		// `network:request` with the unrestricted one.
+		expect(plugin.capabilities.toSorted()).toStrictEqual([
+			"content:read",
+			"content:write",
+			"media:read",
+			"media:write",
+			"network:request",
+			"network:request:unrestricted",
+		]);
 		expect(plugin.allowedHosts).toStrictEqual([]);
 		expect(plugin.storage).toStrictEqual({});
-		expect(plugin.hooks).toStrictEqual({});
+		expect(Object.keys(plugin.hooks)).toStrictEqual(["content:beforeSave"]);
 		expect(plugin.routes).toStrictEqual({});
 		expect(plugin.mcp).toStrictEqual({ tools: {} });
 	});
@@ -94,6 +103,10 @@ describe("editor block declarations", () => {
 
 	it("gives the youtube block the fields its component reads", () => {
 		expect(fieldIds("youtube")).toStrictEqual(["id", "title"]);
+	});
+
+	it("gives the embed the fields its component reads", () => {
+		expect(fieldIds("linkcard")).toStrictEqual(["id", "title", "text"]);
 	});
 
 	it("gives the button the fields its component reads", () => {

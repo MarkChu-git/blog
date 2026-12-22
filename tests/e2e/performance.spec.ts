@@ -5,13 +5,12 @@ import { ARTICLE } from "./helpers";
 const KB = 1024;
 
 // JavaScript the browser downloads for a page (decoded size, which is what the
-// parser pays for). Budgets sit a little above today's numbers (home ~528 kB,
-// article ~534 kB, projects ~532 kB; the WebGL shader is not part of a page load, it
-// is fetched on first interaction): a failure means "look at what you just added".
+// parser pays for). Budgets sit a little above today's numbers: a failure means "look at what
+// you just added". React is only on an article, for its contents list on a wide screen.
 const BUDGETS: Record<string, number> = {
-	"/": 560 * KB,
-	[ARTICLE]: 565 * KB,
-	"/projects": 565 * KB,
+	"/": 25 * KB,
+	[ARTICLE]: 300 * KB,
+	"/series": 25 * KB,
 };
 
 for (const [path, budget] of Object.entries(BUDGETS)) {
@@ -53,16 +52,4 @@ test("the command palette code is not loaded until it is opened", async ({ page 
 	await page.keyboard.press("Control+k");
 	await expect(page.getByRole("dialog")).toBeVisible();
 	expect(loaded.length, "opening the palette should fetch more JS").toBeGreaterThan(before);
-});
-
-test("the shader backdrop is not downloaded until someone interacts", async ({ page }) => {
-	const loaded: string[] = [];
-	page.on("response", (res) => {
-		if (/\.js(\?|$)/u.test(res.url())) {
-			loaded.push(res.url().split("/").pop() ?? "");
-		}
-	});
-	await page.goto("/");
-	await page.waitForLoadState("networkidle");
-	expect(loaded.filter((name) => name.startsWith("Aurora."))).toEqual([]);
 });

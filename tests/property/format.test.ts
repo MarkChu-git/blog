@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { formatDate, formatDateShort } from "../../src/ui/format";
 
-// Four-digit years only: toISOString switches to a signed six-digit year outside this range.
+// Four-digit years only, so the formatted year parses back.
 const validDate = fc.date({
 	min: new Date("1000-01-02T00:00:00Z"),
 	max: new Date("9998-12-30T00:00:00Z"),
@@ -22,11 +22,12 @@ describe("formatDateShort", () => {
 		);
 	});
 
-	it("is YYYY-MM-DD in UTC for every valid date", async () => {
+	it("is the UTC calendar day for every valid date", async () => {
 		await fc.assert(
 			fc.property(validDate, (d) => {
-				expect(formatDateShort(d)).toMatch(/^\d{4}-\d{2}-\d{2}$/u);
-				expect(formatDateShort(d)).toBe(d.toISOString().slice(0, 10));
+				expect(formatDateShort(d)).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/u);
+				const day = new Date(`${formatDateShort(d)} UTC`);
+				expect(day.toISOString().slice(0, 10)).toBe(d.toISOString().slice(0, 10));
 			}),
 		);
 	});
@@ -35,16 +36,6 @@ describe("formatDateShort", () => {
 		await fc.assert(
 			fc.property(validDate, (d) => {
 				expect(formatDateShort(d.toISOString())).toBe(formatDateShort(d));
-			}),
-		);
-	});
-
-	it("is monotonic: a later instant never sorts before an earlier one", async () => {
-		await fc.assert(
-			fc.property(validDate, validDate, (a, b) => {
-				const [early, late] = a <= b ? [a, b] : [b, a];
-				const pair = [formatDateShort(early), formatDateShort(late)];
-				expect(pair.toSorted()).toStrictEqual(pair);
 			}),
 		);
 	});

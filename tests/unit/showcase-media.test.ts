@@ -1,8 +1,6 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vite-plus/test";
 
-import { stageLabels, toImage } from "../../src/ui/showcase/media";
+import { toImage } from "../../src/ui/showcase/media";
 
 describe("toImage: no image", () => {
 	it("is undefined for anything that is not a usable image object", () => {
@@ -53,32 +51,5 @@ describe("toImage: resolved images", () => {
 			width: undefined,
 			height: undefined,
 		});
-		expect(toImage({ src: "/a", width: 0 })?.width).toBe(0);
-	});
-});
-
-describe("stageLabels", () => {
-	it("labels every stage", () => {
-		expect(stageLabels).toStrictEqual({
-			active: "Active",
-			maintained: "Maintained",
-			archived: "Archived",
-			idea: "Idea",
-		});
-	});
-
-	it("covers every project stage in the seed schema", () => {
-		const seed = JSON.parse(readFileSync("seed/seed.json", "utf8")) as {
-			collections: {
-				slug: string;
-				fields: { slug: string; validation?: { options?: string[] } }[];
-			}[];
-		};
-		const stage = seed.collections
-			.find((c) => c.slug === "projects")
-			?.fields.find((f) => f.slug === "stage");
-		expect(Object.keys(stageLabels).toSorted()).toStrictEqual(
-			(stage?.validation?.options ?? []).toSorted(),
-		);
 	});
 });

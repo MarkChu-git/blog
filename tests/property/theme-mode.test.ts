@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+
 import * as fc from "fast-check";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import {
+	currentThemeMode,
 	nextThemeMode,
-	readThemeCookie,
 	writeThemeCookie,
 	type ThemeMode,
 } from "../../src/ui/theme-mode";
@@ -19,6 +21,22 @@ function clearCookies() {
 			document.cookie = `${name}=; path=/; max-age=0`;
 		}
 	}
+}
+
+/** The script that puts the stored choice on the page before the first paint. */
+const [, headScript] =
+	/<script is:inline>(?<code>[\s\S]*?)<\/script>/u.exec(
+		readFileSync("src/layouts/Base.astro", "utf8"),
+	) ?? [];
+
+/** The mode a page starts in with the cookies there are. */
+function storedMode(): ThemeMode {
+	delete document.documentElement.dataset.theme;
+	const script = document.createElement("script");
+	script.textContent = headScript;
+	document.head.appendChild(script);
+	script.remove();
+	return currentThemeMode();
 }
 
 afterEach(clearCookies);
@@ -42,7 +60,7 @@ describe("theme cookie", () => {
 		await fc.assert(
 			fc.property(mode, (m) => {
 				writeThemeCookie(m);
-				expect(readThemeCookie()).toBe(m);
+				expect(storedMode()).toBe(m);
 			}),
 		);
 	});
@@ -53,7 +71,7 @@ describe("theme cookie", () => {
 				for (const w of writes) {
 					writeThemeCookie(w);
 				}
-				expect(readThemeCookie()).toBe(writes.at(-1));
+				expect(storedMode()).toBe(writes.at(-1));
 			}),
 		);
 	});
@@ -70,7 +88,7 @@ describe("theme cookie", () => {
 					document.cookie = `${n}=${v}; path=/`;
 				}
 				writeThemeCookie(m);
-				expect(readThemeCookie()).toBe(m);
+				expect(storedMode()).toBe(m);
 			}),
 		);
 	});
@@ -88,7 +106,7 @@ describe("theme cookie", () => {
 				clearCookies();
 				// oxlint-disable-next-line unicorn/no-document-cookie
 				document.cookie = `theme=${v}; path=/`;
-				expect(readThemeCookie()).toBe("system");
+				expect(storedMode()).toBe("system");
 			}),
 		);
 	});
@@ -99,7 +117,7 @@ describe("theme cookie", () => {
 				clearCookies();
 				// oxlint-disable-next-line unicorn/no-document-cookie
 				document.cookie = `${prefix}theme=${m}; path=/`;
-				expect(readThemeCookie()).toBe("system");
+				expect(storedMode()).toBe("system");
 			}),
 		);
 	});

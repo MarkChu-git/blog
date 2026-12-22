@@ -1,0 +1,9 @@
+- main:
+  - heading "搜索" [level=1]
+  - search:
+    - text: 搜索文章
+    - searchbox "搜索文章"
+    - button "搜索":
+      - text: ""
+      - status
+  - text: 输入关键词查找文章。

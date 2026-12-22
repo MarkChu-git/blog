@@ -17,7 +17,7 @@ function renderedControls(page: Page): Promise<Record<string, number>> {
 			progress: ".reading-progress",
 			copy: ".code-copy",
 			commentForm: ".ec-comment-form",
-			canvas: "canvas",
+			footerCat: ".cat--peek",
 		};
 		const shown = (el: Element) => {
 			const s = getComputedStyle(el);
@@ -58,7 +58,7 @@ test.describe("print", () => {
 				progress: 0,
 				copy: 0,
 				commentForm: 0,
-				canvas: 0,
+				footerCat: 0,
 			});
 		});
 	}

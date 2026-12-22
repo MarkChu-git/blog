@@ -1,17 +1,14 @@
 - main:
   - article:
+    - heading "Building for the Long Term" [level=1]
+    - paragraph: The frameworks will change. The databases will change. What survives is the clarity of your thinking.
     - complementary "Post details":
-      - text: Written with
       - img "EmDash Editorial"
       - text: EmDash Editorial
       - img "Guest Contributor"
-      - text: Guest Contributor Guest essay Published
+      - text: Guest Contributor Guest essay
       - time: /June \d+, \d+/
-      - text: Reading time 3 min read Tags
-      - link "Opinion":
-        - /url: /tag/opinion
-    - heading "Building for the Long Term" [level=1]
-    - paragraph: The frameworks will change. The databases will change. What survives is the clarity of your thinking.
+      - text: 3 min read
     - paragraph: Every few years the industry collectively decides that everything we've been doing is wrong and there's a better way. New frameworks, new paradigms, new build tools. The churn is relentless, and if you're not careful, you spend more time migrating than building.
     - paragraph: I've been writing software long enough to have seen several of these cycles. jQuery to Backbone to Angular to React to whatever comes next. Each transition felt urgent at the time. Looking back, the things that actually mattered were rarely about the framework.
     - heading "What survives" [level=2]
@@ -26,17 +23,9 @@
     - paragraph: Boring is a strategy, not a failure of imagination. Boring technology has known failure modes, findable answers, and a hiring pool. Save your innovation tokens for the parts of the system that are actually your product.
     - heading "The long view" [level=2]
     - paragraph: Building for the long term isn't about predicting the future. It's about not needing to. Keep the data clean, the boundaries honest, and the cleverness on a short leash, and whatever comes next is just a new way to render what you already have.
-    - navigation "More posts":
-      - link "Next The Case for Static":
-        - /url: /posts/the-case-for-static
-    - heading "No comments yet" [level=3]
-    - text: Name
-    - textbox "Name" [required]
-    - text: Email
-    - textbox "Email" [required]
-    - text: Comment
-    - textbox "Comment" [required]
-    - button "Post Comment"
+    - link "Opinion":
+      - /url: /tag/opinion
+    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:
@@ -44,3 +33,6 @@
         - button "The migration treadmill" [expanded]
         - button "Boring on purpose"
         - button "The long view"
+    - navigation "More posts":
+      - link "Next The Case for Static":
+        - /url: /posts/the-case-for-static

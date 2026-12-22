@@ -1,23 +1,15 @@
 - main:
   - text: Tag
   - heading "Tools" [level=1]
-  - text: 2 posts
+  - paragraph: 2 posts
   - list:
     - listitem:
-      - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
-        - /url: /posts/emdash-from-scratch-part-3
-      - text: /June \d+, \d+ · 2 min/
-      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]'
-      - text: D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.
-      - link "Tools":
-        - /url: /tag/tools
-      - link "Web Development":
-        - /url: /tag/webdev
+      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]':
+        - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
+          - /url: /posts/emdash-from-scratch-part-3
+      - time: /Jun \d+, \d+/
     - listitem:
-      - link "Small Tools, Big Impact":
-        - /url: /posts/small-tools-big-impact
-      - text: /June \d+, \d+ · 3 min/
-      - heading "Small Tools, Big Impact" [level=2]
-      - text: The best developer tools do one thing well and get out of your way. A love letter to focused software.
-      - link "Tools":
-        - /url: /tag/tools
+      - heading "Small Tools, Big Impact" [level=2]:
+        - link "Small Tools, Big Impact":
+          - /url: /posts/small-tools-big-impact
+      - time: /Jun \d+, \d+/

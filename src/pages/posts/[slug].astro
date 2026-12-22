@@ -10,65 +10,56 @@ import { Image } from "emdash/ui";
 import { Comments, CommentForm } from "emdash/ui/comments";
 
 import Prose from "../../components/Prose.astro";
+import { localePath, toLocale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
+import { shellStrings } from "../../i18n/shell";
 import Base from "../../layouts/Base.astro";
 import { ArticleFigure } from "../../ui/article/ArticleFigure";
-import { SeriesNav, PrevNext, CommentsSection } from "../../ui/article/ArticleFooter";
+import { ArticleTags, SeriesNav, PrevNext, CommentsSection } from "../../ui/article/ArticleFooter";
 import { ArticleHeader } from "../../ui/article/ArticleHeader";
 import { ArticleLayout } from "../../ui/article/ArticleLayout";
 import ArticleOutline from "../../ui/article/ArticleOutline";
 import type { ArticleMetaData } from "../../ui/article/types";
 import { formatDate } from "../../ui/format";
+import { coverImage } from "../../utils/cover-image";
 import { getReadingTime } from "../../utils/reading-time";
+import { inOrder } from "../../utils/series";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+import { cardPath, entryPath, otherEntry } from "../../utils/translations";
 
 import "../../ui/article/comments.css";
+
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
 
 const slug = decodeSlug(Astro.params.slug);
 
 if (!slug) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
 }
 
-const { entry: post, cacheHint } = await getEmDashEntry("posts", slug);
+const { entry: post, cacheHint, fallbackLocale } = await getEmDashEntry("posts", slug, { locale });
 
 if (!post) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
+}
+
+// No translation: the page is the original's, at its own address.
+if (fallbackLocale) {
+	return Astro.redirect(entryPath(toLocale(fallbackLocale), "posts", post));
 }
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
 }
 
-// Get featured image URL for OG fallback
-// The image may have src (external) or meta.storageKey (local)
-function getImageUrl(img: unknown): string | undefined {
-	if (!img || typeof img !== "object") {
-		return undefined;
-	}
-	const image = img as Record<string, unknown>;
-	// Check for direct src
-	if (typeof image.src === "string" && image.src) {
-		return image.src.startsWith("http") ? image.src : `${Astro.url.origin}${image.src}`;
-	}
-	// Build from storageKey for local images
-	const meta = image.meta as Record<string, unknown> | undefined;
-	const storageKey =
-		(typeof meta?.storageKey === "string" ? meta.storageKey : undefined) ||
-		(typeof image.id === "string" ? image.id : undefined);
-	if (storageKey) {
-		return `${Astro.url.origin}/_emdash/api/media/file/${storageKey}`;
-	}
-	return undefined;
-}
-const featuredImageUrl = getImageUrl(post.data.featured_image);
-const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
+const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings(), locale);
 
 // Generate SEO meta from content
 const seo = getSeoMeta(post, {
 	siteTitle,
 	siteUrl: Astro.url.origin,
-	path: `/posts/${slug}`,
-	defaultOgImage: featuredImageUrl,
+	path: entryPath(locale, "posts", post),
 });
 
 // Bylines are already hydrated by getEmDashEntry. This is a one-person
@@ -81,41 +72,43 @@ const showBylines = bylines.length > 1;
 // no extra query needed.
 const tags = post.data.terms?.tag ?? [];
 
-// Series: if this post belongs to one, load all parts (oldest first) so we
-// can render "Part X of N" navigation.
 const seriesTerm = post.data.terms?.series?.[0] ?? null;
-let seriesPosts: (typeof post)[] = [];
-if (seriesTerm) {
-	const { entries, cacheHint: seriesHint } = await getEmDashCollection("posts", {
-		where: { series: seriesTerm.slug },
-	});
-	if (Astro.cache?.enabled) {
-		Astro.cache.set(seriesHint);
+
+// Together, so that they share their trips to the database.
+const [ofSeries, { entries: allPosts, cacheHint: allPostsHint }, other] = await Promise.all([
+	// If this post belongs to a series, all of its parts, for "Part X of N".
+	seriesTerm
+		? getEmDashCollection("posts", { locale, where: { series: seriesTerm.slug } })
+		: undefined,
+	getEmDashCollection("posts", { locale, orderBy: { published_at: "asc" } }),
+	otherEntry(locale, "posts", post.data.id),
+]);
+if (Astro.cache?.enabled) {
+	if (ofSeries) {
+		Astro.cache.set(ofSeries.cacheHint);
 	}
-	seriesPosts = entries.toSorted((a, b) => {
-		const time = (a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
-		return time !== 0 ? time : a.id.localeCompare(b.id);
-	});
+	Astro.cache.set(allPostsHint);
 }
+const seriesPosts = inOrder(ofSeries?.entries ?? []);
 const seriesIndex = seriesPosts.findIndex((p) => p.id === post.id);
 
 // Previous / next post in chronological order.
-const { entries: allPosts, cacheHint: allPostsHint } = await getEmDashCollection("posts", {
-	orderBy: { published_at: "asc" },
-});
-if (Astro.cache?.enabled) {
-	Astro.cache.set(allPostsHint);
-}
-const chronological = allPosts.toSorted((a, b) => {
-	const time = (a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
-	return time !== 0 ? time : a.id.localeCompare(b.id);
-});
+const chronological = inOrder(allPosts);
 const postIndex = chronological.findIndex((p) => p.id === post.id);
 const prevPost = postIndex > 0 ? chronological[postIndex - 1] : null;
 const nextPost =
 	postIndex !== -1 && postIndex < chronological.length - 1 ? chronological[postIndex + 1] : null;
 
-const publishDate = formatDate(post.data.publishedAt) || null;
+const neighbour = async (near: typeof post | null) =>
+	near
+		? {
+				label: near.data.title,
+				href: entryPath(locale, "posts", near),
+				image: await coverImage(near.data.featured_image, Astro.url),
+			}
+		: null;
+
+const publishDate = formatDate(post.data.publishedAt, locale) || null;
 const readingTime = getReadingTime(post.data.content);
 
 const meta: ArticleMetaData = {
@@ -135,12 +128,11 @@ const meta: ArticleMetaData = {
 		seriesTerm && seriesIndex !== -1
 			? {
 					label: seriesTerm.label,
-					href: `/series/${seriesTerm.slug}`,
+					href: localePath(locale, `/series/${seriesTerm.slug}`),
 					part: seriesIndex + 1,
 					total: seriesPosts.length,
 				}
 			: null,
-	tags: tags.map((t) => ({ label: t.label, href: `/tag/${t.slug}` })),
 };
 ---
 
@@ -149,56 +141,70 @@ const meta: ArticleMetaData = {
 	pageTitle={seo.ogTitle}
 	description={seo.description}
 	image={seo.ogImage}
+	card={cardPath(locale, "posts", post)}
 	canonical={seo.canonical}
 	robots={seo.robots}
 	type="article"
 	publishedTime={post.data.publishedAt?.toISOString() ?? null}
 	modifiedTime={post.data.updatedAt.toISOString()}
+	other={other}
 	content={{ collection: "posts", id: post.data.id, slug }}
 >
-	<ArticleLayout meta={meta}>
+	<ArticleLayout locale={locale} meta={meta}>
+		<Fragment slot="opening">
+			<ArticleHeader
+				locale={locale}
+				slug={slug}
+				title={post.data.title}
+				excerpt={post.data.excerpt}
+				date={meta.date}
+				dateTime={meta.dateTime}
+				readingTime={readingTime}
+				editTitle={post.edit.title}
+				editExcerpt={post.edit.excerpt}
+			/>
+			{post.data.featured_image && (
+				<ArticleFigure slug={slug} edit={post.edit.featured_image}>
+					<Image image={post.data.featured_image} priority />
+				</ArticleFigure>
+			)}
+		</Fragment>
 		<div slot="toc">
-			<ArticleOutline client:idle />
+			<ArticleOutline client:media="(min-width: 1100px)" label={shellStrings[locale].onThisPage} />
 		</div>
 
-		<ArticleHeader
-			slug={slug}
-			title={post.data.title}
-			excerpt={post.data.excerpt}
-			date={meta.date}
-			dateTime={meta.dateTime}
-			readingTime={readingTime}
-			editTitle={post.edit.title}
-			editExcerpt={post.edit.excerpt}
-		/>
-
-		{post.data.featured_image && (
-			<ArticleFigure edit={post.edit.featured_image}>
-				<Image image={post.data.featured_image} />
-			</ArticleFigure>
-		)}
-
 		<Prose value={post.data.content} />
+		<ArticleTags
+			tags={tags.map((tag) => ({ label: tag.label, href: localePath(locale, `/tag/${tag.slug}`) }))}
+		/>
 
 		{seriesTerm && seriesPosts.length > 1 && (
 			<SeriesNav
-				series={{ label: seriesTerm.label, href: `/series/${seriesTerm.slug}` }}
+				locale={locale}
+				series={{ label: seriesTerm.label, href: localePath(locale, `/series/${seriesTerm.slug}`) }}
 				parts={seriesPosts.map((p) => ({
 					title: p.data.title,
-					href: `/posts/${p.id}`,
+					href: entryPath(locale, "posts", p),
 					isCurrent: p.id === post.id,
 				}))}
 			/>
 		)}
 
-		<PrevNext
-			prev={prevPost ? { label: prevPost.data.title, href: `/posts/${prevPost.id}` } : null}
-			next={nextPost ? { label: nextPost.data.title, href: `/posts/${nextPost.id}` } : null}
-		/>
-
-		<CommentsSection>
-			<Comments collection="posts" contentId={post.data.id} threaded />
-			<CommentForm collection="posts" contentId={post.data.id} />
+		<CommentsSection locale={locale}>
+			<Comments collection="posts" contentId={post.data.id} threaded labels={t.comments?.list} />
+			<CommentForm
+				slot="form"
+				collection="posts"
+				contentId={post.data.id}
+				labels={t.comments?.form}
+			/>
 		</CommentsSection>
+
+		<PrevNext
+			locale={locale}
+			slot="ending"
+			prev={await neighbour(prevPost)}
+			next={await neighbour(nextPost)}
+		/>
 	</ArticleLayout>
 </Base>

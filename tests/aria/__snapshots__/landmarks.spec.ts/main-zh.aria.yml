@@ -1,0 +1,79 @@
+- main:
+  - heading "Mark’s Blog" [level=1]
+  - paragraph: 关于为 Web 做设计和开发的一些想法
+  - link "读我写的文章":
+    - /url: /zh/posts
+    - text: ""
+    - status
+  - link "关于我":
+    - /url: /zh/pages/about
+  - heading "文章" [level=2]
+  - link "全部文章":
+    - /url: /zh/posts
+  - list:
+    - listitem:
+      - heading "从零开始用 EmDash（3）：部署到边缘" [level=3]:
+        - link "从零开始用 EmDash（3）：部署到边缘":
+          - /url: /zh/posts/emdash-from-scratch-part-3
+      - time: /\d+年6月\d+日/
+    - listitem:
+      - heading "从零开始用 EmDash（2）：渲染 Portable Text" [level=3]:
+        - link "从零开始用 EmDash（2）：渲染 Portable Text":
+          - /url: /zh/posts/emdash-from-scratch-part-2
+      - time: /\d+年6月\d+日/
+    - listitem:
+      - heading "从零开始用 EmDash（1）：内容模型" [level=3]:
+        - link "从零开始用 EmDash（1）：内容模型":
+          - /url: /zh/posts/emdash-from-scratch-part-1
+      - time: /\d+年6月\d+日/
+    - listitem:
+      - heading "关于简单的笔记" [level=3]:
+        - link "关于简单的笔记":
+          - /url: /zh/posts/notes-on-simplicity
+      - time: /\d+年6月\d+日/
+    - listitem:
+      - heading "在限制中做设计" [level=3]:
+        - link "在限制中做设计":
+          - /url: /zh/posts/designing-with-constraints
+      - time: /\d+年6月\d+日/
+  - heading "专题" [level=2]
+  - link "全部专题":
+    - /url: /zh/series
+  - list:
+    - listitem:
+      - article:
+        - heading "从零开始用 EmDash" [level=3]:
+          - link "从零开始用 EmDash":
+            - /url: /zh/series/emdash-from-scratch
+        - text: 3 篇文章 从内容模型到上线，用 EmDash 和 Astro 从头搭一个博客。建议按顺序读。
+        - list:
+          - listitem:
+            - link "内容模型":
+              - /url: /zh/posts/emdash-from-scratch-part-1
+          - listitem:
+            - link "渲染 Portable Text":
+              - /url: /zh/posts/emdash-from-scratch-part-2
+          - listitem:
+            - link "部署到边缘":
+              - /url: /zh/posts/emdash-from-scratch-part-3
+    - listitem:
+      - article:
+        - heading "少一点，刚刚好" [level=3]:
+          - link "少一点，刚刚好":
+            - /url: /zh/series/just-enough
+        - text: 3 篇文章 写静态网站、小工具，也写限制带来的好处。
+        - list:
+          - listitem:
+            - link "为静态网站说几句":
+              - /url: /zh/posts/the-case-for-static
+          - listitem:
+            - link "在限制中做设计":
+              - /url: /zh/posts/designing-with-constraints
+          - listitem:
+            - link "关于简单的笔记":
+              - /url: /zh/posts/notes-on-simplicity
+  - heading "随想" [level=2]
+  - link "全部随想":
+    - /url: /zh/notes
+  - paragraph: 今天把一个按钮挪了两个像素，然后花了一个小时找理由。没有理由，它就是对了。
+  - slider "随想"

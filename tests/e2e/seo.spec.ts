@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { ARTICLE } from "./helpers";
 
-for (const path of ["/", "/posts", ARTICLE, "/projects"]) {
+for (const path of ["/", "/posts", ARTICLE, "/series"]) {
 	test(`${path} has title, description and a single h1`, async ({ page }) => {
 		await page.goto(path);
 		const title = await page.title();

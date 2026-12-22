@@ -1,8 +1,7 @@
 - main:
   - heading "Docs" [level=1]
-  - text: Guides and reference material. Longer-lived than posts, kept up to date as things change.
+  - paragraph: Guides and reference material. Longer-lived than posts, kept up to date as things change.
   - heading "Getting Started" [level=2]
-  - separator
   - list:
     - listitem:
       - link "Installation Get the site running locally in under five minutes.":
@@ -15,7 +14,6 @@
         - heading "Configuration" [level=3]
         - text: ""
   - heading "Guides" [level=2]
-  - separator
   - list:
     - listitem:
       - link "Deploying to Cloudflare D1 for the database, R2 for media, one command to deploy.":

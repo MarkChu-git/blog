@@ -1,7 +1,7 @@
 /*
   global.css -- the only global stylesheet.
 
-  The design system lives in the Astryx theme (src/ui/theme/linear.ts).
+  The design system lives in the Astryx theme (src/ui/theme/cat.ts).
   Everything else on the site is a StyleX style reading Astryx tokens.
   This file only carries what cannot be StyleX:
 
@@ -12,6 +12,12 @@
 */
 
 :root {
+	/* How much of the tight spacing of the titles applies, and their size: see :lang(zh) below. */
+	--tracking: 1;
+	--title-scale: 1;
+	/* What Geist has no letters for. Base.astro loads it on the pages with Chinese on them. */
+	--font-chinese: "Noto Sans SC Variable";
+
 	/* Legacy aliases used by EmDash's built-in components. */
 	--color-bg: var(--color-background-body);
 	--color-bg-subtle: var(--color-background-surface);
@@ -28,6 +34,22 @@
 	--emdash-search-highlight: var(--color-text-primary);
 }
 
+/* Chinese is set differently from English: every character fills its square, so letters pulled
+   together collide, the same size looks larger, and lines need more air. The weights are the same
+   as in English; config/chinese-font.ts sees to it that they look the same. */
+:root:lang(zh) {
+	--tracking: 0;
+	--title-scale: 0.88;
+	--title-leading: 1.2;
+}
+
+/* English on a Chinese page, such as the site's name, is set as on an English one. */
+:root:lang(zh) :lang(en) {
+	--tracking: 1;
+	--title-scale: 1;
+	--title-leading: initial;
+}
+
 html {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -39,24 +61,16 @@ body {
 	background: var(--color-background-body);
 	color: var(--color-text-primary);
 	font-family: var(--font-family-body);
-	font-feature-settings: "cv11", "ss03";
+	/* A hair of space between Han characters and Latin words, where supported. */
+	text-autospace: normal;
+}
+
+::selection {
+	background: color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 
 /* Home intro: the opening paragraphs of About, set a little larger. Portable
    Text output is Astro-rendered, so this cannot be StyleX. */
-.home-lede {
-	max-width: 62ch;
-}
-.home-lede p {
-	margin: 0 0 1em;
-	font-size: 1.0625rem;
-	line-height: 1.7;
-	color: var(--color-text-primary);
-	text-wrap: pretty;
-}
-.home-lede p:last-child {
-	margin-bottom: 0;
-}
 
 /* ------------------------------------------------------------------ */
 /* Motion system                                                       */
@@ -71,6 +85,9 @@ body {
 /*  3. Scroll            - [data-reveal] eases in; reading progress.   */
 /*  4. Pointer           - glide pill that follows hover (motion.ts).  */
 /*  5. Theme             - circular reveal (ThemeToggle.tsx).          */
+/*  6. Keys              - covers rearrange, the wall gives way.        */
+/*  7. Light             - follows the pointer over keys and panels.   */
+/*  8. The cat           - can be picked up and thrown (cat.ts).       */
 /* ------------------------------------------------------------------ */
 
 :root {
@@ -81,11 +98,14 @@ body {
 /* Glide pill: structure is always on, motion only when allowed. */
 .glide-pill {
 	position: absolute;
-	inset-inline: -0.75rem;
+	inset-inline: -1rem;
 	top: 0;
 	height: 0;
-	border-radius: 0.5rem;
-	background: var(--color-background-muted);
+	border-radius: var(--radius-container);
+	background: light-dark(#0f101808, #ffffff0a);
+	box-shadow:
+		inset 0 0 0 1px light-dark(#0f10180d, #ffffff0d),
+		inset 0 1px 0 light-dark(#ffffff, #ffffff14);
 	opacity: 0;
 	pointer-events: none;
 	z-index: 0;
@@ -111,10 +131,413 @@ body {
 	z-index: 100;
 }
 
+/* What is there to be pressed cannot be selected, what is there to be read can. With a mouse that
+   goes for the controls alone. A finger that rests on a link, a row or a card would select it by
+   accident, so there it goes for all that is not running text, a title or code. */
+button,
+summary,
+label,
+[data-tray],
+.wall,
+[data-cat-toy],
+.branched-menu {
+	user-select: none;
+}
+.wall,
+.cat {
+	-webkit-touch-callout: none;
+}
+@media (pointer: coarse) {
+	a,
+	nav,
+	footer,
+	[data-section-head],
+	[data-index],
+	[data-glide-item],
+	[data-series-card] {
+		user-select: none;
+	}
+	:is(.prose, .ec-comments) a {
+		user-select: text;
+	}
+}
+
+/* Pressed: links dim, keys and buttons give way a little. No boxes: neither the browser's grey one
+   on a phone, nor the square one Astryx paints behind a link (switched off in cat.ts). */
+a,
+button,
+summary,
+label {
+	-webkit-tap-highlight-color: transparent;
+}
+a:active:not(.astryx-button) {
+	opacity: 0.6;
+}
+[data-tray] a:active {
+	opacity: 1;
+	scale: 0.94;
+}
+.astryx-button:active {
+	scale: 0.97;
+}
+[data-arrow] {
+	display: inline-block;
+}
 @media (prefers-reduced-motion: no-preference) {
+	[data-tray] a,
+	.astryx-button {
+		transition-property: color, background-color, scale;
+	}
+	[data-arrow] {
+		transition: translate 240ms var(--ease-out);
+	}
+	a:hover [data-arrow] {
+		translate: 0.2em 0;
+	}
+	a:active [data-arrow] {
+		translate: 0.4em 0;
+	}
+}
+
+/* The masthead's tray draws in while the page is read downwards (src/scripts/tray.ts): the cat and
+   the key you are on stay, everything else folds away. The pointer, a tap or the keyboard opens it
+   again. What is folded is only narrow and clear, so the Tab key still finds it. */
+[data-tray] {
+	transform-origin: 50% 0;
+}
+@media (min-width: 640px) {
+	[data-tray-row] {
+		column-gap: 0.75rem;
+	}
+	[data-tray-menu] {
+		column-gap: 0.25rem;
+	}
+}
+[data-fold] {
+	grid-template-columns: 1fr;
+}
+[data-fold] > div {
+	min-width: 0;
+	white-space: nowrap;
+}
+[data-tray][data-tucked] {
+	scale: 0.92;
+	/* What two lines leave over: without it the page would move up, count as scrolled, and open it. */
+	margin-block-end: var(--spare);
+}
+[data-tray][data-tucked] [data-fold] {
+	opacity: 0;
+	pointer-events: none;
+}
+[data-tray][data-tucked]:not([data-flight]) :is([data-tray-row], [data-tray-menu]) {
+	column-gap: 0;
+}
+/* The gap goes with the key you are on: where there is none, the cat stands alone in the middle. */
+[data-tray][data-tucked]:not([data-flight]) [data-tray-menu] > li:not([data-fold]) {
+	margin-inline-start: 0.25rem;
+}
+[data-tray][data-tucked]:not([data-flight]) [data-fold] {
+	grid-template-columns: 0fr;
+}
+[data-tray][data-tucked]:not([data-flight]) [data-fold] > div {
+	overflow: clip;
+}
+
+/* On its way (data-flight) the tray stays laid out open. What is in it slides; a thing that folds
+   away is cut off at its right edge; the glass stands still behind two windows that slide over it;
+   and its border and shadow are two empty trays, each half hidden, that slide under the middle.
+   Transforms and opacity only, so the page is not laid out or painted. */
+.tray-pane {
+	position: absolute;
+	inset: 0;
+	display: none;
+	pointer-events: none;
+}
+.tray-window {
+	height: 100%;
+	border-radius: 14px;
+	overflow: clip;
+}
+.tray-half {
+	position: absolute;
+	inset: -5rem 50% -5rem -5rem;
+	display: none;
+	overflow: clip;
+	pointer-events: none;
+}
+.tray-half + .tray-half {
+	inset-inline: 50% -5rem;
+}
+.tray-depth {
+	position: absolute;
+	inset-block: 5rem;
+	inset-inline-start: 5rem;
+	width: calc(200% - 10rem);
+}
+/* Whole pixels, so that the right edge is on the pixel it is on at rest. */
+.tray-half + .tray-half > .tray-depth {
+	inset-inline: auto 5rem;
+	width: round(up, 200% - 10rem, 1px);
+}
+:is(.tray-end, .tray-glass),
+:is(.tray-end, .tray-glass) > .border-glow-card {
+	box-sizing: border-box;
+	height: 100%;
+}
+.tray-glass {
+	box-shadow: none !important;
+}
+.tray-end {
+	backdrop-filter: none !important;
+}
+:root .tray-end > .border-glow-card {
+	background: none;
+}
+:root .tray-glass > .border-glow-card {
+	border-color: transparent;
+	forced-color-adjust: none;
+}
+:root .tray-glass > .border-glow-card::before {
+	display: none;
+}
+[data-flight] > :is(.tray-half, .tray-pane) {
+	display: block;
+}
+/* StyleX output wins on specificity, so !important is required. The name goes too: inside a named
+   element glass has nothing to blur. What is in the tray shrinks instead of the tray, or the line
+   between the halves would lie between two pixels. */
+[data-tray][data-flight] {
+	position: relative;
+	scale: none;
+	view-transition-name: none !important;
+	backdrop-filter: none !important;
+	box-shadow: none !important;
+}
+:root [data-flight] > .border-glow-card {
+	border-color: transparent;
+	background: none;
+	forced-color-adjust: none; /* Or the border stays, in the reader's colour. */
+}
+[data-flight] > .border-glow-card > * {
+	forced-color-adjust: auto;
+}
+[data-flight] > .border-glow-card,
+:is(.tray-depth, .tray-pane) {
+	transform-origin: 50% 0;
+}
+[data-flight][data-tucked] > .border-glow-card,
+[data-flight][data-tucked] :is(.tray-depth, .tray-pane) {
+	scale: 0.92;
+}
+:root [data-flight] > .border-glow-card::before,
+:root [data-flight] > .border-glow-card > .edge-light {
+	visibility: hidden;
+}
+[data-flight][data-tucked] [data-slides] {
+	translate: var(--slide) 0;
+}
+/* Both ways: or the words would lie on each other, and beside the glass, when it begins to open. */
+[data-flight] [data-fold] {
+	overflow: clip;
+}
+[data-flight][data-tucked] [data-fold] > div {
+	translate: var(--cut) 0;
+}
+[data-flight][data-tucked] :is(.tray-end, .tray-glass, .tray-window) {
+	translate: calc(var(--slide) * -1) 0;
+}
+[data-flight][data-tucked] .tray-window > .tray-window {
+	translate: calc(var(--slide) * 2) 0;
+}
+[data-flight][data-tucked] .tray-half + .tray-half .tray-end {
+	translate: var(--slide) 0;
+}
+
+/* The key you are on can be slid to another one (src/scripts/slide.ts). It lies under the words of
+   all of them, and those under it are lit. A finger that rests on a key is about to slide it, so
+   it gets no menu; up and down it still scrolls the page. */
+[data-tray] {
+	touch-action: pan-y;
+	-webkit-touch-callout: none;
+}
+[data-mark="plain"] {
+	--line: 0;
+}
+[data-slide] [data-tray-row] {
+	isolation: isolate;
+}
+[data-slide] [data-mark] {
+	z-index: -1;
+	will-change: translate, width;
+}
+[data-slide="held"],
+[data-slide="held"] a {
+	cursor: grabbing;
+}
+/* The key is lifted; what was pressed is not. */
+[data-slide="held"] [data-mark] {
+	scale: 1.05;
+}
+[data-tray][data-slide] a {
+	scale: none;
+}
+[data-slide] [data-menu-item] {
+	color: var(--color-text-secondary) !important;
+}
+[data-slide] [data-menu-item][data-near] {
+	color: var(--color-text-primary) !important;
+}
+
+/* Theme button: src/ui/ThemeToggle.tsx. The icon is that of the mode the page is in. */
+[data-theme-icon] {
+	display: none;
+}
+:root[data-theme="light"] [data-theme-icon="light"],
+:root[data-theme="dark"] [data-theme-icon="dark"],
+:root:not([data-theme]) [data-theme-icon="system"] {
+	display: block;
+}
+
+/* Border glow: src/ui/Glow.tsx. The light is the component's own; the panel under it is the
+   site's, and its styles for a light surface follow the theme instead of a fixed colour. */
+@property --edge-proximity {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 0;
+}
+@property --cursor-angle {
+	syntax: "<angle>";
+	inherits: false;
+	initial-value: 45deg;
+}
+/* Where the pointer is concerns the light alone: everything else in the panel is left out of it. */
+.border-glow-card::before,
+.border-glow-card::after,
+.border-glow-card > .edge-light {
+	--edge-proximity: inherit;
+	--cursor-angle: inherit;
+}
+:root .border-glow-card {
+	min-width: 0;
+	border-color: var(--color-border);
+	box-shadow: var(--shadow-low);
+}
+:root [data-tray] .border-glow-card {
+	box-shadow: none;
+}
+/* The light reaches 40px out. Where the margin beside a card is narrower than that, it stops at
+   the edge of the page instead of making it scroll sideways. */
+@media (max-width: 1280px) {
+	:root .border-glow-card {
+		--glow-padding: 1.5rem !important;
+	}
+}
+/* The tray is glass, and what the component paints under a panel would show through it. Only what
+   is on the border and outside of it stays. */
+:root [data-tray] .border-glow-card::before {
+	mask:
+		conic-gradient(
+			from var(--cursor-angle) at center,
+			black calc(var(--cone-spread) * 1%),
+			transparent calc((var(--cone-spread) + 15) * 1%),
+			transparent calc((100 - var(--cone-spread) - 15) * 1%),
+			black calc((100 - var(--cone-spread)) * 1%)
+		),
+		linear-gradient(black 0 0) padding-box,
+		linear-gradient(black 0 0);
+	mask-composite: intersect, exclude;
+}
+:root [data-tray] .border-glow-card::after {
+	display: none;
+}
+@media (min-width: 640px) {
+	:root [data-tray] .border-glow-card {
+		--glow-padding: 40px !important;
+	}
+}
+:root [data-tray] .edge-light::before {
+	box-shadow:
+		inset 0 0 0 1px var(--glow-color),
+		0 0 1px 0 var(--glow-color-60),
+		0 0 3px 0 var(--glow-color-50),
+		0 0 6px 0 var(--glow-color-40),
+		0 0 15px 0 var(--glow-color-30),
+		0 0 25px 2px var(--glow-color-20),
+		0 0 50px 2px var(--glow-color-10);
+}
+/* The light has a box only while it can be seen: it would otherwise count as part of the page
+   around it, and it is costly to draw. */
+:root .border-glow-card:not(:hover, .sweep-active) > .edge-light {
+	display: none;
+}
+@media (min-width: 1024px) {
+	:root .border-glow-card:not(:hover, .sweep-active) > .edge-light {
+		transition:
+			opacity 750ms ease-in-out,
+			display 750ms allow-discrete;
+	}
+}
+/* No pointer, no light; and on a phone the tray leaves no room for it. */
+@media (hover: none) {
+	:root :is(.border-glow-card::before, .border-glow-card::after, .border-glow-card > .edge-light) {
+		display: none;
+	}
+}
+@media (max-width: 639px) {
+	:root [data-tray] .border-glow-card > .edge-light {
+		display: none;
+	}
+}
+:root .border-glow-inner {
+	min-width: 0;
+	overflow: visible;
+}
+:root[data-theme="light"] :is(.border-glow-card::after, .border-glow-card > .edge-light) {
+	mix-blend-mode: normal;
+}
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme="dark"]) :is(.border-glow-card::after, .border-glow-card > .edge-light) {
+		mix-blend-mode: normal;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[data-flight="go"]
+		:is(
+			.border-glow-card,
+			.tray-pane,
+			.tray-window,
+			.tray-glass,
+			.tray-depth,
+			.tray-end,
+			[data-slides],
+			[data-fold] > div
+		) {
+		transition:
+			translate 420ms var(--ease-out),
+			scale 420ms var(--ease-out);
+	}
+	[data-flight="go"] [data-slides][data-fold] {
+		transition:
+			translate 420ms var(--ease-out),
+			opacity 200ms var(--ease-out);
+	}
+	/* Short enough to stay under the finger, long enough to hide that a pointer moves in jumps. */
+	[data-slide] [data-mark] {
+		transition:
+			translate 160ms var(--ease-out),
+			width 160ms var(--ease-out),
+			scale 240ms var(--ease-out);
+	}
+	[data-slide="landing"] [data-mark] {
+		transition-duration: 360ms;
+	}
+	[data-slide] [data-mark] > * {
+		transition: opacity 160ms ease-out;
+	}
 	html {
 		scroll-behavior: smooth;
-		scroll-padding-block-start: 2rem;
+		scroll-padding-block-start: 6rem;
 	}
 
 	/* 1. Page transitions ------------------------------------------- */
@@ -136,8 +559,26 @@ body {
 		animation-duration: 520ms;
 		animation-timing-function: var(--ease-out);
 	}
+	/* A thumbnail is a crop of the picture on the page: both fill the box as it grows. */
+	::view-transition-old(*.cover),
+	::view-transition-new(*.cover) {
+		block-size: 100%;
+		inline-size: 100%;
+		object-fit: cover;
+	}
+	/* Titles and covers with no counterpart on the other page just leave or arrive. */
+	html:not([data-theme-vt])::view-transition-old(*):only-child {
+		animation: vt-out 140ms var(--ease-in-out) both;
+	}
+	html:not([data-theme-vt])::view-transition-new(*):only-child {
+		animation: vt-in 320ms var(--ease-out) both;
+	}
 	::view-transition-group(masthead) {
 		animation-duration: 0s;
+	}
+	/* The mark under the current nav item slides to the next one. */
+	::view-transition-group(nav-mark) {
+		animation-duration: 420ms;
 	}
 	@keyframes vt-out {
 		to {
@@ -217,50 +658,339 @@ body {
 	}
 }
 
-/* Keyboard focus for cards whose whole surface is one link (vendored
-   SpotlightCard has no focus style of its own). */
-.spotlight-card:has(a:focus-visible) {
-	outline: 2px solid var(--color-accent);
-	outline-offset: 2px;
+/* Thoughts (src/ui/home/Thoughts.tsx). The scroller is a lens: thought --i is sharp when it has been
+   turned by --i. On the way to the next one its words go out of focus from the first on, and those
+   of the next one follow, so between two there is a bit of both. Each word has two animations that
+   the scroller drives, off the main thread; where a browser cannot do that they are paused, and
+   focus.ts turns them with --p. */
+[data-focus] {
+	scroll-timeline: --lens inline;
+	scroll-snap-type: x mandatory;
 }
-
-/* Article niceties (src/scripts/article.ts): code copy button, image zoom. */
-.code-block {
-	position: relative;
+[data-focus]::-webkit-scrollbar {
+	display: none;
 }
-.code-copy {
+[data-focus][data-loose] {
+	scroll-snap-type: none;
+}
+/* The ring, drawn over by the rendered one where there is a graphics card (src/scripts/ring/). */
+[data-ring] {
+	cursor: grab;
+	user-select: none;
+}
+/* Without a graphics card the ribs of the grip only go out of the light at the sides. */
+[data-barrel] {
+	background: linear-gradient(
+			90deg,
+			var(--color-background-body),
+			transparent 40% 60%,
+			var(--color-background-body)
+		)
+		bottom / 100% 2.5rem no-repeat;
+}
+.ring-canvas {
 	position: absolute;
-	inset-block-start: var(--spacing-2);
-	inset-inline-end: var(--spacing-2);
-	font: inherit;
-	font-size: 0.75rem;
-	padding: 0.2rem 0.55rem;
-	border-radius: var(--radius-element);
-	border: 1px solid var(--color-border);
-	background: var(--color-background-card);
-	color: var(--color-text-secondary);
-	cursor: pointer;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	animation: fade-in 700ms ease-out;
+}
+/* Rendered, the page's own marks and dates are only there to be pressed. */
+[data-live] [data-barrel] {
+	background: none;
+}
+[data-live] :is([data-marks], [data-stop-at] time),
+[data-live] [role="slider"]::before {
 	opacity: 0;
-	transition:
-		opacity 140ms var(--ease-out),
-		color 140ms var(--ease-out);
+	transition: opacity 700ms ease-out;
 }
-.code-block:hover .code-copy,
-.code-copy:focus-visible,
-.code-copy[data-done] {
-	opacity: 1;
-}
-.code-copy[data-done] {
-	color: var(--color-accent);
-}
-@media (hover: none) {
-	.code-copy {
-		opacity: 1;
+@media (forced-colors: active) {
+	[data-barrel],
+	[data-ribs] {
+		display: none;
 	}
 }
+[data-ring][data-held] {
+	cursor: grabbing;
+}
+/* Away from the ring's line a thought is not there at all, so that it is neither read out nor in
+   the way of what is under it. */
+[data-thought] {
+	--s: 0.3;
+	--come: calc(var(--i) - 0.72);
+	--gone: calc(var(--i) + 0.74);
+	animation: present 1s linear both paused;
+	animation-duration: calc((var(--gone) - var(--come)) * 1s);
+	animation-delay: calc((var(--come) - var(--p, 0)) * 1s);
+}
+@keyframes present {
+	from,
+	to {
+		visibility: hidden;
+	}
+	50% {
+		visibility: visible;
+	}
+}
+[data-thought] li:nth-child(2) {
+	--s: 0.45;
+}
+[data-thought] li:nth-child(3) {
+	--s: 0.6;
+}
+[data-thought] li:nth-child(n + 4) {
+	--s: 0.75;
+}
+[data-thought] :is([data-word], li, .prose > :not(ul, ol, :has([data-word]))),
+[data-thought] blockquote::before {
+	--long: 0.3;
+	--soft: 0.42em;
+	--in: calc(var(--i) - 0.72 + 0.4 * var(--s));
+	--out: calc(var(--i) + 0.04 + 0.4 * var(--s));
+	animation:
+		focus 1s linear both paused,
+		focus 1s linear reverse forwards paused;
+	animation-duration: calc(var(--long) * 1s);
+	animation-delay: calc((var(--in) - var(--p, 0)) * 1s), calc((var(--out) - var(--p, 0)) * 1s);
+}
+@keyframes focus {
+	from {
+		visibility: hidden;
+		opacity: 0;
+		filter: blur(var(--soft));
+	}
+}
+@supports (animation-timeline: scroll()) {
+	[data-thought] {
+		animation: present 1s linear both;
+		animation-timeline: --lens;
+		animation-range: calc(var(--come) * 100% / var(--last)) calc(var(--gone) * 100% / var(--last));
+	}
+	[data-thought] :is([data-word], li, .prose > :not(ul, ol, :has([data-word]))),
+	[data-thought] blockquote::before {
+		/* The second is stretched to the range. Without one the build writes 0s, and nothing is between. */
+		animation:
+			focus 1s linear both,
+			focus 1s linear reverse forwards;
+		animation-timeline: --lens;
+		animation-range:
+			calc(var(--in) * 100% / var(--last)) calc((var(--in) + var(--long)) * 100% / var(--last)),
+			calc(var(--out) * 100% / var(--last)) calc((var(--out) + var(--long)) * 100% / var(--last));
+	}
+	/* The ring is round: towards its sides the marks draw together and go out of the light. */
+	[data-mark-at],
+	[data-stop-at] {
+		animation: ring linear both;
+		animation-timeline: view(inline);
+	}
+	@keyframes ring {
+		0% {
+			translate: -12cqw;
+			opacity: 0;
+		}
+		12.5% {
+			translate: -5.2cqw;
+			opacity: 0.3;
+		}
+		25% {
+			translate: -1.6cqw;
+			opacity: 0.6;
+		}
+		37.5% {
+			translate: -0.2cqw;
+			color: var(--color-text-secondary);
+		}
+		50% {
+			translate: 0;
+			opacity: 1;
+			color: var(--color-text-primary);
+		}
+		62.5% {
+			translate: 0.2cqw;
+			color: var(--color-text-secondary);
+		}
+		75% {
+			translate: 1.6cqw;
+			opacity: 0.6;
+		}
+		87.5% {
+			translate: 5.2cqw;
+			opacity: 0.3;
+		}
+		100% {
+			translate: 12cqw;
+			opacity: 0;
+		}
+	}
+	/* Their page is the same lens, turned by reading: what is in the middle of the screen is sharp.
+	   Blur alone, no opacity, for the reason given at `reveal`. */
+	@media (prefers-reduced-motion: no-preference) {
+		[data-note] :is(time, .prose > *) {
+			animation: depth linear both;
+			animation-timeline: view();
+		}
+		@keyframes depth {
+			0%,
+			100% {
+				filter: blur(7px);
+			}
+			26%,
+			80% {
+				filter: none;
+			}
+		}
+	}
+}
+/* How a thought is set, in the lens and on its page, follows from what it is (src/utils/thought.ts).
+   Twice .prose: this comes over what Prose.astro says of an article. */
+[data-look] .prose.prose > :first-child {
+	margin-block-start: 0;
+}
+[data-look] .prose.prose > :last-child {
+	margin-block-end: 0;
+}
+[data-look="line"] .prose.prose p,
+[data-look="quote"] .prose.prose blockquote {
+	font-size: calc(var(--title-scale) * clamp(1.5rem, 1.2rem + 1.3vw, 2.125rem));
+	line-height: 1.45;
+	letter-spacing: calc(var(--tracking) * -0.022em);
+	text-wrap: balance;
+}
+[data-look="line"] .prose.prose p {
+	margin-block-end: 0.5em;
+}
+[data-look="quote"] .prose.prose blockquote {
+	margin-block: 0 1rem;
+}
+[data-look="quote"] .prose.prose blockquote p {
+	font-size: inherit;
+	line-height: inherit;
+}
+/* Who said it. */
+[data-look="quote"] .prose.prose > p {
+	font-size: 0.9375rem;
+	color: var(--color-text-secondary);
+}
+[data-look="picture"] .prose.prose img {
+	margin-block: 0 1.25rem;
+}
+[data-thought] .prose {
+	inline-size: fit-content;
+	max-inline-size: min(35rem, 100%);
+	margin-inline: auto;
+	/* `wbr` says where Chinese may break: between two words, not inside one. */
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+/* Balanced lines would leave its box wider than its words, and those off the middle. */
+[data-thought][data-look="quote"] .prose.prose blockquote {
+	text-wrap: pretty;
+}
+/* No margin to hang the mark in. */
+@media (max-width: 799px) {
+	[data-look="quote"] .prose.prose blockquote::before {
+		position: static;
+		display: block;
+		block-size: 0.58em;
+	}
+}
+[data-thought]:is([data-look="line"], [data-look="picture"]) .prose {
+	max-inline-size: 100%;
+	text-align: center;
+}
+[data-look="link"] .prose {
+	inline-size: min(35rem, 100%);
+}
+[data-thought][data-look="link"] :is(.embed-video, .embed-frame) {
+	max-inline-size: min(30rem, calc(45svh * var(--ratio)));
+	margin-inline: auto;
+}
+[data-thought] .prose.prose img:not(.embed-cover) {
+	max-block-size: min(20rem, 45svh);
+	inline-size: auto;
+	margin-inline: auto;
+}
+/* The full stop of Chinese is a small mark in a wide box: centred by its ink, not by the box. */
+[data-thought][data-look="line"] [data-stop] {
+	margin-inline-end: -0.5em;
+}
+/* No blur and nothing on its way: half way round one thought takes the place of the other. */
+@media (prefers-reduced-motion: reduce) {
+	[data-thought] {
+		--come: calc(var(--i) - 0.5);
+		--gone: calc(var(--i) + 0.501);
+	}
+	[data-thought] :is([data-word], li, .prose > :not(ul, ol, :has([data-word]))),
+	[data-thought] blockquote::before {
+		--in: calc(var(--i) - 0.5);
+		--out: calc(var(--i) + 0.5);
+		--long: 0.001;
+		--soft: 0px;
+	}
+}
+@media print {
+	[data-ring],
+	[data-barrel],
+	[data-focus] [role="slider"] {
+		display: none;
+	}
+}
+
+/* "Copy link to this passage" (src/scripts/quote.ts), and the passage such a link opens on. */
+.quote-link {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	z-index: 20;
+	padding: 0.35rem 0.7rem;
+	border: 0;
+	border-radius: var(--radius-element);
+	background: var(--color-text-primary);
+	color: var(--color-background-body);
+	box-shadow: var(--shadow-high);
+	font: 500 0.8125rem / 1.4 var(--font-family-body);
+	cursor: pointer;
+	white-space: nowrap;
+}
+.quote-link[hidden] {
+	display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.quote-link {
+		animation: quote-in 220ms var(--ease-out);
+	}
+	@keyframes quote-in {
+		from {
+			opacity: 0;
+			translate: 0 6px;
+		}
+	}
+}
+::target-text {
+	background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+	color: inherit;
+}
+
+/* The palette's field is the only thing in it that takes focus, and it always has it: the caret says
+   so, a ring around the text would only repeat it. Forced colours keep the ring. */
+@media (forced-colors: none) {
+	.astryx-command-palette-input input {
+		/* StyleX output wins on specificity, so !important is required. */
+		outline: none !important;
+		caret-color: var(--color-accent);
+	}
+}
+
+/* Article niceties (src/scripts/article.ts): image zoom. The copy button is in CodeBlock.astro. */
 .prose img,
 .article-zoom img {
 	cursor: zoom-in;
+}
+/* The picture ends within the first screen, however tall it is; a click shows all of it. */
+.article-zoom img {
+	inline-size: 100%;
+	max-block-size: min(52vh, 34rem);
+	object-fit: cover;
 }
 .zoom-layer {
 	position: fixed;
@@ -283,29 +1013,328 @@ body {
 	animation-timing-function: var(--ease-out);
 }
 
-/* Project cards: pointer tilt + image parallax (src/ui/showcase/Tilt.tsx). */
-.tilt {
-	height: 100%;
-	transform: perspective(900px) rotateX(calc(var(--ty, 0) * -4.5deg))
-		rotateY(calc(var(--tx, 0) * 4.5deg));
-	transition: transform 520ms var(--ease-out);
-	will-change: transform;
+/* Keys: what the wall on the home page is made of. The painted cat is a set of blocks; these are
+   the same blocks as matte caps in a frame. Each has a lit upper edge, a rim, and a
+   seam to the next one. Four tones, named after the parts of the painting. */
+:root {
+	--key-bed: light-dark(#e3e3ea, #000000);
+	--key-lit: light-dark(#ffffff, #ffffff1f);
+	--key-rim: light-dark(#0f10180d, #ffffff0a);
+	--key-drop: light-dark(#0f101824, #000000cc);
+	--fur-top: light-dark(#fdfdfe, #1c1d24);
+	--fur-end: light-dark(#f3f3f7, #131419);
+	--slate-top: light-dark(#ecedf2, #2b2d37);
+	--slate-end: light-dark(#dfe0e8, #20222a);
+	--milk-top: light-dark(#34363f, #f4f4f6);
+	--milk-end: light-dark(#1d1e25, #c6c8d1);
+	--nose-top: #fbabb4;
+	--nose-end: #ee7d8b;
+	/* The same four and the bed as plain material, for the rendered wall (src/scripts/wall). */
+	--fur: light-dark(#eeeef2, #1b1c22);
+	--slate: light-dark(#cfd0d8, #343640);
+	--milk: light-dark(#2a2b33, #e9e9ee);
+	--nose: light-dark(#fa93a0, #f0808e);
+	--bed: light-dark(#b9bac4, #0a0a0d);
 }
-.tilt[data-tilting] {
-	transition: transform 90ms linear;
+.key {
+	position: absolute;
+	top: 0;
+	left: 0;
+	background: linear-gradient(var(--key-top), var(--key-end));
+	box-shadow:
+		inset 0 1px 0 var(--key-lit),
+		inset 0 0 0 1px var(--key-rim),
+		0 1px 2px var(--key-drop);
 }
-.tilt-parallax {
-	transform: translate3d(calc(var(--tx, 0) * -10px), calc(var(--ty, 0) * -7px), 0) scale(1.08);
-	transition: transform 520ms var(--ease-out);
+.key--fur {
+	color: var(--fur);
+	--key-top: var(--fur-top);
+	--key-end: var(--fur-end);
 }
-.tilt[data-tilting] .tilt-parallax {
-	transition: transform 90ms linear;
+.key--slate {
+	color: var(--slate);
+	--key-top: var(--slate-top);
+	--key-end: var(--slate-end);
 }
-@media (prefers-reduced-motion: reduce) {
-	.tilt,
-	.tilt-parallax {
-		transform: none;
-		transition: none;
+.key--milk {
+	color: var(--milk);
+	--key-top: var(--milk-top);
+	--key-end: var(--milk-end);
+	--key-lit: light-dark(#ffffff2e, #ffffff);
+}
+.key--nose {
+	color: var(--nose);
+	--key-top: var(--nose-top);
+	--key-end: var(--nose-end);
+	--key-lit: #ffffff80;
+	z-index: 1;
+}
+
+/* Covers (src/ui/Cover.tsx): an entry's own picture, cropped to its box. */
+.cover {
+	position: absolute;
+	inset: 0;
+	display: block;
+	overflow: hidden;
+	border-radius: 8px;
+	background: var(--color-background-muted);
+	box-shadow: 0 0 0 1px var(--color-border);
+}
+/* In a card: the corner of the card (14px) less the 8px between them. */
+[data-cover-host] .cover {
+	border-radius: 6px;
+}
+.cover img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+/* Keycap: the picture of a series is printed on a key. The light on it is rendered
+   (src/scripts/cover/); without a graphics card the edge alone is lit from above. */
+[data-keycap] {
+	box-shadow:
+		0 0 0 1px var(--color-border),
+		0 1px 2px light-dark(#0f10182e, #000000),
+		0 10px 18px -10px light-dark(#0f10184d, #000000);
+}
+[data-keycap]::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow:
+		inset 0 1px 0 #ffffff59,
+		inset 0 -2px 3px #00000040;
+	transition: opacity 700ms ease-out;
+}
+[data-keycap][data-live]::after {
+	opacity: 0;
+}
+.keycap-light {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	pointer-events: none;
+	animation: fade-in 700ms ease-out;
+}
+
+/* Beside a list of posts (src/ui/home/PostIndex.tsx): only the preview of the current row shows,
+   and only its picture grows into the one on the page. */
+[data-preview] {
+	visibility: hidden;
+	opacity: 0;
+}
+[data-preview][data-active] {
+	visibility: visible;
+	opacity: 1;
+}
+[data-preview][data-active] .cover {
+	view-transition-name: var(--cover-name);
+	view-transition-class: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+	[data-preview] {
+		transition:
+			opacity 260ms ease-out,
+			visibility 260ms;
+	}
+	[data-preview] .cover img {
+		transition: scale 900ms var(--ease-out);
+	}
+	[data-preview]:not([data-active]) .cover img {
+		scale: 1.05;
+	}
+}
+
+/* Something kept back until it is asked for: one line with a plus, and the rest under it. */
+.more > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.625rem;
+	min-block-size: 2rem;
+	font-weight: 510;
+	color: var(--color-text-secondary);
+	cursor: pointer;
+	list-style: none;
+}
+.more > summary::-webkit-details-marker {
+	display: none;
+}
+.more > summary::before {
+	content: "";
+	inline-size: 0.6875rem;
+	block-size: 0.6875rem;
+	background:
+		linear-gradient(currentcolor 0 0) center / 100% 1.5px no-repeat,
+		linear-gradient(currentcolor 0 0) center / 1.5px 100% no-repeat;
+}
+.more[open] > summary::before {
+	background-size:
+		100% 1.5px,
+		1.5px 0;
+}
+.more > summary:hover,
+.more[open] > summary {
+	color: var(--color-text-primary);
+}
+.more[open] > summary {
+	margin-block-end: var(--spacing-3);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.more {
+		interpolate-size: allow-keywords;
+	}
+	.more > summary::before {
+		transition: background-size 240ms var(--ease-out);
+	}
+	.more::details-content {
+		block-size: 0;
+		opacity: 0;
+		overflow: clip;
+		overflow-clip-margin: 4px;
+		transition:
+			block-size 320ms var(--ease-out),
+			opacity 240ms ease-out,
+			content-visibility 320ms allow-discrete;
+	}
+	.more[open]::details-content {
+		block-size: auto;
+		opacity: 1;
+	}
+}
+
+/* The wall (src/ui/home/Wall.tsx): 24 by 8 cells. On a narrow screen the cells stop shrinking and
+   the picture is cropped around the cat instead. */
+.wall {
+	--gap: 3px;
+	position: relative;
+	container-type: inline-size;
+}
+.wall-face {
+	--cell: max(100cqw / 24, min(1.9375rem, 100cqw / var(--fit, 1)));
+	--shift: min(0px, max(100cqw - 24 * var(--cell), 50cqw - var(--middle) * var(--cell)));
+	position: relative;
+	height: calc(8 * var(--cell) + var(--gap));
+	overflow: hidden;
+	isolation: isolate;
+	border-radius: 12px;
+	color: var(--bed);
+	background: var(--key-bed);
+	box-shadow:
+		0 0 0 1px var(--color-border),
+		0 40px 80px -40px light-dark(#0f101833, #000000);
+}
+.wall-key {
+	position: absolute;
+	inset-block-start: calc(var(--y) * var(--cell) + var(--gap));
+	inset-inline-start: calc(var(--x) * var(--cell) + var(--shift) + var(--gap));
+	width: calc(var(--w) * var(--cell) - var(--gap));
+	height: calc(var(--h) * var(--cell) - var(--gap));
+	border-radius: 6px;
+}
+/* Sideways a finger moves the light, not the page (src/scripts/wall/hold.ts). */
+.wall-face[data-live] {
+	touch-action: pan-y pinch-zoom;
+}
+/* The rendered wall (src/scripts/gpu.ts) fades in over the keys. */
+.wall-canvas {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	inline-size: 100%;
+	block-size: 100%;
+	pointer-events: none;
+	animation: fade-in 700ms ease-out;
+}
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+/* The empty place shows when the cat is out of it. */
+.wall-seat {
+	border-radius: 8px;
+	background: light-dark(#d5d6de, #000000);
+	box-shadow:
+		inset 0 2px 6px light-dark(#0f101833, #000000),
+		inset 0 -1px 0 var(--key-lit);
+}
+.wall-cat {
+	--cell: max(100cqw / 24, min(1.9375rem, 100cqw / var(--fit, 1)));
+	--shift: min(0px, max(100cqw - 24 * var(--cell), 50cqw - var(--middle) * var(--cell)));
+	z-index: 3;
+	box-sizing: border-box;
+	padding: calc(var(--cell) * 0.4);
+}
+@media (prefers-reduced-motion: no-preference) {
+	/* A key gives way at once and comes back slowly, so the pointer leaves a trail. */
+	.wall .key {
+		transition:
+			scale 900ms var(--ease-out),
+			filter 900ms var(--ease-out);
+		animation: key-in 700ms var(--ease-out) backwards;
+		animation-delay: calc(var(--i) * 34ms + 160ms);
+	}
+	.wall .key:hover {
+		scale: 0.955;
+		filter: brightness(0.86);
+		transition-duration: 60ms;
+	}
+	@keyframes key-in {
+		from {
+			opacity: 0;
+			scale: 0.8;
+		}
+	}
+}
+
+/* The cat (src/ui/Cat.tsx, src/scripts/cat.ts): the painting itself, never redrawn. */
+.cat {
+	display: inline-block;
+	inline-size: var(--cat-size);
+	block-size: var(--cat-size);
+}
+.cat img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	transform-origin: 50% 100%;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+.cat--peek {
+	overflow: hidden;
+}
+.cat--peek img {
+	transform: translateY(38%);
+}
+@media (prefers-reduced-motion: no-preference) {
+	[data-cat-toy] {
+		position: relative;
+		z-index: 5;
+		cursor: grab;
+		touch-action: none;
+	}
+	[data-cat-toy][data-held] {
+		cursor: grabbing;
+	}
+	[data-cat-toy] img {
+		transition: scale 260ms var(--ease-out);
+	}
+	[data-cat-toy]:hover img {
+		scale: 1.05;
+	}
+	[data-cat-toy][data-held] img {
+		scale: 1.12;
+	}
+	.cat--peek img {
+		transition: transform 620ms var(--ease-out);
+	}
+	.cat--peek:hover img {
+		transform: translateY(6%);
 	}
 }
 
@@ -317,6 +1346,10 @@ body {
 		outline: 1px solid CanvasText !important;
 		outline-offset: -1px !important;
 	}
+	/* A picture made of backgrounds would vanish. */
+	.wall {
+		forced-color-adjust: none;
+	}
 }
 
 /* Print: paper is white and has no pointer. Print the light palette whatever theme is chosen
@@ -327,13 +1360,16 @@ body {
 	[data-theme] {
 		color-scheme: light !important;
 	}
-	button[aria-label^="Theme:"],
-	a[aria-label^="Search"],
+	[data-theme-toggle],
+	[data-search],
 	.reading-progress,
 	.code-copy,
 	.glide-pill,
-	.ec-comment-form,
-	canvas {
+	.cat--peek,
+	.wall,
+	.keycap-light,
+	.quote-link,
+	.ec-comment-form {
 		display: none !important;
 	}
 }

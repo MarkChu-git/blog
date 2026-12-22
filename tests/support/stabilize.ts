@@ -10,10 +10,12 @@ export const THEMES: readonly Theme[] = ["light", "dark"];
  */
 export const FIXED = {
 	long: "June 15, 2025",
-	short: "2025-06-15",
+	short: "Jun 15, 2025",
 	year: "2025",
 	month: "June",
 	day: "15",
+	chinese: "2025年6月15日",
+	chineseMonth: "六月",
 } as const;
 
 /** `/posts/my-post` -> `posts-my-post`; `/` -> `home`. Used to name snapshot files. */
@@ -31,23 +33,27 @@ export async function applyTheme(page: Page, theme: Theme): Promise<void> {
 }
 
 /**
- * Waits until the page is visually final: network idle, eager islands hydrated, webfonts decoded
- * and the theme toggle showing the real mode.
+ * Waits until the page is visually final: network idle, the article outline there (where it fits),
+ * webfonts decoded and the theme toggle showing the real mode.
  */
 export async function settle(page: Page, theme?: Theme): Promise<void> {
 	await page.waitForLoadState("networkidle");
-	await page.waitForFunction(
-		() =>
-			document.querySelectorAll(
-				'astro-island[ssr][client="load"], astro-island[ssr][client="idle"]',
-			).length === 0,
+	await page.waitForFunction(() =>
+		[...document.querySelectorAll('astro-island[client="media"]')].every(
+			(island) =>
+				!island.hasAttribute("ssr") || !globalThis.matchMedia("(min-width: 1100px)").matches,
+		),
 	);
 	await page.evaluate(async () => {
 		await document.fonts.ready;
 	});
 	if (theme) {
 		await page
-			.locator(`button[aria-label^="Theme: ${theme === "light" ? "Light" : "Dark"}"]`)
+			.locator(
+				theme === "light"
+					? '[data-theme-toggle]:is([aria-label^="Theme: Light"], [aria-label^="主题：浅色"])'
+					: '[data-theme-toggle]:is([aria-label^="Theme: Dark"], [aria-label^="主题：深色"])',
+			)
 			.waitFor({ state: "attached" });
 	}
 }
@@ -58,9 +64,13 @@ export async function freezeVolatileText(page: Page): Promise<void> {
 		const months =
 			"January|February|March|April|May|June|July|August|September|October|November|December";
 		const long = new RegExp(String.raw`\b(?:${months}) \d{1,2}, \d{4}\b`, "gu");
-		const short = /\b\d{4}-\d{2}-\d{2}\b/gu;
+		const short = new RegExp(
+			String.raw`\b(?:${months.replaceAll(/([A-Z][a-z]{2})[a-z]*/gu, "$1")}) \d{1,2}, \d{4}\b`,
+			"gu",
+		);
+		const chinese = /\d{4}年\d{1,2}月\d{1,2}日/gu;
 		const copyright = /©\s*\d{4}/gu;
-		const archive = location.pathname === "/archive";
+		const archive = /^(?:\/zh)?\/archive$/u.test(location.pathname);
 		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 		const nodes: Text[] = [];
 		for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -73,6 +83,7 @@ export async function freezeVolatileText(page: Page): Promise<void> {
 			let text = node.data
 				.replaceAll(long, fixed.long)
 				.replaceAll(short, fixed.short)
+				.replaceAll(chinese, fixed.chinese)
 				.replaceAll(copyright, `© ${fixed.year}`);
 			if (archive) {
 				const trimmed = text.trim();
@@ -80,6 +91,8 @@ export async function freezeVolatileText(page: Page): Promise<void> {
 					text = fixed.year;
 				} else if (new RegExp(`^(?:${months})$`, "u").test(trimmed)) {
 					text = fixed.month;
+				} else if (/^[一二三四五六七八九十]{1,2}月$/u.test(trimmed)) {
+					text = fixed.chineseMonth;
 				} else if (/^\d{1,2}$/u.test(trimmed)) {
 					text = fixed.day;
 				}
@@ -91,11 +104,10 @@ export async function freezeVolatileText(page: Page): Promise<void> {
 	}, FIXED);
 }
 
-/** Hides the one thing that is non-deterministic by design: the WebGL aurora backdrop. */
+/** Hides what depends on the scroll position or the blink of a caret. */
 export async function hideVolatileVisuals(page: Page): Promise<void> {
 	await page.addStyleTag({
 		content: `
-			canvas { visibility: hidden !important; }
 			.reading-progress { display: none !important; }
 			*, *::before, *::after { caret-color: transparent !important; scroll-behavior: auto !important; }
 		`,

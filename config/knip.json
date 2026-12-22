@@ -4,7 +4,7 @@
 		"src/pages/**/*.{astro,ts,tsx}",
 		"src/layouts/**/*.astro",
 		"src/scripts/*.ts",
-		"src/ui/theme/linear.ts",
+		"src/ui/theme/cat.ts",
 		"plugins/blog-blocks/src/index.ts",
 		"plugins/blog-blocks/src/astro/index.ts",
 		"tests/**/*.ts",
@@ -21,7 +21,12 @@
 		"config/*.ts"
 	],
 	"ignore": ["src/ui/vendor/**"],
-	"ignoreDependencies": ["@cloudflare/vite-plugin", "@stylexjs/babel-plugin", "vite"],
+	"ignoreDependencies": [
+		"@fontsource-variable/geist-mono",
+		"@cloudflare/vite-plugin",
+		"@stylexjs/babel-plugin",
+		"vite"
+	],
 	"rules": {
 		"types": "off",
 		"duplicates": "off",

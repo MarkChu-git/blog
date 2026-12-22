@@ -22,6 +22,9 @@ export default defineConfig({
 				name: "blog-media",
 			}),
 			LOADER: bindings.workerLoader(),
+			// Astro's adapter adds these two by itself; named here, the code can be checked against them.
+			IMAGES: bindings.images(),
+			ASSETS: bindings.assets(),
 		},
 	},
 });

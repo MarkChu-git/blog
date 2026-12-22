@@ -1,0 +1,25 @@
+- main:
+  - text: Series
+  - heading "Just Enough" [level=1]
+  - paragraph: Static sites, small tools, and what limits are good for.
+  - list:
+    - listitem:
+      - heading "The Case for Static" [level=2]:
+        - link "The Case for Static":
+          - /url: /posts/the-case-for-static
+      - text: Part 1
+    - listitem:
+      - heading "Small Tools, Big Impact" [level=2]:
+        - link "Small Tools, Big Impact":
+          - /url: /posts/small-tools-big-impact
+      - text: Part 2
+    - listitem:
+      - heading "Designing with Constraints" [level=2]:
+        - link "Designing with Constraints":
+          - /url: /posts/designing-with-constraints
+      - text: Part 3
+    - listitem:
+      - heading "Notes on Simplicity" [level=2]:
+        - link "Notes on Simplicity":
+          - /url: /posts/notes-on-simplicity
+      - text: Part 4

@@ -1,0 +1,20 @@
+- main:
+  - text: 专题
+  - heading "少一点，刚刚好" [level=1]
+  - paragraph: 写静态网站、小工具，也写限制带来的好处。
+  - list:
+    - listitem:
+      - heading "为静态网站说几句" [level=2]:
+        - link "为静态网站说几句":
+          - /url: /zh/posts/the-case-for-static
+      - text: 第 1 篇
+    - listitem:
+      - heading "在限制中做设计" [level=2]:
+        - link "在限制中做设计":
+          - /url: /zh/posts/designing-with-constraints
+      - text: 第 2 篇
+    - listitem:
+      - heading "关于简单的笔记" [level=2]:
+        - link "关于简单的笔记":
+          - /url: /zh/posts/notes-on-simplicity
+      - text: 第 3 篇

@@ -24,13 +24,16 @@ async function tabUntil(page: Page, limit: number, done: (name: string) => boole
 }
 
 test.describe("keyboard-only navigation", () => {
-	test("Tab walks the masthead in reading order: name, menu, search, theme", async ({ page }) => {
+	test("Tab walks the masthead in reading order: name, menu, search, language, theme", async ({
+		page,
+	}) => {
 		await open(page, "/");
 		const seen = await tabUntil(page, 8, (n) => n.startsWith("Theme:"));
 		expect(seen).toEqual([
 			expect.stringMatching(/\S/u),
 			...MENU.map((m) => m.label),
 			"Search (⌘K)",
+			"中文",
 			expect.stringMatching(/^Theme: Auto/u),
 		]);
 	});
@@ -38,6 +41,8 @@ test.describe("keyboard-only navigation", () => {
 	test("Shift+Tab walks back through the same controls", async ({ page }) => {
 		await open(page, "/");
 		await page.getByRole("button", { name: /^Theme:/u }).focus();
+		await page.keyboard.press("Shift+Tab");
+		await expect(page.getByRole("link", { name: "中文" })).toBeFocused();
 		await page.keyboard.press("Shift+Tab");
 		await expect(page.getByRole("link", { name: "Search (⌘K)" })).toBeFocused();
 		await page.keyboard.press("Shift+Tab");

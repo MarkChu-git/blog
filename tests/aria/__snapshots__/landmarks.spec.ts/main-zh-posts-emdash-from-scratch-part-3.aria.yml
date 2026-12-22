@@ -1,0 +1,48 @@
+- main:
+  - article:
+    - heading "从零开始用 EmDash（3）：部署到边缘" [level=1]
+    - paragraph: D1 存内容，R2 存图片，再加一条部署命令。整个网站离读者只有几毫秒。
+    - complementary "文章信息":
+      - time: /\d+年6月\d+日/
+      - text: 2 分钟读完
+      - link "第 3 篇，共 3 篇：从零开始用 EmDash":
+        - /url: /zh/series/emdash-from-scratch
+        - text: ""
+    - paragraph: 这是系列的最后一篇。结构有了，渲染的页面也有了，该把它放到互联网上了。具体来说是放到 Cloudflare 上，数据库和网站在同一个数据中心里运行。
+    - heading "有哪些部件" [level=2]
+    - paragraph: 整个网站靠三个服务支撑。D1 是存放内容和结构的 SQLite 数据库。R2 是存放上传文件的对象存储。Worker 就是网站本身：Astro 在边缘渲染页面，从 D1 读取数据，中间几乎没有网络开销。
+    - heading "为什么要放在一起" [level=3]
+    - paragraph: 传统 CMS 的一次请求要穿过互联网两次：一次到应用服务器，一次到数据库，两段路都可能跨越大洲。在这里，查询和渲染发生在同一个机房。延迟基本上就是读者到最近的 Cloudflare 节点的距离，和静态网站遵循同样的物理规律。
+    - heading "部署" [level=2]
+    - text: Bash
+    - code: "# 构建 Astro 网站并部署 Worker bun run deploy # 然后用命令行填充线上数据库 bunx emdash login --url https://your-site.pages.dev"
+    - button "复制代码"
+    - complementary:
+      - text: WASM 和 Workers
+      - paragraph: 如果要加语法高亮，请使用 Shiki 的 JavaScript 正则引擎。默认的 Oniguruma 引擎会加载一个 WASM 文件，在 Workers 上需要额外配置。JS 引擎稍慢一点，但到处都能用。
+    - heading "不留遗憾地填充线上数据" [level=2]
+    - paragraph: 自带的种子文件会在空数据库上建好结构和菜单，安装向导还可以载入示例内容。第一次部署时这正是你想要的，之后就绝对不要再跑一遍。把种子当作起点的快照，而不是同步机制。第一次启动之后，内容只朝一个方向流动：在后台编辑，命令行只用于脚本化的修改和备份。
+    - paragraph:
+      - text: 有个习惯值得早点养成：动结构之前先导出数据库。
+      - code: emdash export-seed --with-content
+      - text: 会给你一个可以真正对比差异的文件，而对比自己的内容，意外地很适合用来发现错误。
+    - heading "走到这里" [level=2]
+    - paragraph: 系列到此结束。如果你一路跟下来，现在应该有了一个由 CMS 支撑的网站，有版本记录、全文搜索和管理后台，并且部署在边缘。剩下的就是写作了。
+    - link "Web 开发":
+      - /url: /zh/tag/webdev
+    - link "工具":
+      - /url: /zh/tag/tools
+    - navigation "专题导航":
+      - group: 从零开始用 EmDash，第 3 篇，共 3 篇
+    - group: 写评论
+    - complementary:
+      - text: 本页目录
+      - navigation:
+        - button "有哪些部件" [expanded]
+        - button "为什么要放在一起"
+        - button "部署"
+        - button "不留遗憾地填充线上数据"
+        - button "走到这里"
+    - navigation "更多文章":
+      - link "上一篇 从零开始用 EmDash（2）：渲染 Portable Text":
+        - /url: /zh/posts/emdash-from-scratch-part-2

@@ -1,96 +1,68 @@
-import { Badge } from "@astryxdesign/core/Badge";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import type { ThoughtLook } from "../../utils/thought";
+import { Split } from "../Container";
 import { formatDate } from "../format";
 
+const WIDE = "@media (min-width: 1100px)";
+
 const styles = stylex.create({
-	rail: {
+	// One at a time: between two there is room for the first to go out of focus.
+	list: {
 		display: "flex",
 		flexDirection: "column",
-		borderInlineStartWidth: 1,
-		borderInlineStartStyle: "solid",
-		borderInlineStartColor: colorVars["--color-border"],
+		rowGap: { default: "6rem", [WIDE]: "9rem" },
+		paddingBlockEnd: "4rem",
 	},
-	note: {
-		position: "relative",
-		paddingBlock: spacingVars["--spacing-6"],
-		paddingInlineStart: spacingVars["--spacing-6"],
-		":hover::before": { backgroundColor: colorVars["--color-accent"] },
-		"::before": {
-			content: '""',
-			position: "absolute",
-			insetInlineStart: -1,
-			top: `calc(${spacingVars["--spacing-6"]} + 0.55em)`,
-			width: spacingVars["--spacing-4"],
-			height: 1,
-			backgroundColor: colorVars["--color-border-emphasized"],
-			transitionProperty: "background-color",
-			transitionDuration: "120ms",
-		},
+	// In the middle of the screen when a link points here, where it is sharp.
+	note: { scrollMarginBlockStart: "30vh" },
+	date: {
+		display: "block",
+		paddingBlockStart: { default: 0, [WIDE]: "0.7rem" },
+		marginBlockEnd: { default: spacingVars["--spacing-1"], [WIDE]: 0 },
+		fontSize: "0.875rem",
+		lineHeight: 1.5,
+		color: colorVars["--color-text-secondary"],
 	},
-	meta: {
-		display: "flex",
-		alignItems: "center",
-		gap: spacingVars["--spacing-3"],
-		marginBlockEnd: spacingVars["--spacing-3"],
-	},
-	title: { marginBlockEnd: spacingVars["--spacing-3"] },
 });
 
-const growthLabels: Record<string, string> = {
-	seedling: "Seedling",
-	budding: "Budding",
-	evergreen: "Evergreen",
-};
-
-/** Vertical rail that connects the notes. */
+/** The notes, one under the other. */
 export function NotesTimeline({ children }: { children?: ReactNode }) {
-	return <div {...stylex.props(styles.rail)}>{children}</div>;
+	return <div {...stylex.props(styles.list)}>{children}</div>;
 }
 
-/** One note: date, growth stage, optional title, then its body as children. */
+/** One note: its date in the margin and its body, set large (global.css, "Thoughts"). */
 export function NoteEntry({
-	title,
+	locale = DEFAULT_LOCALE,
+	id,
 	date,
-	growth,
-	titleEditProps,
+	look,
 	children,
 }: {
-	title?: string | null;
+	/** The note's slug: notes have no page of their own, so links go to `/notes#slug`. */
+	id?: string;
+	locale?: Locale;
 	date?: Date | string | null;
-	growth?: string | null;
-	titleEditProps?: Partial<{ "data-emdash-ref": string }>;
+	/** What it is made of decides how it is set (`lookOf`). */
+	look?: ThoughtLook;
 	children?: ReactNode;
 }) {
 	return (
-		<article {...stylex.props(styles.note)}>
-			{date || growth ? (
-				<header {...stylex.props(styles.meta)}>
-					{date ? (
-						<time dateTime={new Date(date).toISOString()}>
-							<Text size="sm" color="secondary" hasTabularNumbers>
-								{formatDate(date)}
-							</Text>
+		<article id={id} data-note data-look={look} {...stylex.props(styles.note)}>
+			<Split
+				margin={
+					date ? (
+						<time dateTime={new Date(date).toISOString()} {...stylex.props(styles.date)}>
+							{formatDate(date, locale)}
 						</time>
-					) : null}
-					{growth ? (
-						<Badge
-							label={growthLabels[growth] ?? growth}
-							variant={growth === "evergreen" ? "info" : "neutral"}
-						/>
-					) : null}
-				</header>
-			) : null}
-			{title ? (
-				<Heading level={2} weight="semibold" xstyle={styles.title}>
-					<span {...titleEditProps}>{title}</span>
-				</Heading>
-			) : null}
-			{children}
+					) : null
+				}
+			>
+				{children}
+			</Split>
 		</article>
 	);
 }

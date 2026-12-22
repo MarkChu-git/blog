@@ -2,7 +2,7 @@
 
 Pixel comparison of every public route, in light and dark, on a phone (`visual-phone`, Pixel 7) and
 on a desktop (`visual-desktop`, 1440x900), plus individual components: callouts, code blocks, pull
-quote, tag chips, project card, command palette, table of contents, theme toggle, masthead, footer,
+quote, tag chips, series card, command palette, table of contents, theme toggle, masthead, footer,
 search form and comments. Routes come from `tests/e2e/routes.ts` (drafts excluded).
 
 ## Status: comparison is not enforced yet
@@ -72,8 +72,6 @@ real noise floor.
 - **Dates and the year.** Entries are stamped with the moment the database was seeded and the
   footer prints the current year. `tests/support/stabilize.ts` rewrites both to fixed text of the
   same shape before capture.
-- **The WebGL aurora** on the home page is hidden (`canvas { visibility: hidden }`); the CSS
-  gradient behind it stays.
 - **Motion.** The projects set `reducedMotion: "reduce"` and every screenshot uses
   `animations: "disabled"`, so load-in, scroll reveals and the theme view transition cannot be
   caught mid-flight.
@@ -85,7 +83,7 @@ real noise floor.
 
 - A different seed: list order follows the millisecond each entry was inserted.
 - A different font build or Chromium version (Playwright update).
-- A change to `src/ui/theme/linear.ts` (colour or type tokens).
+- A change to `src/ui/theme/cat.ts` (colour or type tokens).
 
 ## Flakes
 

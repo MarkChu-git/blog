@@ -63,11 +63,11 @@ test.describe("forced colors (Windows High Contrast)", () => {
 
 	test("the current nav item is still marked without relying on colour alone", async ({ page }) => {
 		await load(page, "/posts");
-		const deco = await page
-			.getByRole("link", { name: "Writing" })
-			.first()
-			.evaluate((a) => getComputedStyle(a).textDecorationLine);
-		expect(deco).toContain("underline");
+		// The mark is a border, which forced colours keep; a background would be dropped.
+		const mark = page.getByRole("navigation", { name: "Primary" }).locator("li [aria-hidden]");
+		await expect(mark).toHaveCount(1);
+		const border = await mark.evaluate((el) => getComputedStyle(el).borderBottomWidth);
+		expect(px(border)).toBeGreaterThanOrEqual(2);
 	});
 
 	test("callouts keep their label text, so tone is not carried by colour alone", async ({
@@ -97,7 +97,7 @@ test.describe("forced colors (Windows High Contrast)", () => {
 
 test.describe("prefers-contrast: more", () => {
 	for (const scheme of ["light", "dark"] as const) {
-		for (const path of ["/", "/posts", ARTICLE, "/projects", PATH.docDeploy]) {
+		for (const path of ["/", "/posts", ARTICLE, "/series", PATH.docDeploy]) {
 			test(`${path} meets AA everywhere and AAA for body copy (${scheme})`, async ({ page }) => {
 				await page.emulateMedia({ colorScheme: scheme, contrast: "more" });
 				await load(page, path);
@@ -116,7 +116,7 @@ test.describe("colour scheme x motion preference", () => {
 	const MOTIONS = ["reduce", "no-preference"] as const;
 	for (const scheme of SCHEMES) {
 		for (const motion of MOTIONS) {
-			for (const path of ["/", "/posts", ARTICLE, "/projects", "/search"]) {
+			for (const path of ["/", "/posts", ARTICLE, "/series", "/search"]) {
 				test(`${path} with ${scheme} + ${motion}`, async ({ page }) => {
 					const errors = watchUncaught(page);
 					await page.emulateMedia({ colorScheme: scheme, reducedMotion: motion });

@@ -1,0 +1,16 @@
+---
+/**
+ * A piece of a thought that comes into focus by itself (src/utils/thought.ts; global.css,
+ * "Thoughts"). A line may break after it, and in Chinese only there.
+ */
+export interface Props {
+	node: { markDef: { s: number; stop?: boolean } };
+}
+
+const { node } = Astro.props;
+---
+
+<span data-word data-stop={node.markDef.stop || undefined} style={`--s:${node.markDef.s}`}>
+	<slot />
+</span>
+<wbr />

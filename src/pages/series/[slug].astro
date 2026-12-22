@@ -1,48 +1,70 @@
 ---
 import { getTerm, getEmDashCollection, decodeSlug } from "emdash";
 
+import { localePath, toLocale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { SeriesPage } from "../../ui/article/SeriesPage";
+import { coverImage, HERO } from "../../utils/cover-image";
 import { getReadingTime } from "../../utils/reading-time";
+import { inOrder, partTitle, seriesCovers } from "../../utils/series";
+import { entryPath, otherTerm } from "../../utils/translations";
+
+const locale = toLocale(Astro.currentLocale);
+const t = pageStrings[locale];
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
 }
 
-const term = await getTerm("series", slug);
+const term = await getTerm("series", slug, { locale });
 if (!term) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
 }
 
-const { entries, cacheHint } = await getEmDashCollection("posts", {
-	where: { series: term.slug },
-});
+// A term without a translation has only its own page.
+if (term.locale !== locale) {
+	return Astro.redirect(localePath(toLocale(term.locale), `/series/${term.slug}`));
+}
+
+const [{ entries, cacheHint }, other, { coverOf, cacheHints }] = await Promise.all([
+	getEmDashCollection("posts", {
+		locale,
+		where: { series: term.slug },
+	}),
+	otherTerm(locale, term),
+	seriesCovers(locale),
+]);
 
 if (Astro.cache?.enabled) {
-	Astro.cache.set(cacheHint);
+	for (const hint of [cacheHint, ...cacheHints]) {
+		Astro.cache.set(hint);
+	}
 }
 
-// Read in order: oldest first. Tie-break on slug so seeded content
-// (which shares a publish timestamp) still orders deterministically.
-const posts = entries.toSorted((a, b) => {
-	const time = (a.data.publishedAt?.getTime() ?? 0) - (b.data.publishedAt?.getTime() ?? 0);
-	return time !== 0 ? time : a.id.localeCompare(b.id);
-});
+const posts = inOrder(entries);
 ---
 
 <Base
-	title={`${term.label} — Series`}
-	description={`All ${posts.length} parts of the ${term.label} series`}
+	title={t.series.title(term.label)}
+	description={term.description || t.series.description(term.label, posts.length)}
+	other={other}
 >
 	<SeriesPage
+		locale={locale}
+		slug={term.slug}
 		title={term.label}
-		parts={posts.map((post) => ({
-			href: `/posts/${post.id}`,
-			title: post.data.title,
-			excerpt: post.data.excerpt,
-			date: post.data.publishedAt,
-			readingTime: getReadingTime(post.data.content),
-		}))}
+		description={term.description}
+		image={await coverImage(coverOf(term), Astro.url, HERO)}
+		parts={await Promise.all(
+			posts.map(async (post) => ({
+				href: entryPath(locale, "posts", post),
+				title: partTitle(term.label, post.data.title),
+				summary: post.data.excerpt,
+				image: await coverImage(post.data.featured_image, Astro.url),
+				readingTime: getReadingTime(post.data.content),
+			})),
+		)}
 	/>
 </Base>

@@ -19,7 +19,6 @@ const NOT_FOUND_TITLE = /Page not found/u;
 // Detail routes do not 404 directly: they redirect to /404, which answers 404.
 for (const [collection, route] of [
 	["posts", "/posts/no-such-post"],
-	["projects", "/projects/no-such-project"],
 	["docs", "/docs/no-such-doc"],
 	["pages", "/pages/no-such-page"],
 	["categories", "/category/no-such-category"],
@@ -186,7 +185,7 @@ test.describe("URL variants of an existing post", () => {
 });
 
 test("top-level list pages accept a trailing slash", async ({ request }) => {
-	for (const path of ["/posts/", "/notes/", "/projects/", "/docs/", "/archive/", "/search/"]) {
+	for (const path of ["/posts/", "/notes/", "/series/", "/docs/", "/archive/", "/search/"]) {
 		const res = await request.get(path, { maxRedirects: 0 });
 		expect.soft(res.status(), path).toBe(200);
 	}

@@ -101,8 +101,8 @@ describe("plugin package manifest", () => {
 		expect(pkg.type).toBe("module");
 	});
 
-	it("exports only the entrypoint and the Astro components", () => {
-		expect(Object.keys(pkg.exports)).toStrictEqual([".", "./astro"]);
+	it("exports only the entrypoint, the Astro components and what a link says", () => {
+		expect(Object.keys(pkg.exports)).toStrictEqual([".", "./astro", "./link"]);
 	});
 
 	it("ships TypeScript sources straight from src/", () => {

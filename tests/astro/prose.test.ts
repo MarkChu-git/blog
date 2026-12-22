@@ -140,7 +140,12 @@ describe("prose links", () => {
 
 describe("prose plugin blocks", () => {
 	it("registers exactly the block types the editor can insert", () => {
-		expect(Object.keys(blockComponents).toSorted()).toStrictEqual(["button", "callout", "youtube"]);
+		expect(Object.keys(blockComponents).toSorted()).toStrictEqual([
+			"button",
+			"callout",
+			"linkcard",
+			"youtube",
+		]);
 	});
 
 	it("renders a callout block through the merged plugin component", async () => {
@@ -194,7 +199,7 @@ describe("prose code blocks", () => {
 	it("carries the language and filename into the header", async () => {
 		const { root } = await renderDom(Prose, props(codeValue("x", "bash", "run.sh")));
 		expect(root.querySelector(".code-filename")?.textContent).toBe("run.sh");
-		expect(root.querySelector(".code-lang")?.textContent).toBe("bash");
+		expect(root.querySelector(".code-logo")).not.toBeNull();
 	});
 
 	it("never lets code content break out into markup", async () => {

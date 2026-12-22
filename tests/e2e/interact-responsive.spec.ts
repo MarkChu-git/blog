@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { PATH } from "../support/seed-content";
-import { MENU, open, POSTS_WITH_TOC, PROJECTS } from "./interact-support";
+import { MENU, open, POSTS_WITH_TOC } from "./interact-support";
 
 const VIEWPORTS = [
 	{ width: 360, height: 740, wide: false },
@@ -78,20 +78,20 @@ test.describe("article layout at each breakpoint", () => {
 	test("the contents column sticks to the screen while the article scrolls", async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page, ARTICLE);
-		const before = await box(page, ".branched-menu");
-		await page.evaluate(() => {
-			window.scrollTo({ top: 500, behavior: "instant" });
-		});
-		await expect
-			.poll(async () => {
-				const menu = await box(page, ".branched-menu");
-				return menu.y;
-			})
-			.toBeGreaterThan(0);
-		const after = await box(page, ".branched-menu");
-		expect(Math.abs(after.y - before.y)).toBeLessThan(260);
-		expect(after.y).toBeLessThan(300);
-		expect(after.y + after.height).toBeGreaterThan(0);
+		// The column starts level with the text, below the title.
+		const { y: start } = await box(page, ".prose");
+		const at = async (top: number) => {
+			await page.evaluate((y) => {
+				window.scrollTo({ top: y, behavior: "instant" });
+			}, top);
+			const menu = await box(page, ".branched-menu");
+			return menu.y;
+		};
+		const early = await at(start + 200);
+		const late = await at(start + 700);
+		expect(early).toBeGreaterThan(0);
+		expect(early).toBeLessThan(200);
+		expect(late).toBeCloseTo(early, 0);
 	});
 });
 
@@ -135,7 +135,10 @@ test.describe("masthead and home at each breakpoint", () => {
 					.filter((el) => {
 						const r = el.getBoundingClientRect();
 						return (
-							r.width > 0 && r.right > window.innerWidth + 1 && !el.closest("[aria-hidden='true']")
+							r.width > 0 &&
+							r.right > window.innerWidth + 1 &&
+							// Code and the ring of thoughts scroll sideways, each in a box that is checked too.
+							!el.closest("[aria-hidden='true'], pre > *, [data-focus] > *")
 						);
 					})
 					.map((el) => `${el.tagName}.${(el.getAttribute("class") ?? "").slice(0, 30)}`),
@@ -152,6 +155,7 @@ test.describe("masthead and home at each breakpoint", () => {
 			.first()
 			.evaluate((el) => Number(getComputedStyle(el).fontSize.slice(0, -2)));
 		expect(size).toBeGreaterThanOrEqual(16);
+		await page.getByText("Leave a comment").click();
 		const fieldSize = await page
 			.locator("form.ec-comment-form input[name='authorName']")
 			.evaluate((el) => Number(getComputedStyle(el).fontSize.slice(0, -2)));
@@ -173,23 +177,23 @@ test.describe("masthead and home at each breakpoint", () => {
 	});
 });
 
-test.describe("project grid at each breakpoint", () => {
-	const expectedColumns: Record<number, number> = { 360: 1, 768: 2, 1024: 2, 1440: 2 };
+test.describe("the series cards at each breakpoint", () => {
+	// Two only where each has room for its list of posts (24rem).
+	const expectedColumns: Record<number, number> = { 360: 1, 768: 1, 1024: 2, 1440: 2 };
 	for (const vp of VIEWPORTS) {
 		test(`${vp.width}px: ${expectedColumns[vp.width]} column(s) of cards, none narrower than 280px`, async ({
 			page,
 		}) => {
-			test.skip(PROJECTS.length < 2, "needs at least two projects to see columns");
 			await page.setViewportSize({ width: vp.width, height: vp.height });
-			await open(page, "/projects");
+			await open(page, "/series");
 			const cards = await page
-				.locator(".spotlight-card")
+				.locator("[data-series-card]")
 				.evaluateAll((els) =>
 					els
 						.map((el) => el.getBoundingClientRect())
 						.map((r) => ({ x: Math.round(r.left), w: r.width, right: r.right })),
 				);
-			expect(cards.length).toBe(PROJECTS.length);
+			expect(cards.length).toBeGreaterThan(1);
 			expect(new Set(cards.map((c) => c.x)).size).toBe(expectedColumns[vp.width]);
 			for (const c of cards) {
 				expect(c.w).toBeGreaterThanOrEqual(280);
@@ -212,19 +216,21 @@ test.describe("a phone with a touch screen (Pixel 7 class)", () => {
 		await expect(copy).toHaveText("Copied");
 	});
 
-	test("tapping a project card opens its page", async ({ page }) => {
-		await open(page, "/projects");
-		const media = await page
-			.locator(".spotlight-card")
-			.first()
-			.locator("div[style*='view-transition-name']")
-			.first()
-			.boundingBox();
+	test("tapping the title of a series card opens the series, and a row of it opens that post", async ({
+		page,
+	}) => {
+		await open(page, "/series");
+		const card = page.locator("[data-series-card]").first();
+		await card.getByRole("heading").getByRole("link").tap();
+		await expect(page).toHaveURL(/\/series\/[a-z-]+$/u);
+		await open(page, "/series");
+		const area = await card.getByRole("listitem").last().boundingBox();
+		// Anywhere in the row, not only on its words.
 		await page.touchscreen.tap(
-			(media?.x ?? 0) + (media?.width ?? 0) / 2,
-			(media?.y ?? 0) + (media?.height ?? 0) / 2,
+			(area?.x ?? 0) + (area?.width ?? 0) - 12,
+			(area?.y ?? 0) + (area?.height ?? 0) / 2,
 		);
-		await expect(page).toHaveURL(/\/projects\/[a-z-]+$/u);
+		await expect(page).toHaveURL(/\/posts\/[a-z0-9-]+$/u);
 	});
 
 	test("the palette opens from the search icon and Escape-less dismissal works by tapping outside", async ({

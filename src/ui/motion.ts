@@ -1,5 +1,10 @@
 import type { CSSProperties } from "react";
 
+import { splitLocale } from "../i18n/locale";
+
+/** A slug as part of a <custom-ident>. */
+const safe = (slug: string) => slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "_");
+
 /**
  * Shared-element name for a post title. The same name on the list row and on the article h1 makes
  * the browser morph one into the other during navigation (cross-document view transitions, see
@@ -7,12 +12,12 @@ import type { CSSProperties } from "react";
  * the slug.
  */
 export function postTitleName(slug: string): string {
-	return `post-title-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "_")}`;
+	return `post-title-${safe(slug)}`;
 }
 
-/** Slug of a /posts/<slug> href, or null for anything else. */
+/** Slug of a /posts/<slug> href in any language, or null for anything else. */
 export function postSlugFromHref(href: string | undefined): string | null {
-	const m = href?.match(/^\/posts\/([^/?#]+)/u);
+	const m = /^\/posts\/([^/?#]+)/u.exec(splitLocale(href ?? "").path);
 	if (!m) {
 		return null;
 	}
@@ -36,42 +41,20 @@ export function postTitleStyle(slug: string | null): CSSProperties | undefined {
 	};
 }
 
+/** Post cover: a row's thumbnail grows into the article's picture. */
+export function postCoverStyle(slug: string | null): CSSProperties | undefined {
+	if (!slug) {
+		return undefined;
+	}
+	return { viewTransitionName: `post-cover-${safe(slug)}`, viewTransitionClass: "cover" };
+}
+
+/** Series cover: the picture on the card grows into the one on the page of the series. */
+export function seriesCoverStyle(slug: string): CSSProperties {
+	return { viewTransitionName: `series-cover-${safe(slug)}`, viewTransitionClass: "cover" };
+}
+
 /** Stagger index for the load-in sequence: <div data-enter style={enter(2)}>. */
 export function enter(index: number): CSSProperties {
 	return { ["--i" as string]: index };
-}
-
-/** Slug of a /projects/<slug> href, or null for anything else. */
-export function projectSlugFromHref(href: string | undefined): string | null {
-	const m = href?.match(/^\/projects\/([^/?#]+)/u);
-	if (!m) {
-		return null;
-	}
-	try {
-		return decodeURIComponent(m[1]);
-	} catch {
-		return m[1];
-	}
-}
-
-const safe = (slug: string) => slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "_");
-
-/** Project title: morphs between the card title and the detail h1. */
-export function projectTitleStyle(slug: string | null): CSSProperties | undefined {
-	if (!slug) {
-		return undefined;
-	}
-	return {
-		viewTransitionName: `project-title-${safe(slug)}`,
-		inlineSize: "fit-content",
-		maxInlineSize: "100%",
-	};
-}
-
-/** Project image: the card's media box expands into the detail hero. */
-export function projectMediaStyle(slug: string | null): CSSProperties | undefined {
-	if (!slug) {
-		return undefined;
-	}
-	return { viewTransitionName: `project-media-${safe(slug)}` };
 }

@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 
+import { seedIn } from "./seed-locale";
+
 /**
  * The seed entries the specs lean on by name, and the one place that names them.
  *
@@ -12,7 +14,7 @@ interface Seed {
 	content: Record<string, { slug: string; status?: string; data: { title?: string } }[]>;
 }
 
-const seed = JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed;
+const seed = seedIn(JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed);
 
 /** Role -> collection and slug. The comments say what each role must be. */
 const PICKS = {
@@ -31,9 +33,6 @@ const PICKS = {
 	/** Two published docs. */
 	doc: ["docs", "installation"],
 	docDeploy: ["docs", "deploying-to-cloudflare"],
-	/** Two published projects. */
-	project: ["projects", "dotfiles"],
-	projectTemplate: ["projects", "emdash-blog-template"],
 	/** The static page linked from the menu. */
 	page: ["pages", "about"],
 } as const;
@@ -44,7 +43,6 @@ const URL_PREFIX: Record<string, string> = {
 	posts: "/posts",
 	notes: "/notes",
 	docs: "/docs",
-	projects: "/projects",
 	pages: "/pages",
 };
 

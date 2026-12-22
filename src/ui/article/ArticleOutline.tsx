@@ -1,11 +1,15 @@
-import { Text } from "@astryxdesign/core/Text";
-import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import BranchedMenu, { type BranchedMenuItem } from "../vendor/reactbits/BranchedMenu";
 
 const styles = stylex.create({
+	label: {
+		fontSize: "0.8125rem",
+		lineHeight: 1.5,
+		color: colorVars["--color-text-disabled"],
+	},
 	wrap: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-3"] },
 });
 
@@ -32,9 +36,17 @@ function scrollToHeading(h: Heading | undefined) {
  * Table of contents for the post body, drawn as a branched tree (React Bits "BranchedMenu"): each
  * h2 is a section off the trunk, its h3s are the branches. The rendered Portable Text headings
  * carry no ids, so on mount this collects the h2/h3 inside `.prose`, gives each an id, and follows
- * the scroll position to light the current branch. Hydrate with `client:idle`.
+ * the scroll position to light the current branch. Hydrate with `client:media`: a window too narrow
+ * for the column never loads it.
  */
-export default function ArticleOutline({ selector = ".prose" }: { selector?: string }) {
+export default function ArticleOutline({
+	selector = ".prose",
+	label = "On this page",
+}: {
+	selector?: string;
+	/** What stands over the list. */
+	label?: string;
+}) {
 	const [headings, setHeadings] = useState<Heading[]>([]);
 	const [active, setActive] = useState("");
 	// After a click the page may not be able to scroll far enough for the spy to
@@ -50,9 +62,9 @@ export default function ArticleOutline({ selector = ".prose" }: { selector?: str
 			if (!el.id) {
 				el.id = `heading-${i}`;
 			}
-			const label = el.textContent.trim();
+			const text = el.textContent.trim();
 			const level: 2 | 3 = el.tagName === "H2" ? 2 : 3;
-			return label ? [{ id: el.id, label, level, el }] : [];
+			return text ? [{ id: el.id, label: text, level, el }] : [];
 		});
 		setHeadings(found);
 	}, [selector]);
@@ -120,9 +132,7 @@ export default function ArticleOutline({ selector = ".prose" }: { selector?: str
 	}
 	return (
 		<div {...stylex.props(styles.wrap)}>
-			<Text size="xsm" weight="medium" color="disabled">
-				On this page
-			</Text>
+			<span {...stylex.props(styles.label)}>{label}</span>
 			<BranchedMenu
 				items={items}
 				active={active}
@@ -141,14 +151,14 @@ export default function ArticleOutline({ selector = ".prose" }: { selector?: str
 					}
 				}}
 				color="var(--color-text)"
-				accentColor="var(--color-accent)"
-				lineColor="var(--color-border)"
-				width={200}
+				accentColor="var(--color-text-accent)"
+				lineColor="var(--color-border-emphasized)"
+				width={196}
 				rowHeight={38}
 				indent={22}
 				trunk={8}
 				radius={8}
-				fontSize={13}
+				fontSize={14}
 			/>
 		</div>
 	);

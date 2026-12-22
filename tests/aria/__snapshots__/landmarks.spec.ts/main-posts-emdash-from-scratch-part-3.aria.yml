@@ -1,25 +1,20 @@
 - main:
   - article:
-    - complementary "Post details":
-      - text: Published
-      - time: /June \d+, \d+/
-      - text: Reading time 2 min read Series
-      - link "EmDash from Scratch":
-        - /url: /series/emdash-from-scratch
-      - text: Part 3 of 3 Tags
-      - link "Tools":
-        - /url: /tag/tools
-      - link "Web Development":
-        - /url: /tag/webdev
     - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=1]'
     - paragraph: D1 for content, R2 for media, and a deploy command. The whole site runs within a few milliseconds of your readers.
+    - complementary "Post details":
+      - time: /June \d+, \d+/
+      - text: 2 min read
+      - 'link "Part 3 of 3: EmDash from Scratch"':
+        - /url: /series/emdash-from-scratch
+        - text: ""
     - paragraph: The final part of the series. We have a schema and pages that render it. Time to put it on the internet — specifically on Cloudflare, where the database and the site run in the same data center.
     - heading "The moving pieces" [level=2]
     - paragraph: "Three services carry the whole site. D1 is the SQLite database that holds content and schema. R2 is object storage for uploaded media. The Worker is the site itself: Astro server-rendering pages at the edge, reading from D1 with essentially no network hop."
     - heading "Why colocation matters" [level=3]
     - paragraph: "A traditional CMS request crosses the internet twice: once to the app server, once to the database, and both trips might span continents. Here the query runs in the same facility that renders the page. The latency budget is basically the reader's distance to the nearest Cloudflare node, which is the same physics a static site enjoys."
     - heading "The deploy" [level=2]
-    - text: bash
+    - text: Bash
     - code: "# Build the Astro site and deploy the Worker bun run deploy # Then seed the production database from the CLI bunx emdash login --url https://your-site.pages.dev"
     - button "Copy code to clipboard"
     - complementary:
@@ -33,28 +28,13 @@
       - text: gives you a file you can actually diff, and diffing your content turns out to be a surprisingly good way to notice mistakes.
     - heading "Where this leaves us" [level=2]
     - paragraph: That's the series. If you followed along, you have a CMS-backed site with versioned content, full-text search, and an admin UI — deployed to the edge. The rest is writing.
+    - link "Tools":
+      - /url: /tag/tools
+    - link "Web Development":
+      - /url: /tag/webdev
     - navigation "Series navigation":
-      - link "EmDash from Scratch":
-        - /url: /series/emdash-from-scratch
-      - list:
-        - listitem:
-          - 'link "1. EmDash from Scratch, Part 1: Content Models"':
-            - /url: /posts/emdash-from-scratch-part-1
-        - listitem:
-          - 'link "2. EmDash from Scratch, Part 2: Rendering Portable Text"':
-            - /url: /posts/emdash-from-scratch-part-2
-        - listitem: "3. EmDash from Scratch, Part 3: Deploying to the Edge"
-    - navigation "More posts":
-      - 'link "Previous EmDash from Scratch, Part 2: Rendering Portable Text"':
-        - /url: /posts/emdash-from-scratch-part-2
-    - heading "No comments yet" [level=3]
-    - text: Name
-    - textbox "Name" [required]
-    - text: Email
-    - textbox "Email" [required]
-    - text: Comment
-    - textbox "Comment" [required]
-    - button "Post Comment"
+      - group: Part 3 of 3 in EmDash from Scratch
+    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:
@@ -63,3 +43,6 @@
         - button "The deploy"
         - button "Seeding production without regret"
         - button "Where this leaves us"
+    - navigation "More posts":
+      - 'link "Previous EmDash from Scratch, Part 2: Rendering Portable Text"':
+        - /url: /posts/emdash-from-scratch-part-2

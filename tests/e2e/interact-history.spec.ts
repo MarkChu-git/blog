@@ -73,8 +73,8 @@ test.describe("back and forward", () => {
 	}) => {
 		await open(page, "/");
 		await page.keyboard.press("Control+k");
-		await page.getByRole("option", { name: "Projects", exact: true }).click();
-		await expect(page).toHaveURL(/\/projects$/u);
+		await page.getByRole("option", { name: "Series", exact: true }).click();
+		await expect(page).toHaveURL(/\/series$/u);
 		await page.goBack();
 		await expect(page).toHaveURL(/\/$/u);
 		await expect(page.getByRole("dialog")).toHaveCount(0);

@@ -1,6 +1,8 @@
 // Article niceties, progressive enhancement only: a copy button on code blocks
 // and click-to-zoom on images. Both are no-ops on pages without them.
 
+import { words } from "../i18n/scripts";
+
 const reduce = () => globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---- Code: copy button -------------------------------------------------
@@ -13,8 +15,8 @@ function enhanceCode() {
 		const button = document.createElement("button");
 		button.type = "button";
 		button.className = "code-copy";
-		button.textContent = "Copy";
-		button.setAttribute("aria-label", "Copy code to clipboard");
+		button.textContent = words().copy;
+		button.setAttribute("aria-label", words().copyCode);
 		block.appendChild(button);
 	}
 }
@@ -22,14 +24,16 @@ function enhanceCode() {
 async function copy(button: HTMLButtonElement, text: string) {
 	try {
 		await navigator.clipboard.writeText(text);
-		button.textContent = "Copied";
+		button.textContent = words().copied;
 		button.dataset.done = "";
 	} catch {
-		button.textContent = "Press ⌘C";
+		button.textContent = words().copyByHand;
+		button.dataset.failed = "";
 	}
 	globalThis.setTimeout(() => {
-		button.textContent = "Copy";
+		button.textContent = words().copy;
 		delete button.dataset.done;
+		delete button.dataset.failed;
 	}, 1600);
 }
 
@@ -64,12 +68,8 @@ function closeZoom() {
 	if (!current) {
 		return;
 	}
-	const source = current.querySelector<HTMLImageElement>("img");
 	const origin = (current as HTMLDivElement & { origin?: HTMLImageElement }).origin;
 	morph(() => {
-		if (source) {
-			source.style.viewTransitionName = "";
-		}
 		current.remove();
 		if (origin) {
 			origin.style.viewTransitionName = "zoom";
@@ -91,7 +91,7 @@ function openZoom(img: HTMLImageElement) {
 	const layer = document.createElement("div") as HTMLDivElement & { origin?: HTMLImageElement };
 	layer.className = "zoom-layer";
 	layer.setAttribute("role", "dialog");
-	layer.setAttribute("aria-label", img.alt || "Image");
+	layer.setAttribute("aria-label", img.alt || words().image);
 	layer.origin = img;
 	const big = document.createElement("img");
 	big.src = img.currentSrc || img.src;

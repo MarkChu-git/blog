@@ -109,51 +109,9 @@ test.describe("home", () => {
 	test("opens in the first person with a name, tagline and recent writing", async ({ page }) => {
 		await page.goto("/");
 		await expect(page.locator("h1")).toBeVisible();
-		await expect(page.getByText("/writing")).toBeVisible();
-		expect(await page.locator(".home-lede").count()).toBeGreaterThan(0);
+		await expect(page.getByRole("heading", { level: 2, name: "Writing" })).toBeVisible();
+		await expect(page.getByRole("link", { name: "Read my writing" })).toBeInViewport();
 		await expect(page.locator("a[href^='/posts/']").first()).toBeVisible();
-	});
-
-	test("the shader backdrop waits for the first interaction, and the page works without it", async ({
-		page,
-	}) => {
-		await page.goto("/");
-		await page.waitForLoadState("networkidle");
-		// Nobody has touched the page: only the static gradient is there, no WebGL cost.
-		await expect(page.locator(".aurora-canvas")).toHaveCount(0);
-		await expect(page.locator("h1")).toBeVisible();
-		const webgl = await page.evaluate(
-			() => !!document.createElement("canvas").getContext("webgl2"),
-		);
-		if (webgl) {
-			await page.mouse.move(300, 200);
-			await page.mouse.move(340, 240);
-			await expect(page.locator(".aurora-canvas")).toBeVisible();
-		}
-		await expect(page.locator("h1")).toBeVisible();
-	});
-
-	test("the shader backdrop never starts for reduced motion", async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: "reduce" });
-		await page.goto("/");
-		await page.waitForLoadState("networkidle");
-		await page.mouse.move(300, 200);
-		await page.mouse.move(340, 240);
-		await page.waitForTimeout(500);
-		await expect(page.locator(".aurora-canvas")).toHaveCount(0);
-		await expect(page.locator("h1")).toBeVisible();
-	});
-});
-
-test.describe("projects", () => {
-	test("cards are fully clickable and lead to the detail page", async ({ page }) => {
-		await page.goto("/projects");
-		await page.waitForLoadState("networkidle");
-		const card = page.locator(".spotlight-card").first();
-		await expect(card).toBeVisible();
-		await card.locator("a").first().click();
-		await expect(page).toHaveURL(/\/projects\/.+/u);
-		await expect(page.locator("h1")).toBeVisible();
 	});
 });
 

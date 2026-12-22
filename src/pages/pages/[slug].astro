@@ -1,20 +1,37 @@
 ---
-import { getEmDashEntry, decodeSlug } from "emdash";
+import { decodeSlug, extractPlainText, getEmDashEntry } from "emdash";
 
 import Prose from "../../components/Prose.astro";
+import { localePath, toLocale } from "../../i18n/locale";
 import Base from "../../layouts/Base.astro";
 import { PageArticle } from "../../ui/lists/PageArticle";
+import { introPath } from "../../utils/page-intro";
+import { snippetLine } from "../../utils/snippet";
+import { cardPath, entryPath, otherEntry } from "../../utils/translations";
+
+const locale = toLocale(Astro.currentLocale);
 
 const slug = decodeSlug(Astro.params.slug);
 
 if (!slug) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
 }
 
-const { entry: page, cacheHint } = await getEmDashEntry("pages", slug);
+// Its words are the introduction of a list, and that is where they are read, a preview included.
+const list = introPath(locale, slug);
+if (list) {
+	return Astro.redirect(list + Astro.url.search);
+}
+
+const { entry: page, cacheHint, fallbackLocale } = await getEmDashEntry("pages", slug, { locale });
 
 if (!page) {
-	return Astro.redirect("/404");
+	return Astro.redirect(localePath(locale, "/404"));
+}
+
+// No translation: the page is the original's, at its own address.
+if (fallbackLocale) {
+	return Astro.redirect(entryPath(toLocale(fallbackLocale), "pages", page));
 }
 
 if (Astro.cache?.enabled) {
@@ -22,7 +39,13 @@ if (Astro.cache?.enabled) {
 }
 ---
 
-<Base title={page.data.title} content={{ collection: "pages", id: page.data.id, slug }}>
+<Base
+	title={page.data.title}
+	description={snippetLine(extractPlainText(page.data.content ?? []), 160)}
+	card={cardPath(locale, "pages", page)}
+	other={await otherEntry(locale, "pages", page.data.id)}
+	content={{ collection: "pages", id: page.data.id, slug }}
+>
 	<PageArticle title={page.data.title} titleEditProps={page.edit.title}>
 		<Prose value={page.data.content} />
 	</PageArticle>

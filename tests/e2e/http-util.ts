@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 
+import { isPageOfItsOwn } from "../support/page-words";
+import { seedIn } from "../support/seed-locale";
+
 interface SeedEntry {
 	slug: string;
 	status?: string;
@@ -20,7 +23,7 @@ interface Seed {
 	taxonomies: SeedTaxonomy[];
 }
 
-export const seed = JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed;
+export const seed = seedIn(JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed);
 
 /** Site title and tagline from the seed settings. */
 export const SITE = seed.settings;
@@ -45,13 +48,14 @@ export const PAGE_ROUTES: string[] = [
 	"/",
 	"/posts",
 	"/notes",
-	"/projects",
+	"/series",
 	"/docs",
 	"/search",
 	"/archive",
-	...published("pages").map((e) => `/pages/${e.slug}`),
+	...published("pages")
+		.filter((e) => isPageOfItsOwn(e.slug))
+		.map((e) => `/pages/${e.slug}`),
 	...published("posts").map((e) => `/posts/${e.slug}`),
-	...published("projects").map((e) => `/projects/${e.slug}`),
 	...published("docs").map((e) => `/docs/${e.slug}`),
 	...termsOf("category").map((t) => `/category/${t.slug}`),
 	...termsOf("tag").map((t) => `/tag/${t.slug}`),
@@ -59,9 +63,7 @@ export const PAGE_ROUTES: string[] = [
 ];
 
 /** Routes that render a single entry (and so must carry article-style metadata). */
-export const ENTRY_ROUTES = PAGE_ROUTES.filter((r) =>
-	/^\/(?:posts|docs|projects|pages)\/[^/]+$/u.test(r),
-);
+export const ENTRY_ROUTES = PAGE_ROUTES.filter((r) => /^\/(?:posts|docs|pages)\/[^/]+$/u.test(r));
 
 /** Response headers where any name may be missing. */
 export type Headers = Record<string, string | undefined>;

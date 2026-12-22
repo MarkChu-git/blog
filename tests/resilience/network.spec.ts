@@ -1,5 +1,6 @@
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
 
+import { localePath, splitLocale } from "../../src/i18n/locale";
 import { ARTICLE } from "../e2e/helpers";
 import { ROUTES } from "../e2e/routes";
 import { SAMPLE_ROUTES } from "../support/routes";
@@ -16,7 +17,7 @@ import {
 async function expectReadable(page: Page) {
 	await expect(page.locator("h1").first()).toBeVisible();
 	await expect(page.locator("main")).toContainText(/\S{3,}/u);
-	await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+	await expect(page.getByRole("navigation", { name: /^(?:Primary|主导航)$/u })).toBeVisible();
 	await expect(page.getByRole("contentinfo")).toBeVisible();
 }
 
@@ -80,14 +81,6 @@ function blockCookies() {
 		},
 		configurable: true,
 	});
-}
-
-async function hydrated(page: Page, timeout: number) {
-	await page.waitForFunction(
-		() => document.querySelectorAll('astro-island[ssr][client="load"]').length === 0,
-		undefined,
-		{ timeout },
-	);
 }
 
 test.describe("offline after the page has loaded", () => {
@@ -155,12 +148,10 @@ test.describe("offline after the page has loaded", () => {
 });
 
 test.describe("slow networks and a slow CPU", () => {
-	const SLOW = new Set(["/", ARTICLE, "/search", "/projects"]);
+	const SLOW = new Set(["/", ARTICLE, "/search", "/series"]);
 	for (const path of SAMPLE_ROUTES) {
 		const profile = SLOW.has(path) ? "slow3g" : "fast3g";
-		test(`${path} renders, hydrates and responds on ${profile} with a 4x slower CPU`, async ({
-			page,
-		}) => {
+		test(`${path} renders and responds on ${profile} with a 4x slower CPU`, async ({ page }) => {
 			test.setTimeout(150_000);
 			const errors = watchUncaught(page);
 			await throttle(page, profile, 4);
@@ -168,7 +159,6 @@ test.describe("slow networks and a slow CPU", () => {
 			// Server-rendered content is there before any script runs.
 			await expect(page.locator("h1").first()).toBeVisible({ timeout: 30_000 });
 			await expect(page.locator("main")).toContainText(/\S{3,}/u);
-			await hydrated(page, 100_000);
 			const toggle = page.getByRole("button", { name: /^Theme:/u });
 			const before = await toggle.getAttribute("aria-label");
 			await toggle.click();
@@ -216,10 +206,13 @@ test.describe("JavaScript blocked", () => {
 			await expectReadable(page);
 			// Links are real links, so navigation works without any script.
 			const hrefs = await page
-				.getByRole("navigation", { name: "Primary" })
+				.getByRole("navigation", { name: /^(?:Primary|主导航)$/u })
 				.getByRole("link")
 				.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-			expect(hrefs).toEqual(["/posts", "/notes", "/projects", PATH.page]);
+			const { locale } = splitLocale(path);
+			expect(hrefs).toEqual(
+				["/posts", "/notes", "/series", PATH.page].map((url) => localePath(locale, url)),
+			);
 		});
 	}
 
@@ -276,7 +269,7 @@ test.describe("CSS blocked", () => {
 			const all = [...document.querySelectorAll("main h1, main h2, main pre, main a[href]")];
 			return all.slice(0, 3).map((el) => el.tagName);
 		});
-		expect(order[0]).toBe("A"); // series / meta links come first in the DOM
+		expect(order[0]).toBe("H1"); // the title opens the page, before the meta column and the text
 		expect(await page.locator("main h1").count()).toBe(1);
 	});
 });
@@ -371,7 +364,7 @@ test.describe("images blocked", () => {
 		context,
 	}) => {
 		await context.route(IMAGE, (route) => route.abort());
-		await page.goto("/projects");
+		await page.goto("/series");
 		await page.waitForLoadState("load");
 		const boxes = await page.$$eval("img", (imgs) =>
 			imgs
@@ -628,7 +621,7 @@ test.describe("storage and cookies unavailable", () => {
 });
 
 test.describe("window resize storms", () => {
-	for (const path of ["/", ARTICLE, "/projects", PATH.docDeploy, "/archive"]) {
+	for (const path of ["/", ARTICLE, "/series", PATH.docDeploy, "/archive"]) {
 		test(`${path} survives 60 rapid resizes across every breakpoint`, async ({ page }) => {
 			const errors = watchUncaught(page);
 			await page.goto(path);
@@ -667,7 +660,7 @@ test.describe("window resize storms", () => {
 test.describe("rapid navigation and history", () => {
 	test("a burst of navigations ending in back/forward leaves a coherent page", async ({ page }) => {
 		const errors = watchUncaught(page);
-		const path = ["/", "/posts", "/notes", "/projects", "/docs", "/archive"];
+		const path = ["/", "/posts", "/notes", "/series", "/docs", "/archive"];
 		for (const p of path) {
 			await page.goto(p, { waitUntil: "commit" });
 		}
@@ -690,7 +683,7 @@ test.describe("rapid navigation and history", () => {
 		const errors = watchUncaught(page);
 		await page.goto("/");
 		await page.waitForLoadState("networkidle");
-		for (const name of ["Writing", "Notes", "Projects", "About", "Writing"]) {
+		for (const name of ["Writing", "Notes", "Series", "About", "Writing"]) {
 			await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name }).click();
 		}
 		await lastRequestsSettled(page);

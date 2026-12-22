@@ -1,38 +1,32 @@
 import { Text } from "@astryxdesign/core/Text";
 
-import { Container, PageHeader } from "../Container";
-import type { Chip } from "../TagChips";
-import { PostIndex } from "./PostIndex";
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
+import { Container, PageHeader, type Intro } from "../Container";
+import { PostIndex, type IndexEntry } from "./PostIndex";
 
-export interface PostRow {
-	href: string;
-	title: string;
-	excerpt?: string | null;
-	date?: Date | null;
-	tags: Chip[];
-}
-
-/** All posts, newest first, in the same index style as the home page. */
-export function PostsPage({ posts }: { posts: PostRow[] }) {
+/** All posts, newest first. */
+export function PostsPage({
+	posts,
+	intro,
+	locale = DEFAULT_LOCALE,
+}: {
+	posts: IndexEntry[];
+	intro: Intro;
+	locale?: Locale;
+}) {
+	const t = pageStrings[locale].posts;
 	return (
 		<Container>
 			<PageHeader
-				title="Writing"
-				description={`${posts.length} ${posts.length === 1 ? "article" : "articles"}, newest first.`}
+				title={intro.title}
+				titleEditProps={intro.titleEditProps}
+				description={intro.description}
 			/>
 			{posts.length === 0 ? (
-				<Text color="secondary">Nothing here yet.</Text>
+				<Text color="secondary">{t.empty}</Text>
 			) : (
-				<PostIndex
-					level={2}
-					entries={posts.map((p) => ({
-						href: p.href,
-						title: p.title,
-						summary: p.excerpt,
-						date: p.date,
-						tags: p.tags,
-					}))}
-				/>
+				<PostIndex locale={locale} level={2} entries={posts} />
 			)}
 		</Container>
 	);

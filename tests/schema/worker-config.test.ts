@@ -51,11 +51,13 @@ describe("cloudflare.config.ts", () => {
 		expect(cloudflare).toMatch(/triggers\.scheduled\(\{\s*schedule: "\* \* \* \* \*"/u);
 	});
 
-	it("declares exactly the bindings DB, MEDIA and LOADER", () => {
+	it("declares exactly the bindings the site uses", () => {
 		expect(bindingNames).toStrictEqual([
 			{ name: "DB", kind: "d1" },
 			{ name: "MEDIA", kind: "r2" },
 			{ name: "LOADER", kind: "workerLoader" },
+			{ name: "IMAGES", kind: "images" },
+			{ name: "ASSETS", kind: "assets" },
 		]);
 	});
 
@@ -115,17 +117,13 @@ describe("astro.config.ts agrees with cloudflare.config.ts", () => {
 });
 
 describe("src/worker.ts", () => {
-	it("wraps the EmDash worker handler with a scheduled handler", () => {
+	it("is EmDash's Worker, whose cron can clear the page cache", () => {
 		expect(worker).toContain('from "@emdash-cms/cloudflare/worker"');
-		expect(worker).toMatch(/scheduled: createScheduledHandler\(\)/u);
+		expect(worker).toMatch(/export default class \w+ extends EmDashWorker/u);
 	});
 
 	it("re-exports PluginBridge so the sandbox can bind to it", () => {
 		expect(worker).toMatch(/export \{ PluginBridge \} from "@emdash-cms\/cloudflare\/worker"/u);
-	});
-
-	it("is type-checked against ExportedHandler", () => {
-		expect(worker).toContain("satisfies ExportedHandler");
 	});
 
 	it("stays tiny: no routing or business logic belongs here", () => {

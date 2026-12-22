@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test";
 
 import { PATH, SLUG } from "../support/seed-content";
-import { open, POSTS, PROJECTS } from "./interact-support";
+import { open, POSTS } from "./interact-support";
 
 const SAMPLE = [
 	"/",
 	"/posts",
 	POSTS[0]?.path ?? "/posts",
 	"/notes",
-	"/projects",
-	PROJECTS[0]?.path ?? "/projects",
+	"/series",
+	"/series/emdash-from-scratch",
 	"/docs",
 	PATH.doc,
 	"/search",

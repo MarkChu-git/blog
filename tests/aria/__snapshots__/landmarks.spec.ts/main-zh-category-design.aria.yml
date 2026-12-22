@@ -1,0 +1,10 @@
+- main:
+  - text: 分类
+  - heading "设计" [level=1]
+  - paragraph: 1 篇文章
+  - list:
+    - listitem:
+      - heading "在限制中做设计" [level=2]:
+        - link "在限制中做设计":
+          - /url: /zh/posts/designing-with-constraints
+      - time: /\d+年6月\d+日/

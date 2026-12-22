@@ -36,7 +36,7 @@ describe("language resolution", () => {
 	});
 });
 
-const themes = { light: "github-light", dark: "github-dark-high-contrast" };
+const themes = { light: "cat-light", dark: "cat-dark" };
 
 describe("shiki with the JavaScript regex engine", () => {
 	it("highlights typescript, json and plain text", async ({ bench }) => {

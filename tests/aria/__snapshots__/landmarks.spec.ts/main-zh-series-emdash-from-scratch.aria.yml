@@ -1,0 +1,20 @@
+- main:
+  - text: 专题
+  - heading "从零开始用 EmDash" [level=1]
+  - paragraph: 从内容模型到上线，用 EmDash 和 Astro 从头搭一个博客。建议按顺序读。
+  - list:
+    - listitem:
+      - heading "内容模型" [level=2]:
+        - link "内容模型":
+          - /url: /zh/posts/emdash-from-scratch-part-1
+      - text: 第 1 篇
+    - listitem:
+      - heading "渲染 Portable Text" [level=2]:
+        - link "渲染 Portable Text":
+          - /url: /zh/posts/emdash-from-scratch-part-2
+      - text: 第 2 篇
+    - listitem:
+      - heading "部署到边缘" [level=2]:
+        - link "部署到边缘":
+          - /url: /zh/posts/emdash-from-scratch-part-3
+      - text: 第 3 篇

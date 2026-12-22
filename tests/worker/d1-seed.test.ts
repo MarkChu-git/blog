@@ -11,6 +11,7 @@ let first: Awaited<ReturnType<typeof migrateAndSeed>>;
 interface Row {
 	id: string;
 	slug: string;
+	locale: string;
 	status: string;
 	title: string | null;
 	featured_image: string | null;
@@ -106,10 +107,10 @@ describe("seed application", () => {
 		}
 	});
 
-	it("keeps every seeded slug unique within its collection", async () => {
+	it("keeps every seeded slug unique within its collection and language", async () => {
 		for (const slug of collectionSlugs) {
 			const dupes = await rows(
-				`SELECT slug, COUNT(*) c FROM ec_${slug} GROUP BY slug HAVING c > 1`,
+				`SELECT slug, COUNT(*) c FROM ec_${slug} GROUP BY slug, locale HAVING c > 1`,
 			);
 			expect(dupes).toStrictEqual([]);
 		}
@@ -117,21 +118,24 @@ describe("seed application", () => {
 
 	it("round-trips every seeded slug and title exactly", async () => {
 		for (const [collection, entries] of Object.entries(seed.content ?? {})) {
-			const stored = await rows<Row>(`SELECT slug, title FROM ec_${collection}`);
-			const bySlug = new Map<string, string | null>(stored.map((r) => [r.slug, r.title]));
+			const stored = await rows<Row>(`SELECT slug, locale, title FROM ec_${collection}`);
+			const bySlug = new Map(stored.map((r) => [`${r.locale}/${r.slug}`, r.title]));
 			for (const entry of entries) {
-				expect(bySlug.get(entry.slug ?? ""), `${collection}/${entry.slug}`).toBe(
-					entry.data.title ?? null,
-				);
+				expect(
+					bySlug.get(`${entry.locale ?? "en"}/${entry.slug}`),
+					`${collection}/${entry.slug}`,
+				).toBe(entry.data.title ?? null);
 			}
 		}
 	});
 
 	it("honours the status declared in the seed", async () => {
 		for (const [collection, entries] of Object.entries(seed.content ?? {})) {
-			const stored = await rows<Row>(`SELECT slug, status FROM ec_${collection}`);
+			const stored = await rows<Row>(`SELECT slug, locale, status FROM ec_${collection}`);
 			for (const entry of entries) {
-				const row = stored.find((r) => r.slug === entry.slug);
+				const row = stored.find(
+					(r) => r.slug === entry.slug && r.locale === (entry.locale ?? "en"),
+				);
 				expect(row?.status, `${collection}/${entry.slug}`).toBe(entry.status ?? "published");
 			}
 		}
@@ -150,22 +154,29 @@ describe("seed application", () => {
 	});
 
 	it("stores Portable Text as JSON that parses back to the seed blocks", async () => {
-		for (const [collection, entries] of Object.entries(seed.content ?? {})) {
+		let compared = 0;
+		for (const [collection, all] of Object.entries(seed.content ?? {})) {
+			// The covers of the series have no body, and no column for one.
+			const entries = all.filter((entry) => Array.isArray(entry.data.content));
+			if (entries.length === 0) {
+				continue;
+			}
 			const stored = await rows<Row>(
-				`SELECT slug, content FROM ec_${collection} WHERE content IS NOT NULL`,
+				`SELECT slug, locale, content FROM ec_${collection} WHERE content IS NOT NULL`,
 			);
 			for (const entry of entries) {
-				const row = stored.find((r) => r.slug === entry.slug);
-				if (!row || !Array.isArray(entry.data.content)) {
-					continue;
-				}
-				const parsed = JSON.parse(row.content ?? "null") as { _type: string }[];
+				const row = stored.find(
+					(r) => r.slug === entry.slug && r.locale === (entry.locale ?? "en"),
+				);
+				const parsed = JSON.parse(row?.content ?? "null") as { _type: string }[];
 				expect(
 					parsed.map((b) => b._type),
 					`${collection}/${entry.slug}`,
 				).toStrictEqual((entry.data.content as { _type: string }[]).map((b) => b._type));
+				compared++;
 			}
 		}
+		expect(compared).toBeGreaterThan(0);
 	});
 
 	it("keeps callout blocks intact through storage", async () => {
@@ -228,6 +239,8 @@ describe("taxonomies and menus", () => {
 		const assignments = await scalar("SELECT COUNT(*) FROM content_taxonomies");
 		const declared = Object.values(seed.content ?? {})
 			.flat()
+			// Translations share the terms of their original.
+			.filter((e) => !e.translationOf)
 			.reduce(
 				(n, e) => n + Object.values(e.taxonomies ?? {}).reduce((m, terms) => m + terms.length, 0),
 				0,
@@ -235,12 +248,12 @@ describe("taxonomies and menus", () => {
 		expect(assignments).toBe(declared);
 	});
 
-	it("creates the primary menu with its items in order", async () => {
-		const menu = seed.menus?.find((m) => m.name === "primary");
+	it.each(["en", "zh"])("creates the primary menu with its items in order (%s)", async (locale) => {
+		const menu = seed.menus?.find((m) => m.name === "primary" && (m.locale ?? "en") === locale);
 		expect(menu).toBeDefined();
 		const items = await rows<{ label: string; custom_url: string | null; sort_order: number }>(
 			`SELECT i.label, i.custom_url, i.sort_order FROM _emdash_menu_items i
-			 JOIN _emdash_menus m ON m.id = i.menu_id WHERE m.name = 'primary' ORDER BY i.sort_order`,
+			 JOIN _emdash_menus m ON m.id = i.menu_id WHERE m.name = 'primary' AND m.locale = '${locale}' ORDER BY i.sort_order`,
 		);
 		expect(items.map((i) => i.label)).toStrictEqual((menu?.items ?? []).map((i) => i.label));
 	});

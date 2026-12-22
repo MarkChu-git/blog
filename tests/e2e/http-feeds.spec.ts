@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { splitLocale } from "../../src/i18n/locale";
 import { PATH } from "../support/seed-content";
 import {
 	SITE,
@@ -15,6 +16,7 @@ import {
 	finalStatusOf,
 	statusOf,
 } from "./http-util";
+import { ROUTES } from "./routes";
 
 // RSS, sitemaps, robots.txt and the usual discovery files.
 
@@ -158,6 +160,10 @@ async function urlsOf(request: APIRequestContext, path: string) {
 	return { root, locs: [...root.children].map((c) => childText(c, "loc")) };
 }
 
+/** The published entries of a collection in both languages. */
+const listed = (collection: string) =>
+	ROUTES.filter((r) => splitLocale(r).path.startsWith(`/${collection}/`)).toSorted();
+
 test.describe("sitemaps", () => {
 	test("sitemap.xml is a well-formed sitemapindex whose children all resolve", async ({
 		request,
@@ -177,18 +183,12 @@ test.describe("sitemaps", () => {
 	test("sitemap-posts lists exactly the published posts, no drafts", async ({ request }) => {
 		const { locs } = await urlsOf(request, "/sitemap-posts.xml");
 		const paths = locs.map((l) => new URL(l).pathname).toSorted();
-		expect(paths).toEqual(publishedPosts.map((p) => `/posts/${p.slug}`).toSorted());
+		expect(paths).toEqual(listed("posts"));
 	});
 
-	test("sitemap-docs and sitemap-projects list the published entries", async ({ request }) => {
-		for (const collection of ["docs", "projects"]) {
-			const { locs } = await urlsOf(request, `/sitemap-${collection}.xml`);
-			expect.soft(locs.map((l) => new URL(l).pathname).toSorted(), collection).toEqual(
-				published(collection)
-					.map((p) => `/${collection}/${p.slug}`)
-					.toSorted(),
-			);
-		}
+	test("sitemap-docs lists the published docs", async ({ request }) => {
+		const { locs } = await urlsOf(request, "/sitemap-docs.xml");
+		expect(locs.map((l) => new URL(l).pathname).toSorted()).toEqual(listed("docs"));
 	});
 
 	test("every sitemap URL is same-origin, absolute, slash-free and returns 200", async ({
@@ -218,7 +218,7 @@ test.describe("sitemaps", () => {
 			const sub = await urlsOf(request, new URL(sm).pathname);
 			all.push(...sub.locs.map((l) => new URL(l).pathname));
 		}
-		for (const path of [PATH.page, "/posts", "/notes", "/projects", "/docs"]) {
+		for (const path of [PATH.page, "/posts", "/notes", "/series", "/docs"]) {
 			if (!all.includes(path)) {
 				test.info().annotations.push({
 					type: "finding",
@@ -228,7 +228,7 @@ test.describe("sitemaps", () => {
 		}
 		// The sitemap must never list anything that is not a real public page.
 		for (const p of all) {
-			expect.soft(p).toMatch(/^\/(?:posts|docs|projects|pages)\/[a-z0-9-]+$/u);
+			expect.soft(p).toMatch(/^(?:\/zh)?\/(?:posts|docs|pages)\/[a-z0-9-]+$/u);
 		}
 	});
 });

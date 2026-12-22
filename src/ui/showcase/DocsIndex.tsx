@@ -1,35 +1,53 @@
-import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
-import { spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 
-import { Container, PageHeader } from "../Container";
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
+import { pageStrings } from "../../i18n/page";
+import { Container, PageHeader, type Intro } from "../Container";
 import { EntryList } from "../EntryList";
 import type { DocGroup } from "./docs-types";
 
 const styles = stylex.create({
-	sections: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-10"] },
-	section: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-3"] },
+	sections: { display: "flex", flexDirection: "column", gap: "4rem" },
+	section: { display: "flex", flexDirection: "column", gap: spacingVars["--spacing-4"] },
+	label: {
+		margin: 0,
+		fontSize: "1.1875rem",
+		fontWeight: 570,
+		lineHeight: 1.35,
+		letterSpacing: "calc(var(--tracking) * -0.017em)",
+		color: colorVars["--color-text-primary"],
+	},
 });
 
 /** /docs: every doc, grouped by section. */
-export function DocsIndex({ groups, isEmpty }: { groups: DocGroup[]; isEmpty: boolean }) {
+export function DocsIndex({
+	locale = DEFAULT_LOCALE,
+	intro,
+	groups,
+	isEmpty,
+}: {
+	locale?: Locale;
+	intro: Intro;
+	groups: DocGroup[];
+	isEmpty: boolean;
+}) {
+	const t = pageStrings[locale].docs;
 	return (
 		<Container>
 			<PageHeader
-				title="Docs"
-				description="Guides and reference material. Longer-lived than posts, kept up to date as things change."
+				title={intro.title}
+				titleEditProps={intro.titleEditProps}
+				description={intro.description}
 			/>
 			{isEmpty ? (
-				<Text color="secondary">No docs yet.</Text>
+				<Text color="secondary">{t.empty}</Text>
 			) : (
 				<div {...stylex.props(styles.sections)}>
 					{groups.map((group) => (
 						<section key={group.label} {...stylex.props(styles.section)}>
-							<Text as="h2" size="sm" weight="medium" color="secondary">
-								{group.label}
-							</Text>
-							<Divider />
+							<h2 {...stylex.props(styles.label)}>{group.label}</h2>
 							<EntryList entries={group.docs} />
 						</section>
 					))}

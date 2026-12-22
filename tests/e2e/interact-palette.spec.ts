@@ -26,7 +26,7 @@ async function openPalette(page: Page, path = "/") {
 }
 
 /** Local commands that are always offered: the menu plus Archive and RSS. */
-const GO_TO = [...MENU.map((m) => m.label), "Archive", "RSS feed"];
+const GO_TO = [...MENU.map((m) => m.label), "Archive", "RSS feed", "中文"];
 const THEMES = ["Theme: Light", "Theme: Dark", "Theme: System"];
 
 test.describe("opening and closing", () => {
@@ -90,6 +90,16 @@ test.describe("opening and closing", () => {
 		expect(chunks.length).toBeGreaterThan(0);
 	});
 
+	test("pointing at the search icon already fetches the palette, without opening it", async ({
+		page,
+	}) => {
+		await open(page, "/");
+		const fetched = page.waitForRequest(/CommandMenu/u);
+		await page.getByRole("link", { name: "Search (⌘K)" }).hover();
+		await fetched;
+		await expect(dialog(page)).toBeHidden();
+	});
+
 	test("Escape returns focus to the search icon that opened it", async ({ page }) => {
 		await open(page, "/");
 		await page.getByRole("link", { name: "Search (⌘K)" }).click();
@@ -136,7 +146,7 @@ test.describe("opening and closing", () => {
 			"/",
 			"/posts",
 			POSTS[0]?.path ?? "/",
-			"/projects",
+			"/series",
 			PATH.doc,
 			"/notes",
 			"/search",
@@ -214,11 +224,6 @@ test.describe("typing filters the list", () => {
 		await expect(
 			dialog(page).getByRole("group", { name: "Writing" }).getByRole("option").first(),
 		).toBeVisible();
-		await expect(
-			dialog(page).getByRole("group", { name: "Projects" }).getByRole("option", {
-				name: TITLE.projectTemplate,
-			}),
-		).toBeVisible();
 		await input(page).fill("light-dark");
 		await expect(
 			dialog(page)
@@ -286,8 +291,8 @@ test.describe("typing filters the list", () => {
 		// ...and the same when the connection drops outright.
 		await page.unroute("**/_emdash/api/search*");
 		await page.route("**/_emdash/api/search*", (route) => route.abort());
-		await input(page).fill("projects");
-		await expect(option(page, "Projects")).toBeVisible();
+		await input(page).fill("series");
+		await expect(option(page, "Series")).toBeVisible();
 		await expect(dialog(page)).toBeVisible();
 	});
 
@@ -369,8 +374,8 @@ test.describe("keyboard selection", () => {
 		page,
 	}) => {
 		await openPalette(page);
-		await option(page, "Projects").click();
-		await expect(page).toHaveURL(/\/projects$/u);
+		await option(page, "Series").click();
+		await expect(page).toHaveURL(/\/series$/u);
 		await expect(page.locator("h1")).toBeVisible();
 		await expect(dialog(page)).toBeHidden();
 	});

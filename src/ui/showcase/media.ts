@@ -2,6 +2,8 @@
 export interface ShowcaseImage {
 	src: string;
 	alt: string;
+	/** The same picture in other sizes, where there are any. */
+	srcSet?: string;
 	width?: number;
 	height?: number;
 }
@@ -9,11 +11,12 @@ export interface ShowcaseImage {
 /** Attribute bags from `entry.edit.*` (empty outside visual-editing mode). */
 export type EditAttrs = Record<string, string | undefined>;
 
-const num = (v: unknown) => (typeof v === "number" ? v : undefined);
+const dimension = (v: unknown) =>
+	typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined;
 
 /**
- * Resolve an emdash image field value to a plain URL. Same logic as the old pages: a direct `src`
- * wins, else the local media proxy by storage key / id.
+ * Resolve an emdash image field value to a plain URL. A direct `src` wins, else the local media
+ * proxy by storage key / id.
  */
 export function toImage(value: unknown): ShowcaseImage | undefined {
 	if (!value || typeof value !== "object") {
@@ -37,12 +40,5 @@ export function toImage(value: unknown): ShowcaseImage | undefined {
 	if (!src) {
 		return undefined;
 	}
-	return { src, alt, width: num(img.width), height: num(img.height) };
+	return { src, alt, width: dimension(img.width), height: dimension(img.height) };
 }
-
-export const stageLabels: Record<string, string> = {
-	active: "Active",
-	maintained: "Maintained",
-	archived: "Archived",
-	idea: "Idea",
-};

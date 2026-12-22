@@ -1,0 +1,160 @@
+---
+/**
+ * Any link, as what it is: a record to put on, a film or a tool behind its picture, a post as a
+ * quotation, a page as a card. Everything here is this site's own, the picture too: another site is
+ * only asked when somebody presses play. A closed `<details>` does not load a lazy frame, so that
+ * takes no script. The styles are a file of their own, for the few pages with a link like this.
+ */
+import { Image } from "emdash/ui";
+
+import type { LinkData } from "../link/types";
+import { markOf } from "./link-icons";
+
+import styles from "./link-card.css?url";
+
+export interface Props {
+	link: LinkData;
+}
+
+const WORDS = {
+	en: { play: "Play", open: "Open here", at: "Open in", on: "on" },
+	zh: { play: "播放", open: "在这里打开", at: "打开", on: "发布于" },
+};
+
+const { link } = Astro.props;
+const zh = Astro.currentLocale === "zh";
+const words = zh ? WORDS.zh : WORDS.en;
+const { url, site, title, author, text, cover, player, date } = link;
+// A song or a film that cannot be played here is a page like any other.
+const kind = player || link.kind === "post" ? link.kind : "page";
+const mark = markOf(url, kind === "post");
+// Without a picture there is no stage to set: it is one line until it is opened.
+const isStage = !!cover && (kind === "video" || kind === "frame");
+const by = author ?? site;
+const src = player?.src.replace("{host}", Astro.url.hostname);
+const ratio = player?.ratio ?? 16 / 9;
+const size =
+	kind !== "sound" || !player?.height
+		? `--ratio: ${String(Number(ratio.toFixed(4)))}`
+		: `--height: ${String(player.height)}px`;
+const day =
+	date &&
+	new Intl.DateTimeFormat(zh ? "zh-CN" : "en-US", { dateStyle: "medium", timeZone: "UTC" }).format(
+		new Date(date),
+	);
+const picture = cover && {
+	id: cover.id ?? cover.src,
+	src: cover.src,
+	alt: "",
+	width: cover.width,
+	height: cover.height,
+};
+const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
+---
+
+<figure
+	class:list={[
+		"embed",
+		`embed-${kind}`,
+		player && (isStage ? "embed-stage" : "embed-row"),
+		kind !== "sound" && ratio < 1 && "embed-tall",
+	]}
+	style={size}
+>
+	<link rel="stylesheet" href={styles} />
+	{player && src ? (
+		<>
+			<details>
+				<summary>
+					{picture && (
+						<Image image={picture} class="embed-cover" sizes={isStage ? "680px" : "72px"} />
+					)}
+					<span class="embed-key" aria-hidden="true">
+						<svg viewBox="0 0 24 24">
+							{kind === "frame" ? (
+								<path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6" />
+							) : (
+								<path
+									class="embed-solid"
+									d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z"
+								/>
+							)}
+						</svg>
+					</span>
+					<span class="embed-hidden">{kind === "frame" ? words.open : words.play} </span>
+					<span class="embed-words">
+						<span class="embed-title">{title}</span>
+						{!isStage && <span class="embed-by">{by}</span>}
+					</span>
+				</summary>
+				{player.file ? (
+					kind === "video" ? (
+						<video class="embed-player" src={src} controls preload="none" />
+					) : (
+						<audio class="embed-player" src={src} controls preload="none" />
+					)
+				) : (
+					<iframe
+						class="embed-player"
+						src={src}
+						title={`${title} (${site})`}
+						loading="lazy"
+						allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write; picture-in-picture"
+						sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-presentation allow-storage-access-by-user-activation"
+						referrerpolicy="strict-origin-when-cross-origin"
+					/>
+				)}
+			</details>
+			<a {...out} class="embed-out" aria-label={`${words.at} ${site}`}>
+				{(mark ?? !isStage) && (
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path class:list={[!mark && "embed-line"]} d={mark ?? "M7 17 17 7M9 7h8v8"} />
+					</svg>
+				)}
+				<span class="embed-site">{site}</span>
+			</a>
+			{isStage && (
+				<figcaption>
+					{title}
+					{by !== site && !title.includes(by) && <span class="embed-by">{by}</span>}
+				</figcaption>
+			)}
+		</>
+	) : kind === "post" ? (
+		<>
+			<blockquote cite={url}>{text}</blockquote>
+			{picture && <Image image={picture} class="embed-cover" sizes="680px" />}
+			<figcaption>
+				<span class="embed-title">{author}</span>
+				<a {...out}>
+					{mark && (
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d={mark} />
+						</svg>
+					)}
+					{day ?? site}
+					<span class="embed-hidden">
+						{" "}
+						{words.on} {site}
+					</span>
+				</a>
+			</figcaption>
+		</>
+	) : (
+		<a {...out} class="embed-card">
+			<span class="embed-words">
+				<span class="embed-site">
+					{mark && (
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d={mark} />
+						</svg>
+					)}
+					{site}
+				</span>
+				<span class="embed-title">{title}</span>
+				{(text || author) && <span class="embed-by">{text || author}</span>}
+			</span>
+			{picture && <Image image={picture} class="embed-cover" sizes="200px" />}
+		</a>
+	)}
+</figure>

@@ -1,0 +1,372 @@
+/* Links shown as what they are (LinkCard.astro). Linked from there, so only pages with one load it. */
+.prose .embed {
+	--edge: var(--color-border);
+	position: relative;
+	margin: 2em 0;
+	text-align: start;
+	container-type: inline-size;
+}
+.embed svg {
+	flex: none;
+	inline-size: 1em;
+	block-size: 1em;
+	fill: currentColor;
+}
+.embed-hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+.prose .embed a,
+.embed summary {
+	color: inherit;
+	text-decoration: none;
+	cursor: pointer;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+.prose .embed .embed-cover {
+	display: block;
+	margin: 0;
+	border-radius: 0;
+	object-fit: cover;
+	cursor: inherit;
+	background: var(--color-background-muted);
+}
+.embed-title {
+	color: var(--color-text-primary);
+	font-weight: 510;
+	text-wrap: pretty;
+	overflow-wrap: anywhere;
+}
+.embed-by {
+	color: var(--color-text-secondary);
+	font-size: 0.875rem;
+}
+.embed-words {
+	display: grid;
+	gap: 0.125rem;
+	min-inline-size: 0;
+}
+/* On one line with the words beside it: the mark is centred, the text gives the line. */
+.embed-site,
+.embed-stage .embed-out,
+.embed-post figcaption a {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.4em;
+}
+.embed :is(.embed-site, .embed-out, figcaption a) > svg {
+	align-self: center;
+}
+
+/* A key like those of the masthead, on its own. */
+.embed-key {
+	display: grid;
+	place-items: center;
+	inline-size: 2.75rem;
+	block-size: 2.75rem;
+	border-radius: 0.75rem;
+	color: var(--color-text-primary);
+	font-size: 1.125rem;
+	background: var(--color-background-card);
+	box-shadow:
+		inset 0 0 0 1px var(--color-border),
+		var(--shadow-low);
+	transition: scale 200ms var(--ease-out);
+}
+.embed-key path:not(.embed-solid),
+.embed-line {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.75;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.embed summary:active .embed-key {
+	scale: 0.92;
+}
+
+/* What opens: the player lies over what it was opened from, which shows until it has loaded. */
+.embed details {
+	position: relative;
+	overflow: hidden;
+	border-radius: 0.875rem;
+	background: var(--color-background-card);
+	box-shadow: var(--shadow-low);
+}
+.embed details::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	border-radius: inherit;
+	box-shadow: inset 0 0 0 1px var(--edge);
+	pointer-events: none;
+}
+.embed summary {
+	list-style: none;
+}
+.embed summary::-webkit-details-marker {
+	display: none;
+}
+.embed summary:focus-visible {
+	outline: none;
+}
+.embed details:has(summary:focus-visible) {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+.embed details[open] summary {
+	position: absolute;
+	inset: 0;
+}
+/* Some players are partly clear, and what they lie on would show through. */
+.embed details[open]:has(iframe) summary {
+	opacity: 0;
+	transition: opacity 300ms 600ms;
+}
+.embed-player {
+	position: relative;
+	z-index: 1;
+	display: block;
+	inline-size: 100%;
+	block-size: var(--height, auto);
+	border: 0;
+	/* The players that have a dark side take it from here. */
+	color-scheme: inherit;
+}
+.embed details[open] .embed-key {
+	visibility: hidden;
+}
+
+/* A record, or anything without a picture, and the key to put it on. */
+.embed-row summary {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 1rem;
+	min-block-size: 6rem;
+	padding: 0.75rem 1rem 0.75rem 1.25rem;
+}
+.embed-row summary:has(.embed-cover) {
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	padding-inline-start: 0.75rem;
+}
+.prose .embed-row .embed-cover {
+	inline-size: 4.5rem;
+	block-size: 4.5rem;
+	border-radius: 0.5rem;
+}
+.embed-row .embed-words {
+	grid-area: 1 / -3;
+	padding-inline-end: 2.5rem;
+}
+.embed-row .embed-key {
+	grid-area: 1 / -2;
+}
+.embed-row :is(.embed-title, .embed-by) {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-height: 1.4;
+}
+.embed-row .embed-by {
+	-webkit-line-clamp: 1;
+}
+/* A film without a picture takes its shape when it is opened. */
+.embed-row:is(.embed-video, .embed-frame) iframe {
+	block-size: auto;
+	aspect-ratio: var(--ratio);
+}
+.embed-row .embed-out {
+	position: absolute;
+	inset-block-start: 1.875rem;
+	inset-inline-end: 4.5rem;
+	display: grid;
+	place-items: center;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	font-size: 1.125rem;
+}
+.embed-row .embed-out svg + .embed-site {
+	display: none;
+}
+.embed-row details[open] + .embed-out {
+	display: none;
+}
+.embed-row details[open]:has(audio) summary {
+	inset-block-end: auto;
+}
+.embed-row audio.embed-player {
+	margin-block-start: 5.5rem;
+	block-size: 3.5rem;
+	padding: 0 0.75rem 0.75rem;
+}
+.prose .embed .embed-out {
+	color: var(--color-text-secondary);
+}
+
+/* A film or a tool: its picture is the stage. */
+.embed-stage :is(summary, .embed-player) {
+	inline-size: 100%;
+	aspect-ratio: var(--ratio);
+}
+.embed-stage summary {
+	position: relative;
+	display: grid;
+	place-items: center;
+}
+.embed-stage details[open] summary {
+	position: absolute;
+}
+.embed-stage .embed-cover {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	max-block-size: none;
+}
+.embed-stage .embed-key {
+	position: relative;
+	inline-size: 3.5rem;
+	block-size: 3.5rem;
+	border-radius: 1rem;
+	font-size: 1.5rem;
+}
+.embed-stage .embed-words {
+	display: none;
+}
+.embed-tall:is(.embed-stage, .embed-row) details:is(.embed-stage *, [open]) {
+	inline-size: min(100%, 20rem);
+	margin-inline: auto;
+}
+.prose .embed figcaption {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.75rem;
+	margin: 0;
+	color: var(--color-text-secondary);
+	font-size: 0.875rem;
+	line-height: 1.5;
+	text-align: start;
+}
+.prose .embed-stage figcaption {
+	margin-block-start: 0.75rem;
+	padding-inline-end: 7rem;
+	color: var(--color-text-primary);
+}
+.embed-stage .embed-out {
+	position: absolute;
+	inset-block-end: 0;
+	inset-inline-end: 0;
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+/* A post: somebody's words, in this site's letters. */
+.embed-post,
+.embed-page {
+	border-radius: 0.875rem;
+	background: var(--color-background-card);
+	box-shadow:
+		inset 0 0 0 1px var(--edge),
+		var(--shadow-low);
+}
+.embed-post {
+	padding: 1.25rem;
+}
+.prose .embed-post blockquote {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	color: var(--color-text-primary);
+	font-size: 1.0625rem;
+	font-weight: inherit;
+	line-height: 1.6;
+	letter-spacing: normal;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+.prose .embed-post blockquote::before {
+	content: none;
+}
+.prose .embed-post .embed-cover {
+	inline-size: 100%;
+	block-size: auto;
+	max-block-size: 26rem;
+	margin-block-start: 1rem;
+	border-radius: 0.5rem;
+}
+.prose .embed-post figcaption {
+	justify-content: space-between;
+	margin-block-start: 1rem;
+}
+.embed-post figcaption a {
+	font-variant-numeric: tabular-nums;
+}
+
+/* A page. */
+.embed-card {
+	--picture: clamp(6.5rem, 30cqi, 12.5rem);
+	position: relative;
+	display: block;
+	overflow: hidden;
+	border-radius: inherit;
+}
+.embed-card:has(.embed-cover) {
+	min-block-size: 7rem;
+	padding-inline-end: var(--picture);
+}
+.embed-card .embed-words {
+	gap: 0.25rem;
+	padding: 1rem 1.25rem;
+}
+.embed-card .embed-site {
+	color: var(--color-text-secondary);
+	font-size: 0.8125rem;
+}
+.embed-card :is(.embed-title, .embed-by) {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+.prose .embed-card .embed-cover {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0;
+	inline-size: var(--picture);
+	block-size: 100%;
+	max-block-size: none;
+	border-inline-start: 1px solid var(--edge);
+}
+@media (hover: hover) {
+	.embed:has(summary:hover, .embed-card:hover) {
+		--edge: var(--color-border-emphasized);
+	}
+	.prose .embed :is(.embed-out, figcaption a):hover {
+		color: var(--color-text-primary);
+	}
+}
+@media (forced-colors: active) {
+	.embed :is(details, .embed-key),
+	.embed-post,
+	.embed-page {
+		border: 1px solid;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.embed-key {
+		transition: none;
+	}
+}
+@media print {
+	.embed-key {
+		display: none;
+	}
+}

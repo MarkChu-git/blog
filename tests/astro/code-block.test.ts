@@ -23,18 +23,25 @@ function tokenColours(html: string): Set<string> {
 }
 
 describe("codeBlock header", () => {
-	it("shows filename and language when both are set", async () => {
+	it("shows the logo and the filename when both are set, and does not repeat the language", async () => {
 		const { root } = await renderDom(CodeBlock, {
 			props: node({ filename: "src/app.ts", language: "ts" }),
 		});
 		expect(root.querySelector(".code-filename")?.textContent).toBe("src/app.ts");
-		expect(root.querySelector(".code-lang")?.textContent).toBe("ts");
+		expect(root.querySelector(".code-logo")?.getAttribute("aria-hidden")).toBe("true");
+		expect(root.querySelector(".code-lang")).toBeNull();
 	});
 
 	it("shows only the language when there is no filename", async () => {
 		const { root } = await renderDom(CodeBlock, { props: node({ language: "bash" }) });
-		expect(root.querySelector(".code-lang")?.textContent).toBe("bash");
+		expect(root.querySelector(".code-lang")?.textContent).toBe("Bash");
 		expect(root.querySelector(".code-filename")).toBeNull();
+	});
+
+	it("names an unknown language as written, without a logo", async () => {
+		const { root } = await renderDom(CodeBlock, { props: node({ language: "Klingon" }) });
+		expect(root.querySelector(".code-lang")?.textContent).toBe("Klingon");
+		expect(root.querySelector(".code-logo")).toBeNull();
 	});
 
 	it("shows only the filename when there is no language", async () => {
@@ -56,7 +63,9 @@ describe("codeBlock header", () => {
 		});
 		expect(root.querySelector(".code-header img")).toBeNull();
 		expect(root.querySelector(".code-filename")?.textContent).toBe(payload);
-		expect(root.querySelector(".code-lang")?.textContent).toBe(payload);
+		const unnamed = await renderDom(CodeBlock, { props: node({ language: payload }) });
+		expect(unnamed.root.querySelector(".code-header img")).toBeNull();
+		expect(unnamed.root.querySelector(".code-lang")?.textContent).toBe(payload);
 	});
 });
 
@@ -167,7 +176,7 @@ describe("codeBlock escaping", () => {
 		["bash", "echo '<svg/onload=alert(1)>'"],
 	])("never turns %s code into live markup", async (language, code) => {
 		const { root, html } = await renderDom(CodeBlock, { props: node({ language, code }) });
-		expect(root.querySelector("script, img, svg")).toBeNull();
+		expect(root.querySelector("script, img, pre svg")).toBeNull();
 		expect(root.querySelector("code")?.textContent).toBe(code);
 		expect(html).not.toContain("<script>");
 	});

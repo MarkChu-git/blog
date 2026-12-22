@@ -39,6 +39,8 @@ import { fromRoot } from "./helpers/paths";
 import { compile } from "./helpers/regex";
 import { cleanEnv, run } from "./helpers/spawn";
 
+const readText = (dir: string, file: string) => readFileSync(path.join(dir, file), "utf8");
+
 const projects: FakeProject[] = [];
 function project(budget?: unknown): FakeProject {
 	const p = createFakeProject(budget);
@@ -81,6 +83,10 @@ describe("parseImports", () => {
 		const parsed = parseImports('import("./lazy.js");import{a}from"./eager.js";');
 		expect(parsed.static).toStrictEqual(["eager.js"]);
 		expect(parsed.dynamic).toStrictEqual(["lazy.js"]);
+	});
+
+	it("reads dynamic imports the minifier wrote with backticks", () => {
+		expect(parseImports("import(`./lazy.js`)").dynamic).toStrictEqual(["lazy.js"]);
 	});
 
 	it("treats a file that is only imported dynamically as lazy, even when named twice", () => {
@@ -549,6 +555,16 @@ describe("discovering islands and stylesheets in the source", () => {
 		expect(stems).not.toContain("index");
 	});
 
+	it("finds a component's own stylesheet that it links by address, not a package's", () => {
+		const p = project();
+		p.write(
+			"plugins/blog/src/astro/Embed.astro",
+			'import own from "./embed-card.css?url";\nimport font from "@fontsource/x/wght.css?url";\n',
+		);
+		expect(styleStems(p.root)).toContain("embed-card");
+		expect(styleStems(p.root)).not.toContain("wght");
+	});
+
 	it("selects files by stem and extension", () => {
 		const p = project();
 		p.asset("lab.AAAA.css", "");
@@ -613,7 +629,7 @@ describe("the committed budget file", () => {
 			"/": "src/pages/index.astro",
 			"/posts": "src/pages/posts/index.astro",
 			"/posts/*": "src/pages/posts/[slug].astro",
-			"/projects": "src/pages/projects/index.astro",
+			"/series": "src/pages/series/index.astro",
 			"/notes": "src/pages/notes/index.astro",
 			"/archive": "src/pages/archive.astro",
 			"/search": "src/pages/search.astro",
@@ -799,11 +815,12 @@ describe.skipIf(!REAL_BUILD)("the real production build", () => {
 	let dir = "";
 	let assets = new Map<string, Asset>();
 	let graph: string[] = [];
+	let lazy: string[] = [];
 
 	beforeAll(() => {
 		dir = required(REAL_BUILD);
 		assets = readAssets(dir);
-		({ graph } = closure(dir, islandRoots(fromRoot(), assets), assets));
+		({ graph, lazy } = closure(dir, islandRoots(fromRoot(), assets), assets));
 	});
 
 	it("passes `bun run check:bundle` (offline mode)", () => {
@@ -815,9 +832,42 @@ describe.skipIf(!REAL_BUILD)("the real production build", () => {
 		expect(checkSourceMaps(assets)).toStrictEqual([]);
 	});
 
-	it("has the React client runtime and the site shell in the graph", () => {
+	it("has the contents list, the one island, and the site's scripts in the graph", () => {
 		const names = graph.map((f) => f.split(".")[0]);
-		expect(names).toStrictEqual(expect.arrayContaining(["client", "SiteShell", "Base"]));
+		expect(names).toStrictEqual(expect.arrayContaining(["client", "ArticleOutline", "Base"]));
+	});
+
+	it("has a rule for every StyleX class its scripts put on an element", () => {
+		// What is drawn only in the browser can miss its styles without any error: the stylesheet
+		// is written by the server's build, and the library's own is cut to what the site uses.
+		const inGraph = [...graph, ...lazy];
+		// The library's Theme uses a class that its own stylesheet has no rule for.
+		const theme = readFileSync(
+			fromRoot("node_modules/@astryxdesign/core/dist/theme/Theme.js"),
+			"utf8",
+		);
+		const library = readFileSync(
+			fromRoot("node_modules/@astryxdesign/core/dist/astryx.css"),
+			"utf8",
+		);
+		const isTheirs = (name: string) => theme.includes(name) && !library.includes(name);
+		const css = [...inGraph, ...assets.keys()]
+			.filter((f) => /^(?:Base|components|_slug_|index)\..*\.css$/u.test(f))
+			.map((file) => readText(dir, file))
+			.join("\n");
+		const ruled = new Set(Array.from(css.matchAll(/\.(x[0-9a-z]{4,})/gu), (m) => m[1]));
+		const missing = inGraph
+			.filter((f) => f.endsWith(".js"))
+			.flatMap((file) =>
+				Array.from(
+					readText(dir, file).matchAll(/["'`](x[0-9a-z]{4,}(?: x[0-9a-z]{4,})*)["'`]/gu),
+					(m) => m[1],
+				)
+					.flatMap((list) => (list ?? "").split(" "))
+					.filter((name) => /\d/u.test(name) && !ruled.has(name) && !isTheirs(name))
+					.map((name) => `${file}: ${name}`),
+			);
+		expect(missing).toStrictEqual([]);
 	});
 
 	it("keeps the multi-megabyte admin bundle out of the site graph", () => {
@@ -877,7 +927,7 @@ describe.skipIf(!BUNDLE_URL || !REAL_BUILD)("crawling a running preview", () => 
 		const dir = required(REAL_BUILD);
 		const assets = readAssets(dir);
 		const { graph } = closure(dir, islandRoots(fromRoot(), assets), assets);
-		for (const route of ["/", "/posts", "/projects", "/notes"]) {
+		for (const route of ["/", "/posts", "/series", "/notes"]) {
 			const res = await fetch(new URL(route, base));
 			expect(res.ok, route).toBe(true);
 			const measure = measureRoute(route, await res.text(), dir, assets);

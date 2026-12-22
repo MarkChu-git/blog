@@ -1,38 +1,42 @@
 ---
-import { getEmDashCollection, getTermsForEntries } from "emdash";
+import { getEmDashCollection } from "emdash";
 
+import { toLocale } from "../../i18n/locale";
 import Base from "../../layouts/Base.astro";
 import { PostsPage } from "../../ui/home/PostsPage";
+import { coverImage } from "../../utils/cover-image";
+import { pageIntro } from "../../utils/page-intro";
+import { getReadingTime } from "../../utils/reading-time";
+import { entryPath } from "../../utils/translations";
+
+const locale = toLocale(Astro.currentLocale);
 
 // Sort in the database rather than in JS — lets the DB use its index on
 // published_at and avoids a full-table scan on the client.
-const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
-	orderBy: { published_at: "desc" },
-});
+const [{ entries: posts, cacheHint }, intro] = await Promise.all([
+	getEmDashCollection("posts", { locale, orderBy: { published_at: "desc" } }),
+	pageIntro("posts", locale),
+]);
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
+	Astro.cache.set(intro.cacheHint);
 }
-
-// Single batched query for tags across all posts, instead of one
-// getEntryTerms() call per post (which would be N round-trips).
-const tagsByEntry = await getTermsForEntries(
-	"posts",
-	posts.map((p) => p.data.id),
-	"tag",
-);
 ---
 
-<Base title="Writing" description="Everything I've written, newest first">
+<Base title={intro.title} description={intro.meta}>
 	<PostsPage
-		posts={posts.map((post) => ({
-			href: `/posts/${post.id}`,
-			title: post.data.title,
-			excerpt: post.data.excerpt,
-			date: post.data.publishedAt,
-			tags: (tagsByEntry.get(post.data.id) ?? [])
-				.slice(0, 3)
-				.map((t) => ({ label: t.label, href: `/tag/${t.slug}` })),
-		}))}
+		locale={locale}
+		intro={intro}
+		posts={await Promise.all(
+			posts.map(async (post) => ({
+				href: entryPath(locale, "posts", post),
+				title: post.data.title,
+				summary: post.data.excerpt,
+				date: post.data.publishedAt,
+				image: await coverImage(post.data.featured_image, Astro.url),
+				readingTime: getReadingTime(post.data.content),
+			})),
+		)}
 	/>
 </Base>

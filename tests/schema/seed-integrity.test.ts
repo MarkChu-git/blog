@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { LOCALES } from "../../src/i18n/locale";
 import { getHighlighter, resolveLanguage } from "../../src/utils/highlighter";
+import { seedIn } from "../support/seed-locale";
 import {
 	allEntries,
 	collectionOf,
@@ -14,6 +16,10 @@ import { collectNodes } from "./support/site";
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const entries = allEntries();
+/** Slugs, titles and order are unique inside one language: a translation shares them. */
+const LANGUAGES = LOCALES.map((locale) => [locale, seedIn(seed, locale)] as const);
+/** Chinese says the same in about half the characters. */
+const dense = ({ entry }: SeedEntry) => (entry.locale === "zh" ? 0.5 : 1);
 
 /**
  * `_key`s that repeat within one array of objects (Portable Text only requires uniqueness per
@@ -47,13 +53,13 @@ const collections = seed.collections ?? [];
 const taxonomies = seed.taxonomies ?? [];
 
 describe("collections", () => {
-	it("declares the five collections the site is built around", () => {
+	it("declares the four collections the site is built around, and the pictures of the series", () => {
 		expect(collections.map((c) => c.slug).toSorted()).toStrictEqual([
 			"docs",
 			"notes",
 			"pages",
 			"posts",
-			"projects",
+			"series_covers",
 		]);
 	});
 
@@ -66,7 +72,8 @@ describe("collections", () => {
 		},
 	);
 
-	it.each(collections.map((c) => [c.slug, c] as const))(
+	// A cover is a picture and nothing else.
+	it.each(collections.filter((c) => c.slug !== "series_covers").map((c) => [c.slug, c] as const))(
 		"%s has a portableText content field",
 		(_slug, c) => {
 			expect(c.fields.some((f) => f.slug === "content" && f.type === "portableText")).toBe(true);
@@ -96,7 +103,7 @@ describe("collections", () => {
 	});
 
 	it("enables search on every collection that has a public listing", () => {
-		for (const slug of ["posts", "pages", "notes", "docs", "projects"]) {
+		for (const slug of ["posts", "pages", "notes", "docs"]) {
 			expect(collectionOf(slug)?.supports).toContain("search");
 		}
 	});
@@ -130,8 +137,8 @@ describe("entry identity", () => {
 		}
 	});
 
-	it("keeps slugs unique within each collection", () => {
-		for (const [collection, list] of Object.entries(seed.content ?? {})) {
+	it.each(LANGUAGES)("keeps slugs unique within each collection (%s)", (_locale, local) => {
+		for (const [collection, list] of Object.entries(local.content ?? {})) {
 			const slugs = list.map((e) => e.slug);
 			expect(new Set(slugs).size, collection).toBe(slugs.length);
 		}
@@ -199,13 +206,13 @@ describe("entry data", () => {
 			const title = e.entry.data.title;
 			expect(title).toBeTypeOf("string");
 			expect((title as string).trim(), label(e)).toBe(title);
-			expect((title as string).length, label(e)).toBeGreaterThan(2);
+			expect((title as string).length, label(e)).toBeGreaterThan(2 * dense(e));
 			expect((title as string).length, label(e)).toBeLessThanOrEqual(90);
 		}
 	});
 
-	it("keeps titles unique within a collection", () => {
-		for (const [collection, list] of Object.entries(seed.content ?? {})) {
+	it.each(LANGUAGES)("keeps titles unique within a collection (%s)", (_locale, local) => {
+		for (const [collection, list] of Object.entries(local.content ?? {})) {
 			const titles = list.flatMap((e) => (typeof e.data.title === "string" ? [e.data.title] : []));
 			expect(new Set(titles).size, collection).toBe(titles.length);
 		}
@@ -245,19 +252,22 @@ describe("entry data", () => {
 		}
 	});
 
-	it("keeps docs ordered 1..n within each section, without gaps or duplicates", () => {
-		const docs = (seed.content?.docs ?? []).map((d) => ({
-			section: d.taxonomies?.section?.[0],
-			order: d.data.order,
-		}));
-		for (const { order } of docs) {
-			expect(Number.isInteger(order)).toBe(true);
-		}
-		for (const [section, list] of Map.groupBy(docs, (d) => d.section)) {
-			const orders = list.map((d) => d.order as number).toSorted((a, b) => a - b);
-			expect(orders, String(section)).toStrictEqual(orders.map((_, i) => i + 1));
-		}
-	});
+	it.each(LANGUAGES)(
+		"keeps docs ordered 1..n within each section, without gaps or duplicates (%s)",
+		(_locale, local) => {
+			const docs = (local.content?.docs ?? []).map((d) => ({
+				section: d.taxonomies?.section?.[0],
+				order: d.data.order,
+			}));
+			for (const { order } of docs) {
+				expect(Number.isInteger(order)).toBe(true);
+			}
+			for (const [section, list] of Map.groupBy(docs, (d) => d.section)) {
+				const orders = list.map((d) => d.order as number).toSorted((a, b) => a - b);
+				expect(orders, String(section)).toStrictEqual(orders.map((_, i) => i + 1));
+			}
+		},
+	);
 
 	it("uses valid absolute URLs for url and repo fields", () => {
 		for (const e of entries) {
@@ -271,15 +281,6 @@ describe("entry data", () => {
 			}
 		}
 	});
-
-	it("points project repos at a github repository path", () => {
-		for (const e of entries.filter((x) => x.collection === "projects")) {
-			const repo = e.entry.data.repo;
-			if (typeof repo === "string") {
-				expect(new URL(repo).pathname.split("/").filter(Boolean)).toHaveLength(2);
-			}
-		}
-	});
 });
 
 describe("excerpts and summaries", () => {
@@ -287,8 +288,8 @@ describe("excerpts and summaries", () => {
 		(e) => typeof (e.entry.data.excerpt ?? e.entry.data.summary) === "string",
 	);
 
-	it("exist for posts, docs and projects", () => {
-		for (const collection of ["posts", "docs", "projects"]) {
+	it("exist for posts and docs", () => {
+		for (const collection of ["posts", "docs"]) {
 			expect(
 				described.some((e) => e.collection === collection),
 				collection,
@@ -299,7 +300,7 @@ describe("excerpts and summaries", () => {
 	it("stay within a length that fits cards and meta descriptions", () => {
 		for (const e of described) {
 			const text = (e.entry.data.excerpt ?? e.entry.data.summary) as string;
-			expect(text.length, label(e)).toBeGreaterThanOrEqual(20);
+			expect(text.length, label(e)).toBeGreaterThanOrEqual(20 * dense(e));
 			expect(text.length, label(e)).toBeLessThanOrEqual(160);
 		}
 	});
@@ -308,7 +309,7 @@ describe("excerpts and summaries", () => {
 		for (const e of described.filter((x) => x.entry.status !== "draft")) {
 			const text = (e.entry.data.excerpt ?? e.entry.data.summary) as string;
 			expect(text, label(e)).not.toContain("\n");
-			expect(text, label(e)).toMatch(/[.!?…]$/u);
+			expect(text, label(e)).toMatch(/[.!?…。！？]$/u);
 		}
 	});
 
@@ -321,8 +322,8 @@ describe("excerpts and summaries", () => {
 });
 
 describe("taxonomies", () => {
-	it("declares category, tag, series and section", () => {
-		expect(taxonomies.map((t) => t.name).toSorted()).toStrictEqual([
+	it.each(LANGUAGES)("declares category, tag, series and section (%s)", (_locale, local) => {
+		expect((local.taxonomies ?? []).map((t) => t.name).toSorted()).toStrictEqual([
 			"category",
 			"section",
 			"series",
@@ -388,7 +389,10 @@ describe("taxonomies", () => {
 	it("uses every declared term at least once, so no term page is empty", () => {
 		for (const t of taxonomies) {
 			for (const term of t.terms ?? []) {
-				const used = entries.some((e) => e.entry.taxonomies?.[t.name]?.includes(term.slug));
+				const used = entries.some(
+					(e) =>
+						e.collection !== "series_covers" && e.entry.taxonomies?.[t.name]?.includes(term.slug),
+				);
 				expect(used, `${t.name}/${term.slug}`).toBe(true);
 			}
 		}
@@ -408,7 +412,15 @@ describe("taxonomies", () => {
 });
 
 describe("series", () => {
-	const members = entries.filter((e) => part(e) !== undefined);
+	const members = entries.filter((e) => e.collection === "posts" && part(e) !== undefined);
+
+	it("has a cover for every series, each on one entry of its own", () => {
+		const covers = entries.filter((e) => e.collection === "series_covers");
+		const all = taxonomies.find((t) => t.name === "series" && !t.locale)?.terms ?? [];
+		expect(covers.map((e) => String(e.entry.taxonomies?.series)).toSorted()).toStrictEqual(
+			all.map((term) => term.slug).toSorted(),
+		);
+	});
 
 	it("has at least two parts in every series, otherwise it is not a series", () => {
 		const bySeries = Map.groupBy(members, (e) => part(e));
@@ -417,10 +429,14 @@ describe("series", () => {
 		}
 	});
 
-	it("numbers parts consecutively in the order they are written", () => {
-		const titles = members.map((e) => e.entry.data.title as string);
-		for (const [index, title] of titles.entries()) {
-			expect(title, label(members[index])).toMatch(new RegExp(`Part ${index + 1}\\b`, "u"));
+	it.each(LOCALES)("numbers parts consecutively in the order they are written (%s)", (locale) => {
+		const parts = members.filter(
+			(e) => (e.entry.locale ?? "en") === locale && part(e) === "emdash-from-scratch",
+		);
+		expect(parts.length).toBeGreaterThan(1);
+		for (const [index, e] of parts.entries()) {
+			const number = /(?:Part |（)(\d+)/u.exec(e.entry.data.title as string)?.[1];
+			expect(number, label(e)).toBe(String(index + 1));
 		}
 	});
 });
@@ -503,6 +519,7 @@ describe("portable Text content", () => {
 			"code",
 			"callout",
 			"youtube",
+			"linkcard",
 			"button",
 			"image",
 			"link",

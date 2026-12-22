@@ -90,7 +90,11 @@ export function clippedText(page: Page): Promise<string[]> {
 			if ((clamp && clamp !== "none") || s.textOverflow === "ellipsis") {
 				continue;
 			}
-			if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) {
+			// Only the way that is cut: what scrolls sideways hides nothing.
+			const isCut =
+				(cuts(s.overflowY) && el.scrollHeight > el.clientHeight + 2) ||
+				(cuts(s.overflowX) && el.scrollWidth > el.clientWidth + 2);
+			if (isCut) {
 				const cls = el.className.split(" ")[0] ?? "";
 				out.push(
 					`${el.tagName.toLowerCase()}.${cls} ${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight}`,
