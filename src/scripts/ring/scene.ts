@@ -58,7 +58,7 @@ export async function light(view: HTMLElement, canvas: HTMLCanvasElement): Promi
 	const slider = view.querySelector<HTMLElement>('[role="slider"]');
 	const stops = [...view.querySelectorAll<HTMLElement>("[data-stop-at]")];
 	const [first] = stops;
-	const day = first.firstElementChild;
+	const day = first.querySelector("time");
 	if (!barrel || !slider || !day) {
 		return;
 	}

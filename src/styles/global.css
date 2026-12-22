@@ -779,9 +779,16 @@ a:active:not(.astryx-button) {
 	}
 	/* The ring is round: towards its sides the marks draw together and go out of the light. */
 	[data-mark-at],
-	[data-stop-at] {
+	[data-day] {
 		animation: ring linear both;
 		animation-timeline: view(inline);
+	}
+	/* By its place, which stands still: moved itself, it would be snapped to where it has gone. */
+	[data-stop-at] {
+		view-timeline: --day inline;
+	}
+	[data-day] {
+		animation-timeline: --day;
 	}
 	@keyframes ring {
 		0% {

@@ -84,18 +84,19 @@ const styles = stylex.create({
 	stop: {
 		position: "absolute",
 		insetBlockStart: 0,
-		display: "grid",
-		placeItems: "end center",
 		width: STEP,
 		height: "4.125rem",
 		marginInlineStart: `calc(${STEP} / -2)`,
 		scrollSnapAlign: "center",
+		pointerEvents: "none",
 		fontSize: "0.875rem",
 		lineHeight: 1.5,
 		fontVariantNumeric: "tabular-nums",
 		whiteSpace: "nowrap",
 		color: colorVars["--color-text-secondary"],
 	},
+	// It goes round with the ring, and its place stays: the ring comes to rest on places.
+	day: { display: "grid", placeItems: "end center", height: "100%", pointerEvents: "auto" },
 	// The ribs one holds it by; how round it is, and the metal itself, lie over them and stand still.
 	ribs: {
 		position: "absolute",
@@ -238,7 +239,9 @@ export function Thoughts({
 							style={{ insetInlineStart: `calc(${i} * ${STEP})` }}
 							{...stylex.props(styles.stop)}
 						>
-							<time dateTime={dates[i]?.toISOString()}>{day}</time>
+							<span data-day {...stylex.props(styles.day)}>
+								<time dateTime={dates[i]?.toISOString()}>{day}</time>
+							</span>
 						</span>
 					))}
 				</div>
