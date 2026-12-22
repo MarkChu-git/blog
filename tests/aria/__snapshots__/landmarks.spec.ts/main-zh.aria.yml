@@ -7,22 +7,42 @@
     - status
   - link "关于我":
     - /url: /zh/pages/about
-  - heading "项目" [level=2]
-  - link "全部项目":
-    - /url: /zh/projects
+  - heading "专题" [level=2]
+  - link "全部专题":
+    - /url: /zh/series
   - list:
     - listitem:
       - article:
-        - heading "Dotfiles" [level=3]:
-          - link "Dotfiles":
-            - /url: /zh/projects/dotfiles
-        - text: 维护中 十年的命令行配置，慢慢变得朴素无趣。
+        - heading "从零开始用 EmDash" [level=3]:
+          - link "从零开始用 EmDash":
+            - /url: /zh/series/emdash-from-scratch
+        - text: 3 篇文章 从内容模型到上线，用 EmDash 和 Astro 从头搭一个博客。建议按顺序读。
+        - list:
+          - listitem:
+            - link "从零开始用 EmDash（1）：内容模型":
+              - /url: /zh/posts/emdash-from-scratch-part-1
+          - listitem:
+            - link "从零开始用 EmDash（2）：渲染 Portable Text":
+              - /url: /zh/posts/emdash-from-scratch-part-2
+          - listitem:
+            - link "从零开始用 EmDash（3）：部署到边缘":
+              - /url: /zh/posts/emdash-from-scratch-part-3
     - listitem:
       - article:
-        - heading "EmDash 博客模板" [level=3]:
-          - link "EmDash 博客模板":
-            - /url: /zh/projects/emdash-blog-template
-        - text: 进行中 这个网站所用的模板：文章、笔记、文档、系列和项目，基于 Astro 和 Cloudflare。
+        - heading "少一点，刚刚好" [level=3]:
+          - link "少一点，刚刚好":
+            - /url: /zh/series/just-enough
+        - text: 3 篇文章 写静态网站、小工具，也写限制带来的好处。
+        - list:
+          - listitem:
+            - link "为静态网站说几句":
+              - /url: /zh/posts/the-case-for-static
+          - listitem:
+            - link "在限制中做设计":
+              - /url: /zh/posts/designing-with-constraints
+          - listitem:
+            - link "关于简单的笔记":
+              - /url: /zh/posts/notes-on-simplicity
   - heading "文章" [level=2]
   - link "全部文章":
     - /url: /zh/posts

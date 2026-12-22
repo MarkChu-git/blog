@@ -31,7 +31,7 @@
     - paragraph: 第三篇讲部署：用 D1 存数据，用 R2 存图片，以及为什么在 Workers 上做语法高亮时，正则引擎的选择很重要。
     - link "Web 开发":
       - /url: /zh/tag/webdev
-    - navigation "系列导航":
+    - navigation "专题导航":
       - group: 从零开始用 EmDash，第 2 篇，共 3 篇
     - group: 写评论
     - complementary:

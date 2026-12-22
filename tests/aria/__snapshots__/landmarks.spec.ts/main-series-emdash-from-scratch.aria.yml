@@ -1,7 +1,7 @@
 - main:
   - text: Series
   - heading "EmDash from Scratch" [level=1]
-  - paragraph: Best read in order.
+  - paragraph: Building a blog with EmDash and Astro, from the content model to the edge. Best read in order.
   - list:
     - listitem:
       - 'heading "EmDash from Scratch, Part 1: Content Models" [level=2]':

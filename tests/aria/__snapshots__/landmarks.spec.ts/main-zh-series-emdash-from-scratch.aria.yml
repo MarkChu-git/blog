@@ -1,7 +1,7 @@
 - main:
-  - text: 系列
+  - text: 专题
   - heading "从零开始用 EmDash" [level=1]
-  - paragraph: 建议按顺序读。
+  - paragraph: 从内容模型到上线，用 EmDash 和 Astro 从头搭一个博客。建议按顺序读。
   - list:
     - listitem:
       - heading "从零开始用 EmDash（1）：内容模型" [level=2]:

@@ -5,6 +5,9 @@
     - complementary "Post details":
       - time: /June \d+, \d+/
       - text: 2 min read
+      - 'link "Part 4 of 4: Just Enough"':
+        - /url: /series/just-enough
+        - text: ""
     - paragraph: Every piece of software starts simple. A few files, a clear purpose, a small surface area. Then features get added, edge cases get handled, and before long you're looking at something that requires a diagram to understand. This isn't inevitable, but it takes discipline to prevent.
     - paragraph: The hard part of simplicity isn't the initial design. It's the ongoing resistance to complication. Every feature request, every bug fix, every refactor is an opportunity to add complexity. Saying no is the most important design skill, and the least celebrated.
     - heading "The complexity budget" [level=2]
@@ -19,6 +22,8 @@
     - paragraph: "Simplicity is a practice, not a destination. You never arrive at simple. You just keep asking: is this necessary? Could this be clearer? Is there a way to solve this problem by removing something instead of adding something? The answer is yes more often than you'd expect."
     - link "Opinion":
       - /url: /tag/opinion
+    - navigation "Series navigation":
+      - group: Part 4 of 4 in Just Enough
     - group: Leave a comment
     - complementary:
       - text: On this page

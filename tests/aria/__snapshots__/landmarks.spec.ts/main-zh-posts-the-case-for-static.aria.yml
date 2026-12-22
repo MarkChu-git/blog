@@ -2,11 +2,12 @@
   - article:
     - heading "为静态网站说几句" [level=1]
     - paragraph: 静态网站并不是倒退。认真对待性能和简单，自然就会走到这里。
-    - figure:
-      - img "木桌上的笔记本电脑和咖啡"
     - complementary "文章信息":
       - time: /\d+年6月\d+日/
       - text: 2 分钟读完
+      - link "第 1 篇，共 3 篇：少一点，刚刚好":
+        - /url: /zh/series/just-enough
+        - text: ""
     - paragraph: /说来有点好笑：Web 从静态起步，转向动态，现在又慢慢摆回静态。不过今天的静态网站早已不是 \d+ 年手写的 HTML 页面，它们由工具生成、经过优化，部署在边缘网络上，几毫秒就能送到读者面前。/
     - paragraph: 当初“一切都由服务器渲染”的说法很有吸引力：动态内容、个性化、实时数据。但大多数网站在大多数时候并不需要这些。一篇博客文章不必每次访问都重新渲染，一个商品页也不会每秒都变。
     - heading "静态到底带来什么" [level=2]
@@ -26,6 +27,8 @@
       - /url: /zh/tag/webdev
     - link "观点":
       - /url: /zh/tag/opinion
+    - navigation "专题导航":
+      - group: 少一点，刚刚好，第 1 篇，共 3 篇
     - group: 写评论
     - complementary:
       - text: 本页目录

@@ -5,6 +5,9 @@
     - complementary "Post details":
       - time: /June \d+, \d+/
       - text: 2 min read
+      - 'link "Part 1 of 4: Just Enough"':
+        - /url: /series/just-enough
+        - text: ""
     - paragraph: /There's a certain irony in the fact that the web started static, went dynamic, and is now swinging back toward static again\. But the static sites of today aren't the hand-coded HTML pages of \d+\. They're generated, optimized, and deployed to edge networks that serve them in milliseconds\./
     - paragraph: "The pitch for server-rendered everything was compelling: dynamic content, personalization, real-time data. But most sites don't need most of that most of the time. A blog post doesn't need to be rendered on every request. A product page doesn't change every second."
     - heading "What static actually buys you" [level=2]
@@ -24,6 +27,8 @@
       - /url: /tag/opinion
     - link "Web Development":
       - /url: /tag/webdev
+    - navigation "Series navigation":
+      - group: Part 1 of 4 in Just Enough
     - group: Leave a comment
     - complementary:
       - text: On this page

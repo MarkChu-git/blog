@@ -7,22 +7,45 @@
     - status
   - link "About me":
     - /url: /pages/about
-  - heading "Projects" [level=2]
-  - link "All projects":
-    - /url: /projects
+  - heading "Series" [level=2]
+  - link "All series":
+    - /url: /series
   - list:
     - listitem:
       - article:
-        - heading "Dotfiles" [level=3]:
-          - link "Dotfiles":
-            - /url: /projects/dotfiles
-        - text: Maintained Ten years of shell configuration, slowly converging on boring.
+        - heading "EmDash from Scratch" [level=3]:
+          - link "EmDash from Scratch":
+            - /url: /series/emdash-from-scratch
+        - text: 3 posts Building a blog with EmDash and Astro, from the content model to the edge. Best read in order.
+        - list:
+          - listitem:
+            - 'link "EmDash from Scratch, Part 1: Content Models"':
+              - /url: /posts/emdash-from-scratch-part-1
+          - listitem:
+            - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
+              - /url: /posts/emdash-from-scratch-part-2
+          - listitem:
+            - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
+              - /url: /posts/emdash-from-scratch-part-3
     - listitem:
       - article:
-        - heading "EmDash Blog Template" [level=3]:
-          - link "EmDash Blog Template":
-            - /url: /projects/emdash-blog-template
-        - text: Active The template this site is built from — posts, notes, docs, series, and projects on Astro + Cloudflare.
+        - heading "Just Enough" [level=3]:
+          - link "Just Enough":
+            - /url: /series/just-enough
+        - text: 4 posts Static sites, small tools, and what limits are good for.
+        - list:
+          - listitem:
+            - link "The Case for Static":
+              - /url: /posts/the-case-for-static
+          - listitem:
+            - link "Small Tools, Big Impact":
+              - /url: /posts/small-tools-big-impact
+          - listitem:
+            - link "Designing with Constraints":
+              - /url: /posts/designing-with-constraints
+          - listitem:
+            - link "Notes on Simplicity":
+              - /url: /posts/notes-on-simplicity
   - heading "Writing" [level=2]
   - link "All writing":
     - /url: /posts

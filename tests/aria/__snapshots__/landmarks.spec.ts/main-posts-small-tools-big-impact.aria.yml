@@ -5,6 +5,9 @@
     - complementary "Post details":
       - time: /June \d+, \d+/
       - text: 3 min read
+      - 'link "Part 2 of 4: Just Enough"':
+        - /url: /series/just-enough
+        - text: ""
     - paragraph: There's a class of software that doesn't get enough appreciation. Not the frameworks or the platforms or the IDEs, but the small, sharp tools that solve one problem so well you stop thinking about them. They become invisible, which is the highest compliment you can pay a tool.
     - paragraph: I'm talking about things like ripgrep, which searches code so fast it changed how I think about searching. Or jq, which makes JSON feel like a first-class data format in the terminal. Or curl, which has been quietly powering the internet's plumbing for decades.
     - heading "Speed changes behavior" [level=2]
@@ -19,6 +22,8 @@
     - paragraph: Nobody demos their dotfiles. There's no conference talk about a well-behaved CLI. But add up the seconds saved, the friction removed, the problems that never happen because the sharp tool was within reach — that's a meaningful fraction of a career. The big tools get the credit. The small ones do the work.
     - link "Tools":
       - /url: /tag/tools
+    - navigation "Series navigation":
+      - group: Part 2 of 4 in Just Enough
     - group: Leave a comment
     - complementary:
       - text: On this page

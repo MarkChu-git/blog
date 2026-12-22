@@ -37,7 +37,7 @@
     - paragraph: 第二篇会用 Portable Text 把这些内容渲染出来，包括像上面那个提示框一样的自定义块。
     - link "Web 开发":
       - /url: /zh/tag/webdev
-    - navigation "系列导航":
+    - navigation "专题导航":
       - group: 从零开始用 EmDash，第 1 篇，共 3 篇
     - group: 写评论
     - complementary:
