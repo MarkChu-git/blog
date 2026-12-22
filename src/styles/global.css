@@ -131,6 +131,38 @@ body {
 	z-index: 100;
 }
 
+/* What is there to be pressed cannot be selected, what is there to be read can. With a mouse that
+   goes for the controls alone. A finger that rests on a link, a row or a card would select it by
+   accident, so there it goes for all that is not running text, a title or code. */
+button,
+summary,
+label,
+[data-tray],
+.wall,
+[data-cat-toy],
+.branched-menu {
+	user-select: none;
+}
+.wall,
+.cat {
+	-webkit-touch-callout: none;
+}
+@media (pointer: coarse) {
+	a,
+	nav,
+	footer,
+	[data-section-head],
+	[data-index],
+	[data-glide-item],
+	[data-series-card],
+	[data-project-card] {
+		user-select: none;
+	}
+	:is(.prose, .ec-comments) a {
+		user-select: text;
+	}
+}
+
 /* Pressed: links dim, keys and buttons give way a little. No boxes: neither the browser's grey one
    on a phone, nor the square one Astryx paints behind a link (switched off in cat.ts). */
 a,
@@ -327,7 +359,6 @@ a:active:not(.astryx-button) {
    it gets no menu; up and down it still scrolls the page. */
 [data-tray] {
 	touch-action: pan-y;
-	user-select: none;
 	-webkit-touch-callout: none;
 }
 [data-mark="plain"] {
