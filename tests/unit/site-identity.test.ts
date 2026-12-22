@@ -39,6 +39,12 @@ describe("resolveBlogSiteIdentity", () => {
 		expect(resolveBlogSiteIdentity({ title: "博客 ✍️" }).siteTitle).toBe("博客 ✍️");
 	});
 
+	it("has one name in both languages, and a tagline of its own in Chinese", () => {
+		const out = resolveBlogSiteIdentity({ title: "Ink", tagline: "Slow writing" }, "zh");
+		expect(out.siteTitle).toBe("Ink");
+		expect(out.siteTagline).toMatch(/\p{Script=Han}/u);
+	});
+
 	it("returns the logo only when it has a URL", () => {
 		expect(resolveBlogSiteIdentity({ logo }).siteLogo).toBe(logo);
 		expect(resolveBlogSiteIdentity({ logo: { mediaId: "m1" } }).siteLogo).toBeNull();

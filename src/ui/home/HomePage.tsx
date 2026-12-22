@@ -94,7 +94,12 @@ export function HomePage({
 	return (
 		<Container>
 			<div {...stylex.props(styles.opening)}>
-				<h1 data-enter style={enter(0)} {...stylex.props(styles.name)}>
+				<h1
+					lang={/\p{Script=Han}/u.test(name) ? undefined : "en"}
+					data-enter
+					style={enter(0)}
+					{...stylex.props(styles.name)}
+				>
 					{name}
 				</h1>
 				<div data-enter style={enter(1)} {...stylex.props(styles.lead)}>

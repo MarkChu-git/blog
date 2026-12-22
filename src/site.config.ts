@@ -16,10 +16,10 @@ export interface SiteConfig {
 	fallbackTitle: string;
 	fallbackTagline: string;
 	/**
-	 * Title and tagline in the other languages. The CMS settings hold them once, for English. Leave a
-	 * language out to use the settings there too.
+	 * Title and tagline in the other languages. The CMS settings hold them once; what is left out
+	 * here is taken from there. The title is left out: the site has one name in every language.
 	 */
-	translations: Partial<Record<Locale, { title: string; tagline: string }>>;
+	translations: Partial<Record<Locale, { title?: string; tagline?: string }>>;
 	/** The footer link. Set to `null` to remove it. */
 	credit: SiteCredit | null;
 }
@@ -27,6 +27,6 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
 	fallbackTitle: "Mark’s Blog",
 	fallbackTagline: "Thoughts, stories, and ideas.",
-	translations: { zh: { title: "Mark 的博客", tagline: "关于为 Web 做设计和开发的一些想法" } },
+	translations: { zh: { tagline: "关于为 Web 做设计和开发的一些想法" } },
 	credit: { label: "Built with EmDash", href: "https://emdashcms.com" },
 };

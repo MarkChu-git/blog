@@ -26,7 +26,9 @@ for (const route of CHINESE_ROUTES) {
 	test(`${route} is in Chinese, and says where the English page is`, async ({ page }) => {
 		await page.goto(route);
 		await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
-		await expect(page.locator("h1").first()).toHaveText(/\p{Script=Han}|Dotfiles/u);
+		// The site and one project have the same name in both languages.
+		await expect(page.locator("h1").first()).toHaveText(/\p{Script=Han}|Dotfiles|Mark’s Blog/u);
+		await expect(page.locator("main")).toContainText(/\p{Script=Han}/u);
 		const english = page.locator('link[rel="alternate"][hreflang="en"]');
 		if ((await page.locator('meta[name="robots"][content*="noindex"]').count()) === 0) {
 			await expect(english).toHaveCount(1);

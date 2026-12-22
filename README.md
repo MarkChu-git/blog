@@ -30,7 +30,7 @@ Open <http://localhost:4321>. On the first request EmDash runs its migrations an
 1. **Names:** the Worker, database and bucket names are in [`cloudflare.config.ts`](cloudflare.config.ts); the `name` in `package.json` must match the Worker's (a test fails when they drift). The title and tagline shown before the CMS has settings, and the footer credit, are in [`src/site.config.ts`](src/site.config.ts).
 2. **Content:** replace `seed/seed.json` with your own collections and entries, or delete the demo content in the admin. Site title, tagline, logo and menu are settings in the admin. If you replace the seed, follow [`tests/README.md`](tests/README.md) so the tests know your content.
 3. **Look:** change colours, type, radius and motion in `src/ui/theme/cat.ts`, then run `bun run theme:build`. Fonts are set in `astro.config.ts`. The cat is `public/favicon.png`: put your own picture there and take the accent (and the `--nose-*` colours in `src/styles/global.css`) from it. Do not hand-edit the generated `cat.css`, `cat.js` or `cat.d.ts`.
-4. **Languages:** the words of the interface are in `src/i18n/`, the Chinese title and tagline in `src/site.config.ts`.
+4. **Languages:** the words of the interface are in `src/i18n/`, the Chinese tagline in `src/site.config.ts`.
 5. **Header and identity:** the masthead shows the site title with the logo from the admin settings, or the cat. Copy is written in the first person; keep it that way or change `src/ui/home`.
 6. **Remove what you do not want:** the React Bits components (the article outline and the border glow) are third-party code under a restrictive licence, see [Licence](#licence).
 

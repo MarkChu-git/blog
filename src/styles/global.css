@@ -45,6 +45,14 @@
 	--weight-semibold: 510;
 }
 
+/* English on a Chinese page, such as the site's name, is set as on an English one. */
+:root:lang(zh) :lang(en) {
+	--tracking: 1;
+	--title-scale: 1;
+	--title-weight: initial;
+	--title-leading: initial;
+}
+
 html {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;

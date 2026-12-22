@@ -18,7 +18,7 @@ const CHROME = {
 		credit: "Built with EmDash (opens in new tab)",
 	},
 	zh: {
-		site: "Mark 的博客",
+		site: "Mark’s Blog",
 		nav: "主导航",
 		menu: ["文章", "笔记", "项目", "关于"],
 		search: "搜索（⌘K）",
