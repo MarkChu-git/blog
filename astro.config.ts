@@ -110,6 +110,20 @@ export default defineConfig({
 				},
 			},
 		},
+		environments: {
+			ssr: {
+				optimizeDeps: {
+					// Vite would find these only while it renders the first page of a fresh checkout, and
+					// start over in the middle of the request, with a second copy of React: a 500.
+					include: [
+						"@emdash-cms/plugin-forms",
+						"@emdash-cms/plugin-forms/astro",
+						"@local/blog-blocks",
+						"@local/blog-blocks/astro",
+					],
+				},
+			},
+		},
 		plugins: [
 			astryxCss(),
 			stylex.vite({
