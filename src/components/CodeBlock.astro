@@ -99,7 +99,8 @@ const html = highlighter.codeToHtml(node.code ?? "", {
 		font-family: var(--font-family-code);
 		font-size: 0.875rem;
 		line-height: 1.7;
-		background-color: light-dark(var(--shiki-light-bg), var(--shiki-dark-bg));
+		/* The site's surface, not the palette's: that one may change with an update of Shiki. */
+		background-color: light-dark(var(--color-background-card), var(--color-background-body));
 	}
 
 	.code-header + :global(pre.shiki) {
