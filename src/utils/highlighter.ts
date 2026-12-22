@@ -3,10 +3,12 @@
  *
  * Uses the JavaScript regex engine instead of the default Oniguruma WASM engine so it runs
  * everywhere, including Cloudflare Workers. Themes are emitted as CSS variables (--shiki-light /
- * --shiki-dark); the actual light/dark switch happens in CSS (see theme.css).
+ * --shiki-dark); the actual light/dark switch happens in CSS (CodeBlock.astro).
  */
 import { createHighlighter, type Highlighter } from "shiki";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+
+import { codeDark, codeLight } from "../ui/theme/code";
 
 const LANGS = [
 	"ts",
@@ -40,7 +42,7 @@ let promise: Promise<Highlighter> | null = null;
 
 export function getHighlighter(): Promise<Highlighter> {
 	promise ??= createHighlighter({
-		themes: ["github-light-high-contrast", "github-dark-high-contrast"],
+		themes: [codeLight, codeDark],
 		langs: [...LANGS],
 		engine: createJavaScriptRegexEngine(),
 	});

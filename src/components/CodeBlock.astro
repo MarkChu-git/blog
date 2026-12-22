@@ -24,11 +24,21 @@ const { node } = Astro.props;
 
 const language = node.language ? describeLanguage(node.language) : undefined;
 
+// A square gets the corners of a key. Any other mark may touch the edge of its box, where half a
+// pixel would be cut off.
+const logo = language?.logo;
+const logoStyle =
+	logo &&
+	`flex:none;inline-size:${logo.width / 16}rem;block-size:${logo.height / 16}rem;${logo.letters ? "border-radius:2px" : "overflow:visible"}`;
+
+// The folder is the lesser part of a path.
+const folder = node.filename?.slice(0, node.filename.lastIndexOf("/") + 1);
+
 const highlighter = await getHighlighter();
 const lang = resolveLanguage(highlighter, node.language);
 const html = highlighter.codeToHtml(node.code ?? "", {
 	lang,
-	themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
+	themes: { light: "cat-light", dark: "cat-dark" },
 	// Emit both palettes as CSS variables (--shiki-light / --shiki-dark).
 	// Without this Shiki writes the light colours inline, and inline styles
 	// beat the light-dark() rules below, so dark mode never gets its palette.
@@ -39,15 +49,18 @@ const html = highlighter.codeToHtml(node.code ?? "", {
 <div class="code-block">
 	{(node.filename || language) && (
 		<div class="code-header">
-			{language?.logo && (
-				<svg class="code-logo" viewBox="0 0 24 24" aria-hidden="true">
-					{language.logo.letters && <path fill={language.logo.letters} d="M2 2h20v20H2z" />}
-					<path fill={language.logo.color} d={language.logo.path} />
+			{logo && (
+				<svg class="code-logo" viewBox={logo.viewBox} style={logoStyle} aria-hidden="true">
+					{logo.letters && <path fill={logo.letters} d="M2 2h20v20H2z" />}
+					<path fill={logo.color} d={logo.path} />
 				</svg>
 			)}
 			{/* A file name already says what the language is. */}
 			{node.filename ? (
-				<span class="code-filename">{node.filename}</span>
+				<span class="code-filename">
+					{folder && <span class="code-folder">{folder}</span>}
+					{node.filename.slice(folder?.length)}
+				</span>
 			) : (
 				<span class="code-lang">{language?.name}</span>
 			)}
@@ -58,11 +71,18 @@ const html = highlighter.codeToHtml(node.code ?? "", {
 </div>
 
 <style>
+	/* One panel, like the cards. The logo, the first column of the code and the end of the copy
+	   button's margin share one inset, and there is as much air over the capitals of the first
+	   line and under the last baseline as beside them. */
 	.code-block {
+		--inset: clamp(1rem, 3vw, 1.25rem);
+		position: relative;
 		margin: 2em 0;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-container);
 		overflow: hidden;
+		background: var(--color-background-card);
+		box-shadow: var(--shadow-low);
 	}
 
 	.code-header {
@@ -70,48 +90,137 @@ const html = highlighter.codeToHtml(node.code ?? "", {
 		align-items: center;
 		gap: var(--spacing-2);
 		min-height: 2.5rem;
-		box-sizing: border-box;
 		/* The copy button floats over the end. */
-		padding: var(--spacing-2) 5rem var(--spacing-2) var(--spacing-4);
-		background: var(--color-background-muted);
+		padding: 0 3rem 0 var(--inset);
+		background: light-dark(var(--color-background-surface), transparent);
 		border-bottom: 1px solid var(--color-border);
 		font-size: 0.8125rem;
 		font-weight: var(--font-weight-medium);
-		line-height: 1.3;
-		color: var(--color-text-secondary);
+		color: var(--color-text-primary);
 	}
 
-	.code-logo {
-		flex: none;
-		width: 1rem;
-		height: 1rem;
-		border-radius: 2px;
+	/* Trimmed to the capitals, the box of a name is what the eye centres. */
+	.code-header > span {
+		text-box: trim-both cap alphabetic;
 	}
-
 	.code-filename {
+		margin-block: 0.75rem;
 		overflow-wrap: anywhere;
+	}
+	.code-folder {
+		color: var(--color-text-disabled);
 	}
 
 	.code-block :global(pre.shiki) {
 		margin: 0;
-		padding: var(--spacing-4) var(--spacing-5);
+		/* Half of what a line has over its letters is over the first one already. */
+		padding: calc(var(--inset) - 0.375rem) var(--inset);
 		overflow-x: auto;
+		scrollbar-width: thin;
+		tab-size: 2;
 		font-family: var(--font-family-code);
-		font-size: 0.875rem;
-		line-height: 1.7;
-		/* The site's surface, not the palette's: that one may change with an update of Shiki. */
-		background-color: light-dark(var(--color-background-card), var(--color-background-body));
+		/* 13px: a line of 80 characters fits the column. */
+		font-size: 0.8125rem;
+		line-height: 1.375rem;
+		background-color: inherit;
+		outline: none;
+	}
+	.code-block:has(:global(pre:focus-visible)) {
+		outline: 2px solid var(--focus-outline-color);
+		outline-offset: 2px;
 	}
 
-	.code-header + :global(pre.shiki) {
-		border-radius: 0;
+	/* Where a line goes on beyond the edge it fades. The scroll position drives it, so a block that
+	   fits has no fade, and the end of a long line has none either. */
+	@property --before {
+		syntax: "<length>";
+		inherits: false;
+		initial-value: 0px;
+	}
+	@property --beyond {
+		syntax: "<length>";
+		inherits: false;
+		initial-value: 0px;
+	}
+	@supports (animation-timeline: scroll()) {
+		.code-block :global(pre.shiki) {
+			mask: linear-gradient(
+				to right,
+				transparent,
+				#000 var(--before),
+				#000 calc(100% - var(--beyond)),
+				transparent
+			);
+			/* The scroll position sets the pace, but without a duration the build writes 0s, and it
+			   would be over at once. */
+			animation: code-fade 1ms linear both;
+			animation-timeline: scroll(self inline);
+		}
+	}
+	@keyframes code-fade {
+		0%,
+		90% {
+			--beyond: 2.5rem;
+		}
+		10%,
+		to {
+			--before: 2.5rem;
+		}
 	}
 
-	.code-block :global(pre.shiki code) {
-		background: none;
+	/* The copy button (src/scripts/article.ts): as far from the top as from the side, and rounder
+	   inside than out by that distance. Its words are for screen readers; only when the browser does
+	   not let it copy does it show what to press instead. */
+	.code-block :global(.code-copy) {
+		position: absolute;
+		inset-block-start: 0.375rem;
+		inset-inline-end: 0.375rem;
+		min-inline-size: 1.75rem;
+		block-size: 1.75rem;
 		padding: 0;
+		/* Seen only in forced colours, which give it one. */
+		border: 1px solid transparent;
+		border-radius: 6px;
+		background: var(--color-background-card);
+		color: var(--color-text-secondary);
 		font-family: inherit;
-		font-size: inherit;
+		font-size: 0;
+		cursor: pointer;
+		opacity: 0;
+		transition: 140ms var(--ease-out);
+	}
+	.code-header ~ :global(.code-copy) {
+		background: transparent;
+	}
+	.code-block :global(.code-copy:not([data-failed]))::before {
+		content: "";
+		position: absolute;
+		inset: calc(50% - 0.5rem);
+		background: currentcolor;
+		mask: var(--icon) center / contain no-repeat;
+		--icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='red' stroke-width='1.4'%3E%3Cpath d='M10.25 3.5A1.5 1.5 0 0 0 8.75 2H3.5A1.5 1.5 0 0 0 2 3.5v5.25a1.5 1.5 0 0 0 1.5 1.5'/%3E%3Crect x='5.75' y='5.75' width='8.25' height='8.25' rx='1.5'/%3E%3C/svg%3E");
+		forced-color-adjust: none;
+	}
+	.code-block:hover :global(.code-copy),
+	.code-block :global(.code-copy:is(:focus-visible, [data-done], [data-failed])) {
+		opacity: 1;
+	}
+	.code-block :global(.code-copy:hover) {
+		background: var(--color-neutral);
+		color: var(--color-text-primary);
+	}
+	.code-block :global(.code-copy[data-done][data-done])::before {
+		background: var(--color-icon-accent);
+		--icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='red' stroke-width='1.4'%3E%3Cpath d='m3 8.5 3.25 3.25L13 4.75'/%3E%3C/svg%3E");
+	}
+	.code-block :global(.code-copy[data-failed]) {
+		padding-inline: 0.5rem;
+		font-size: 0.75rem;
+	}
+	@media (hover: none) {
+		.code-block :global(.code-copy) {
+			opacity: 1;
+		}
 	}
 
 	.code-block :global(pre.shiki),

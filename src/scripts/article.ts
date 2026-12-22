@@ -28,10 +28,12 @@ async function copy(button: HTMLButtonElement, text: string) {
 		button.dataset.done = "";
 	} catch {
 		button.textContent = words().copyByHand;
+		button.dataset.failed = "";
 	}
 	globalThis.setTimeout(() => {
 		button.textContent = words().copy;
 		delete button.dataset.done;
+		delete button.dataset.failed;
 	}, 1600);
 }
 
@@ -66,12 +68,8 @@ function closeZoom() {
 	if (!current) {
 		return;
 	}
-	const source = current.querySelector<HTMLImageElement>("img");
 	const origin = (current as HTMLDivElement & { origin?: HTMLImageElement }).origin;
 	morph(() => {
-		if (source) {
-			source.style.viewTransitionName = "";
-		}
 		current.remove();
 		if (origin) {
 			origin.style.viewTransitionName = "zoom";

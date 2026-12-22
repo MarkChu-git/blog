@@ -681,7 +681,36 @@ a:active:not(.astryx-button) {
 [data-ring][data-held] {
 	cursor: grabbing;
 }
-[data-thought] > span {
+/* Away from the ring's line a thought is not there at all, so that it is neither read out nor in
+   the way of what is under it. */
+[data-thought] {
+	--s: 0.3;
+	--come: calc(var(--i) - 0.72);
+	--gone: calc(var(--i) + 0.74);
+	animation: present 1s linear both paused;
+	animation-duration: calc((var(--gone) - var(--come)) * 1s);
+	animation-delay: calc((var(--come) - var(--p, 0)) * 1s);
+}
+@keyframes present {
+	from,
+	to {
+		visibility: hidden;
+	}
+	50% {
+		visibility: visible;
+	}
+}
+[data-thought] li:nth-child(2) {
+	--s: 0.45;
+}
+[data-thought] li:nth-child(3) {
+	--s: 0.6;
+}
+[data-thought] li:nth-child(n + 4) {
+	--s: 0.75;
+}
+[data-thought] :is([data-word], li, .prose > :not(ul, ol, :has([data-word]))),
+[data-thought] blockquote::before {
 	--long: 0.3;
 	--soft: 0.42em;
 	--in: calc(var(--i) - 0.72 + 0.4 * var(--s));
@@ -700,10 +729,17 @@ a:active:not(.astryx-button) {
 	}
 }
 @supports (animation-timeline: scroll()) {
-	[data-thought] > span {
+	[data-thought] {
+		animation: present 1s linear both;
+		animation-timeline: --lens;
+		animation-range: calc(var(--come) * 100% / var(--last)) calc(var(--gone) * 100% / var(--last));
+	}
+	[data-thought] :is([data-word], li, .prose > :not(ul, ol, :has([data-word]))),
+	[data-thought] blockquote::before {
+		/* The second is stretched to the range. Without one the build writes 0s, and nothing is between. */
 		animation:
-			focus linear both,
-			focus linear reverse forwards;
+			focus 1s linear both,
+			focus 1s linear reverse forwards;
 		animation-timeline: --lens;
 		animation-range:
 			calc(var(--in) * 100% / var(--last)) calc((var(--in) + var(--long)) * 100% / var(--last)),
@@ -730,13 +766,16 @@ a:active:not(.astryx-button) {
 		}
 		37.5% {
 			translate: -0.2cqw;
+			color: var(--color-text-secondary);
 		}
 		50% {
 			translate: 0;
 			opacity: 1;
+			color: var(--color-text-primary);
 		}
 		62.5% {
 			translate: 0.2cqw;
+			color: var(--color-text-secondary);
 		}
 		75% {
 			translate: 1.6cqw;
@@ -770,14 +809,87 @@ a:active:not(.astryx-button) {
 		}
 	}
 }
-[data-note] .prose > :is(p, ul, ol) {
-	font-size: calc(var(--title-scale) * clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem));
-	line-height: 1.5;
-	letter-spacing: calc(var(--tracking) * -0.018em);
+/* How a thought is set, in the lens and on its page, follows from what it is (src/utils/thought.ts).
+   Twice .prose: this comes over what Prose.astro says of an article. */
+[data-look] .prose.prose > :first-child {
+	margin-block-start: 0;
+}
+[data-look] .prose.prose > :last-child {
+	margin-block-end: 0;
+}
+[data-look="line"] .prose.prose p,
+[data-look="quote"] .prose.prose blockquote {
+	font-size: calc(var(--title-scale) * clamp(1.5rem, 1.2rem + 1.3vw, 2.125rem));
+	line-height: 1.45;
+	letter-spacing: calc(var(--tracking) * -0.022em);
+	text-wrap: balance;
+}
+[data-look="line"] .prose.prose p {
+	margin-block-end: 0.5em;
+}
+[data-look="quote"] .prose.prose blockquote {
+	margin-block: 0 1rem;
+}
+[data-look="quote"] .prose.prose blockquote p {
+	font-size: inherit;
+	line-height: inherit;
+}
+/* Who said it. */
+[data-look="quote"] .prose.prose > p {
+	font-size: 0.9375rem;
+	color: var(--color-text-secondary);
+}
+[data-look="picture"] .prose.prose img {
+	margin-block: 0 1.25rem;
+}
+[data-thought] .prose {
+	inline-size: fit-content;
+	max-inline-size: min(35rem, 100%);
+	margin-inline: auto;
+	/* `wbr` says where Chinese may break: between two words, not inside one. */
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+/* Balanced lines would leave its box wider than its words, and those off the middle. */
+[data-thought][data-look="quote"] .prose.prose blockquote {
+	text-wrap: pretty;
+}
+/* No margin to hang the mark in. */
+@media (max-width: 799px) {
+	[data-look="quote"] .prose.prose blockquote::before {
+		position: static;
+		display: block;
+		block-size: 0.58em;
+	}
+}
+[data-thought]:is([data-look="line"], [data-look="picture"]) .prose {
+	max-inline-size: 100%;
+	text-align: center;
+}
+[data-look="link"] .prose {
+	inline-size: min(35rem, 100%);
+}
+[data-thought][data-look="link"] :is(.embed-video, .embed-frame) {
+	max-inline-size: min(30rem, calc(45svh * var(--ratio)));
+	margin-inline: auto;
+}
+[data-thought] .prose.prose img:not(.embed-cover) {
+	max-block-size: min(20rem, 45svh);
+	inline-size: auto;
+	margin-inline: auto;
+}
+/* The full stop of Chinese is a small mark in a wide box: centred by its ink, not by the box. */
+[data-thought][data-look="line"] [data-stop] {
+	margin-inline-end: -0.5em;
 }
 /* No blur and nothing on its way: half way round one thought takes the place of the other. */
 @media (prefers-reduced-motion: reduce) {
-	[data-thought] > span {
+	[data-thought] {
+		--come: calc(var(--i) - 0.5);
+		--gone: calc(var(--i) + 0.501);
+	}
+	[data-thought] :is([data-word], li, .prose > :not(ul, ol, :has([data-word]))),
+	[data-thought] blockquote::before {
 		--in: calc(var(--i) - 0.5);
 		--out: calc(var(--i) + 0.5);
 		--long: 0.001;
@@ -836,40 +948,7 @@ a:active:not(.astryx-button) {
 	}
 }
 
-/* Article niceties (src/scripts/article.ts): code copy button, image zoom. */
-.code-block {
-	position: relative;
-}
-.code-copy {
-	position: absolute;
-	inset-block-start: var(--spacing-2);
-	inset-inline-end: var(--spacing-2);
-	font: inherit;
-	font-size: 0.75rem;
-	padding: 0.2rem 0.55rem;
-	border-radius: var(--radius-element);
-	border: 1px solid var(--color-border);
-	background: var(--color-background-card);
-	color: var(--color-text-secondary);
-	cursor: pointer;
-	opacity: 0;
-	transition:
-		opacity 140ms var(--ease-out),
-		color 140ms var(--ease-out);
-}
-.code-block:hover .code-copy,
-.code-copy:focus-visible,
-.code-copy[data-done] {
-	opacity: 1;
-}
-.code-copy[data-done] {
-	color: var(--color-accent);
-}
-@media (hover: none) {
-	.code-copy {
-		opacity: 1;
-	}
-}
+/* Article niceties (src/scripts/article.ts): image zoom. The copy button is in CodeBlock.astro. */
 .prose img,
 .article-zoom img {
 	cursor: zoom-in;
@@ -967,6 +1046,10 @@ a:active:not(.astryx-button) {
 	border-radius: 8px;
 	background: var(--color-background-muted);
 	box-shadow: 0 0 0 1px var(--color-border);
+}
+/* In a card: the corner of the card (14px) less the 8px between them. */
+[data-cover-host] .cover {
+	border-radius: 6px;
 }
 .cover img {
 	display: block;

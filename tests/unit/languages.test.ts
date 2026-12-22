@@ -25,6 +25,16 @@ describe("describeLanguage", () => {
 		}
 	});
 
+	it("gives a mark in thin lines more room than a full square, within the header", () => {
+		const square = describeLanguage("ts").logo;
+		const atom = describeLanguage("tsx").logo;
+		const wide = describeLanguage("go").logo;
+		expect(square).toMatchObject({ viewBox: "0 0 24 24", width: 14, height: 14 });
+		expect(atom?.width).toBeGreaterThan(14);
+		expect(atom?.height).toBeLessThanOrEqual(16.5);
+		expect(wide?.width).toBeLessThanOrEqual(20);
+	});
+
 	it("keeps an unknown name as it was written", () => {
 		expect(describeLanguage("Klingon")).toStrictEqual({ name: "Klingon" });
 		expect(describeLanguage("constructor")).toStrictEqual({ name: "constructor" });

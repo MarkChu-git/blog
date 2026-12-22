@@ -9,6 +9,7 @@ import type { ComponentProps } from "astro/types";
 import { PortableText } from "emdash/ui";
 
 import CodeBlock from "./CodeBlock.astro";
+import FocusWord from "./FocusWord.astro";
 
 interface Props {
 	value: ComponentProps<typeof PortableText>["value"];
@@ -18,7 +19,10 @@ const { value } = Astro.props;
 ---
 
 <div class="prose">
-	<PortableText value={value} components={{ type: { code: CodeBlock } }} />
+	<PortableText
+		value={value}
+		components={{ type: { code: CodeBlock }, mark: { word: FocusWord } }}
+	/>
 </div>
 
 <style>
@@ -78,7 +82,8 @@ const { value } = Astro.props;
 		content: "\201C";
 		position: absolute;
 		inset-inline-start: -0.6em;
-		inset-block-start: -0.06em;
+		/* Its top is level with the capitals. */
+		inset-block-start: 0.06em;
 		color: var(--color-accent);
 		font-size: 2.2em;
 		line-height: 1;
@@ -98,9 +103,13 @@ const { value } = Astro.props;
 		box-shadow: inset 0 0 0 1px var(--color-border);
 		padding: 0.15em 0.4em;
 		border-radius: var(--radius-inner);
+		/* Broken over two lines, each piece is whole. */
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
 	}
 
 	.prose :global(pre code) {
+		font: inherit;
 		background: none;
 		box-shadow: none;
 		padding: 0;
@@ -112,6 +121,13 @@ const { value } = Astro.props;
 		padding-left: 1.5em;
 	}
 
+	/* The reset takes the markers away. */
+	.prose :global(ul) {
+		list-style: disc;
+	}
+	.prose :global(ol) {
+		list-style: decimal;
+	}
 	.prose :global(li) {
 		margin-bottom: 0.4em;
 	}
