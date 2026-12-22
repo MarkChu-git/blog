@@ -47,6 +47,13 @@ describe("cloudflare.config.ts", () => {
 		expect(existsSync(path.join(ROOT, entry))).toBe(true);
 	});
 
+	it("has one public address, as cached pages carry the address they were rendered for", () => {
+		const domains = /domains: \[([^\]]*)\]/u.exec(cloudflare)?.[1] ?? "";
+		expect(domains.split(",").filter((domain) => domain.trim())).toHaveLength(1);
+		expect(domains.trim()).toMatch(/^"(?:[a-z0-9-]+\.)+[a-z]+"$/u);
+		expect(cloudflare).not.toContain("workersDev: true");
+	});
+
 	it("runs a scheduled trigger every minute, matching the 70s publish look-ahead", () => {
 		expect(cloudflare).toMatch(/triggers\.scheduled\(\{\s*schedule: "\* \* \* \* \*"/u);
 	});

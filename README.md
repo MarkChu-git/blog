@@ -27,7 +27,7 @@ Open <http://localhost:4321>. On the first request EmDash runs its migrations an
 
 ## Make it yours
 
-1. **Names:** the Worker, database and bucket names are in [`cloudflare.config.ts`](cloudflare.config.ts); the `name` in `package.json` must match the Worker's (a test fails when they drift). The title and tagline shown before the CMS has settings, and the footer credit, are in [`src/site.config.ts`](src/site.config.ts).
+1. **Names:** the Worker, database and bucket names are in [`cloudflare.config.ts`](cloudflare.config.ts), and so is the domain (`domains`: put yours there, or take the line out to use the address at workers.dev); the `name` in `package.json` must match the Worker's (a test fails when they drift). The title and tagline shown before the CMS has settings, and the footer credit, are in [`src/site.config.ts`](src/site.config.ts).
 2. **Content:** replace `seed/seed.json` with your own collections and entries, or delete the demo content in the admin. Site title, tagline, logo and menu are settings in the admin. If you replace the seed, follow [`tests/README.md`](tests/README.md) so the tests know your content.
 3. **Look:** change colours, type, radius and motion in `src/ui/theme/cat.ts`, then run `bun run theme:build`. Fonts are set in `astro.config.ts`. The cat is `public/favicon.png`: put your own picture there and take the accent (and the `--nose-*` colours in `src/styles/global.css`) from it. Do not hand-edit the generated `cat.css`, `cat.js` or `cat.d.ts`.
 4. **Languages:** the words of the interface are in `src/i18n/`, the Chinese tagline in `src/site.config.ts`.
