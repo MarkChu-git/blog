@@ -1,21 +1,11 @@
 import { Text } from "@astryxdesign/core/Text";
 
 import { Container, PageHeader } from "../Container";
-import type { CoverImage } from "../Cover";
-import { PostIndex } from "../home/PostIndex";
-
-export interface SeriesPart {
-	href: string;
-	title: string;
-	excerpt?: string | null;
-	date?: Date | string | null;
-	image?: CoverImage;
-	readingTime: number;
-}
+import { PostIndex, type IndexEntry } from "../home/PostIndex";
 
 export interface SeriesPageProps {
 	title: string;
-	parts: SeriesPart[];
+	parts: IndexEntry[];
 }
 
 /** One series: its parts in reading order. */
@@ -25,7 +15,7 @@ export function SeriesPage({ title, parts }: SeriesPageProps) {
 			<PageHeader
 				kicker="Series"
 				title={title}
-				description={`${parts.length} ${parts.length === 1 ? "part" : "parts"} — best read in order.`}
+				description={parts.length > 1 ? "Best read in order." : undefined}
 			/>
 			{parts.length === 0 ? (
 				<Text color="secondary">No posts in this series yet.</Text>
@@ -33,15 +23,7 @@ export function SeriesPage({ title, parts }: SeriesPageProps) {
 				<PostIndex
 					ordered
 					level={2}
-					entries={parts.map((p, i) => ({
-						href: p.href,
-						title: p.title,
-						summary: p.excerpt,
-						date: p.date,
-						image: p.image,
-						readingTime: p.readingTime,
-						mark: `Part ${i + 1}`,
-					}))}
+					entries={parts.map((p, i) => ({ ...p, mark: `Part ${i + 1}` }))}
 				/>
 			)}
 		</Container>

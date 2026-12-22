@@ -41,8 +41,7 @@ const posts = entries.toSorted((a, b) => {
 		parts={posts.map((post) => ({
 			href: `/posts/${post.id}`,
 			title: post.data.title,
-			excerpt: post.data.excerpt,
-			date: post.data.publishedAt,
+			summary: post.data.excerpt,
 			image: toImage(post.data.featured_image),
 			readingTime: getReadingTime(post.data.content),
 		}))}

@@ -3,11 +3,8 @@
     - heading "Small Tools, Big Impact" [level=1]
     - paragraph: The best developer tools do one thing well and get out of your way. A love letter to focused software.
     - complementary "Post details":
-      - text: Published
       - time: /June \d+, \d+/
-      - text: Reading time 3 min read Tags
-      - link "Tools":
-        - /url: /tag/tools
+      - text: 3 min read
     - paragraph: There's a class of software that doesn't get enough appreciation. Not the frameworks or the platforms or the IDEs, but the small, sharp tools that solve one problem so well you stop thinking about them. They become invisible, which is the highest compliment you can pay a tool.
     - paragraph: I'm talking about things like ripgrep, which searches code so fast it changed how I think about searching. Or jq, which makes JSON feel like a first-class data format in the terminal. Or curl, which has been quietly powering the internet's plumbing for decades.
     - heading "Speed changes behavior" [level=2]
@@ -20,14 +17,9 @@
     - paragraph: A tool that reads stdin and writes stdout can be combined with anything, including tools that didn't exist when it was written. A tool with an integration marketplace can be combined with whatever the marketplace allows. One of these ages better than the other, and it's not the one with the marketplace.
     - heading "The quiet payoff" [level=2]
     - paragraph: Nobody demos their dotfiles. There's no conference talk about a well-behaved CLI. But add up the seconds saved, the friction removed, the problems that never happen because the sharp tool was within reach — that's a meaningful fraction of a career. The big tools get the credit. The small ones do the work.
-    - heading "No comments yet" [level=3]
-    - text: Name
-    - textbox "Name" [required]
-    - text: Email
-    - textbox "Email" [required]
-    - text: Comment
-    - textbox "Comment" [required]
-    - button "Post Comment"
+    - link "Tools":
+      - /url: /tag/tools
+    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:

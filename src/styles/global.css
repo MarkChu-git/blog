@@ -49,16 +49,6 @@ body {
 
 /* Home intro: the opening paragraphs of About, set a little larger. Portable
    Text output is Astro-rendered, so this cannot be StyleX. */
-.home-lede p {
-	margin: 0 0 0.8em;
-	font-size: 1rem;
-	line-height: 1.65;
-	color: var(--color-text-secondary);
-	text-wrap: pretty;
-}
-.home-lede p:last-child {
-	margin-bottom: 0;
-}
 
 /* ------------------------------------------------------------------ */
 /* Motion system                                                       */
@@ -144,12 +134,12 @@ body {
 		animation-duration: 520ms;
 		animation-timing-function: var(--ease-out);
 	}
-	/* A cover is the same blocks at every size, so its snapshots stretch with the box
-	   instead of keeping their own proportions. */
+	/* A thumbnail is a crop of the picture on the page: both fill the box as it grows. */
 	::view-transition-old(*.cover),
 	::view-transition-new(*.cover) {
 		block-size: 100%;
 		inline-size: 100%;
+		object-fit: cover;
 	}
 	/* Titles and covers with no counterpart on the other page just leave or arrive. */
 	html:not([data-theme-vt])::view-transition-old(*):only-child {
@@ -326,6 +316,12 @@ body {
 .article-zoom img {
 	cursor: zoom-in;
 }
+/* The first lines of the text stay in sight under a tall picture; a click shows all of it. */
+.article-zoom img {
+	inline-size: 100%;
+	max-block-size: min(66vh, 34rem);
+	object-fit: cover;
+}
 .zoom-layer {
 	position: fixed;
 	inset: 0;
@@ -347,8 +343,8 @@ body {
 	animation-timing-function: var(--ease-out);
 }
 
-/* Keys: what covers and the wall on the home page are made of. The painted cat is a set of blocks;
-   these are the same blocks as matte caps in a frame. Each has a lit upper edge, a rim, and a
+/* Keys: what the wall on the home page is made of. The painted cat is a set of blocks; these are
+   the same blocks as matte caps in a frame. Each has a lit upper edge, a rim, and a
    seam to the next one. Four tones, named after the parts of the painting. */
 :root {
 	--key-bed: light-dark(#e3e3ea, #000000);
@@ -363,6 +359,12 @@ body {
 	--milk-end: light-dark(#1d1e25, #c6c8d1);
 	--nose-top: #fbabb4;
 	--nose-end: #ee7d8b;
+	/* The same four and the bed as plain material, for the rendered wall (src/scripts/wall). */
+	--fur: light-dark(#eeeef2, #1b1c22);
+	--slate: light-dark(#cfd0d8, #343640);
+	--milk: light-dark(#2a2b33, #e9e9ee);
+	--nose: light-dark(#fa93a0, #f0808e);
+	--bed: light-dark(#b9bac4, #0a0a0d);
 }
 .key {
 	position: absolute;
@@ -375,150 +377,132 @@ body {
 		0 1px 2px var(--key-drop);
 }
 .key--fur {
+	color: var(--fur);
 	--key-top: var(--fur-top);
 	--key-end: var(--fur-end);
 }
 .key--slate {
+	color: var(--slate);
 	--key-top: var(--slate-top);
 	--key-end: var(--slate-end);
 }
 .key--milk {
+	color: var(--milk);
 	--key-top: var(--milk-top);
 	--key-end: var(--milk-end);
 	--key-lit: light-dark(#ffffff2e, #ffffff);
 }
 .key--nose {
+	color: var(--nose);
 	--key-top: var(--nose-top);
 	--key-end: var(--nose-end);
 	--key-lit: #ffffff80;
 	z-index: 1;
 }
 
-/* The light: a soft spot over the keys that follows the pointer (src/scripts/motion.ts sets --lx and
-   --ly). Dodging makes it brighten edges more than faces and leaves the seams black. */
-@property --lx {
-	syntax: "<length-percentage>";
-	inherits: true;
-	initial-value: 50%;
-}
-@property --ly {
-	syntax: "<length-percentage>";
-	inherits: true;
-	initial-value: 0%;
-}
-[data-light]::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: 2;
-	pointer-events: none;
-	background: radial-gradient(
-		26rem circle at var(--lx) var(--ly),
-		light-dark(#ffffff29, #ffffff57),
-		transparent 72%
-	);
-	mix-blend-mode: color-dodge;
-}
-
-/* A panel whose hairline lights up next to the pointer. */
-[data-lit] {
-	position: relative;
-}
-[data-lit]::before {
-	content: "";
-	position: absolute;
-	inset: -1px;
-	z-index: 2;
-	padding: 1px;
-	border-radius: inherit;
-	pointer-events: none;
-	background: radial-gradient(
-		18rem circle at var(--lx) var(--ly),
-		light-dark(#15161c80, #ffffff80),
-		transparent 70%
-	);
-	mask:
-		linear-gradient(#000 0 0) content-box exclude,
-		linear-gradient(#000 0 0);
-	opacity: 0;
-	transition: opacity 320ms ease-out;
-}
-[data-lit][data-near]::before {
-	opacity: 1;
-}
-
-/* Covers (src/ui/Cover.tsx): seven keys in percent of the box. On hover each moves to its other
-   place, one after the other. The position is a translate and not an inset: a moving inset counts
-   as layout shift. */
+/* Covers (src/ui/Cover.tsx): an entry's own picture, cropped to its box. */
 .cover {
-	--gap: 2px;
 	position: absolute;
 	inset: 0;
 	display: block;
-	box-sizing: border-box;
 	overflow: hidden;
-	container-type: size;
-	padding: 0 var(--gap) var(--gap) 0;
-	border: var(--gap) solid transparent;
-	border-width: var(--gap) 0 0 var(--gap);
 	border-radius: 8px;
-	background: var(--key-bed) border-box;
+	background: var(--color-background-muted);
+	box-shadow: 0 0 0 1px var(--color-border);
 }
 .cover img {
-	position: absolute;
-	inset: calc(-1 * var(--gap)) 0 0 calc(-1 * var(--gap));
 	display: block;
-	inline-size: calc(100% + var(--gap));
-	block-size: calc(100% + var(--gap));
+	inline-size: 100%;
+	block-size: 100%;
 	object-fit: cover;
 }
-.cover-block {
-	width: calc(var(--w) * 1cqw - var(--gap));
-	height: calc(var(--h) * 1cqh - var(--gap));
-	translate: calc(var(--x) * 1cqw) calc(var(--y) * 1cqh);
-	border-radius: clamp(3px, 1.2cqw, 8px);
+
+/* Beside a list of posts (src/ui/home/PostIndex.tsx): only the preview of the current row shows,
+   and only its picture grows into the one on the page. */
+[data-preview] {
+	visibility: hidden;
+	opacity: 0;
 }
-/* On whole pixels, so every seam is as wide as the next. */
-@supports (width: round(1px, 1px)) {
-	.cover-block {
-		--left: round(calc(var(--x) * 1cqw), 1px);
-		--top: round(calc(var(--y) * 1cqh), 1px);
-		width: calc(round(calc((var(--x) + var(--w)) * 1cqw), 1px) - var(--left) - var(--gap));
-		height: calc(round(calc((var(--y) + var(--h)) * 1cqh), 1px) - var(--top) - var(--gap));
-		translate: var(--left) var(--top);
-	}
+[data-preview][data-active] {
+	visibility: visible;
+	opacity: 1;
+}
+[data-preview][data-active] .cover {
+	view-transition-name: var(--cover-name);
+	view-transition-class: cover;
 }
 @media (prefers-reduced-motion: no-preference) {
-	.cover-block {
-		transition-property: translate, width, height;
-		transition-duration: 620ms;
-		transition-timing-function: var(--ease-out);
-		transition-delay: calc(var(--i) * 18ms);
+	[data-preview] {
+		transition:
+			opacity 260ms ease-out,
+			visibility 260ms;
 	}
-	.cover img {
+	[data-preview] .cover img,
+	[data-cover-host] .cover img {
 		transition: scale 900ms var(--ease-out);
 	}
-	:is([data-cover-host], .cover):hover .cover-block,
-	[data-cover-host]:has(a:focus-visible) .cover-block {
-		width: calc(var(--to-w) * 1cqw - var(--gap));
-		height: calc(var(--to-h) * 1cqh - var(--gap));
-		translate: calc(var(--to-x) * 1cqw) calc(var(--to-y) * 1cqh);
+	[data-preview]:not([data-active]) .cover img {
+		scale: 1.05;
 	}
-	:is([data-cover-host], .cover):hover img {
+	[data-cover-host]:hover .cover img {
 		scale: 1.03;
 	}
-	/* At the top of a page the cover falls into place. It starts where the thumbnail's keys were
-	   under the pointer, so the two are one movement when it grows out of a list. */
-	.cover--arrive .cover-block {
-		animation: arrive 900ms var(--ease-out) backwards;
-		animation-delay: calc(var(--i) * 30ms + 140ms);
+}
+
+/* Something kept back until it is asked for: one line with a plus, and the rest under it. */
+.more > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.625rem;
+	min-block-size: 2rem;
+	font-weight: 510;
+	color: var(--color-text-secondary);
+	cursor: pointer;
+	list-style: none;
+}
+.more > summary::-webkit-details-marker {
+	display: none;
+}
+.more > summary::before {
+	content: "";
+	inline-size: 0.6875rem;
+	block-size: 0.6875rem;
+	background:
+		linear-gradient(currentcolor 0 0) center / 100% 1.5px no-repeat,
+		linear-gradient(currentcolor 0 0) center / 1.5px 100% no-repeat;
+}
+.more[open] > summary::before {
+	background-size:
+		100% 1.5px,
+		1.5px 0;
+}
+.more > summary:hover,
+.more[open] > summary {
+	color: var(--color-text-primary);
+}
+.more[open] > summary {
+	margin-block-end: var(--spacing-3);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.more {
+		interpolate-size: allow-keywords;
 	}
-	@keyframes arrive {
-		from {
-			width: calc(var(--to-w) * 1cqw - var(--gap));
-			height: calc(var(--to-h) * 1cqh - var(--gap));
-			translate: calc(var(--to-x) * 1cqw) calc(var(--to-y) * 1cqh);
-		}
+	.more > summary::before {
+		transition: background-size 240ms var(--ease-out);
+	}
+	.more::details-content {
+		block-size: 0;
+		opacity: 0;
+		overflow: clip;
+		overflow-clip-margin: 4px;
+		transition:
+			block-size 320ms var(--ease-out),
+			opacity 240ms ease-out,
+			content-visibility 320ms allow-discrete;
+	}
+	.more[open]::details-content {
+		block-size: auto;
+		opacity: 1;
 	}
 }
 
@@ -537,6 +521,7 @@ body {
 	overflow: hidden;
 	isolation: isolate;
 	border-radius: 12px;
+	color: var(--bed);
 	background: var(--key-bed);
 	box-shadow:
 		0 0 0 1px var(--color-border),
@@ -549,6 +534,21 @@ body {
 	width: calc(var(--w) * var(--cell) - var(--gap));
 	height: calc(var(--h) * var(--cell) - var(--gap));
 	border-radius: 6px;
+}
+/* The rendered wall (src/scripts/wall.ts) fades in over the keys. */
+.wall-canvas {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	inline-size: 100%;
+	block-size: 100%;
+	pointer-events: none;
+	animation: fade-in 700ms ease-out;
+}
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
 }
 /* The empty place shows when the cat is out of it. */
 .wall-seat {
@@ -566,12 +566,6 @@ body {
 	padding: calc(var(--cell) * 0.4);
 }
 @media (prefers-reduced-motion: no-preference) {
-	[data-light],
-	[data-lit] {
-		transition:
-			--lx 260ms ease-out,
-			--ly 260ms ease-out;
-	}
 	/* A key gives way at once and comes back slowly, so the pointer leaves a trail. */
 	.wall .key {
 		transition:
@@ -648,10 +642,7 @@ body {
 		outline: 1px solid CanvasText !important;
 		outline-offset: -1px !important;
 	}
-	/* Pictures made of backgrounds would vanish; cards made of them would lose their edge. */
-	.cover {
-		forced-color-adjust: none;
-	}
+	/* A picture made of backgrounds would vanish. */
 	.wall {
 		forced-color-adjust: none;
 	}

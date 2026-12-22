@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { resolveBlogSiteIdentity } from "../../src/utils/site-identity";
+import { documentTitle, resolveBlogSiteIdentity } from "../../src/utils/site-identity";
 
 const logo = { mediaId: "m1", url: "/logo.png", alt: "Logo" };
 
 describe("resolveBlogSiteIdentity", () => {
 	it("falls back to the template defaults when settings are missing", () => {
 		expect(resolveBlogSiteIdentity()).toStrictEqual({
-			siteTitle: "My Blog",
+			siteTitle: "Mark",
 			siteTagline: "Thoughts, stories, and ideas.",
 			siteLogo: null,
 		});
@@ -27,7 +27,7 @@ describe("resolveBlogSiteIdentity", () => {
 		expect(resolveBlogSiteIdentity({ title: "Ink" }).siteTagline).toBe(
 			"Thoughts, stories, and ideas.",
 		);
-		expect(resolveBlogSiteIdentity({ tagline: "Slow writing" }).siteTitle).toBe("My Blog");
+		expect(resolveBlogSiteIdentity({ tagline: "Slow writing" }).siteTitle).toBe("Mark");
 	});
 
 	it("keeps an explicitly empty title (nullish coalescing, not falsy)", () => {
@@ -55,5 +55,19 @@ describe("resolveBlogSiteIdentity", () => {
 			"siteTagline",
 			"siteTitle",
 		]);
+	});
+});
+
+describe("documentTitle", () => {
+	it("adds the site once", () => {
+		expect(documentTitle("Writing", "Mark")).toBe("Writing — Mark");
+		expect(documentTitle("Mark", "Mark")).toBe("Mark");
+		expect(documentTitle("On Tools | Mark", "Mark")).toBe("On Tools | Mark");
+	});
+
+	it("is not fooled by a title that contains the site's name", () => {
+		expect(documentTitle("Markdown tips", "Mark")).toBe("Markdown tips — Mark");
+		expect(documentTitle("Hallmark", "mark")).toBe("Hallmark — mark");
+		expect(documentTitle("Question Mark", "Mark")).toBe("Question Mark — Mark");
 	});
 });

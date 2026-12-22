@@ -1,5 +1,5 @@
 import { fireEvent } from "@testing-library/react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { must, stubMatchMedia } from "./helpers";
 
@@ -23,15 +23,13 @@ let pill: HTMLElement;
 
 beforeAll(async () => {
 	stubMatchMedia();
-	document.body.innerHTML = `<div data-glide id="g">
+	document.body.innerHTML = `<div data-index><div data-glide id="g">
 		<div data-glide-item id="i0"><a href="#" id="l0">zero</a></div>
 		<div data-glide-item id="i1"><a href="#" id="l1">one</a></div>
 		<p id="plain">not an item</p>
 	</div>
-	<div data-light id="near"></div>
-	<div data-lit id="far"></div>`;
-	must(document.querySelector<HTMLElement>("#near")).getBoundingClientRect = () => rect(400, 100);
-	must(document.querySelector<HTMLElement>("#far")).getBoundingClientRect = () => rect(2000, 100);
+	<div data-preview data-active></div>
+	<div data-preview></div></div>`;
 	container = must(document.querySelector<HTMLElement>("#g"));
 	items = [...document.querySelectorAll<HTMLElement>("[data-glide-item]")];
 	container.getBoundingClientRect = () => rect(100, 200);
@@ -89,31 +87,18 @@ describe("glide highlight", () => {
 	});
 });
 
-const panel = (id: string) => must(document.querySelector<HTMLElement>(`#${id}`));
-const pointerAt = (clientX: number, clientY: number, pointerType = "mouse") => {
-	fireEvent.pointerMove(document.body, { clientX, clientY, pointerType });
-};
+const active = () =>
+	[...document.querySelectorAll<HTMLElement>("[data-preview]")].map((el) =>
+		Object.hasOwn(el.dataset, "active"),
+	);
 
-describe("light", () => {
-	it("tells a panel where the pointer is, from the panel's own corner, and leaves far ones dark", async () => {
-		pointerAt(30, 420);
-		await expect.poll(() => panel("near").dataset.near).toBe("");
-		expect(panel("near").style.getPropertyValue("--lx")).toBe("30px");
-		expect(panel("near").style.getPropertyValue("--ly")).toBe("20px");
-		expect(panel("far").dataset.near).toBeUndefined();
-	});
-
-	it("goes out when the pointer moves away", async () => {
-		pointerAt(30, 420);
-		await expect.poll(() => panel("near").dataset.near).toBe("");
-		pointerAt(30, 1200);
-		await expect.poll(() => panel("near").dataset.near).toBeUndefined();
-	});
-
-	it("ignores touch", () => {
-		const frame = vi.spyOn(globalThis, "requestAnimationFrame");
-		pointerAt(30, 420, "touch");
-		expect(frame).not.toHaveBeenCalled();
-		frame.mockRestore();
+describe("previews", () => {
+	it("shows the preview of the row under the pointer and keeps the last one", () => {
+		over(items[1]);
+		expect(active()).toStrictEqual([false, true]);
+		fireEvent.pointerLeave(container);
+		expect(active()).toStrictEqual([false, true]);
+		over(items[0]);
+		expect(active()).toStrictEqual([true, false]);
 	});
 });

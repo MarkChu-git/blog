@@ -13,7 +13,8 @@ test.describe("comment form at a large text size", () => {
 			await page.setViewportSize({ width, height: 768 });
 			await page.goto(ARTICLE);
 			await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-			await expect(page.locator(".ec-comment-form")).toBeAttached();
+			await page.getByText("Leave a comment").click();
+			await expect(page.locator(".ec-comment-form")).toBeVisible();
 
 			const overflow = await page.evaluate(() => {
 				const doc = document.documentElement;

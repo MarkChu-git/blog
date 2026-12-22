@@ -8,27 +8,41 @@ import { NoteEntry } from "../../src/ui/lists/Notes";
 import { NotFound } from "../../src/ui/lists/NotFound";
 import { TermPage } from "../../src/ui/lists/TermPage";
 
-const post = { href: "/posts/hello", title: "Hello", tags: [] };
+const post = { href: "/posts/hello", title: "Hello" };
 
 describe("postIndex and PostsPage", () => {
-	it("renders date, linked title, summary and tags for a row", () => {
-		render(
+	it("a row is a linked title and a date; the excerpt waits in the preview and describes the link", () => {
+		const { container } = render(
 			<PostIndex
 				entries={[
-					{
-						href: "/posts/x",
-						title: "Why X",
-						summary: "Because.",
-						date: "2026-02-03T00:00:00Z",
-						tags: [{ label: "notes", href: "/tag/notes" }],
-					},
+					{ href: "/posts/x", title: "Why X", summary: "Because.", date: "2026-02-03T00:00:00Z" },
 				]}
 			/>,
 		);
-		expect(screen.getByRole("link", { name: "Why X" }).getAttribute("href")).toBe("/posts/x");
-		expect(screen.getByText("Because.")).toBeInstanceOf(HTMLElement);
+		const link = screen.getByRole("link", { name: "Why X" });
+		expect(link.getAttribute("href")).toBe("/posts/x");
 		expect(screen.getByText("Feb 3, 2026").tagName).toBe("TIME");
-		expect(screen.getByRole("link", { name: "notes" })).toBeInstanceOf(HTMLElement);
+		const summary = screen.getByText("Because.");
+		expect(link.closest("li")?.contains(summary)).toBe(false);
+		expect(link.getAttribute("aria-describedby")).toBe(summary.id);
+		expect(container.querySelector("[data-preview]")?.contains(summary)).toBe(true);
+	});
+
+	it("has one preview per row, starting with the first, and none when there is nothing to show", () => {
+		const { container, rerender } = render(
+			<PostIndex
+				entries={[
+					{ href: "/posts/a", title: "A", summary: "a" },
+					{ href: "/posts/b", title: "B" },
+				]}
+			/>,
+		);
+		const active = [...container.querySelectorAll<HTMLElement>("[data-preview]")].map((el) =>
+			Object.hasOwn(el.dataset, "active"),
+		);
+		expect(active).toStrictEqual([true, false]);
+		rerender(<PostIndex entries={[{ href: "/posts/a", title: "A" }]} />);
+		expect(container.querySelector("[data-preview]")).toBeNull();
 	});
 
 	it("derives the shared-element name from the post slug", () => {
@@ -37,33 +51,33 @@ describe("postIndex and PostsPage", () => {
 		expect(heading.style.getPropertyValue("view-transition-name")).toBe("post-title-my-slug");
 	});
 
-	it("draws a cover from the slug, or shows the post's own picture", () => {
+	it("shows a post's own picture beside its title, and makes nothing up without one", () => {
 		const image = { src: "/i.jpg", alt: "A view", width: 800, height: 500 };
 		const { container } = render(
 			<PostIndex
 				entries={[
-					{ href: "/posts/drawn", title: "Drawn" },
+					{ href: "/posts/plain", title: "Plain" },
 					{ href: "/posts/shot", title: "Shot", image },
 				]}
 			/>,
 		);
-		const covers = container.querySelectorAll<HTMLElement>(".cover");
-		expect(covers).toHaveLength(2);
-		expect(covers[0].querySelectorAll(".cover-block")).toHaveLength(7);
-		expect(covers[0].style.getPropertyValue("view-transition-name")).toBe("post-cover-drawn");
-		const img = covers[1].querySelector("img");
+		const [plain, shot] = container.querySelectorAll("li");
+		expect(plain.querySelector(".cover")).toBeNull();
+		const cover = shot.querySelector<HTMLElement>(".cover");
+		expect(cover?.style.getPropertyValue("view-transition-name")).toBe("post-cover-shot");
+		const img = cover?.querySelector("img");
 		// Decorative: the title is right next to it.
 		expect(img?.getAttribute("alt")).toBe("");
 		expect(img?.getAttribute("loading")).toBe("lazy");
 		expect(img?.getAttribute("height")).toBe("500");
 	});
 
-	it("postsPage counts articles with correct pluralisation", () => {
-		const row = { href: "/posts/a", title: "A", tags: [] };
-		const { rerender } = render(<PostsPage posts={[row]} />);
-		expect(screen.getByText("1 article, newest first.")).toBeInstanceOf(HTMLElement);
-		rerender(<PostsPage posts={[row, { ...row, href: "/posts/b" }]} />);
-		expect(screen.getByText("2 articles, newest first.")).toBeInstanceOf(HTMLElement);
+	it("postsPage lists the posts under one h1, or says there are none", () => {
+		const { rerender } = render(<PostsPage posts={[post]} />);
+		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Writing");
+		expect(screen.getByRole("link", { name: "Hello" })).toBeInstanceOf(HTMLElement);
+		rerender(<PostsPage posts={[]} />);
+		expect(screen.getByText("Nothing here yet.")).toBeInstanceOf(HTMLElement);
 	});
 });
 

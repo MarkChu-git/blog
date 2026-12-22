@@ -18,7 +18,7 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-	fallbackTitle: "My Blog",
+	fallbackTitle: "Mark",
 	fallbackTagline: "Thoughts, stories, and ideas.",
 	credit: { label: "Built with EmDash", href: "https://emdashcms.com" },
 };

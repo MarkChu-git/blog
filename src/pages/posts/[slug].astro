@@ -12,7 +12,7 @@ import { Comments, CommentForm } from "emdash/ui/comments";
 import Prose from "../../components/Prose.astro";
 import Base from "../../layouts/Base.astro";
 import { ArticleFigure } from "../../ui/article/ArticleFigure";
-import { SeriesNav, PrevNext, CommentsSection } from "../../ui/article/ArticleFooter";
+import { ArticleTags, SeriesNav, PrevNext, CommentsSection } from "../../ui/article/ArticleFooter";
 import { ArticleHeader } from "../../ui/article/ArticleHeader";
 import { ArticleLayout } from "../../ui/article/ArticleLayout";
 import ArticleOutline from "../../ui/article/ArticleOutline";
@@ -150,7 +150,6 @@ const meta: ArticleMetaData = {
 					total: seriesPosts.length,
 				}
 			: null,
-	tags: tags.map((t) => ({ label: t.label, href: `/tag/${t.slug}` })),
 };
 ---
 
@@ -178,12 +177,10 @@ const meta: ArticleMetaData = {
 				editTitle={post.edit.title}
 				editExcerpt={post.edit.excerpt}
 			/>
-			{post.data.featured_image ? (
+			{post.data.featured_image && (
 				<ArticleFigure slug={slug} edit={post.edit.featured_image}>
 					<Image image={post.data.featured_image} />
 				</ArticleFigure>
-			) : (
-				<ArticleFigure slug={slug} />
 			)}
 		</Fragment>
 		<div slot="toc">
@@ -191,6 +188,7 @@ const meta: ArticleMetaData = {
 		</div>
 
 		<Prose value={post.data.content} />
+		<ArticleTags tags={tags.map((t) => ({ label: t.label, href: `/tag/${t.slug}` }))} />
 
 		{seriesTerm && seriesPosts.length > 1 && (
 			<SeriesNav
@@ -205,7 +203,7 @@ const meta: ArticleMetaData = {
 
 		<CommentsSection>
 			<Comments collection="posts" contentId={post.data.id} threaded />
-			<CommentForm collection="posts" contentId={post.data.id} />
+			<CommentForm slot="form" collection="posts" contentId={post.data.id} />
 		</CommentsSection>
 
 		<PrevNext slot="ending" prev={neighbour(prevPost)} next={neighbour(nextPost)} />

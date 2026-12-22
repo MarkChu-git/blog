@@ -28,19 +28,19 @@ test.describe("project cards", () => {
 	}) => {
 		for (const project of PROJECTS) {
 			await open(page, "/projects");
-			// The whole card is covered by the title link's stretched hit area, so click the media's
-			// centre by coordinates (Playwright's own hit-target check would wait for the media itself).
-			const box = await card(page, project.slug).locator(".cover").first().boundingBox();
+			// The whole card is covered by the title link's stretched hit area, so click its
+			// lower edge by coordinates (Playwright's own hit-target check would wait for the card itself).
+			const box = await card(page, project.slug).boundingBox();
 			await page.mouse.click(
 				(box?.x ?? 0) + (box?.width ?? 0) / 2,
-				(box?.y ?? 0) + (box?.height ?? 0) / 2,
+				(box?.y ?? 0) + (box?.height ?? 0) - 8,
 			);
 			await expect(page, project.slug).toHaveURL((url) => url.href.endsWith(project.path));
 			await expect(page.getByRole("heading", { level: 1 }), project.slug).toHaveText(project.title);
 		}
 	});
 
-	test("Visit and Source links leave the site in a new tab and do not trigger the card", async ({
+	test("the links of a project are on its page and leave the site in a new tab", async ({
 		page,
 		context,
 	}) => {
@@ -48,9 +48,12 @@ test.describe("project cards", () => {
 			route.fulfill({ status: 200, contentType: "text/html", body: "<title>external</title>" }),
 		);
 		await open(page, "/projects");
-		const links = page.locator("[data-project-card] a[target='_blank']");
+		await expect(page.locator("[data-project-card] a[target='_blank']")).toHaveCount(0);
+		const { path } = PROJECTS[0];
+		await open(page, path);
+		const links = page.locator("main header a[target='_blank']");
 		const count = await links.count();
-		expect(count).toBeGreaterThanOrEqual(2);
+		expect(count).toBeGreaterThan(0);
 		for (let i = 0; i < count; i++) {
 			const link = links.nth(i);
 			const href = await link.getAttribute("href");
@@ -61,7 +64,7 @@ test.describe("project cards", () => {
 			await popup.waitForLoadState("domcontentloaded");
 			expect(popup.url()).toBe(new URL(href ?? "").href);
 			await popup.close();
-			await expect(page).toHaveURL(/\/projects$/u);
+			await expect(page).toHaveURL((url) => url.href.endsWith(path));
 		}
 	});
 
@@ -92,7 +95,7 @@ test.describe("project cards", () => {
 });
 
 test.describe("shared elements between the grid and a project page", () => {
-	test("each card and its page share the title and cover transition names, unique per project", async ({
+	test("each card and its page share the title and picture transition names, unique per project", async ({
 		page,
 	}) => {
 		await open(page, "/projects");
@@ -102,10 +105,8 @@ test.describe("shared elements between the grid and a project page", () => {
 			await open(page, "/projects");
 			const gridNames = await transitionNames(page);
 			const onGrid = gridNames.filter((n) => n.endsWith(project.slug));
-			expect(onGrid.toSorted()).toEqual([
-				`project-media-${project.slug}`,
-				`project-title-${project.slug}`,
-			]);
+			// The picture takes part only where there is one.
+			expect(onGrid).toContain(`project-title-${project.slug}`);
 			await open(page, project.path);
 			const pageNames = await transitionNames(page);
 			const onPage = pageNames.filter((n) => n.endsWith(project.slug));

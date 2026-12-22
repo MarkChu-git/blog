@@ -66,33 +66,6 @@ test.describe("prefers-reduced-motion", () => {
 		expect(transitionProps.true).toContain("opacity");
 	});
 
-	test("a cover's blocks change places under the pointer, except with reduced motion", async ({
-		browser,
-		baseURL,
-	}) => {
-		for (const reduce of [false, true]) {
-			const { context, page } = await withMotion(browser, baseURL, reduce);
-			await open(page, "/");
-			const row = page.locator("[data-cover-host]").first();
-			await row.scrollIntoViewIfNeeded();
-			const layout = () =>
-				row
-					.locator(".cover-block")
-					.evaluateAll((els) => els.map((el) => getComputedStyle(el).translate).join("|"));
-			const rest = await layout();
-			await row.hover();
-			if (reduce) {
-				await page.waitForTimeout(300);
-				expect(await layout()).toBe(rest);
-			} else {
-				await expect.poll(layout).not.toBe(rest);
-				await page.mouse.move(2, 2);
-				await expect.poll(layout).toBe(rest);
-			}
-			await context.close();
-		}
-	});
-
 	test("the cat can be thrown and comes back to its place, except with reduced motion", async ({
 		browser,
 		baseURL,
@@ -125,8 +98,27 @@ test.describe("prefers-reduced-motion", () => {
 	});
 });
 
+/** Runs in the page: headless browsers draw in software, and this hides it. */
+function pretendGraphicsCard() {
+	const RENDERER = 0x92_46;
+	for (const [target, name] of [
+		[HTMLCanvasElement.prototype, "getContext"],
+		[WebGL2RenderingContext.prototype, "getParameter"],
+	] as const) {
+		const real = Reflect.get(target, name) as (...args: unknown[]) => unknown;
+		Reflect.set(target, name, function replaced(this: unknown, first: unknown, options?: object) {
+			return first === RENDERER
+				? "A graphics card"
+				: Reflect.apply(real, this, [
+						first,
+						options && { ...options, failIfMajorPerformanceCaveat: false },
+					]);
+		});
+	}
+}
+
 test.describe("the wall on the home page", () => {
-	test("a key gives way under the pointer and the light follows it", async ({ page }) => {
+	test("a key gives way under the pointer", async ({ page }) => {
 		await open(page, "/");
 		const face = page.locator(".wall-face");
 		await face.scrollIntoViewIfNeeded();
@@ -144,8 +136,54 @@ test.describe("the wall on the home page", () => {
 				),
 			)
 			.toBeLessThan(1);
-		await expect(face).toHaveAttribute("data-near", "");
-		expect(await face.evaluate((el) => el.style.getPropertyValue("--lx"))).toBe("60px");
+	});
+
+	test("stays CSS where drawing has no graphics card", async ({ page }) => {
+		await open(page, "/");
+		await page.waitForTimeout(2000);
+		await expect(page.locator(".wall-face .key").first()).toBeVisible();
+		await expect(page.locator(".wall-canvas")).toHaveCount(0);
+	});
+
+	test("is a lit scene where there is one, in both themes, without a word from the driver", async ({
+		page,
+	}) => {
+		const said: string[] = [];
+		page.on("console", (m) => {
+			// Reading the picture back for the comparison below stalls; that is the test's own doing.
+			if (!m.text().includes("ReadPixels")) {
+				said.push(m.text());
+			}
+		});
+		page.on("pageerror", (e) => said.push(e.message));
+		// With reduced motion the scene is one still frame, which software can manage.
+		await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
+		await page.addInitScript(pretendGraphicsCard);
+		await open(page, "/");
+		const canvas = page.locator(".wall-canvas");
+		await expect(page.locator(".wall-face[data-live]")).toBeAttached();
+		const brightness = async () => {
+			const shot = await canvas.screenshot({ animations: "disabled" });
+			return page.evaluate(
+				async (data) => {
+					const response = await fetch(data);
+					const image = await createImageBitmap(await response.blob());
+					const pad = new OffscreenCanvas(image.width, image.height).getContext("2d");
+					pad?.drawImage(image, 0, 0);
+					const px = pad?.getImageData(0, 0, image.width, image.height).data ?? [];
+					let sum = 0;
+					for (let i = 0; i < px.length; i += 4) {
+						sum += px[i];
+					}
+					return sum / (px.length / 4);
+				},
+				`data:image/png;base64,${shot.toString("base64")}`,
+			);
+		};
+		expect(await brightness()).toBeGreaterThan(150);
+		await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+		await expect.poll(brightness).toBeLessThan(80);
+		expect(said).toEqual([]);
 	});
 });
 
@@ -219,6 +257,32 @@ test.describe("glide highlight on the home page", () => {
 	});
 });
 
+test.describe("previews beside a list", () => {
+	test("the excerpt of a row shows when the row is pointed at or focused", async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await open(page, "/posts");
+		const rows = page.locator("[data-glide-item]");
+		const previews = page.locator("[data-preview]");
+		await expect(previews.nth(0)).toBeVisible();
+		await expect(previews.nth(2)).toBeHidden();
+		await rows.nth(2).hover();
+		await expect(previews.nth(2)).toBeVisible();
+		await expect(previews.nth(0)).toBeHidden();
+		await page.mouse.move(2, 2);
+		await expect(previews.nth(2)).toBeVisible();
+		await rows.nth(3).getByRole("link").focus();
+		await page.keyboard.press("Tab");
+		await expect(previews.nth(4)).toBeVisible();
+	});
+
+	test("a phone shows titles and dates only", async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await open(page, "/posts");
+		await expect(page.locator("[data-preview]").first()).toBeHidden();
+		await expect(page.locator("[data-glide-item] time").first()).toBeVisible();
+	});
+});
+
 test.describe("page transitions", () => {
 	test("pages opt into cross-document view transitions, the masthead stays put during them", async ({
 		page,
@@ -250,9 +314,7 @@ test.describe("page transitions", () => {
 		).toBe("masthead");
 	});
 
-	test("a list row and its article share their title and cover names, so both can morph", async ({
-		page,
-	}) => {
+	test("a list row and its article share their title name, so it can morph", async ({ page }) => {
 		const post = POSTS.find((p) => p.slug === SLUG.post) ?? POSTS[0];
 		const nameOf = (selector: string) =>
 			page
@@ -272,10 +334,21 @@ test.describe("page transitions", () => {
 		expect(onList).toMatch(/^post-title-/u);
 		await open(page, post.path);
 		expect(await nameOf("h1")).toBe(onList);
-		const cover = onList.replace("title", "cover");
-		await expect(page.locator(`[style*="${cover}"]`)).toHaveCount(1);
+	});
+
+	test("no two visible elements share a name, whichever preview is showing", async ({ page }) => {
 		await open(page, "/posts");
-		await expect(page.locator(`[style*="${cover}"]`)).toHaveCount(1);
+		const rows = page.locator("[data-glide-item]");
+		for (const i of [0, 2]) {
+			await rows.nth(i).hover();
+			const names = await page.evaluate(() =>
+				[...document.querySelectorAll("main *")]
+					.filter((el) => el.checkVisibility())
+					.map((el) => getComputedStyle(el).viewTransitionName)
+					.filter((name) => name !== "none"),
+			);
+			expect(new Set(names).size).toBe(names.length);
+		}
 	});
 
 	test("every list row has its own transition name (no two rows collide)", async ({ page }) => {

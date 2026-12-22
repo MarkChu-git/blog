@@ -26,7 +26,6 @@ export interface ArticleMetaData {
 	dateTime: string | null;
 	readingTime: number;
 	series: ArticleSeriesRef | null;
-	tags: ArticleLink[];
 }
 
 /** Spread-able visual editing attributes from `entry.edit.<field>`. */

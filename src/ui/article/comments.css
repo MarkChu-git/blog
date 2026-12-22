@@ -60,3 +60,9 @@ form.ec-comment-form.ec-comment-form .ec-comment-form-field textarea {
 .ec-comment-date {
 	color: var(--color-text-disabled);
 }
+
+/* "No comments yet" says nothing; the line that opens the form is enough. */
+.ec-comments:not(:has(.ec-comment)),
+.more--form:not(:has(form)) {
+	display: none;
+}

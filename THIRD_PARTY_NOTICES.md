@@ -26,7 +26,7 @@ Production dependencies are checked against an allowlist by `bun run check:licen
 - `@img/sharp-libvips-*` (LGPL-3.0-or-later): prebuilt libvips loaded by `sharp` for image processing at build time, dynamically linked and not part of the Worker bundle.
 - `@wordpress/block-serialization-default-parser` (GPL-2.0-or-later): pulled in by EmDash's WordPress import. The site is served, not distributed, so conveyance does not apply; revisit it if you redistribute a build that includes that import.
 
-Main frameworks, all MIT: [EmDash](https://github.com/emdash-cms/emdash), [Astro](https://astro.build) and `@astrojs/cloudflare`, [React](https://react.dev), [Astryx](https://www.npmjs.com/package/@astryxdesign/core), [StyleX](https://stylexjs.com).
+Main frameworks, all MIT: [EmDash](https://github.com/emdash-cms/emdash), [Astro](https://astro.build) and `@astrojs/cloudflare`, [React](https://react.dev), [Astryx](https://www.npmjs.com/package/@astryxdesign/core), [StyleX](https://stylexjs.com). The wall on the home page is drawn with [OGL](https://github.com/oframe/ogl), which is in the public domain (Unlicense).
 
 ## Fonts
 

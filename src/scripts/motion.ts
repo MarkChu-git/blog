@@ -5,8 +5,8 @@
  * Glide highlight: any [data-glide] container gets one highlight pill that slides between its
  * [data-glide-item] children as the pointer moves.
  *
- * Light: tells every [data-light] surface and [data-lit] panel where the pointer is, as --lx and
- * --ly from its own corner, so one light falls on all of them.
+ * Previews: in a [data-index] the nth [data-preview] belongs to the nth item, and shows when the
+ * pointer or the focus is on it. The last one stays when the pointer leaves.
  */
 
 const reduceMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
@@ -17,6 +17,10 @@ function setupGlide(container: HTMLElement) {
 	pill.setAttribute("aria-hidden", "true");
 	container.insertBefore(pill, container.firstChild);
 
+	const items = [...container.querySelectorAll<HTMLElement>("[data-glide-item]")];
+	const previews = [
+		...(container.closest("[data-index]")?.querySelectorAll<HTMLElement>("[data-preview]") ?? []),
+	];
 	let current: HTMLElement | null = null;
 
 	const show = (item: HTMLElement) => {
@@ -38,6 +42,10 @@ function setupGlide(container: HTMLElement) {
 			delete pill.dataset.snap;
 		}
 		current = item;
+		const row = items.indexOf(item);
+		for (const [i, preview] of previews.entries()) {
+			preview.toggleAttribute("data-active", i === row);
+		}
 	};
 
 	const hide = () => {
@@ -70,50 +78,4 @@ function setupGlide(container: HTMLElement) {
 
 for (const el of document.querySelectorAll<HTMLElement>("[data-glide]")) {
 	setupGlide(el);
-}
-
-/** How far outside a panel the pointer still lights its edge, in px. */
-const REACH = 160;
-
-function setupLight(surfaces: HTMLElement[]) {
-	let frame = 0;
-	let x = 0;
-	let y = 0;
-	const shine = () => {
-		frame = 0;
-		// Read every box first, then write, so the page is laid out once per frame.
-		const boxes = surfaces.map((el) => el.getBoundingClientRect());
-		for (const [i, el] of surfaces.entries()) {
-			const box = boxes[i];
-			const near =
-				x > box.left - REACH &&
-				x < box.right + REACH &&
-				y > box.top - REACH &&
-				y < box.bottom + REACH;
-			if (near) {
-				el.style.setProperty("--lx", `${Math.round(x - box.left)}px`);
-				el.style.setProperty("--ly", `${Math.round(y - box.top)}px`);
-				el.dataset.near = "";
-			} else if (el.dataset.near !== undefined) {
-				delete el.dataset.near;
-			}
-		}
-	};
-	document.addEventListener(
-		"pointermove",
-		(event) => {
-			if (event.pointerType !== "mouse") {
-				return;
-			}
-			x = event.clientX;
-			y = event.clientY;
-			frame ||= requestAnimationFrame(shine);
-		},
-		{ passive: true },
-	);
-}
-
-const surfaces = [...document.querySelectorAll<HTMLElement>("[data-light], [data-lit]")];
-if (surfaces.length > 0) {
-	setupLight(surfaces);
 }

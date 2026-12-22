@@ -209,7 +209,8 @@ for (const theme of THEMES) {
 
 			test("the comment form", async ({ page }) => {
 				await openStable(page, ARTICLE, theme);
-				const comments = page.locator(".ec-comments");
+				await page.getByText("Leave a comment").click();
+				const comments = page.locator(".ec-comment-form");
 				await comments.scrollIntoViewIfNeeded();
 				await expect(comments).toHaveScreenshot(`comments-${theme}.webp`);
 			});

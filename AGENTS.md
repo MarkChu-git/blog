@@ -51,7 +51,8 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 | `config/`                | Tool configs that need not sit at the root (knip, Lighthouse CI, Stryker + its Vitest config, gitleaks) and the gate policies (audit waivers, bundle, licence and load budgets) |
 | `tsconfig.json`          | Extends `astro/tsconfigs/strict`; keep `bun run typecheck` at 0 errors                                                                                                          |
 | `src/styles/global.css`  | Only global CSS: html/body defaults + legacy token aliases for EmDash-owned markup                                                                                              |
-| `src/ui/cover.ts`        | Covers and the home page's wall of keys, drawn by rule from a slug or a name (rendered by `Cover.tsx` and `home/Wall.tsx`)                                                      |
+| `src/ui/keys.ts`         | The home page's wall of keys, laid by rule from the site's name (rendered by `home/Wall.tsx`)                                                                                   |
+| `src/scripts/wall/`      | The same wall as a lit WebGL scene (`ogl`): shaders, springs, one rig of lights per theme; loaded by `src/scripts/wall.ts`                                                      |
 | `src/components/`        | Astro-only content renderers (`Prose.astro`, `CodeBlock.astro`)                                                                                                                 |
 | `plugins/blog-blocks/`   | Portable Text block plugin (Callout, YouTube, ButtonLink) -- Astro components                                                                                                   |
 
@@ -77,7 +78,7 @@ Three layers, one direction of dependency: **pages → ui → theme**.
 2. **`src/ui/**` -- React + Astryx + StyleX.** Grouped by area: `home/`, `article/`, `lists/`, `showcase/` (projects + docs), plus shared `Container`, `EntryList`, `TagChips`, `SiteShell`, `Masthead`, `Footer`, `ThemeToggle`, `Cat`, `Cover`, `StatusMark`, `DateLabel`, `format.ts`. Style with `stylex.create` and Astryx tokens (`colorVars`, `spacingVars` -- the scale ends at `--spacing-12`, `radiusVars`, `sizeVars` from `@astryxdesign/core/theme/tokens.stylex`). Prefer Astryx components (`Heading`, `Text`, `Link`, `Badge`, `Token`, `ClickableCard`, `Outline`, ...) over hand-rolled markup. Never hard-code hex colours outside `src/ui/theme/`.
 3. **Astro-only content renderers.** `PortableText`, `Image`, `Comments`, `Prose.astro`, `CodeBlock.astro` and the plugin blocks exist only as Astro components, so they cannot be React. They are passed into React components as `children` or named slots. Their CSS is plain `<style>` using Astryx CSS variables (`--color-text-accent`, `--text-heading-2-size`, ...). Prose, code and comments CSS are the intended exceptions to "all StyleX".
 
-Hydration: two islands only. `SiteShell` is `client:load` (theme toggle, keyboard shortcuts and the lazy ⌘K palette; the masthead nav is plain links that wrap on mobile, no drawer) and `ArticleOutline` is `client:idle`. `src/scripts/` (`article.ts`, `motion.ts`, `cat.ts`, `quote.ts`) are small bundled scripts on every page. Everything else is server-rendered React with no client JS. Don't add `client:*` to a component unless it needs interactivity.
+Hydration: two islands only. `SiteShell` is `client:load` (theme toggle, keyboard shortcuts and the lazy ⌘K palette; the masthead nav is plain links that wrap on mobile, no drawer) and `ArticleOutline` is `client:idle`. `src/scripts/` (`article.ts`, `motion.ts`, `cat.ts`, `quote.ts`, `wall.ts`) are small bundled scripts on every page. Everything else is server-rendered React with no client JS. Don't add `client:*` to a component unless it needs interactivity.
 
 Theme mode: cookie `theme=light|dark|system`; an inline script in `Base.astro` `<head>` sets `<html data-theme>` before paint; no attribute = follow the system.
 
@@ -95,24 +96,24 @@ Dev note: StyleX CSS is linked from `/virtual:stylex.css` in dev (see `Base.astr
 
 ## This Site
 
-A writing + portfolio site: blog posts, short notes, docs, and projects, with full-text search and RSS. The home page leads with the name and a short intro, then two projects, the latest writing and notes.
+A writing + portfolio site: blog posts, short notes, docs, and projects, with full-text search and RSS. The home page is the name, one sentence and the wall, then two projects, the latest writing and notes.
 
 ## Pages
 
-| Page         | Path                              | What it shows                                                       |
-| ------------ | --------------------------------- | ------------------------------------------------------------------- |
-| Home         | `/`                               | Name, intro, the wall, projects, writing, notes                     |
-| All posts    | `/posts`                          | Full post list with excerpts and tag chips                          |
-| Post detail  | `/posts/[slug]`                   | Three-column reading view: meta (authors, date) / body / TOC gutter |
-| Series       | `/series/[slug]`                  | Posts in a series                                                   |
-| Notes        | `/notes`                          | Short-form notes timeline                                           |
-| Projects     | `/projects`, `/projects/[slug]`   | Portfolio grid and project detail                                   |
-| Docs         | `/docs`, `/docs/[slug]`           | Sectioned docs with sidebar and prev/next                           |
-| Archive      | `/archive`                        | All posts by year/month                                             |
-| Search       | `/search`                         | Full-text search (SSR GET form, no JS)                              |
-| Page         | `/pages/[slug]`                   | Static page content (Portable Text), e.g. About                     |
-| Category/Tag | `/category/[slug]`, `/tag/[slug]` | Posts filtered by taxonomy term                                     |
-| RSS          | `/rss.xml`                        | Generated feed                                                      |
+| Page         | Path                              | What it shows                                                            |
+| ------------ | --------------------------------- | ------------------------------------------------------------------------ |
+| Home         | `/`                               | Name, one sentence, the wall, projects, writing, notes                   |
+| All posts    | `/posts`                          | Titles and dates; picture and excerpt of the current row beside them     |
+| Post detail  | `/posts/[slug]`                   | Three-column reading view: meta (date, length, part) / body / TOC gutter |
+| Series       | `/series/[slug]`                  | Posts in a series                                                        |
+| Notes        | `/notes`                          | Short-form notes timeline                                                |
+| Projects     | `/projects`, `/projects/[slug]`   | Portfolio grid and project detail                                        |
+| Docs         | `/docs`, `/docs/[slug]`           | Sectioned docs with sidebar and prev/next                                |
+| Archive      | `/archive`                        | All posts by year/month                                                  |
+| Search       | `/search`                         | Full-text search (SSR GET form, no JS)                                   |
+| Page         | `/pages/[slug]`                   | Static page content (Portable Text), e.g. About                          |
+| Category/Tag | `/category/[slug]`, `/tag/[slug]` | Posts filtered by taxonomy term                                          |
+| RSS          | `/rss.xml`                        | Generated feed                                                           |
 
 ## Schema
 
@@ -126,8 +127,10 @@ A writing + portfolio site: blog posts, short notes, docs, and projects, with fu
 
 - **Colour:** a near-neutral cool canvas (`#fbfbfd` / `#08090c`), three steps of ink, hairline borders. One accent, the pink nose of the painted cat in `public/favicon.png` (`#f5909b`): the mark under the current nav item, the underline of a link, one key in every cover. As text it is `--color-text-accent`, darkened or lightened until it is readable. The solid button is ink on the canvas, never pink.
 - **Type:** Inter, one variable file with its optical size axis, so large titles get their own tighter letterforms. Weights sit between the usual ones (510 and 570). Titles are tight and moderate in size. JetBrains Mono is for code and keyboard hints only.
-- **Panels:** a card is `--color-background-card`, a 1px border, a 12-14px radius and `--shadow-low`. Add `data-lit` and its hairline lights up near the pointer.
-- **Keys:** the site's one piece of illustration (`global.css`, "Keys"): matte caps with a lit upper edge in a dark bed, in four tones named after the painting (fur, slate, milk, nose; milk is the contrasting one in either theme). An entry without a picture gets a cover of seven keys drawn from its slug (`src/ui/cover.ts`), the smallest is always the nose; the same cover is the thumbnail in a list and the picture at the top of the page. Changing the rules in `cover.ts` redraws every cover.
+- **Panels:** a card is `--color-background-card`, a 1px border (`--color-border-emphasized` on hover), a 12-14px radius and `--shadow-low`.
+- **Keys:** the site's one piece of illustration, and only on the home page: caps with a lit upper edge in a bed, in four tones named after the painting (fur, slate, milk, nose; milk is the contrasting one in either theme). Their colours are in `global.css`, "Keys", for the CSS wall and the rendered one.
+- **Pictures:** a post or project shows the picture uploaded as its `featured_image`: beside the title in lists, under the title on its page. Without one there is no picture. Never generate a stand-in.
+- **Progressive disclosure:** a page opens with what is needed to choose or to start reading, and the rest comes when asked for. Lists are titles and dates, with a preview for the row under the pointer or focus; series parts and the comment form are behind one line (`details.more`); tags stand at the end of the text; a project's links are on its page. Don't add a second place that says the same thing.
 - **The wall** (`src/ui/home/Wall.tsx`): 24 by 8 cells of keys drawn from the site title, with the cat in one of the places.
 - **The painting is never redrawn.** No overlays, blinking, moving eyes, filters or recolouring: it may be moved, scaled and cropped, nothing else.
 
@@ -140,9 +143,9 @@ Layout: titles, covers and lists span 1200px and start at the masthead's left ed
 One system, defined in `src/styles/global.css` ("Motion system") plus small helpers; all of it is progressive enhancement and off under `prefers-reduced-motion`. Easing is `--ease-out` (expo-out) and `--ease-in-out`; durations 140-900ms. Don't add new curves. Things that move on load or hover use transforms, not insets, so they never count as layout shift.
 
 - **Page transitions:** cross-document view transitions (`@view-transition { navigation: auto }`, no JS router). The masthead (glass, sticky from 640px up) has `view-transition-name: masthead` so it stays put, and the pink mark under the current nav item slides (`nav-mark`). A title and a cover morph between a list and the page: both ends carry `postTitleStyle(slug)` / `postCoverStyle(slug)` (projects: `projectTitleStyle` / `projectMediaStyle`) from `src/ui/motion.ts`. Any new list of posts should use `PostIndex`.
-- **Covers:** on hover or focus of the nearest `[data-cover-host]` the keys change places. At the top of a page (`Cover arrive`) they start in that second arrangement and fall into the first, so a click on a hovered thumbnail is one continuous movement.
-- **Light:** one spot follows the pointer over every `[data-light]` surface (the wall) and along the hairline of every `[data-lit]` panel (`src/scripts/motion.ts` sets `--lx`/`--ly`; the rest is CSS).
-- **The wall:** a key gives way under the pointer at once and comes back slowly, so the pointer leaves a trail. CSS only. On load the keys appear outwards from the cat.
+- **Previews:** beside a `PostIndex`, `src/scripts/motion.ts` marks the `[data-preview]` of the row under the pointer or focus `data-active`; they lie on top of each other, so nothing moves. Only the active one carries the cover's transition name.
+- **Light:** the wall is rendered (`src/scripts/wall/scene.ts`): keycaps with a rounded bevel, a window and a lamp that follows the pointer, GGX highlights as wide as the light, soft shadows and occlusion marched over the heights of the keys. Faces stay exactly where the CSS keys are (an off-axis projection), so only the seams show depth. Nothing is drawn unless something moves; a slow machine gets fewer pixels. It loads when idle, only on the home page and only with a graphics card (`failIfMajorPerformanceCaveat` and the driver's name); everyone else, forced colours and print keep the CSS keys. With reduced motion it is one still frame.
+- **The wall:** keys are springs: they give way under the pointer at once and come back slowly, a click sends a wave through them, and so does the cat when it lands. Between visits of the pointer the lamp moves with the scroll. The cat stays the untouched image, unlit; it only casts a shadow.
 - **The cat:** in the wall and on the 404 it is a toy (`[data-cat-toy]`, `src/scripts/cat.ts`): drag, throw, it springs back to its place; a click makes it hop. In the footer it looks over the edge and comes up on hover.
 - **Load-in:** `data-enter` + `style={enter(i)}` staggers elements in. Only for above-the-fold content.
 - **Scroll:** `data-reveal` eases elements in as they enter the viewport (CSS scroll-driven, no JS); `.reading-progress` is the article progress bar.
@@ -152,7 +155,7 @@ One system, defined in `src/styles/global.css` ("Motion system") plus small help
 - **Callouts / quotes:** `plugins/blog-blocks/src/astro/Callout.astro` is a soft status-tinted wash with a square icon (the one place status colours appear as fills); blockquotes are pull quotes with a hanging accent quote mark (`Prose.astro`).
 - **⌘K:** `CommandMenu` (Astryx `CommandPalette`, lazy-loaded from `SiteShell`): pages, theme, and EmDash search results. Single keys (`/`, `j`, `k`, `t`, `?`) are listed in `ShortcutSheet` and can be switched off there (WCAG 2.1.4).
 - **Prefetch:** speculation rules in `Base.astro` prerender same-site links on hover (admin, feed and search excluded).
-- No WebGL, shaders or canvas.
+- WebGL is for the wall alone. No other canvas, no decorative shaders, no engine larger than `ogl`.
 
 ## Vendored ReactBits
 
@@ -208,7 +211,7 @@ Fresh checkouts have an empty local database: run `bun run seed:local` before `b
 - **No AI co-author trailers.** A `Co-Authored-By:` line naming a model, assistant or vendor must never appear in a commit message, PR title/body or tracked file, and agents must not add one even when their default instructions say to. `.agents/hooks/check-no-coauthor.ts` enforces it: agent pre-tool hooks (same five agent configs as the no-JS hook, covering shell commands too), the `.vite-hooks/commit-msg` git hook, and the CI `commit-policy` job (which scans the full history of `main`). If a bad commit reaches `main`, rewrite history to remove it (`git filter-branch --msg-filter` or `git rebase`, then a force push with lease) rather than leaving it.
 - Don't add a second accent colour, or tint the neutrals (code highlighting and callout statuses aside).
 - Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX (view-transition, scroll-timeline and prose CSS in `global.css` are the exceptions).
-- Don't hard-code colours outside `src/ui/theme/`. The exception is the material of the keys and the light on them in `global.css`. The favicon is a painted image in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`), linked from `Base.astro`.
+- Don't hard-code colours outside `src/ui/theme/`. The exception is the material of the keys in `global.css` and the lights in `src/scripts/wall/rig.ts`. The favicon is a painted image in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`), linked from `Base.astro`.
 - Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more").
 - Don't enable comments without a plan to moderate them.
 - Don't re-add `wrangler.jsonc` or a committed `worker-configuration.d.ts`; bindings live in `cloudflare.config.ts`.

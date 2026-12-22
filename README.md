@@ -7,9 +7,10 @@ It started as a fork of the [EmDash blog template for Cloudflare](https://github
 ## What is in it
 
 - **Content:** posts (with series, categories and tags), notes, docs (sectioned, with prev/next), projects and static pages, all server-rendered from the EmDash database. Content is edited in the admin UI at `/_emdash/admin`.
-- **Reading:** the article page opens with its cover, then has a meta column, a 680px body and a scroll-spying outline from 1100px up; code blocks have copy buttons; images zoom; selecting a passage offers a link straight to it.
+- **Reading:** the article page opens with its picture, if it has one, then has a meta column, a 680px body and a scroll-spying outline from 1100px up; code blocks have copy buttons; images zoom; selecting a passage offers a link straight to it.
+- **Pictures:** upload a _Featured Image_ to a post or project and it shows beside the title in lists and under the title on its page. Without one there is none.
 - **Navigation:** `/search` (works without JavaScript), a ⌘K command palette, RSS at `/rss.xml`, an archive by year and month, light/dark/system theme, single-key shortcuts (`?` lists them).
-- **Look:** a precise, Linear-like finish (near-neutral canvas, hairlines, light from above, one accent colour), defined once in the Astryx theme `src/ui/theme/cat.ts`. The home page has a wall of keys with a painted cat in it that can be pulled out and thrown. Posts and projects without a picture get a cover made of the same keys, drawn from their slug (`src/ui/cover.ts`), so no two look the same.
+- **Look:** a precise, Linear-like finish (near-neutral canvas, hairlines, light from above, one accent colour), defined once in the Astryx theme `src/ui/theme/cat.ts`. The home page has a wall of keys, rendered with real lights and shadows (WebGL, `src/scripts/wall/`; plain CSS without a graphics card), with a painted cat in it that can be pulled out and thrown.
 - **Quality gates:** Oxlint and Oxfmt, strict TypeScript with no JavaScript files, unit, component, property, worker, e2e, accessibility, visual and resilience tests, Lighthouse and bundle budgets, Semgrep and CodeQL, all run in CI. See [AGENTS.md](AGENTS.md) for the full table.
 
 ## Quick start

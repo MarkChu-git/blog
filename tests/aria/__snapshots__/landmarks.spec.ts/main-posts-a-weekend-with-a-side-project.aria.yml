@@ -3,11 +3,8 @@
     - heading "A Weekend with a Side Project" [level=1]
     - paragraph: No stakeholders, no deadlines, no Jira tickets. Just you and a dumb idea that might turn into something.
     - complementary "Post details":
-      - text: Published
       - time: /June \d+, \d+/
-      - text: Reading time 2 min read Tags
-      - link "Creativity":
-        - /url: /tag/creativity
+      - text: 2 min read
     - paragraph: Saturday morning. Coffee's made, the house is quiet, and I've got an idea that's been nagging at me all week. Not a good idea, necessarily - just a persistent one. A small tool that does a thing I keep doing manually. How hard could it be?
     - paragraph: This is the best kind of programming. No requirements document, no sprint planning, no pull request reviews. Just a text editor and a problem. The freedom to make terrible architectural decisions, rewrite everything twice, and follow tangents that turn out to be dead ends.
     - heading "The two-day constraint" [level=2]
@@ -20,14 +17,9 @@
     - paragraph: The code in my weekend projects is not good code. It has one test, written out of guilt. The variable names are whatever occurred to me at the time. And that's fine — the artifact isn't the point. Nobody's on-call for it. The repo can be a crime scene as long as the tool works.
     - heading "Sunday evening" [level=2]
     - paragraph: By Sunday evening, the thing sort of works. It's rough, the error handling is nonexistent, and the README is a single sentence. But it solves the problem I set out to solve, and I learned three things I didn't know on Friday. Not a bad weekend.
-    - heading "No comments yet" [level=3]
-    - text: Name
-    - textbox "Name" [required]
-    - text: Email
-    - textbox "Email" [required]
-    - text: Comment
-    - textbox "Comment" [required]
-    - button "Post Comment"
+    - link "Creativity":
+      - /url: /tag/creativity
+    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:

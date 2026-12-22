@@ -20,12 +20,9 @@ describe("projectCard", () => {
 		expect(link.closest("h2")).not.toBeNull();
 	});
 
-	it("draws a cover from the slug without an image", () => {
+	it("is text only without an image", () => {
 		const { container } = render(<ProjectCard title="emdash" href="/projects/emdash" />);
-		expect(container.querySelector("img")).toBeNull();
-		const cover = container.querySelector(".cover");
-		expect(cover?.getAttribute("aria-hidden")).toBe("true");
-		expect(cover?.querySelectorAll(".key--nose")).toHaveLength(1);
+		expect(container.querySelector("img, .cover")).toBeNull();
 	});
 
 	it("renders a decorative lazy image when one is provided", () => {
@@ -43,24 +40,10 @@ describe("projectCard", () => {
 		expect(img?.getAttribute("width")).toBe("640");
 	});
 
-	it("renders outbound links as external when urlHref/repoHref are given", () => {
-		render(
-			<ProjectCard
-				title="P"
-				href="/projects/p"
-				urlHref="https://example.com"
-				repoHref="https://github.com/x/y"
-			/>,
-		);
-		const visit = screen.getByRole("link", { name: /Visit/u });
-		const source = screen.getByRole("link", { name: /Source/u });
-		expect(visit.getAttribute("href")).toBe("https://example.com");
-		expect(source.getAttribute("href")).toBe("https://github.com/x/y");
-		expect(visit.getAttribute("rel")).toContain("noopener");
-	});
-
 	it("names the media box and title for the shared-element transition", () => {
-		const { container } = render(<ProjectCard title="P" href="/projects/my-proj" />);
+		const { container } = render(
+			<ProjectCard title="P" href="/projects/my-proj" image={{ src: "/a.png", alt: "" }} />,
+		);
 		const names = [...container.querySelectorAll<HTMLElement>("[style]")].map((el) =>
 			el.style.getPropertyValue("view-transition-name"),
 		);

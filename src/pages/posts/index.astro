@@ -1,5 +1,5 @@
 ---
-import { getEmDashCollection, getTermsForEntries } from "emdash";
+import { getEmDashCollection } from "emdash";
 
 import Base from "../../layouts/Base.astro";
 import { PostsPage } from "../../ui/home/PostsPage";
@@ -15,14 +15,6 @@ const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
 if (Astro.cache?.enabled) {
 	Astro.cache.set(cacheHint);
 }
-
-// Single batched query for tags across all posts, instead of one
-// getEntryTerms() call per post (which would be N round-trips).
-const tagsByEntry = await getTermsForEntries(
-	"posts",
-	posts.map((p) => p.data.id),
-	"tag",
-);
 ---
 
 <Base title="Writing" description="Everything I've written, newest first">
@@ -30,13 +22,10 @@ const tagsByEntry = await getTermsForEntries(
 		posts={posts.map((post) => ({
 			href: `/posts/${post.id}`,
 			title: post.data.title,
-			excerpt: post.data.excerpt,
+			summary: post.data.excerpt,
 			date: post.data.publishedAt,
 			image: toImage(post.data.featured_image),
 			readingTime: getReadingTime(post.data.content),
-			tags: (tagsByEntry.get(post.data.id) ?? [])
-				.slice(0, 3)
-				.map((t) => ({ label: t.label, href: `/tag/${t.slug}` })),
 		}))}
 	/>
 </Base>

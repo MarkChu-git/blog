@@ -1,6 +1,5 @@
 ---
 import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
-import { PortableText } from "emdash/ui";
 
 import Base from "../layouts/Base.astro";
 import { HomePage } from "../ui/home/HomePage";
@@ -8,9 +7,8 @@ import { toImage } from "../ui/showcase/media";
 import { getReadingTime } from "../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
-// Home page: one person introducing themselves. It opens with a few
-// sentences about them (pulled from the About page so it is edited in
-// one place), then two projects, recent writing and recent notes.
+// Home page: a name and one sentence, then two projects, recent writing
+// and recent notes. Everything else is one click further in.
 const [
 	{ entries: posts, cacheHint: postsHint },
 	{ entries: notes, cacheHint: notesHint },
@@ -33,19 +31,10 @@ if (Astro.cache?.enabled) {
 	Astro.cache.set(aboutHint);
 }
 
-// The intro is the opening paragraphs of the About page. Only plain
-// paragraphs are taken (no headings, images, or embeds) and at most two,
-// so the home page stays short even if About grows.
 interface Block {
 	_type: string;
-	style?: string;
 	children?: { text?: string }[];
 }
-const aboutBlocks = (about?.data.content ?? []) as Block[];
-const introBlocks = aboutBlocks
-	.filter((b) => b._type === "block" && (b.style ?? "normal") === "normal")
-	.slice(0, 2);
-
 // Plain text of a note's first paragraph.
 function firstText(content: unknown): string {
 	const blocks = (content ?? []) as Block[];
@@ -80,7 +69,5 @@ function firstText(content: unknown): string {
 			text: firstText(note.data.content),
 			date: note.data.publishedAt,
 		}))}
-	>
-		{introBlocks.length > 0 && <PortableText value={introBlocks} />}
-	</HomePage>
+	/>
 </Base>

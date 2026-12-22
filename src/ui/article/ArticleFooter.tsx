@@ -7,17 +7,13 @@ import type { ReactNode } from "react";
 import { Cover, type CoverImage } from "../Cover";
 import { keepNumbers } from "../format";
 import { postCoverStyle, postSlugFromHref, postTitleStyle } from "../motion";
+import { TagChips } from "../TagChips";
 import type { ArticleLink } from "./types";
 
+const MEDIUM = "@media (min-width: 640px)";
+
 const styles = stylex.create({
-	section: {
-		position: "relative",
-		marginBlockStart: spacingVars["--spacing-12"],
-		paddingBlockStart: spacingVars["--spacing-6"],
-		borderTopWidth: "1px",
-		borderTopStyle: "solid",
-		borderTopColor: colorVars["--color-border"],
-	},
+	tags: { marginBlockStart: spacingVars["--spacing-10"] },
 	list: {
 		listStyle: "none",
 		margin: 0,
@@ -25,49 +21,64 @@ const styles = stylex.create({
 		display: "flex",
 		flexDirection: "column",
 		gap: spacingVars["--spacing-2"],
-		marginBlockStart: spacingVars["--spacing-3"],
 	},
+	all: { marginBlockStart: spacingVars["--spacing-3"] },
+	discussion: { marginBlockStart: spacingVars["--spacing-10"] },
 	pair: {
 		display: "grid",
-		gridTemplateColumns: {
-			default: "minmax(0, 1fr)",
-			"@media (min-width: 640px)": "repeat(2, minmax(0, 1fr))",
-		},
-		columnGap: spacingVars["--spacing-6"],
-		rowGap: spacingVars["--spacing-4"],
-		marginBlockStart: "7rem",
+		gridTemplateColumns: { default: "minmax(0, 1fr)", [MEDIUM]: "repeat(2, minmax(0, 1fr))" },
+		columnGap: spacingVars["--spacing-10"],
+		marginBlockStart: "6rem",
+		borderTopWidth: "1px",
+		borderTopStyle: "solid",
+		borderTopColor: colorVars["--color-border"],
 	},
 	post: {
 		display: "flex",
-		flexDirection: "column",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: spacingVars["--spacing-5"],
 		minWidth: 0,
-		boxSizing: "border-box",
-		padding: spacingVars["--spacing-2"],
-		borderWidth: "1px",
-		borderStyle: "solid",
-		borderColor: colorVars["--color-border"],
-		borderRadius: "14px",
-		backgroundColor: colorVars["--color-background-card"],
-		boxShadow: "var(--shadow-low)",
-		color: colorVars["--color-text-primary"],
+		paddingBlock: spacingVars["--spacing-6"],
+		color: {
+			default: colorVars["--color-text-primary"],
+			":hover": colorVars["--color-text-accent"],
+		},
 		textDecoration: "none",
+		transitionProperty: "color",
+		transitionDuration: "140ms",
 	},
-	picture: { position: "relative", display: "block", aspectRatio: "5 / 2" },
+	picture: {
+		position: "relative",
+		flexShrink: 0,
+		display: "block",
+		width: "6rem",
+		aspectRatio: "3 / 2",
+	},
 	words: {
 		display: "flex",
 		flexDirection: "column",
 		gap: spacingVars["--spacing-0-5"],
-		padding: spacingVars["--spacing-4"],
+		minWidth: 0,
 	},
 	label: { fontSize: "0.8125rem", lineHeight: 1.5, color: colorVars["--color-text-disabled"] },
 	title: {
-		fontSize: "clamp(1.0625rem, 1rem + 0.4vw, 1.25rem)",
-		fontWeight: 570,
-		lineHeight: 1.35,
-		letterSpacing: "-0.018em",
+		fontSize: "1.0625rem",
+		fontWeight: 540,
+		lineHeight: 1.4,
+		letterSpacing: "-0.015em",
 		textWrap: "balance",
 	},
 });
+
+/** What the article was about, once it has been read. */
+export function ArticleTags({ tags }: { tags: ArticleLink[] }) {
+	return tags.length > 0 ? (
+		<div {...stylex.props(styles.tags)}>
+			<TagChips items={tags} />
+		</div>
+	) : null;
+}
 
 export interface SeriesNavProps {
 	series: ArticleLink;
@@ -75,30 +86,39 @@ export interface SeriesNavProps {
 	parts: { title: string; href: string; isCurrent: boolean }[];
 }
 
-/** "Part X of N" list for posts that belong to a series. */
+/** One line that says which part this is; the other parts are behind it. */
 export function SeriesNav({ series, parts }: SeriesNavProps) {
+	const part = parts.findIndex((p) => p.isCurrent) + 1;
 	return (
-		<nav aria-label="Series navigation" {...stylex.props(styles.section)}>
-			<Link href={series.href} color="secondary" weight="medium">
-				{series.label}
-			</Link>
-			<ol {...stylex.props(styles.list)}>
-				{parts.map((p, i) => (
-					<li key={p.href}>
-						{p.isCurrent ? (
-							<span aria-current="page">
-								<Text weight="medium">
+		<nav aria-label="Series navigation" {...stylex.props(styles.discussion)}>
+			<details className="more">
+				<summary>
+					{part > 0 ? `Part ${part} of ${parts.length} in ` : null}
+					{series.label}
+				</summary>
+				<ol {...stylex.props(styles.list)}>
+					{parts.map((p, i) => (
+						<li key={p.href}>
+							{p.isCurrent ? (
+								<span aria-current="page">
+									<Text weight="medium">
+										{i + 1}. {p.title}
+									</Text>
+								</span>
+							) : (
+								<Link href={p.href} color="secondary">
 									{i + 1}. {p.title}
-								</Text>
-							</span>
-						) : (
-							<Link href={p.href} color="secondary">
-								{i + 1}. {p.title}
-							</Link>
-						)}
-					</li>
-				))}
-			</ol>
+								</Link>
+							)}
+						</li>
+					))}
+				</ol>
+				<div {...stylex.props(styles.all)}>
+					<Link href={series.href} color="secondary">
+						See the series <span aria-hidden="true">&rarr;</span>
+					</Link>
+				</div>
+			</details>
 		</nav>
 	);
 }
@@ -111,7 +131,7 @@ export interface PrevNextProps {
 	next: NextPost | null;
 }
 
-/** Previous / next post in publish order, each with its cover. */
+/** Previous / next post in publish order, with its picture if it has one. */
 export function PrevNext({ prev, next }: PrevNextProps) {
 	if (!prev && !next) {
 		return null;
@@ -127,16 +147,18 @@ export function PrevNext({ prev, next }: PrevNextProps) {
 				}
 				const slug = postSlugFromHref(post.href);
 				return (
-					<a key={label} href={post.href} data-cover-host data-lit {...stylex.props(styles.post)}>
-						<span {...stylex.props(styles.picture)}>
-							<Cover seed={slug ?? post.label} image={post.image} style={postCoverStyle(slug)} />
-						</span>
+					<a key={label} href={post.href} {...stylex.props(styles.post)}>
 						<span {...stylex.props(styles.words)}>
 							<span {...stylex.props(styles.label)}>{label}</span>
 							<span style={postTitleStyle(slug)} {...stylex.props(styles.title)}>
 								{keepNumbers(post.label)}
 							</span>
 						</span>
+						{post.image ? (
+							<span {...stylex.props(styles.picture)}>
+								<Cover image={post.image} style={postCoverStyle(slug)} />
+							</span>
+						) : null}
 					</a>
 				);
 			})}
@@ -144,7 +166,15 @@ export function PrevNext({ prev, next }: PrevNextProps) {
 	);
 }
 
-/** Frame for the emdash comments (rendered by the page, passed as children). */
-export function CommentsSection({ children }: { children?: ReactNode }) {
-	return <section {...stylex.props(styles.section)}>{children}</section>;
+/** Frame for the emdash comments (rendered by the page): what was said, then a way to answer. */
+export function CommentsSection({ form, children }: { form?: ReactNode; children?: ReactNode }) {
+	return (
+		<section {...stylex.props(styles.discussion)}>
+			{children}
+			<details className="more more--form">
+				<summary>Leave a comment</summary>
+				{form}
+			</details>
+		</section>
+	);
 }

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { Cat } from "../Cat";
-import { SEAT, wall, type Block } from "../cover";
+import { SEAT, wall, type Block } from "../keys";
 
 const place = ({ x, y, w, h }: Block) => ({ "--x": x, "--y": y, "--w": w, "--h": h });
 
@@ -12,14 +12,15 @@ const distance = (b: Block) =>
 	);
 
 /**
- * A wall of keys with the cat in one of the places. The light follows the pointer, a key gives way
- * under it and comes back slowly, and the cat can be pulled out and thrown (src/scripts/cat.ts).
- * Decoration only; everything but the cat and the light is CSS (global.css, "Keys").
+ * A wall of keys with the cat in one of the places, who can be pulled out and thrown
+ * (src/scripts/cat.ts). A key gives way under the pointer and comes back slowly. These keys are CSS
+ * (global.css, "Keys"); where there is a graphics card, src/scripts/wall.ts covers them with the
+ * same wall as a lit scene. Decoration only.
  */
 export function Wall({ seed }: { seed: string }) {
 	return (
 		<div className="wall" aria-hidden="true">
-			<div className="wall-face" data-light>
+			<div className="wall-face">
 				{wall(seed).map((key) => (
 					<span
 						key={`${key.x}-${key.y}`}

@@ -1,5 +1,4 @@
 import { Heading } from "@astryxdesign/core/Heading";
-import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
@@ -22,6 +21,8 @@ const styles = stylex.create({
 		columnGap: spacingVars["--spacing-6"],
 		rowGap: spacingVars["--spacing-6"],
 	},
+	// A card without a picture next to one with a picture is not stretched to its height.
+	mixed: { alignItems: "start" },
 	card: {
 		position: "relative",
 		display: "flex",
@@ -32,7 +33,12 @@ const styles = stylex.create({
 		padding: spacingVars["--spacing-2"],
 		borderWidth: "1px",
 		borderStyle: "solid",
-		borderColor: colorVars["--color-border"],
+		borderColor: {
+			default: colorVars["--color-border"],
+			":hover": colorVars["--color-border-emphasized"],
+		},
+		transitionProperty: "border-color",
+		transitionDuration: "160ms",
 		borderRadius: "14px",
 		backgroundColor: colorVars["--color-background-card"],
 		boxShadow: "var(--shadow-low)",
@@ -76,14 +82,6 @@ const styles = stylex.create({
 		letterSpacing: "-0.017em",
 	},
 	summary: { maxWidth: "34rem" },
-	links: {
-		position: "relative",
-		zIndex: 2,
-		width: "fit-content",
-		display: "flex",
-		gap: spacingVars["--spacing-4"],
-		paddingBlockStart: spacingVars["--spacing-1"],
-	},
 });
 
 export interface ProjectCardProps {
@@ -92,27 +90,25 @@ export interface ProjectCardProps {
 	summary?: string | null;
 	stage?: string | null;
 	image?: ShowcaseImage;
-	urlHref?: string;
-	repoHref?: string;
 }
 
-/** One project: its cover, then title and stage, summary, outbound links. */
+/** One project: its picture if it has one, title and stage, summary. The links are on its page. */
 export function ProjectCard({
 	title,
 	href,
 	summary,
 	stage,
 	image,
-	urlHref,
-	repoHref,
 	level = 2,
 }: ProjectCardProps & { level?: 2 | 3 }) {
 	const slug = projectSlugFromHref(href);
 	return (
-		<article data-cover-host data-lit data-project-card {...stylex.props(styles.card)}>
-			<div {...stylex.props(styles.media)}>
-				<Cover seed={slug ?? title} image={image} style={projectMediaStyle(slug)} />
-			</div>
+		<article data-cover-host data-project-card {...stylex.props(styles.card)}>
+			{image ? (
+				<div {...stylex.props(styles.media)}>
+					<Cover image={image} style={projectMediaStyle(slug)} />
+				</div>
+			) : null}
 			<div {...stylex.props(styles.words)}>
 				<div {...stylex.props(styles.head)}>
 					<div style={projectTitleStyle(slug)}>
@@ -129,20 +125,6 @@ export function ProjectCard({
 						{summary}
 					</Text>
 				) : null}
-				{urlHref || repoHref ? (
-					<div {...stylex.props(styles.links)}>
-						{urlHref ? (
-							<Link href={urlHref} color="primary" weight="medium" isExternalLink>
-								Visit
-							</Link>
-						) : null}
-						{repoHref ? (
-							<Link href={repoHref} color="primary" weight="medium" isExternalLink>
-								Source
-							</Link>
-						) : null}
-					</div>
-				) : null}
 			</div>
 		</article>
 	);
@@ -158,7 +140,7 @@ export function ProjectCards({
 	level?: 2 | 3;
 }) {
 	return (
-		<ul {...stylex.props(styles.grid)}>
+		<ul {...stylex.props(styles.grid, projects.some((p) => p.image) && styles.mixed)}>
 			{projects.map((p) => (
 				<li key={p.href}>
 					<ProjectCard {...p} level={level} />

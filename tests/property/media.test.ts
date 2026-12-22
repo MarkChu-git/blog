@@ -83,7 +83,7 @@ describe("resolveBlogSiteIdentity", () => {
 		await fc.assert(
 			fc.property(maybeText, maybeText, maybeUrl, (title, tagline, url) => {
 				const out = resolveBlogSiteIdentity({ title, tagline, logo: { mediaId: "m", url } });
-				expect(out.siteTitle).toBe(title ?? "My Blog");
+				expect(out.siteTitle).toBe(title ?? "Mark");
 				expect(out.siteTagline).toBe(tagline ?? "Thoughts, stories, and ideas.");
 				expect(out.siteLogo === null).toBe(!url);
 			}),

@@ -3,11 +3,8 @@
     - heading "Designing with Constraints" [level=1]
     - paragraph: Limitations aren't obstacles to creativity. They're the structure that makes creativity possible.
     - complementary "Post details":
-      - text: Published
       - time: /June \d+, \d+/
-      - text: Reading time 2 min read Tags
-      - link "Creativity":
-        - /url: /tag/creativity
+      - text: 2 min read
     - paragraph: Give a designer a blank canvas and unlimited time, and they'll often produce something mediocre. Give them a tight brief, a small screen, and a deadline, and they'll surprise you. This isn't a paradox - it's how creativity actually works.
     - paragraph: Constraints force decisions. When you can't use more than two typefaces, you have to choose carefully. When the page has to load in under a second, every element earns its place. When the interface has to work on a 320px screen, you discover what's truly essential.
     - heading "Embracing the box" [level=2]
@@ -20,14 +17,9 @@
     - paragraph: When a layout feels finished, I narrow the browser until it breaks. Not to fix the breakpoint — to see what falls off first. Whatever survives at 320px is the design. Everything that collapsed was decoration, and now I know which parts to stop precious-ing over on the desktop version too.
     - heading "Constraints as taste" [level=2]
     - paragraph: Unlimited options don't produce better work; they produce later work. The blank canvas is not freedom, it's a negotiation with infinite possibility, and the negotiation never ends. Constraints end it. They let you start.
-    - heading "No comments yet" [level=3]
-    - text: Name
-    - textbox "Name" [required]
-    - text: Email
-    - textbox "Email" [required]
-    - text: Comment
-    - textbox "Comment" [required]
-    - button "Post Comment"
+    - link "Creativity":
+      - /url: /tag/creativity
+    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:

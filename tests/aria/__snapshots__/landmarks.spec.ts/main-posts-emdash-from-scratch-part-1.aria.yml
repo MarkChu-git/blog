@@ -3,14 +3,11 @@
     - 'heading "EmDash from Scratch, Part 1: Content Models" [level=1]'
     - paragraph: Everything in EmDash starts with the seed file. Here's how to design collections, fields, and taxonomies that won't fight you later.
     - complementary "Post details":
-      - text: Published
       - time: /June \d+, \d+/
-      - text: Reading time 2 min read Series
-      - link "EmDash from Scratch":
+      - text: 2 min read
+      - 'link "Part 1 of 3: EmDash from Scratch"':
         - /url: /series/emdash-from-scratch
-      - text: Part 1 of 3 Tags
-      - link "Web Development":
-        - /url: /tag/webdev
+        - text: ""
     - paragraph: This is the first part of a three-part series on building a site with EmDash. We'll go from an empty seed file to a deployed site, and I'll try to be honest about the parts that took me longer than they should have.
     - heading "Start with the schema" [level=2]
     - paragraph: "A collection is a content type: posts, pages, notes, whatever you need. Each field has a type, and the type determines both the database column and the editing UI. Here's the posts collection from this very site:"
@@ -39,25 +36,11 @@
     - heading "What I'd do differently" [level=2]
     - paragraph: I'd write the seed file in one sitting instead of growing it field by field. Schema changes on an empty database are free; schema changes after you've entered real content are migrations. Sketch every collection you think you'll need, delete the ones that feel like resume padding, and only then start the server.
     - paragraph: In part 2 we'll render this content with Portable Text, including custom block types like the callout above.
+    - link "Web Development":
+      - /url: /tag/webdev
     - navigation "Series navigation":
-      - link "EmDash from Scratch":
-        - /url: /series/emdash-from-scratch
-      - list:
-        - listitem: "1. EmDash from Scratch, Part 1: Content Models"
-        - listitem:
-          - 'link "2. EmDash from Scratch, Part 2: Rendering Portable Text"':
-            - /url: /posts/emdash-from-scratch-part-2
-        - listitem:
-          - 'link "3. EmDash from Scratch, Part 3: Deploying to the Edge"':
-            - /url: /posts/emdash-from-scratch-part-3
-    - heading "No comments yet" [level=3]
-    - text: Name
-    - textbox "Name" [required]
-    - text: Email
-    - textbox "Email" [required]
-    - text: Comment
-    - textbox "Comment" [required]
-    - button "Post Comment"
+      - group: Part 1 of 3 in EmDash from Scratch
+    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:

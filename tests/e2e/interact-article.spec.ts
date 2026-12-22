@@ -257,7 +257,7 @@ test.describe("table of contents", () => {
 		const kid = toc(page).locator(".branched-menu__item", { hasText: section?.kids[0] ?? "" });
 		await expect(head).toHaveAttribute("aria-expanded", "true");
 		await expect(kid).toHaveAttribute("tabindex", "0");
-		// The outline starts below the cover: bring it into view first, so the click itself must not.
+		// The outline starts below the title: bring it into view first, so the click itself must not.
 		await head.scrollIntoViewIfNeeded();
 		const before = await page.evaluate(() => window.scrollY);
 		await head.click();
@@ -502,20 +502,21 @@ test.describe("moving between posts", () => {
 
 	test("the series list marks the current part and jumps to another", async ({ page }) => {
 		await open(page, PATH.articleFirst);
-		const series = page.locator("nav:has(ol) ol").first();
+		const series = page.getByRole("navigation", { name: "Series navigation" });
+		await expect(series.getByRole("listitem").first()).toBeHidden();
+		await series.getByText(/^Part 1 of 3/u).click();
 		await expect(series.locator("[aria-current='page']")).toContainText("Part 1");
 		await series.getByRole("link", { name: /Part 3/u }).click();
 		await expect(page).toHaveURL(/part-3$/u);
-		await expect(
-			page.locator("nav:has(ol) ol").first().locator("[aria-current='page']"),
-		).toContainText("Part 3");
+		await expect(series.getByText(/^Part 3 of 3/u)).toBeVisible();
+		await expect(series.locator("[aria-current='page']")).toContainText("Part 3");
 	});
 
 	test("every post's first tag chip leads to a tag page that lists that post", async ({ page }) => {
 		test.setTimeout(120_000);
 		for (const post of POSTS.filter((p) => p.tags.length > 0)) {
 			await open(page, post.path);
-			const chip = page.locator(`aside a[href="/tag/${post.tags[0]}"]`).first();
+			const chip = page.locator(`article a[href="/tag/${post.tags[0]}"]`).first();
 			await chip.click();
 			await expect(page, post.slug).toHaveURL((url) => url.href.endsWith(`/tag/${post.tags[0]}`));
 			await expect(page.locator(`main a[href="${post.path}"]`).first(), post.slug).toBeVisible();
@@ -534,6 +535,7 @@ test.describe("comment form", () => {
 			}
 		});
 		await open(page, POSTS[0]?.path ?? "/");
+		await page.getByText("Leave a comment").click();
 		const form = page.locator("form.ec-comment-form");
 		await form.getByRole("button", { name: "Post Comment" }).scrollIntoViewIfNeeded();
 		await form.getByRole("button", { name: "Post Comment" }).click();
@@ -547,6 +549,7 @@ test.describe("comment form", () => {
 		const trap = page.locator('input[name="website_url"]');
 		await expect(trap).toHaveAttribute("tabindex", "-1");
 		await expect(trap.locator("xpath=ancestor::div[@aria-hidden='true']")).toHaveCount(1);
+		await page.getByText("Leave a comment").click();
 		await page.getByLabel("Name", { exact: true }).focus();
 		await page.keyboard.press("Tab");
 		await expect(page.getByLabel("Email")).toBeFocused();

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
 import { SeriesNav } from "../../src/ui/article/ArticleFooter";
@@ -17,7 +17,6 @@ const META: ArticleMetaData = {
 	dateTime: "2026-12-20T00:00:00.000Z",
 	readingTime: 5,
 	series: null,
-	tags: [],
 };
 
 describe("articleMeta", () => {
@@ -35,7 +34,7 @@ describe("articleMeta", () => {
 				meta={{ ...META, series: { label: "On Types", href: "/series/types", part: 2, total: 5 } }}
 			/>,
 		);
-		expect(screen.getByRole("link", { name: "On Types" }).getAttribute("href")).toBe(
+		expect(screen.getByRole("link", { name: "Part 2 of 5: On Types" }).getAttribute("href")).toBe(
 			"/series/types",
 		);
 		expect(screen.getByText("Part 2 of 5")).toBeInstanceOf(HTMLElement);
@@ -60,8 +59,12 @@ describe("article footer and layout", () => {
 		{ title: "End", href: "/posts/end", isCurrent: false },
 	];
 
-	it("seriesNav numbers parts and marks only the current one", () => {
+	it("seriesNav says which part this is, and lists the parts once opened", () => {
 		render(<SeriesNav series={{ label: "Saga", href: "/series/saga" }} parts={parts} />);
+		const summary = screen.getByText("Part 2 of 3 in Saga");
+		expect(summary.closest("details")?.open).toBe(false);
+		fireEvent.click(summary);
+		expect(summary.closest("details")?.open).toBe(true);
 		const nav = screen.getByRole("navigation", { name: "Series navigation" });
 		expect(within(nav).getByRole("link", { name: "1. Intro" }).getAttribute("href")).toBe(
 			"/posts/intro",
@@ -113,7 +116,7 @@ describe("home sections", () => {
 		);
 		expect(screen.getByRole("heading", { level: 2, name: "Writing" })).toBeInstanceOf(HTMLElement);
 		expect(screen.queryByRole("heading", { level: 2, name: "Notes" })).toBeNull();
-		expect(screen.getByRole("link", { name: /More about me/u }).getAttribute("href")).toBe(
+		expect(screen.getByRole("link", { name: "About me" }).getAttribute("href")).toBe(
 			"/pages/about",
 		);
 		expect(screen.queryByText(/Nothing published yet/u)).toBeNull();
@@ -145,7 +148,7 @@ describe("archivePage", () => {
 });
 
 describe("showcase pages", () => {
-	it("projectDetail renders links as new-tab buttons and host-only metadata", () => {
+	it("projectDetail renders its links as new-tab buttons", () => {
 		render(
 			<ProjectDetail
 				title="Thing"
@@ -157,8 +160,10 @@ describe("showcase pages", () => {
 		const visit = screen.getByRole("link", { name: "Visit site" });
 		expect(visit.getAttribute("target")).toBe("_blank");
 		expect(visit.getAttribute("rel")).toBe("noopener noreferrer");
-		expect(screen.getByText("thing.dev")).toBeInstanceOf(HTMLElement);
-		expect(screen.getByText("github.com/me/thing")).toBeInstanceOf(HTMLElement);
+		expect(screen.getByRole("link", { name: "Source code" }).getAttribute("href")).toBe(
+			"https://github.com/me/thing",
+		);
+		expect(screen.getByText("Active")).toBeInstanceOf(HTMLElement);
 	});
 
 	const groups = [

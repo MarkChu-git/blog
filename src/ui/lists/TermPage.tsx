@@ -1,8 +1,7 @@
 import { Text } from "@astryxdesign/core/Text";
 
 import { Container, PageHeader } from "../Container";
-import { PostIndex } from "../home/PostIndex";
-import type { PostRow } from "../home/PostsPage";
+import { PostIndex, type IndexEntry } from "../home/PostIndex";
 
 /** Posts filtered by a taxonomy term (category or tag). */
 export function TermPage({
@@ -13,7 +12,7 @@ export function TermPage({
 }: {
 	kind: "Category" | "Tag";
 	label: string;
-	posts: PostRow[];
+	posts: IndexEntry[];
 	emptyMessage: string;
 }) {
 	return (
@@ -26,18 +25,7 @@ export function TermPage({
 			{posts.length === 0 ? (
 				<Text color="secondary">{emptyMessage}</Text>
 			) : (
-				<PostIndex
-					level={2}
-					entries={posts.map((p) => ({
-						href: p.href,
-						title: p.title,
-						summary: p.excerpt,
-						date: p.date,
-						image: p.image,
-						readingTime: p.readingTime,
-						tags: p.tags,
-					}))}
-				/>
+				<PostIndex level={2} entries={posts} />
 			)}
 		</Container>
 	);

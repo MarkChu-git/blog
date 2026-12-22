@@ -7,10 +7,9 @@
             - /url: /projects
         - listitem: Dotfiles
     - heading "Dotfiles" [level=1]
-    - text: Ten years of shell configuration, slowly converging on boring.
+    - text: Ten years of shell configuration, slowly converging on boring. Maintained
     - link "Source code":
       - /url: https://github.com/example/dotfiles
       - text: ""
       - status
-    - text: Stage Maintained Repository github.com/example/dotfiles
     - paragraph: Every year the config gets shorter. The endgame is a setup script and fifty lines of zshrc.

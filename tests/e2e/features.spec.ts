@@ -110,7 +110,7 @@ test.describe("home", () => {
 		await page.goto("/");
 		await expect(page.locator("h1")).toBeVisible();
 		await expect(page.getByRole("heading", { level: 2, name: "Writing" })).toBeVisible();
-		expect(await page.locator(".home-lede").count()).toBeGreaterThan(0);
+		await expect(page.getByRole("link", { name: "Read my writing" })).toBeInViewport();
 		await expect(page.locator("a[href^='/posts/']").first()).toBeVisible();
 	});
 });

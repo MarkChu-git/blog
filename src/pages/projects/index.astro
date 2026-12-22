@@ -4,7 +4,6 @@ import { getEmDashCollection } from "emdash";
 import Base from "../../layouts/Base.astro";
 import { toImage } from "../../ui/showcase/media";
 import { ProjectGrid } from "../../ui/showcase/ProjectGrid";
-import { safeHref } from "../../utils/safe-href";
 
 const { entries: projects, cacheHint } = await getEmDashCollection("projects", {
 	orderBy: { published_at: "desc" },
@@ -20,8 +19,6 @@ const cards = projects.map((project) => ({
 	summary: project.data.summary,
 	stage: project.data.stage,
 	image: toImage(project.data.featured_image),
-	urlHref: safeHref(project.data.url),
-	repoHref: safeHref(project.data.repo),
 }));
 ---
 

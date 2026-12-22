@@ -78,7 +78,7 @@ test.describe("article layout at each breakpoint", () => {
 	test("the contents column sticks to the screen while the article scrolls", async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await open(page, ARTICLE);
-		// The column starts level with the text, below the cover.
+		// The column starts level with the text, below the title.
 		const { y: start } = await box(page, ".prose");
 		const at = async (top: number) => {
 			await page.evaluate((y) => {
@@ -152,6 +152,7 @@ test.describe("masthead and home at each breakpoint", () => {
 			.first()
 			.evaluate((el) => Number(getComputedStyle(el).fontSize.slice(0, -2)));
 		expect(size).toBeGreaterThanOrEqual(16);
+		await page.getByText("Leave a comment").click();
 		const fieldSize = await page
 			.locator("form.ec-comment-form input[name='authorName']")
 			.evaluate((el) => Number(getComputedStyle(el).fontSize.slice(0, -2)));
@@ -214,15 +215,10 @@ test.describe("a phone with a touch screen (Pixel 7 class)", () => {
 
 	test("tapping a project card opens its page", async ({ page }) => {
 		await open(page, "/projects");
-		const media = await page
-			.locator("[data-project-card]")
-			.first()
-			.locator(".cover")
-			.first()
-			.boundingBox();
+		const area = await page.locator("[data-project-card]").first().boundingBox();
 		await page.touchscreen.tap(
-			(media?.x ?? 0) + (media?.width ?? 0) / 2,
-			(media?.y ?? 0) + (media?.height ?? 0) / 2,
+			(area?.x ?? 0) + (area?.width ?? 0) / 2,
+			(area?.y ?? 0) + (area?.height ?? 0) - 8,
 		);
 		await expect(page).toHaveURL(/\/projects\/[a-z-]+$/u);
 	});
