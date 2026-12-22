@@ -1,5 +1,6 @@
 import type { PluginContext } from "emdash";
 
+import { beats } from "./beats";
 import { AGENT, resolveLink } from "./resolve";
 import type { LinkBlock, LinkCover, LinkData } from "./types";
 
@@ -70,9 +71,37 @@ async function keepPicture(
 	}
 }
 
+/**
+ * Remembers an answer, once. The editor saves while one types, so the same link may be looked up
+ * twice at a time: one answer stays, and the picture of the other goes again. All the orders in
+ * which that can happen are in `tests/model/links.tla.ts`.
+ */
+async function remember(
+	ctx: Context,
+	key: string,
+	revision: string | null,
+	link: LinkData | undefined,
+): Promise<LinkData | undefined> {
+	const mine: Remembered = { at: Date.now(), link };
+	const { applied } = await ctx.kv.compareAndSet(key, revision, mine);
+	if (applied) {
+		return link;
+	}
+	const first = await ctx.kv.getVersioned<Remembered>(key);
+	const theirs = first?.value.link;
+	if (beats(link, theirs)) {
+		return remember(ctx, key, first?.revision ?? null, link);
+	}
+	if (link?.cover?.id) {
+		await ctx.media?.delete?.(link.cover.id);
+	}
+	return theirs;
+}
+
 async function lookUp(ctx: Context, address: string, locale: string | undefined) {
 	const key = `link:${locale ?? ""}:${address}`;
-	const known = await ctx.kv.get<Remembered>(key);
+	const last = await ctx.kv.getVersioned<Remembered>(key);
+	const known = last?.value;
 	const age = Date.now() - (known?.at ?? 0);
 	if (known && age < (known.link ? FRESH : PATIENCE)) {
 		// Its picture may have been deleted from the library since.
@@ -89,8 +118,7 @@ async function lookUp(ctx: Context, address: string, locale: string | undefined)
 			keep: keepPicture.bind(undefined, ctx),
 			locale,
 		}));
-	await ctx.kv.set(key, { at: Date.now(), link } satisfies Remembered);
-	return link;
+	return remember(ctx, key, last?.revision ?? null, link);
 }
 
 const isLink = (value: object): value is LinkBlock =>
