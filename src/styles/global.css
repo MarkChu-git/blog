@@ -298,6 +298,23 @@ a:active:not(.astryx-button) {
 
 /* Border glow: src/ui/Glow.tsx. The light is the component's own; the panel under it is the
    site's, and its styles for a light surface follow the theme instead of a fixed colour. */
+@property --edge-proximity {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 0;
+}
+@property --cursor-angle {
+	syntax: "<angle>";
+	inherits: false;
+	initial-value: 45deg;
+}
+/* Where the pointer is concerns the light alone: everything else in the panel is left out of it. */
+.border-glow-card::before,
+.border-glow-card::after,
+.border-glow-card > .edge-light {
+	--edge-proximity: inherit;
+	--cursor-angle: inherit;
+}
 :root .border-glow-card {
 	min-width: 0;
 	border-color: var(--color-border);
