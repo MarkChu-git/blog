@@ -1,6 +1,6 @@
 - main:
   - heading "Mark’s Blog" [level=1]
-  - paragraph: 关于为 Web 做设计和开发的一些想法
+  - paragraph: 我想做出能比我活得更久的东西。
   - link "读我写的文章":
     - /url: /zh/posts
     - text: ""

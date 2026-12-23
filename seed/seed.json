@@ -8,7 +8,7 @@
 	},
 	"settings": {
 		"title": "Mark’s Blog",
-		"tagline": "Thoughts on building for the web"
+		"tagline": "I want to make things that outlast me."
 	},
 	"collections": [
 		{
@@ -827,7 +827,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "关于为 Web 做设计和开发的一些想法",
+									"text": "我想做出能比我活得更久的东西。",
 									"_key": "k1"
 								}
 							],

@@ -29,6 +29,6 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
 	fallbackTitle: "Mark’s Blog",
 	fallbackTagline: "Thoughts, stories, and ideas.",
-	translations: { zh: { tagline: "关于为 Web 做设计和开发的一些想法" } },
+	translations: { zh: { tagline: "我想做出能比我活得更久的东西。" } },
 	credit: { label: "Built with EmDash", href: "https://emdashcms.com" },
 };
