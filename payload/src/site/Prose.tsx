@@ -89,7 +89,7 @@ function CodeBlock({ block }: { block: PortableBlock }) {
 					)}
 				</div>
 			) : null}
-			{/* Shiki's output (content.ts), which escapes the code. */}
+			{/* nosemgrep: site.no-dangerously-set-inner-html -- Shiki output (content.ts), which escapes the code */}
 			<div
 				style={{ display: "contents" }}
 				dangerouslySetInnerHTML={{ __html: String(block.html ?? "") }}

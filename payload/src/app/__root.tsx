@@ -41,7 +41,9 @@ function SiteDocument({ children }: { children: ReactNode }) {
 				{locale === "zh" ? <link rel="stylesheet" href={chineseFont} /> : null}
 				<link rel="stylesheet" href={siteStyles} />
 				{import.meta.env.DEV ? <link rel="stylesheet" href="/virtual:stylex.css" /> : null}
+				{/* nosemgrep: site.no-dangerously-set-inner-html -- a constant of this file */}
 				<script type="speculationrules" dangerouslySetInnerHTML={{ __html: RULES }} />
+				{/* nosemgrep: site.no-dangerously-set-inner-html -- a constant of this file */}
 				<script dangerouslySetInnerHTML={{ __html: THEME }} />
 			</head>
 			<body>
