@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './app/__root'
 import { Route as PayloadRouteImport } from './app/_payload'
 import { Route as Char123LocaleChar125RouteImport } from './app/{-$locale}'
 import { Route as Char123LocaleChar125IndexRouteImport } from './app/{-$locale}/index'
+import { Route as Char123LocaleChar125SplatRouteImport } from './app/{-$locale}/$'
 import { Route as Char123LocaleChar125NotesRouteImport } from './app/{-$locale}/notes'
 import { Route as PayloadAdminIndexRouteImport } from './app/_payload/admin.index'
 import { Route as PayloadAdminSplatRouteImport } from './app/_payload/admin.$'
@@ -35,6 +36,12 @@ const Char123LocaleChar125IndexRoute =
   Char123LocaleChar125IndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => Char123LocaleChar125Route,
+  } as any)
+const Char123LocaleChar125SplatRoute =
+  Char123LocaleChar125SplatRouteImport.update({
+    id: '/$',
+    path: '/$',
     getParentRoute: () => Char123LocaleChar125Route,
   } as any)
 const Char123LocaleChar125NotesRoute =
@@ -92,6 +99,7 @@ const Char123LocaleChar125SeriesSlugRoute =
 export interface FileRoutesByFullPath {
   '/': typeof PayloadRouteWithChildren
   '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
+  '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/notes': typeof Char123LocaleChar125NotesRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/admin/$': typeof PayloadAdminSplatRoute
@@ -105,6 +113,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof PayloadRouteWithChildren
+  '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/notes': typeof Char123LocaleChar125NotesRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
   '/admin/$': typeof PayloadAdminSplatRoute
@@ -120,6 +129,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_payload': typeof PayloadRouteWithChildren
   '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
+  '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/notes': typeof Char123LocaleChar125NotesRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
   '/_payload/admin/$': typeof PayloadAdminSplatRoute
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/{-$locale}'
+    | '/{-$locale}/$'
     | '/{-$locale}/notes'
     | '/{-$locale}/'
     | '/admin/$'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/{-$locale}/$'
     | '/{-$locale}/notes'
     | '/{-$locale}'
     | '/admin/$'
@@ -163,6 +175,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_payload'
     | '/{-$locale}'
+    | '/{-$locale}/$'
     | '/{-$locale}/notes'
     | '/{-$locale}/'
     | '/_payload/admin/$'
@@ -201,6 +214,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/{-$locale}/'
       preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
+      parentRoute: typeof Char123LocaleChar125Route
+    }
+    '/{-$locale}/$': {
+      id: '/{-$locale}/$'
+      path: '/$'
+      fullPath: '/{-$locale}/$'
+      preLoaderRoute: typeof Char123LocaleChar125SplatRouteImport
       parentRoute: typeof Char123LocaleChar125Route
     }
     '/{-$locale}/notes': {
@@ -285,6 +305,7 @@ const PayloadRouteWithChildren =
   PayloadRoute._addFileChildren(PayloadRouteChildren)
 
 interface Char123LocaleChar125RouteChildren {
+  Char123LocaleChar125SplatRoute: typeof Char123LocaleChar125SplatRoute
   Char123LocaleChar125NotesRoute: typeof Char123LocaleChar125NotesRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
   Char123LocaleChar125PagesSlugRoute: typeof Char123LocaleChar125PagesSlugRoute
@@ -295,6 +316,7 @@ interface Char123LocaleChar125RouteChildren {
 }
 
 const Char123LocaleChar125RouteChildren: Char123LocaleChar125RouteChildren = {
+  Char123LocaleChar125SplatRoute: Char123LocaleChar125SplatRoute,
   Char123LocaleChar125NotesRoute: Char123LocaleChar125NotesRoute,
   Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
   Char123LocaleChar125PagesSlugRoute: Char123LocaleChar125PagesSlugRoute,

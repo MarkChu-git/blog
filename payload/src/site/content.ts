@@ -23,6 +23,10 @@ const isDoc = <T extends object>(value: T | number | string | null | undefined):
 
 const dateOf = (value: string | null | undefined) => (value ? new Date(value) : null);
 
+/** What the site says when nobody has written it: a draft has no title at first. */
+const titleOf = (locale: Locale, title: string | null | undefined) =>
+	title || pageStrings[locale].untitled;
+
 const plain = (blocks: PortableBlock[]) =>
 	blocks
 		.map(({ children = [] }) => children.map(({ text }) => text).join(""))
@@ -41,8 +45,8 @@ function picture(value: Media | number | null | undefined) {
 }
 
 /** The text of an entry, its code already in colour. */
-async function textOf(content: unknown): Promise<PortableBlock[]> {
-	const blocks = toPortable(content);
+async function textOf(content: unknown, locale: Locale): Promise<PortableBlock[]> {
+	const blocks = toPortable(content, locale);
 	if (!blocks.some(({ _type }) => _type === "code")) {
 		return blocks;
 	}
@@ -62,19 +66,26 @@ async function textOf(content: unknown): Promise<PortableBlock[]> {
 }
 
 /** What every page has: the site's name and its menu. */
-async function frame(locale: Locale) {
+export async function frame(locale: Locale) {
 	const payload = await cms();
 	const settings = await payload.findGlobal({ slug: "settings", locale });
 	const words = siteConfig.translations[locale];
 	return {
 		locale,
 		siteTitle: settings.title || siteConfig.fallbackTitle,
-		tagline: settings.tagline ?? words?.tagline ?? siteConfig.fallbackTagline,
-		menu: (settings.menu ?? []).map(({ label, url }) => ({ label, url: localePath(locale, url) })),
+		tagline: settings.tagline || words?.tagline || siteConfig.fallbackTagline,
+		// An entry without a name in this language gets the site's own word for it, or is left out.
+		menu: (settings.menu ?? []).flatMap(({ label, url }) => {
+			const name = label || pageStrings[locale].menu[url];
+			return name ? [{ label: name, url: localePath(locale, url) }] : [];
+		}),
 	};
 }
 
-/** Posts published in this language, without their neighbours' whole texts. */
+/** The site asks for itself, not for the visitor: every query here says what may be seen. */
+const asSite = { overrideAccess: true } as const;
+
+/** Posts published in this language, the newest first. */
 async function posts(locale: Locale, where: Where = {}, limit = 0) {
 	const payload = await cms();
 	const { docs } = await payload.find({
@@ -85,22 +96,40 @@ async function posts(locale: Locale, where: Where = {}, limit = 0) {
 		pagination: false,
 		sort: "-publishedAt",
 		where: { and: [{ _status: { equals: "published" } }, where] },
+		...asSite,
 	});
 	return docs;
 }
 
+/** The same without their texts, for the ways from one post to another. */
+async function titles(locale: Locale, where: Where = {}) {
+	const payload = await cms();
+	const { docs } = await payload.find({
+		collection: "posts",
+		locale,
+		depth: 1,
+		pagination: false,
+		sort: "-publishedAt",
+		where: { and: [{ _status: { equals: "published" } }, where] },
+		select: { title: true, slug: true, cover: true, series: true },
+		...asSite,
+	});
+	return docs;
+}
+type Title = Awaited<ReturnType<typeof titles>>[number];
+
 const entry = (locale: Locale, post: Post) => ({
 	href: localePath(locale, `/posts/${post.slug}`),
 	title: post.title,
-	summary: post.excerpt ?? undefined,
+	summary: post.excerpt || undefined,
 	date: dateOf(post.publishedAt),
 	image: picture(post.cover),
 	readingTime: getReadingTime(toPortable(post.content)),
 });
 
-const oldestFirst = (list: Post[]) => list.toReversed();
+const oldestFirst = <T>(list: T[]) => list.toReversed();
 
-const card = (locale: Locale, series: Series, list: Post[]) => ({
+const card = (locale: Locale, series: Series, list: Title[]) => ({
 	title: series.name,
 	href: localePath(locale, `/series/${series.slug}`),
 	description: series.description ?? undefined,
@@ -115,8 +144,16 @@ const card = (locale: Locale, series: Series, list: Post[]) => ({
 async function seriesCards(locale: Locale) {
 	const payload = await cms();
 	const [{ docs }, all] = await Promise.all([
-		payload.find({ collection: "series", locale, depth: 1, pagination: false, sort: "_order" }),
-		posts(locale, { series: { exists: true } }),
+		payload.find({
+			collection: "series",
+			locale,
+			depth: 1,
+			pagination: false,
+			sort: "_order",
+			joins: false,
+			...asSite,
+		}),
+		titles(locale, { series: { exists: true } }),
 	]);
 	return docs
 		.filter(({ name }) => name)
@@ -130,19 +167,36 @@ async function seriesCards(locale: Locale) {
 		.filter(({ parts }) => parts.length > 0);
 }
 
+/** The lists whose words are entries of Pages, by the name of the entry. */
+const LISTS: Record<string, string | undefined> = {
+	posts: "/posts",
+	notes: "/notes",
+	series: "/series",
+};
+
 /** The words of a list, from the entry of Pages with its name (`page-intro.ts` does it for EmDash). */
-async function intro(slug: string, locale: Locale, words: { title: string; description?: string }) {
+async function intro(
+	slug: string,
+	locale: Locale,
+	words: { title: string; description?: string; meta: string },
+) {
 	const payload = await cms();
 	const { docs } = await payload.find({
 		collection: "pages",
 		locale,
 		limit: 1,
 		where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] },
+		...asSite,
 	});
 	const own = docs.at(0);
-	return own
-		? { title: own.title, description: plain(toPortable(own.content)) }
-		: { title: words.title, description: words.description };
+	const text = plain(toPortable(own?.content));
+	return {
+		title: own?.title || words.title,
+		// An entry without text is a list without an introduction.
+		description: own ? text : words.description,
+		/** For search engines, which want a sentence in any case. */
+		meta: text || words.meta,
+	};
 }
 
 async function notes(locale: Locale, limit = 0) {
@@ -155,14 +209,17 @@ async function notes(locale: Locale, limit = 0) {
 		pagination: false,
 		sort: "-publishedAt",
 		where: { _status: { equals: "published" } },
+		...asSite,
 	});
-	return Promise.all(
+	const list = await Promise.all(
 		docs.map(async (note) => ({
 			id: String(note.id),
 			date: dateOf(note.publishedAt),
-			content: await textOf(note.content),
+			content: await textOf(note.content, locale),
 		})),
 	);
+	// A note is its text: one without any is only a date.
+	return list.filter(({ content }) => content.length > 0);
 }
 
 export async function home(locale: Locale) {
@@ -179,21 +236,22 @@ export async function home(locale: Locale) {
 		posts: list.map((post) => entry(locale, post)),
 		series: series.slice(0, 2),
 		said: saidIn(newest[0]?.content ?? []),
-		thoughts: newest
-			.map(({ id, date, content }) => ({
-				id,
-				date,
-				look: lookOf(content),
-				...prepareThought(content, locale),
-			}))
-			.filter(({ content }) => content.length > 0),
+		thoughts: newest.map(({ id, date, content }) => ({
+			id,
+			date,
+			look: lookOf(content),
+			...prepareThought(content, locale),
+		})),
 	};
 }
 
 export async function postList(locale: Locale) {
 	const [shell, words, list] = await Promise.all([
 		frame(locale),
-		intro("posts", locale, pageStrings[locale].posts),
+		intro("posts", locale, {
+			title: pageStrings[locale].posts.title,
+			meta: pageStrings[locale].posts.description,
+		}),
 		posts(locale),
 	]);
 	return { ...shell, intro: words, posts: list.map((post) => entry(locale, post)) };
@@ -223,26 +281,33 @@ export async function seriesList(locale: Locale) {
 
 export async function seriesPage(locale: Locale, slug: string) {
 	const payload = await cms();
-	const [shell, { docs }] = await Promise.all([
-		frame(locale),
-		payload.find({
+	const inLanguage = async (language: Locale) => {
+		const { docs } = await payload.find({
 			collection: "series",
-			locale,
+			locale: language,
 			depth: 1,
 			limit: 1,
+			joins: false,
 			where: { slug: { equals: slug } },
-		}),
+			...asSite,
+		});
+		return docs.at(0);
+	};
+	const [shell, series, other] = await Promise.all([
+		frame(locale),
+		inLanguage(locale),
+		inLanguage(otherLocale(locale)),
 	]);
-	const series = docs.at(0);
 	if (!series?.name) {
-		return null;
+		return other?.name ? { redirect: localePath(otherLocale(locale), `/series/${slug}`) } : null;
 	}
 	const list = oldestFirst(await posts(locale, { series: { equals: series.id } }));
 	return {
 		...shell,
 		slug,
+		translated: !!other?.name,
 		title: series.name,
-		description: series.description ?? undefined,
+		description: series.description || undefined,
 		image: picture(series.cover),
 		parts: list.map((post) => ({
 			...entry(locale, post),
@@ -271,10 +336,10 @@ async function find<C extends "pages" | "posts">(
 		depth: 1,
 		limit: 1,
 		draft: !!user,
-		user,
 		where: {
 			and: [{ slug: { equals: slug } }, ...(user ? [] : [{ _status: { equals: "published" } }])],
 		},
+		...asSite,
 	});
 	return docs.at(0);
 }
@@ -288,21 +353,21 @@ export async function postPage(locale: Locale, slug: string, isPreview: boolean)
 	const [shell, post, all, translated] = await Promise.all([
 		frame(locale),
 		find("posts", slug, locale, isPreview),
-		posts(locale),
+		titles(locale),
 		isTranslated("posts", slug, locale),
 	]);
 	if (!post) {
 		// No translation: the page is the original's, at its own address.
 		return translated ? { redirect: localePath(otherLocale(locale), `/posts/${slug}`) } : null;
 	}
-	const content = await textOf(post.content);
+	const content = await textOf(post.content, locale);
 	const series = isDoc(post.series) ? post.series : null;
 	const parts = series
 		? oldestFirst(all.filter((p) => isDoc(p.series) && p.series.id === series.id))
 		: [];
 	const part = parts.findIndex(({ id }) => id === post.id);
 	const at = all.findIndex(({ id }) => id === post.id);
-	const near = (other: Post | undefined) =>
+	const near = (other: Title | undefined) =>
 		other
 			? {
 					label: other.title,
@@ -318,11 +383,12 @@ export async function postPage(locale: Locale, slug: string, isPreview: boolean)
 		...shell,
 		slug,
 		translated,
-		title: post.title,
-		excerpt: post.excerpt ?? undefined,
-		description: post.excerpt ?? snippetLine(plain(content), 160),
+		title: titleOf(locale, post.title),
+		excerpt: post.excerpt || undefined,
+		description: post.excerpt || snippetLine(plain(content), 160),
 		image: picture(post.cover),
 		content,
+		isDraft: post._status !== "published",
 		tags: (post.tags ?? []).filter(isDoc).flatMap(({ name }) => (name ? [name] : [])),
 		meta: {
 			bylines: [],
@@ -349,6 +415,11 @@ export async function postPage(locale: Locale, slug: string, isPreview: boolean)
 }
 
 export async function staticPage(locale: Locale, slug: string, isPreview: boolean) {
+	const list = LISTS[slug];
+	if (list && !isPreview) {
+		// Its words are those of a list, and shown there.
+		return { redirect: localePath(locale, list) };
+	}
 	const [shell, page, translated] = await Promise.all([
 		frame(locale),
 		find("pages", slug, locale, isPreview),
@@ -357,10 +428,11 @@ export async function staticPage(locale: Locale, slug: string, isPreview: boolea
 	if (!page) {
 		return translated ? { redirect: localePath(otherLocale(locale), `/pages/${slug}`) } : null;
 	}
-	const content = await textOf(page.content);
+	const content = await textOf(page.content, locale);
 	return {
 		...shell,
-		title: page.title,
+		title: titleOf(locale, page.title),
+		isDraft: page._status !== "published",
 		description: snippetLine(plain(content), 160),
 		content,
 		translated,

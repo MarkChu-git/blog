@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { localePath } from "../../../../src/i18n/locale";
 import { shellStrings } from "../../../../src/i18n/shell";
 import { ArticleFigure } from "../../../../src/ui/article/ArticleFigure";
 import { ArticleTags, PrevNext, SeriesNav } from "../../../../src/ui/article/ArticleFooter";
@@ -32,6 +33,8 @@ function Post() {
 			description={post.description}
 			image={image?.src}
 			type="article"
+			hidden={post.isDraft}
+			publishedTime={meta.dateTime}
 			instead={post.translated ? undefined : "/posts"}
 		>
 			<ArticleLayout
@@ -60,7 +63,9 @@ function Post() {
 			>
 				<Prose value={post.content} />
 				{/* Without a page for a tag yet, these lead to the list. */}
-				<ArticleTags tags={post.tags.map((label) => ({ label, href: "/posts" }))} />
+				<ArticleTags
+					tags={post.tags.map((label) => ({ label, href: localePath(locale, "/posts") }))}
+				/>
 				{series ? <SeriesNav locale={locale} series={series} parts={series.parts} /> : null}
 			</ArticleLayout>
 		</Site>

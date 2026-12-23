@@ -1,7 +1,7 @@
 import oembedSites from "oembed-providers/providers.json";
 
 import { decodePage, plain, readFrame, readPage, readQuote, type PageInfo } from "./page";
-import { fileOf, hostName, knownSite, placeOf, readUrl } from "./sites";
+import { fileOf, hostName, knownSite, placeOf, readable, readUrl } from "./sites";
 import type { LinkCover, LinkData, LinkKind, Player } from "./types";
 
 export interface Tools {
@@ -278,7 +278,7 @@ function wordsFor({ seen, answer }: Found, name: string | undefined, kind: LinkK
 	const called = knownSite(url).name ?? answer.provider_name ?? page?.meta.get("og:site_name");
 	const [site = ""] = (called ?? hostName(url)).split(SEPARATOR);
 	const label = hostName(url).split(".").at(-2) ?? "";
-	const file = fileOf(url) ? decodeURIComponent(url.pathname.split("/").pop() ?? site) : site;
+	const file = fileOf(url) ? readable(url.pathname.split("/").pop() ?? site) : site;
 	const title = withoutSite(placeOf(url) ?? name ?? file, [site, label]);
 	const author = answer.author_name ?? /^\/(@[^/]+)/u.exec(url.pathname)?.[1];
 	if (author) {

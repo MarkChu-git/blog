@@ -7,7 +7,7 @@ const reduce = () => globalThis.matchMedia("(prefers-reduced-motion: reduce)").m
 
 // ---- Code: copy button -------------------------------------------------
 
-function enhanceCode() {
+export function enhanceCode() {
 	for (const block of document.querySelectorAll<HTMLElement>(".code-block")) {
 		if (block.querySelector(".code-copy")) {
 			continue;

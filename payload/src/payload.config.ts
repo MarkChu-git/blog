@@ -2,7 +2,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { sqliteD1Adapter } from "@payloadcms/db-d1-sqlite";
-import { BlocksFeature, FixedToolbarFeature, lexicalEditor } from "@payloadcms/richtext-lexical";
+import {
+	BlocksFeature,
+	FixedToolbarFeature,
+	HeadingFeature,
+	IndentFeature,
+	lexicalEditor,
+	LinkFeature,
+} from "@payloadcms/richtext-lexical";
 import { r2Storage } from "@payloadcms/storage-r2";
 import { en } from "@payloadcms/translations/languages/en";
 import { zh } from "@payloadcms/translations/languages/zh";
@@ -20,6 +27,9 @@ import { Users } from "./collections/Users";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
+/** What the toolbar would offer and no page can show, or what is set up differently below. */
+const NOT_OFFERED = new Set(["align", "checklist", "heading", "indent", "link", "relationship"]);
+
 export default buildConfig({
 	admin: {
 		user: Users.slug,
@@ -32,6 +42,8 @@ export default buildConfig({
 	auth: { passwordHashIterations: 100_000 },
 	collections: [Posts, Notes, Series, Pages, Media, Categories, Tags, Users],
 	globals: [Settings],
+	// Nothing here speaks it, and what is not there cannot be asked.
+	graphQL: { disable: true },
 	i18n: { supportedLanguages: { en, zh }, fallbackLanguage: "en" },
 	localization: {
 		locales: [
@@ -44,7 +56,12 @@ export default buildConfig({
 	},
 	editor: lexicalEditor({
 		features: ({ defaultFeatures }) => [
-			...defaultFeatures,
+			...defaultFeatures.filter(({ key }) => !NOT_OFFERED.has(key)),
+			// The title of the page is its only `h1`.
+			HeadingFeature({ enabledHeadingSizes: ["h2", "h3", "h4"] }),
+			// For lists inside lists; a paragraph is never indented.
+			IndentFeature({ disabledNodes: ["paragraph", "heading", "quote"] }),
+			LinkFeature({ enabledCollections: ["posts", "pages", "series"] }),
 			FixedToolbarFeature(),
 			BlocksFeature({ blocks: [Code, Callout, Link] }),
 		],

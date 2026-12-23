@@ -3,20 +3,35 @@ import { isDocumentEvent, ready } from "@payloadcms/live-preview";
 /**
  * The page beside the editor. The admin says when a draft has been saved, and the page is asked for
  * again: what is shown is what the server makes of it, the light and the type included. Only `main`
- * is exchanged, so the page stays where it is scrolled to.
+ * is exchanged, so the page stays where it is scrolled to; `redraw` adds what scripts put into it.
  */
-const serverURL = location.origin;
+export function followEditor(redraw: () => void) {
+	const serverURL = location.origin;
+	let last: AbortController | undefined;
 
-addEventListener("message", (event) => {
-	if (isDocumentEvent(event, serverURL)) {
-		void (async () => {
-			const response = await fetch(location.href);
-			const page = new DOMParser().parseFromString(await response.text(), "text/html");
-			const [now, next] = [document, page].map((d) => d.querySelector("main"));
-			if (now && next) {
-				now.replaceWith(next);
-			}
-		})();
-	}
-});
-ready({ serverURL });
+	const refresh = async () => {
+		// The answer to an older save must not come after this one.
+		last?.abort();
+		last = new AbortController();
+		const response = await fetch(location.href, { signal: last.signal });
+		const page = new DOMParser().parseFromString(await response.text(), "text/html");
+		const [now, next] = [document, page].map((d) => d.querySelector("main"));
+		if (now && next) {
+			now.replaceWith(next);
+			redraw();
+		} else if (response.ok) {
+			location.reload();
+		}
+	};
+
+	addEventListener("message", (event) => {
+		if (isDocumentEvent(event, serverURL)) {
+			refresh().catch((error: unknown) => {
+				if (!(error instanceof DOMException && error.name === "AbortError")) {
+					console.error(error);
+				}
+			});
+		}
+	});
+	ready({ serverURL });
+}

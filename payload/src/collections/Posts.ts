@@ -1,6 +1,7 @@
 import type { CollectionConfig, Field } from "payload";
 
-import { published } from "./access";
+import { signedIn } from "./access";
+import { address } from "./slug";
 
 /** Set once, when an entry is first published in any language. */
 export const publishedAt: Field = {
@@ -31,7 +32,7 @@ export const writing = {
 export const Posts: CollectionConfig = {
 	slug: "posts",
 	labels: { singular: { en: "Post", zh: "文章" }, plural: { en: "Posts", zh: "文章" } },
-	access: { read: published },
+	access: { read: signedIn },
 	admin: {
 		useAsTitle: "title",
 		defaultColumns: ["title", "_status", "publishedAt", "series"],
@@ -55,8 +56,7 @@ export const Posts: CollectionConfig = {
 			label: { en: "Text", zh: "正文" },
 			localized: true,
 		},
-		// One address in both languages, so the switch between them is only a prefix.
-		{ name: "slug", type: "slug", useAsSlug: "title" },
+		address,
 		publishedAt,
 		{
 			name: "cover",

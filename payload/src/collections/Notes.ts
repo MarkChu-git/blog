@@ -1,12 +1,12 @@
 import type { CollectionConfig } from "payload";
 
-import { published } from "./access";
+import { signedIn } from "./access";
 import { publishedAt, writing } from "./Posts";
 
 export const Notes: CollectionConfig = {
 	slug: "notes",
 	labels: { singular: { en: "Note", zh: "随想" }, plural: { en: "Notes", zh: "随想" } },
-	access: { read: published },
+	access: { read: signedIn },
 	admin: { useAsTitle: "name", defaultColumns: ["name", "_status", "publishedAt"] },
 	defaultSort: "-publishedAt",
 	versions: writing,

@@ -13,11 +13,24 @@ interface Entry {
 	isPreview: boolean;
 }
 
-const locale = (data: Locale) => data;
-const entry = (data: Entry) => data;
+/** These can be called from outside with anything, so what comes in is made to fit, not believed. */
+const locale = (data: unknown): Locale => (data === "zh" ? "zh" : "en");
+const entry = (data: Partial<Record<keyof Entry, unknown>> | undefined): Entry => ({
+	locale: locale(data?.locale),
+	slug: typeof data?.slug === "string" ? data.slug : "",
+	isPreview: data?.isPreview === true,
+});
 
 /** `strict: false`: the blocks of a text may hold anything, which the types cannot promise to send. */
 const options = { method: "GET", strict: false } as const;
+
+/** A 404 with what its page needs: the masthead's words. */
+const missing = async (language: Locale) =>
+	notFound({ data: await (await import("./content")).frame(language) });
+
+export const loadFrame = createServerFn(options)
+	.validator(locale)
+	.handler(async ({ data }) => (await import("./content")).frame(data));
 
 export const loadHome = createServerFn(options)
 	.validator(locale)
@@ -40,7 +53,10 @@ export const loadSeries = createServerFn(options)
 	.handler(async ({ data }) => {
 		const page = await (await import("./content")).seriesPage(data.locale, data.slug);
 		if (!page) {
-			throw notFound();
+			throw await missing(data.locale);
+		}
+		if ("redirect" in page) {
+			throw redirect({ href: page.redirect });
 		}
 		return page;
 	});
@@ -50,7 +66,7 @@ export const loadPost = createServerFn(options)
 	.handler(async ({ data }) => {
 		const page = await (await import("./content")).postPage(data.locale, data.slug, data.isPreview);
 		if (!page) {
-			throw notFound();
+			throw await missing(data.locale);
 		}
 		if ("redirect" in page) {
 			throw redirect({ href: page.redirect });
@@ -65,7 +81,7 @@ export const loadPage = createServerFn(options)
 			await import("./content")
 		).staticPage(data.locale, data.slug, data.isPreview);
 		if (!page) {
-			throw notFound();
+			throw await missing(data.locale);
 		}
 		if ("redirect" in page) {
 			throw redirect({ href: page.redirect });

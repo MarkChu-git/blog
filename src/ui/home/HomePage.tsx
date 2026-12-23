@@ -76,6 +76,8 @@ export interface HomePageProps {
 	hasAbout: boolean;
 	series: SeriesCardProps[];
 	posts: IndexEntry[];
+	/** Where one writes, for a site with nothing on it yet. */
+	adminHref?: string;
 	/** The newest notes in their lens (`Thoughts`), when there are any. */
 	thoughts?: ReactNode;
 }
@@ -89,6 +91,7 @@ export function HomePage({
 	hasAbout,
 	series,
 	posts,
+	adminHref = "/_emdash/admin",
 	thoughts,
 }: HomePageProps) {
 	const t = pageStrings[locale].home;
@@ -140,7 +143,7 @@ export function HomePage({
 
 			{isEmpty ? (
 				<Text color="secondary">
-					{t.empty} <Link href="/_emdash/admin">{t.emptyLink}</Link>
+					{t.empty} <Link href={adminHref}>{t.emptyLink}</Link>
 				</Text>
 			) : null}
 		</Container>

@@ -1,3 +1,5 @@
+import { localePath, type Locale } from "../../../src/i18n/locale";
+
 /**
  * The editor's document (Lexical) as Portable Text. The site already reads and sets that form:
  * notes are cut into words from it (`thought.ts`), reading time is counted on it.
@@ -15,6 +17,8 @@ export interface PortableBlock {
 	style?: string;
 	listItem?: "bullet" | "number";
 	level?: number;
+	/** The number a list begins with, at its first item. */
+	start?: number;
 	children?: Span[];
 	markDefs?: { _key: string; _type: string; [key: string]: unknown }[];
 	[key: string]: unknown;
@@ -26,6 +30,7 @@ interface LexicalNode {
 	text?: string;
 	format?: number | string;
 	listType?: string;
+	start?: number;
 	children?: LexicalNode[];
 	fields?: Record<string, unknown>;
 	value?: unknown;
@@ -42,16 +47,18 @@ const FORMATS: [bit: number, mark: string][] = [
 	[64, "sup"],
 ];
 
-function linkTo(fields: Record<string, unknown> = {}): string {
+function linkTo(fields: Record<string, unknown> = {}, locale: Locale): string {
 	const doc = fields.doc as { relationTo: string; value: unknown } | undefined;
 	const value = doc?.value;
 	if (fields.linkType === "internal" && value && typeof value === "object" && "slug" in value) {
-		return `/${doc.relationTo}/${String(value.slug)}`;
+		return localePath(locale, `/${doc.relationTo}/${String(value.slug)}`);
 	}
-	return typeof fields.url === "string" ? fields.url : "";
+	const url = typeof fields.url === "string" ? fields.url : "";
+	// The editor takes an address without its protocol.
+	return /^www\./iu.test(url) ? `https://${url}` : url;
 }
 
-export function toPortable(state: unknown): PortableBlock[] {
+export function toPortable(state: unknown, locale: Locale = "en"): PortableBlock[] {
 	const root = (state as { root?: LexicalNode } | null | undefined)?.root;
 	const out: PortableBlock[] = [];
 	let count = 0;
@@ -74,7 +81,12 @@ export function toPortable(state: unknown): PortableBlock[] {
 				} else if (child.type === "linebreak") {
 					children.push({ _type: "span", _key: key(), text: "\n", marks });
 				} else if (child.type === "link" || child.type === "autolink") {
-					const link = { _key: key(), _type: "link", href: linkTo(child.fields) };
+					const link = {
+						_key: key(),
+						_type: "link",
+						href: linkTo(child.fields, locale),
+						blank: child.fields?.newTab === true,
+					};
 					markDefs.push(link);
 					read(child.children ?? [], [...marks, link._key]);
 				}
@@ -91,8 +103,13 @@ export function toPortable(state: unknown): PortableBlock[] {
 	};
 
 	const list = (node: LexicalNode, level: number) => {
-		for (const item of node.children ?? []) {
-			textBlock(item, { listItem: node.listType === "number" ? "number" : "bullet", level });
+		const isNumbered = node.listType === "number";
+		for (const [i, item] of (node.children ?? []).entries()) {
+			textBlock(item, {
+				listItem: isNumbered ? "number" : "bullet",
+				level,
+				...(isNumbered && i === 0 && { start: node.start ?? 1 }),
+			});
 			for (const inner of item.children ?? []) {
 				if (inner.type === "list") {
 					list(inner, level + 1);

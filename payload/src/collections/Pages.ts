@@ -1,12 +1,13 @@
 import type { CollectionConfig } from "payload";
 
-import { published } from "./access";
+import { signedIn } from "./access";
 import { previewPath, writing } from "./Posts";
+import { address } from "./slug";
 
 export const Pages: CollectionConfig = {
 	slug: "pages",
 	labels: { singular: { en: "Page", zh: "页面" }, plural: { en: "Pages", zh: "页面" } },
-	access: { read: published },
+	access: { read: signedIn },
 	admin: {
 		useAsTitle: "title",
 		livePreview: { url: ({ data, locale }) => previewPath("pages", data.slug, locale?.code) },
@@ -21,6 +22,6 @@ export const Pages: CollectionConfig = {
 			required: true,
 		},
 		{ name: "content", type: "richText", label: { en: "Text", zh: "正文" }, localized: true },
-		{ name: "slug", type: "slug", useAsSlug: "title" },
+		address,
 	],
 };

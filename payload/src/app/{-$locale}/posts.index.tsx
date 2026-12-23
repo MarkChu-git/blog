@@ -12,7 +12,7 @@ export const Route = createFileRoute("/{-$locale}/posts/")({
 function Posts() {
 	const data = Route.useLoaderData();
 	return (
-		<Site frame={data} path="/posts" title={data.intro.title} description={data.intro.description}>
+		<Site frame={data} path="/posts" title={data.intro.title} description={data.intro.meta}>
 			<PostsPage locale={data.locale} intro={data.intro} posts={data.posts} />
 		</Site>
 	);

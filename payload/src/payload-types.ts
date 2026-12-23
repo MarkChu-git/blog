@@ -139,35 +139,22 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_F07814C3".
+ * via the `definition` "LexicalNodes_A7687254".
  */
-export type LexicalNodes_F07814C3 =
+export type LexicalNodes_A7687254 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_F07814C3>
+  | SerializedParagraphNode<LexicalNodes_A7687254>
   | SerializedBlockNode<Code | Callout | Linkcard>
+  | SerializedAutoLinkNode<LexicalNodes_A7687254, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_A7687254, LexicalLinkFields>
+  | SerializedHeadingNode<LexicalNodes_A7687254, 'h2' | 'h3' | 'h4'>
   | SerializedHorizontalRuleNode
   | SerializedUploadNode<'media'>
-  | SerializedQuoteNode<LexicalNodes_F07814C3>
-  | SerializedRelationshipNode<
-      | 'posts'
-      | 'notes'
-      | 'series'
-      | 'pages'
-      | 'categories'
-      | 'tags'
-      | 'users'
-      | 'payload-kv'
-      | 'payload-locked-documents'
-      | 'payload-preferences'
-      | 'payload-migrations'
-    >
-  | SerializedAutoLinkNode<LexicalNodes_F07814C3, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_F07814C3, LexicalLinkFields>
-  | SerializedListNode<LexicalNodes_F07814C3>
-  | SerializedListItemNode<LexicalNodes_F07814C3>
-  | SerializedHeadingNode<LexicalNodes_F07814C3>;
+  | SerializedQuoteNode<LexicalNodes_A7687254>
+  | SerializedListNode<LexicalNodes_A7687254>
+  | SerializedListItemNode<LexicalNodes_A7687254>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -271,7 +258,10 @@ export interface Post {
   id: number;
   title: string;
   excerpt?: string | null;
-  content?: LexicalRichText<LexicalNodes_F07814C3> | null;
+  content?: LexicalRichText<LexicalNodes_A7687254> | null;
+  /**
+   * Made from the title until the entry is published.
+   */
   slug: string;
   publishedAt?: string | null;
   cover?: (number | null) | Media;
@@ -442,7 +432,7 @@ export interface Tag {
  */
 export interface Note {
   id: number;
-  content?: LexicalRichText<LexicalNodes_F07814C3> | null;
+  content?: LexicalRichText<LexicalNodes_A7687254> | null;
   /**
    * Not shown on the site.
    */
@@ -467,7 +457,10 @@ export interface Note {
 export interface Page {
   id: number;
   title: string;
-  content?: LexicalRichText<LexicalNodes_F07814C3> | null;
+  content?: LexicalRichText<LexicalNodes_A7687254> | null;
+  /**
+   * Made from the title until the entry is published.
+   */
   slug: string;
   createdBy?: {
     relationTo: 'users';
@@ -1065,6 +1058,34 @@ export type SerializedInlineBlockNode<TFields extends { blockType: string }> = T
   fields: { id: string } & Omit<TFields, 'id'>;
 } : never;
 
+export interface LexicalLinkFields {
+  [k: string]: unknown;
+  doc?: {
+    relationTo: string;
+    value: Config['db']['defaultIDType'] | { [k: string]: unknown; id: Config['db']['defaultIDType'] };
+  } | null;
+  linkType: 'custom' | 'internal';
+  newTab: boolean;
+  url?: string;
+}
+export interface SerializedLinkNode<TChildren, TFields = LexicalLinkFields> extends SerializedLexicalElementBase<TChildren> {
+  type: 'link';
+  fields: TFields;
+  id?: string;
+}
+export interface SerializedAutoLinkNode<TChildren, TFields = LexicalLinkFields> extends SerializedLexicalElementBase<TChildren> {
+  type: 'autolink';
+  fields: TFields;
+}
+
+export interface SerializedHeadingNode<
+  TChildren,
+  TTag extends 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6',
+> extends SerializedLexicalElementBase<TChildren> {
+  type: 'heading';
+  tag: TTag;
+}
+
 export interface SerializedHorizontalRuleNode {
   type: 'horizontalrule';
   /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
@@ -1089,38 +1110,6 @@ export interface SerializedQuoteNode<TChildren> extends SerializedLexicalElement
   type: 'quote';
 }
 
-export type SerializedRelationshipNode<TSlugs extends keyof Config['collections']> = {
-  type: 'relationship';
-  format: LexicalElementFormat;
-  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
-  version: number;
-} & {
-  [TSlug in TSlugs]: {
-    relationTo: TSlug;
-    value: Config['collections'][TSlug]['id'] | Config['collections'][TSlug];
-  };
-}[TSlugs];
-
-export interface LexicalLinkFields {
-  [k: string]: unknown;
-  doc?: {
-    relationTo: string;
-    value: Config['db']['defaultIDType'] | { [k: string]: unknown; id: Config['db']['defaultIDType'] };
-  } | null;
-  linkType: 'custom' | 'internal';
-  newTab: boolean;
-  url?: string;
-}
-export interface SerializedLinkNode<TChildren, TFields = LexicalLinkFields> extends SerializedLexicalElementBase<TChildren> {
-  type: 'link';
-  fields: TFields;
-  id?: string;
-}
-export interface SerializedAutoLinkNode<TChildren, TFields = LexicalLinkFields> extends SerializedLexicalElementBase<TChildren> {
-  type: 'autolink';
-  fields: TFields;
-}
-
 export interface SerializedListNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
   type: 'list';
   checked?: boolean;
@@ -1133,14 +1122,6 @@ export interface SerializedListItemNode<TChildren> extends SerializedLexicalElem
   type: 'listitem';
   checked?: boolean;
   value: number;
-}
-
-export interface SerializedHeadingNode<
-  TChildren,
-  TTag extends 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6',
-> extends SerializedLexicalElementBase<TChildren> {
-  type: 'heading';
-  tag: TTag;
 }
 
 /** Shape of a Lexical `richText` field. */

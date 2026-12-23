@@ -1,8 +1,8 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "blog-payload",
-	// TanStack Start's server entry. The Cloudflare Vite plugin builds it into a Worker.
-	"main": "@tanstack/react-start/server-entry",
+	// The Cloudflare Vite plugin builds it into a Worker.
+	"main": "src/server.tsx",
 	// 2026-11-17 or later turns on the new module registry, which defines `import.meta.url` in the
 	// deployed Worker. Payload and the config use it. On an older date, add the `new_module_registry` flag.
 	"compatibility_date": "2026-11-17",

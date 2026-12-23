@@ -31,6 +31,7 @@ function Home() {
 				hasAbout={data.hasAbout}
 				series={data.series}
 				posts={data.posts}
+				adminHref="/admin"
 				thoughts={
 					thoughts.length > 0 ? (
 						<Thoughts

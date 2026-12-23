@@ -21,6 +21,9 @@ export interface SiteProps {
 	description?: string;
 	image?: string;
 	type?: "article" | "website";
+	/** Not a page to be found: a draft, or none at all. */
+	hidden?: boolean;
+	publishedTime?: string | null;
 	/** Not there in the other language: the switch leads to this instead. */
 	instead?: string;
 	children?: ReactNode;
@@ -34,6 +37,8 @@ export function Site({
 	description,
 	image,
 	type = "website",
+	hidden,
+	publishedTime,
 	instead,
 	children,
 }: SiteProps) {
@@ -43,14 +48,20 @@ export function Site({
 		<>
 			<title>{documentTitle(title, siteTitle)}</title>
 			{description ? <meta name="description" content={description} /> : null}
-			<link rel="canonical" href={absolute(own)} />
+			{hidden ? (
+				<meta name="robots" content="noindex" />
+			) : (
+				<link rel="canonical" href={absolute(own)} />
+			)}
+			<meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+			{publishedTime ? <meta property="article:published_time" content={publishedTime} /> : null}
 			<meta property="og:title" content={title} />
 			<meta property="og:type" content={type} />
 			<meta property="og:url" content={absolute(own)} />
 			<meta property="og:site_name" content={siteTitle} />
 			{description ? <meta property="og:description" content={description} /> : null}
 			{image ? <meta property="og:image" content={absolute(image)} /> : null}
-			{instead
+			{instead || hidden
 				? null
 				: [...LOCALES, "x-default" as const].map((l) => (
 						<link

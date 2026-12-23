@@ -12,7 +12,7 @@ export const Route = createFileRoute("/{-$locale}/series/")({
 function AllSeries() {
 	const data = Route.useLoaderData();
 	return (
-		<Site frame={data} path="/series" title={data.intro.title} description={data.intro.description}>
+		<Site frame={data} path="/series" title={data.intro.title} description={data.intro.meta}>
 			<SeriesIndex locale={data.locale} intro={data.intro} series={data.series} />
 		</Site>
 	);

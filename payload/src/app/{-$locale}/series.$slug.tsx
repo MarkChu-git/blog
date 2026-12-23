@@ -22,6 +22,7 @@ function OneSeries() {
 			title={t.title(title)}
 			description={description ?? t.description(title, parts.length)}
 			image={image?.src}
+			instead={data.translated ? undefined : "/series"}
 		>
 			<SeriesPage
 				locale={locale}

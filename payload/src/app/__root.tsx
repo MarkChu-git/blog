@@ -29,6 +29,11 @@ const RULES = JSON.stringify({
  */
 function SiteDocument({ children }: { children: ReactNode }) {
 	const { locale } = splitLocale(useRouterState({ select: (s) => s.location.pathname }));
+	// The rules that say which piece of the Chinese font has which characters are long: only a page
+	// with Chinese on it asks for them.
+	const hasChinese = useRouterState({
+		select: (s) => /\p{Script=Han}/u.test(JSON.stringify(s.matches.map((m) => m.loaderData))),
+	});
 	const entry = useRouter().ssr?.manifest?.routes.__root__?.scripts?.at(-1)?.attrs?.src;
 	return (
 		<html lang={HTML_LANG[locale]} data-site="" data-astryx-theme={catTheme.name}>
@@ -38,7 +43,7 @@ function SiteDocument({ children }: { children: ReactNode }) {
 				<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
 				<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
 				<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-				{locale === "zh" ? <link rel="stylesheet" href={chineseFont} /> : null}
+				{locale === "zh" || hasChinese ? <link rel="stylesheet" href={chineseFont} /> : null}
 				<link rel="stylesheet" href={siteStyles} />
 				{import.meta.env.DEV ? <link rel="stylesheet" href="/virtual:stylex.css" /> : null}
 				{/* nosemgrep: site.no-dangerously-set-inner-html -- a constant of this file */}

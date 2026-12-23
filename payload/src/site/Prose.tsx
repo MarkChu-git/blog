@@ -24,7 +24,11 @@ function marked(mark: string, block: PortableBlock, children: ReactNode): ReactN
 	}
 	const def = block.markDefs?.find(({ _key }) => _key === mark);
 	if (def?._type === "link" && typeof def.href === "string" && SAFE.test(def.href)) {
-		return <a href={def.href}>{children}</a>;
+		return (
+			<a href={def.href} {...(def.blank ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+				{children}
+			</a>
+		);
 	}
 	if (def?._type === "word") {
 		return (
@@ -147,15 +151,19 @@ function LinkCard({ block }: { block: PortableBlock }) {
 							<span className="embed-by">{author ?? site}</span>
 						</span>
 					</summary>
-					<iframe
-						className="embed-player"
-						src={player.src}
-						title={`${title} (${site})`}
-						loading="lazy"
-						allow="autoplay *; encrypted-media *; fullscreen *"
-						sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation"
-						referrerPolicy="strict-origin-when-cross-origin"
-					/>
+					{player.file ? (
+						<audio className="embed-player" src={player.src} controls preload="none" />
+					) : (
+						<iframe
+							className="embed-player"
+							src={player.src}
+							title={`${title} (${site})`}
+							loading="lazy"
+							allow="autoplay *; encrypted-media *; fullscreen *"
+							sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation"
+							referrerPolicy="strict-origin-when-cross-origin"
+						/>
+					)}
 				</details>
 				<a {...out} className="embed-out">
 					<span className="embed-site">{site}</span>
@@ -219,10 +227,13 @@ function Block({ block }: { block: PortableBlock }) {
 
 /** The items of a list from `from` on, those of a deeper level inside the item before them. */
 function readList(blocks: PortableBlock[], from: number): { list: ReactNode; next: number } {
-	const { listItem, level = 1 } = blocks[from];
+	const { listItem, level = 1, start } = blocks[from];
 	const items: ReactNode[] = [];
 	let at = from;
-	while (at < blocks.length && blocks[at].listItem && (blocks[at].level ?? 1) >= level) {
+	/** Another list begins where the kind changes, or the numbers do. */
+	const isSame = (block: PortableBlock) =>
+		(block.level ?? 1) >= level && block.listItem === listItem && block.start === undefined;
+	while (at === from || (at < blocks.length && isSame(blocks[at]))) {
 		const item = blocks[at];
 		at += 1;
 		let inner: ReactNode = null;
@@ -236,8 +247,16 @@ function readList(blocks: PortableBlock[], from: number): { list: ReactNode; nex
 			</li>,
 		);
 	}
-	const Tag = listItem === "number" ? "ol" : "ul";
-	return { list: <Tag key={blocks[from]._key}>{items}</Tag>, next: at };
+	const key = blocks[from]._key;
+	const list =
+		listItem === "number" ? (
+			<ol key={key} start={start === 1 ? undefined : start}>
+				{items}
+			</ol>
+		) : (
+			<ul key={key}>{items}</ul>
+		);
+	return { list, next: at };
 }
 
 /** The text of an entry, with the typography of an article (`prose.css`). */

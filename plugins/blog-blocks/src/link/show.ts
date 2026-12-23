@@ -1,4 +1,4 @@
-import { hostName, knownSite, placeOf, readUrl } from "./sites";
+import { hostName, knownSite, placeOf, readable, readUrl } from "./sites";
 import type { LinkBlock, LinkData } from "./types";
 
 export type { LinkBlock } from "./types";
@@ -10,7 +10,7 @@ function byAddress(address: string): LinkData | undefined {
 		return undefined;
 	}
 	const { kind, player, name } = knownSite(url);
-	const path = decodeURIComponent(url.pathname).replace(/\/$/u, "");
+	const path = readable(url.pathname).replace(/\/$/u, "");
 	return {
 		from: address,
 		url: url.href,

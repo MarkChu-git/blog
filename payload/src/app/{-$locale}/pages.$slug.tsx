@@ -26,6 +26,7 @@ function Page() {
 			path={`/pages/${slug}`}
 			title={data.title}
 			description={data.description}
+			hidden={data.isDraft}
 			instead={data.translated ? undefined : "/"}
 		>
 			<PageArticle title={data.title}>
