@@ -8,7 +8,7 @@
 	},
 	"settings": {
 		"title": "Mark’s Blog",
-		"tagline": "I want to make things that outlast me."
+		"tagline": "Good enough isn’t."
 	},
 	"collections": [
 		{
@@ -827,7 +827,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "我想做出能比我活得更久的东西。",
+									"text": "够好，还不够。",
 									"_key": "k1"
 								}
 							],
