@@ -28,7 +28,7 @@ const handler = defineHandlerCallback(async (context) => {
 	await stream.allReady;
 	const page = await new Response(stream).text();
 	if (errors.length > 0) {
-		console.error(`${pathname} could not be rendered:`, ...errors);
+		console.error("Could not be rendered:", pathname, ...errors);
 		return new Response("Something went wrong here.", { status: 500 });
 	}
 	const result = router._serverResult;
