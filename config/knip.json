@@ -25,6 +25,7 @@
 		"@fontsource-variable/geist-mono",
 		"@cloudflare/vite-plugin",
 		"@stylexjs/babel-plugin",
+		"tla",
 		"vite"
 	],
 	"rules": {

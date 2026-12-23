@@ -9,6 +9,9 @@ export default defineConfig({
 		compatibilityDate: "2026-02-24",
 		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "./src/worker.ts",
+		// The only address. With a domain the one at workers.dev is off, and has to be: the cache of
+		// pages goes by path, so what was rendered for one host would be served on the other.
+		domains: ["blog.markos.cat"],
 		triggers: [
 			triggers.scheduled({
 				schedule: "* * * * *",

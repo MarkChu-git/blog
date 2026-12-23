@@ -211,7 +211,7 @@ const PAGE = `<title>Hello</title><meta property="og:image" content="https://exa
 const ONE = { "https://example.com/post": PAGE };
 
 function context(answers: Answers) {
-	const store = new Map<string, unknown>();
+	const store = new Map<string, { value: unknown; revision: string }>();
 	const pages = web(answers);
 	const fetch = vi.fn<Fetch>((address) =>
 		address.endsWith(".png")
@@ -226,10 +226,14 @@ function context(answers: Answers) {
 	const ctx = {
 		http: { fetch },
 		kv: {
-			get: (key: string) => Promise.resolve(store.get(key) ?? null),
-			set: (key: string, value: unknown) => {
-				store.set(key, structuredClone(value));
-				return Promise.resolve();
+			getVersioned: (key: string) => Promise.resolve(store.get(key) ?? null),
+			compareAndSet: (key: string, expected: string | null, value: unknown) => {
+				const last = store.get(key)?.revision ?? null;
+				const applied = last === expected;
+				if (applied) {
+					store.set(key, { value: structuredClone(value), revision: `${String(last)}+` });
+				}
+				return Promise.resolve({ applied });
 			},
 		},
 		log: { warn: vi.fn<() => void>() },
@@ -273,6 +277,18 @@ describe("saving an entry", () => {
 		expect(again.link?.title).toBe("Hello");
 		expect(fetch).toHaveBeenCalledTimes(asked);
 		expect(upload).toHaveBeenCalledTimes(saved);
+	});
+
+	it("keeps one picture when two saves look at the same time", async () => {
+		const { ctx, upload, remove } = context(ONE);
+		upload.mockResolvedValueOnce({ mediaId: "m0", storageKey: "k0", url: "/media/k0" });
+		const both = [block("https://example.com/post"), block("https://example.com/post")];
+		await Promise.all(both.map((one) => fillLinks({ content: [one] }, ctx)));
+		expect(upload).toHaveBeenCalledTimes(2);
+		const shown = new Set(both.map(({ link }) => link?.cover?.id));
+		expect(shown.size).toBe(1);
+		// Both entries show the one, and the other is gone.
+		expect(new Set([...shown, ...remove.mock.calls.flat()])).toStrictEqual(new Set(["m0", "m1"]));
 	});
 
 	it("asks again when the picture was deleted from the library", async () => {

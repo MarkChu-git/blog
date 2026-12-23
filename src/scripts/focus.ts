@@ -32,8 +32,9 @@ export function setupFocus(view: HTMLElement) {
 	/** Where it is on its way to, if it was sent: a key pressed three times goes three thoughts on. */
 	let goal: number | null = null;
 	const go = (i: number) => {
+		const isResting = goal === null && !Object.hasOwn(view.dataset, "loose");
 		goal = within(i);
-		if (goal === nearest(view.scrollLeft) && !Object.hasOwn(view.dataset, "loose")) {
+		if (isResting && goal === nearest(view.scrollLeft)) {
 			goal = null; // there already
 			return;
 		}
@@ -117,6 +118,10 @@ export function setupFocus(view: HTMLElement) {
 		view.scrollTo({ left: from, behavior: "instant" }); // caught while it was running
 
 		const move = (e: PointerEvent) => {
+			if (e.buttons === 0) {
+				up(e); // let go beyond the edge, before the ring had hold of the pointer
+				return;
+			}
 			const far = Math.abs(e.clientX - down.clientX) > SLACK;
 			if (far && !Object.hasOwn(ring.dataset, "held")) {
 				ring.setPointerCapture(down.pointerId);
@@ -134,6 +139,7 @@ export function setupFocus(view: HTMLElement) {
 			ring.removeEventListener("pointerup", up);
 			ring.removeEventListener("pointercancel", up);
 			if (!Object.hasOwn(ring.dataset, "held")) {
+				rest(); // only stopped on its way, or a click
 				return;
 			}
 			delete ring.dataset.held;

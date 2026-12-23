@@ -116,6 +116,93 @@ test("a mouse takes hold of the ring, and it comes to rest on a thought", async 
 	await expectSeen(page, [place - 1]);
 });
 
+/** The ring where it is held, once the script that turns it is there and it is at rest at a place. */
+const ringAt = async (page: Page, place: number) => {
+	await lens(page).evaluate((view) => {
+		view.style.scrollSnapType = "";
+	});
+	await slider(page).focus();
+	await expect(async () => {
+		await page.keyboard.press("End");
+		await expect(slider(page)).not.toHaveAttribute("aria-valuenow", "1", { timeout: 2000 });
+	}).toPass();
+	await expectPlace(page, Number(await slider(page).getAttribute("aria-valuemax")) - 1);
+	await page.keyboard.press("Home");
+	await expectPlace(page, 0);
+	for (let i = 1; i <= place; i++) {
+		await page.keyboard.press("ArrowRight");
+		await expectPlace(page, i);
+	}
+	const box = await lens(page).boundingBox();
+	return { x: box!.x + box!.width / 2, y: box!.y + box!.height - 16 };
+};
+
+/** Where the ring has stopped, in thoughts: a fraction is between two of them. */
+const expectPlace = async (page: Page, place: number) => {
+	await expect
+		.poll(async () => {
+			const at = await lens(page).evaluate((view) => {
+				const last = Number(getComputedStyle(view).getPropertyValue("--last"));
+				return (view.scrollLeft / (view.scrollWidth - view.clientWidth)) * last;
+			});
+			return Number(at.toFixed(2));
+		})
+		.toBe(place);
+};
+
+test("wherever it is sent, the ring comes to rest right on the date", async ({ page }) => {
+	await ringAt(page, 1);
+	const last = Number(await slider(page).getAttribute("aria-valuemax")) - 1;
+	await page.keyboard.press("End");
+	await expectPlace(page, last);
+	await page
+		.locator("[data-stop-at] time")
+		.nth(last - 2)
+		.click();
+	await expectPlace(page, last - 2);
+	await expectSeen(page, [last - 2]);
+});
+
+// The next three were found by tests/model/lens.tear.ts.
+test("a ring that is stopped with a press while it runs still comes to rest on a thought", async ({
+	page,
+}) => {
+	const { x, y } = await ringAt(page, 0);
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	await page.mouse.move(x - 40, y, { steps: 3 });
+	await page.mouse.move(x - 190, y, { steps: 4 });
+	await page.mouse.up();
+	await page.waitForTimeout(60);
+	await page.mouse.down();
+	await page.mouse.up();
+	await page.waitForTimeout(1500);
+	await expect(lens(page)).not.toHaveAttribute("data-loose");
+	await expectPlace(page, Number(await slider(page).getAttribute("aria-valuenow")) - 1);
+});
+
+test("a ring let go of beyond its edge does not stick to the mouse", async ({ page }) => {
+	const { x } = await ringAt(page, 1);
+	const box = await page.locator("[data-ring]").boundingBox();
+	const edge = box!.y + box!.height;
+	await page.mouse.move(x, edge - 1);
+	await page.mouse.down();
+	await page.mouse.move(x, edge + 3);
+	await page.mouse.up();
+	await page.mouse.move(x, edge - 10);
+	await page.mouse.move(x - 150, edge - 10, { steps: 5 });
+	await expect(page.locator("[data-ring]")).not.toHaveAttribute("data-held");
+	await expectPlace(page, 1);
+});
+
+test("a key pressed right after the opposite one takes it back", async ({ page }) => {
+	await ringAt(page, 1);
+	await page.keyboard.press("ArrowRight");
+	await page.keyboard.press("ArrowLeft");
+	await page.waitForTimeout(1000);
+	await expectPlace(page, 1);
+});
+
 test("without motion the next thought takes the place of the last at once", async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await turnTo(page, 0.4);
