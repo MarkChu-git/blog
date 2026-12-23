@@ -7,7 +7,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock(import("emdash"), () => mocks as never);
 vi.mock(import("astro:assets"), () => ({}) as never);
 
-import { allSeries, inOrder, partTitle, seriesCard, seriesCovers } from "../../src/utils/series";
+import { partTitle } from "../../src/utils/part-title";
+import { allSeries, inOrder, seriesCard, seriesCovers } from "../../src/utils/series";
 
 const term = (slug: string, locale = "en", description?: string) => ({
 	id: `term-${slug}-${locale}`,

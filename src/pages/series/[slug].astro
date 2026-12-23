@@ -6,8 +6,9 @@ import { pageStrings } from "../../i18n/page";
 import Base from "../../layouts/Base.astro";
 import { SeriesPage } from "../../ui/article/SeriesPage";
 import { coverImage, HERO } from "../../utils/cover-image";
+import { partTitle } from "../../utils/part-title";
 import { getReadingTime } from "../../utils/reading-time";
-import { inOrder, partTitle, seriesCovers } from "../../utils/series";
+import { inOrder, seriesCovers } from "../../utils/series";
 import { entryPath, otherTerm } from "../../utils/translations";
 
 const locale = toLocale(Astro.currentLocale);

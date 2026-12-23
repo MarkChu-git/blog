@@ -1,0 +1,8 @@
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist/wght-italic.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+
+:root {
+	--font-body: "Geist Variable", var(--font-chinese, sans-serif), sans-serif;
+	--font-mono: "Geist Mono Variable", var(--font-chinese, monospace), monospace;
+}
