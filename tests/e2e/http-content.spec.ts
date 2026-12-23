@@ -36,8 +36,11 @@ test.describe("home and navigation", () => {
 	test("home shows the site title and tagline", async ({ request }) => {
 		const { body } = await fetchPath(request, "/");
 		expect(titleOf(body)).toBe(SITE.title);
-		expect(metaContent(body, "description")).toBe(SITE.tagline);
 		expect(visibleText(body)).toContain(SITE.title);
+		expect(visibleText(body)).toContain(SITE.tagline);
+		// Search engines are told what is here first: the sentence alone can be too short for that.
+		const description = metaContent(body, "description") ?? "";
+		expect(description.endsWith(` ${SITE.tagline}`), description).toBe(true);
 	});
 
 	test("the primary menu from the seed is linked on every kind of page", async ({ request }) => {

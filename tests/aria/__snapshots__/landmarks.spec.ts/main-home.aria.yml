@@ -1,6 +1,6 @@
 - main:
   - heading "Mark’s Blog" [level=1]
-  - paragraph: Thoughts on building for the web
+  - paragraph: Good enough isn’t.
   - link "Read my writing":
     - /url: /posts
     - text: ""

@@ -8,7 +8,7 @@
 	},
 	"settings": {
 		"title": "Mark’s Blog",
-		"tagline": "Thoughts on building for the web"
+		"tagline": "Good enough isn’t."
 	},
 	"collections": [
 		{
@@ -827,7 +827,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "关于为 Web 做设计和开发的一些想法",
+									"text": "够好，还不够。",
 									"_key": "k1"
 								}
 							],
