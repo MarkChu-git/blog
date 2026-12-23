@@ -1,0 +1,50 @@
+{
+	"name": "blog-payload",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "NODE_OPTIONS=--max-old-space-size=8000 payload build",
+		"preview": "vite preview",
+		"payload": "payload",
+		"seed": "payload run src/seed/index.ts",
+		"remote:migrate": "NODE_ENV=production PAYLOAD_CLOUDFLARE_REMOTE=true payload migrate",
+		"remote:seed": "NODE_ENV=production PAYLOAD_CLOUDFLARE_REMOTE=true payload run src/seed/index.ts",
+		"typecheck": "tsc -p tsconfig.check.json"
+	},
+	"dependencies": {
+		"@payloadcms/db-d1-sqlite": "4.0.0-beta.15",
+		"@payloadcms/live-preview": "4.0.0-beta.15",
+		"@payloadcms/richtext-lexical": "4.0.0-beta.15",
+		"@payloadcms/storage-r2": "4.0.0-beta.15",
+		"@payloadcms/tanstack-start": "4.0.0-beta.15",
+		"@payloadcms/translations": "4.0.0-beta.15",
+		"@payloadcms/ui": "4.0.0-beta.15",
+		"@tanstack/react-router": "1.170.44",
+		"@tanstack/react-start": "1.169.2",
+		"graphql": "^16.8.1",
+		"payload": "4.0.0-beta.15",
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	},
+	"devDependencies": {
+		"@cloudflare/vite-plugin": "1.70.2",
+		"@types/node": "24.12.3",
+		"@types/react": "19.3.4",
+		"@types/react-dom": "19.3.0",
+		"@vitejs/plugin-react": "6.0.3",
+		"@vitejs/plugin-rsc": "^0.5.38",
+		"tsx": "4.23.15",
+		"typescript": "6.0.3",
+		"vite": "8.3.0",
+		"wrangler": "~4.168.0"
+	},
+	"engines": {
+		"node": "^24.22.3 || >=26.13.1"
+	},
+	"trustedDependencies": [
+		"esbuild",
+		"workerd"
+	]
+}

@@ -314,18 +314,19 @@ describe("package.json: dependencies", () => {
 	});
 });
 
+/** Every file that TypeScript compiles for a project. */
+function program(project: string): Set<string> {
+	const result = run(fromRoot("node_modules/.bin/tsc"), ["--listFilesOnly", "-p", project], {
+		cwd: fromRoot(),
+		timeout: 120_000,
+	});
+	return new Set(result.stdout.split("\n").filter(Boolean));
+}
+
 describe("tsconfig.json", () => {
-	const listed = (() => {
-		const result = run(
-			fromRoot("node_modules/.bin/tsc"),
-			["--listFilesOnly", "-p", "tsconfig.json"],
-			{
-				cwd: fromRoot(),
-				timeout: 120_000,
-			},
-		);
-		return new Set(result.stdout.split("\n").filter(Boolean));
-	})();
+	const listed = program("tsconfig.json");
+	/** `payload/` is a project of its own, with its own dependencies and compiler options. */
+	const listedByPayload = program("payload/tsconfig.json");
 
 	it("extends Astro's strict preset", () => {
 		expect(TSCONFIG.extends).toBe("astro/tsconfigs/strict");
@@ -343,8 +344,14 @@ describe("tsconfig.json", () => {
 		expect(listed.size).toBeGreaterThan(500);
 	});
 
-	it("compiles every tracked TypeScript source file", () => {
-		const sources = TRACKED.filter((file) => /\.tsx?$/u.test(file));
+	it("compiles every tracked TypeScript source file of payload/ in its own program", () => {
+		const sources = TRACKED.filter((file) => /^payload\/.*\.tsx?$/u.test(file));
+		expect(sources.length).toBeGreaterThan(0);
+		expect(sources.filter((file) => !listedByPayload.has(fromRoot(file)))).toStrictEqual([]);
+	});
+
+	it("compiles every other tracked TypeScript source file", () => {
+		const sources = TRACKED.filter((file) => /\.tsx?$/u.test(file) && !file.startsWith("payload/"));
 		const uncovered = sources
 			.filter((file) => !listed.has(fromRoot(file)))
 			// A `.d.ts` that sits next to a same-named `.ts` is shadowed by it, by design.
@@ -402,7 +409,12 @@ describe("tsconfig.json", () => {
 			TSCONFIG.include.map((entry) => entry.replace(/^\.\//u, "").split("/")[0]),
 		);
 		for (const top of roots) {
-			const covered = included.has(top) || top.endsWith(".ts") || top.startsWith(".");
+			const covered =
+				included.has(top) ||
+				top.endsWith(".ts") ||
+				top.startsWith(".") ||
+				// Has its own tsconfig.json; its files are checked one by one above.
+				top === "payload";
 			expect(covered, top).toBe(true);
 		}
 	});

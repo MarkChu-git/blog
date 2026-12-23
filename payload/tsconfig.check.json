@@ -1,0 +1,13 @@
+{
+	// The components of the site above bring its copy of React's types; two copies do not agree.
+	// Kept apart from tsconfig.json, whose paths Vite follows too.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"paths": {
+			"@payload-config": ["./src/payload.config.ts"],
+			"react": ["./node_modules/@types/react"],
+			"react/*": ["./node_modules/@types/react/*"],
+			"csstype": ["./node_modules/csstype"]
+		}
+	}
+}

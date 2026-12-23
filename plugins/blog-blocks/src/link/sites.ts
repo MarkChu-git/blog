@@ -154,10 +154,22 @@ function twitch(url: URL): Player | undefined {
 		: undefined;
 }
 
+/**
+ * An address in letters. One that is not UTF-8 (`%C4%E3` on an old Chinese site) or has a bare `%`
+ * stays as it is: `decodeURIComponent` would throw, and with it the page.
+ */
+export function readable(text: string): string {
+	try {
+		return decodeURIComponent(text);
+	} catch {
+		return text;
+	}
+}
+
 /** The place in the address of a map: the page itself is always called Google Maps. */
 export function placeOf(url: URL): string | undefined {
 	const [place] = inPath(url, /\/maps\/(?:place|search)\/([^/@]+)/u);
-	return place && decodeURIComponent(place.replaceAll("+", " "));
+	return place && readable(place.replaceAll("+", " "));
 }
 
 function maps(url: URL): Player | undefined {

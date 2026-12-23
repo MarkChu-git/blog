@@ -18,6 +18,10 @@ export default defineConfig({
 			"bun.lock",
 			"seed/seed.json",
 			"tests/aria/__snapshots__/**",
+			"payload/bun.lock",
+			"payload/src/migrations/**",
+			"payload/src/payload-types.ts",
+			"payload/src/routeTree.gen.ts",
 		],
 	},
 	lint: {
@@ -50,6 +54,9 @@ export default defineConfig({
 			".cloudflare/**",
 			".astro/**",
 			"emdash-env.d.ts",
+			// An experiment (payload/README.md). It is checked by its own `bun run typecheck` until it is
+			// decided whether it stays.
+			"payload/**",
 		],
 		rules: {
 			"sort-keys": "off",

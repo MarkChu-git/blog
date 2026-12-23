@@ -92,6 +92,7 @@ describe("config/stryker.config.json", () => {
 				"src/utils/internal-path.ts",
 				"src/utils/languages.ts",
 				"src/utils/page-intro.ts",
+				"src/utils/part-title.ts",
 				"src/utils/reading-time.ts",
 				"src/utils/safe-href.ts",
 				"src/utils/search-query.ts",

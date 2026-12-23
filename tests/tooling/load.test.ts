@@ -387,11 +387,13 @@ describe("the test:load command against a local stand-in server", () => {
 			if (req.url === "/rss.xml") {
 				rssRequests += 1;
 				// Request 6 is the first of the measured run (the probe is "/", then 5 warm-ups): from
-				// there the server freezes for most of the 1 s run, once.
+				// there the server freezes for most of the 1 s run, once. Every answer takes 5 ms, so
+				// that the 300 ms left hold neither too few requests on a slow machine (50 are needed)
+				// nor so many on a fast one that the four frozen ones are less than 1% of them.
 				if (rssRequests === 6) {
-					stallUntil = Date.now() + 950;
+					stallUntil = Date.now() + 700;
 				}
-				wait = Math.max(0, stallUntil - Date.now());
+				wait = Math.max(5, stallUntil - Date.now());
 			}
 			setTimeout(() => {
 				res.writeHead(200).end("ok");

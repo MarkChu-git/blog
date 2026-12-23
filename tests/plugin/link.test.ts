@@ -196,6 +196,14 @@ describe("what is shown of a block", () => {
 		expect(linkOf({ _type: "linkcard" })).toBeUndefined();
 	});
 
+	it.each([
+		["http://old.example.cn/%C4%E3%BA%C3.html", "old.example.cn/%C4%E3%BA%C3.html"],
+		["https://example.com/100%", "example.com/100%"],
+		["https://example.com/%E4%BD%A0%E5%A5%BD", "example.com/你好"],
+	])("shows %s by its address, whatever its letters are", (address, title) => {
+		expect(linkOf({ _type: "linkcard", id: address })?.title).toBe(title);
+	});
+
 	it("does not trust a stored address that is a script", () => {
 		const evil = { ...link, url: "javascript:alert(1)" };
 		expect(linkOf({ _type: "linkcard", id, link: evil })?.url).toBe(id);

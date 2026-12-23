@@ -1,0 +1,12 @@
+/* From Payload's template, without its fonts from Google: nothing was drawn until they came. */
+import { payloadLayoutRoute } from "@payloadcms/tanstack-start/client";
+import { createFileRoute } from "@tanstack/react-router";
+
+import { getLayoutDataFn, serverFunctionHandler } from "./_payload/server.functions.js";
+
+export const Route = createFileRoute("/_payload")({
+	...payloadLayoutRoute({
+		load: getLayoutDataFn,
+		serverFunction: serverFunctionHandler,
+	}),
+});
