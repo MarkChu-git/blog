@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
 import { fromRoot } from "./helpers/paths";
-import { PKG } from "./helpers/pkg";
+import { PKG, readJson } from "./helpers/pkg";
 import { run } from "./helpers/spawn";
 import { loadWorkflows } from "./helpers/workflows";
 
@@ -12,6 +12,13 @@ const TRACKED = run("git", ["ls-files"], { cwd: fromRoot() }).stdout.split("\n")
 const MARKDOWN = TRACKED.filter((file) => file.endsWith(".md") && !file.startsWith("src/"));
 const AGENTS = readFileSync(fromRoot("AGENTS.md"), "utf8");
 const SCRIPTS = Object.keys(PKG.scripts);
+
+/** The scripts a document's commands name: those of `payload/`, a project of its own, are its own. */
+const PAYLOAD_SCRIPTS = Object.keys(
+	(readJson("payload/package.json") as { scripts: Record<string, string> }).scripts,
+);
+const scriptsFor = (file: string): string[] =>
+	file.startsWith("payload/") ? PAYLOAD_SCRIPTS : SCRIPTS;
 
 function read(file: string): string {
 	return readFileSync(fromRoot(file), "utf8");
@@ -161,9 +168,9 @@ describe("commands mentioned in markdown", () => {
 		expect(mentioned.length).toBeGreaterThan(15);
 	});
 
-	it("every `bun run <script>` is a script in package.json", () => {
+	it("every `bun run <script>` is a script in the package.json it belongs to", () => {
 		const unknown = mentioned
-			.filter((m) => !SCRIPTS.includes(m.script))
+			.filter((m) => !scriptsFor(m.file).includes(m.script))
 			.map((m) => `${m.file}: ${m.script}`);
 		expect(unknown).toStrictEqual([]);
 	});
