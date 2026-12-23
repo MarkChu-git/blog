@@ -9,6 +9,8 @@
 		"preview": "vite preview",
 		"payload": "payload",
 		"seed": "payload run src/seed/index.ts",
+		"remote:migrate": "NODE_ENV=production PAYLOAD_CLOUDFLARE_REMOTE=true payload migrate",
+		"remote:seed": "NODE_ENV=production PAYLOAD_CLOUDFLARE_REMOTE=true payload run src/seed/index.ts",
 		"typecheck": "tsc -p tsconfig.check.json"
 	},
 	"dependencies": {

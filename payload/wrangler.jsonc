@@ -22,8 +22,7 @@
 			"binding": "D1",
 			"database_id": "DATABASE_ID",
 			"database_name": "blog-payload",
-			// Only applies when remote bindings are on, like `pnpm deploy:database`
-			// (`PAYLOAD_CLOUDFLARE_REMOTE=true payload migrate`). `vite dev` and the CLI use a local D1.
+			// Only applies when remote bindings are on, like `bun run remote:migrate`. `vite dev` and the CLI use a local D1.
 			"remote": true,
 		},
 	],
@@ -35,13 +34,4 @@
 			"remote": true,
 		},
 	],
-	// Here's how to configure an additional environment.
-	// Deploy it with `CLOUDFLARE_ENV=staging pnpm run deploy`.
-	// "env": {
-	//   "staging": {
-	//     "name": "my-app-staging",
-	//     "d1_databases": [{ "binding": "D1", "database_id": "DATABASE_ID", "database_name": "my-app-staging", "remote": true }],
-	//     "r2_buckets": [{ "binding": "R2", "bucket_name": "my-app-staging", "remote": true }],
-	//   },
-	// },
 }

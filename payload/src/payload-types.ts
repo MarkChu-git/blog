@@ -376,6 +376,9 @@ export interface Series {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  /**
+   * Made from the name when it is first saved.
+   */
   slug: string;
   createdBy?: {
     relationTo: 'users';
@@ -395,6 +398,9 @@ export interface Series {
 export interface Category {
   id: number;
   name: string;
+  /**
+   * Made from the name when it is first saved.
+   */
   slug: string;
   createdBy?: {
     relationTo: 'users';
@@ -414,6 +420,9 @@ export interface Category {
 export interface Tag {
   id: number;
   name: string;
+  /**
+   * Made from the name when it is first saved.
+   */
   slug: string;
   createdBy?: {
     relationTo: 'users';

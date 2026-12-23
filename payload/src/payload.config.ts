@@ -42,6 +42,8 @@ export default buildConfig({
 	auth: { passwordHashIterations: 100_000 },
 	collections: [Posts, Notes, Series, Pages, Media, Categories, Tags, Users],
 	globals: [Settings],
+	// With an address of its own, only pages of that address may act for whoever is signed in.
+	csrf: env.SITE_URL ? [env.SITE_URL] : [],
 	// Nothing here speaks it, and what is not there cannot be asked.
 	graphQL: { disable: true },
 	i18n: { supportedLanguages: { en, zh }, fallbackLanguage: "en" },
@@ -69,6 +71,8 @@ export default buildConfig({
 	// In the CLI `env` comes from `.dev.vars`; a secret set in the shell wins.
 	secret: process.env.PAYLOAD_SECRET ?? env.PAYLOAD_SECRET,
 	typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
-	db: sqliteD1Adapter({ binding: env.D1 }),
+	// The tables come from the migrations only, here as on Cloudflare. Otherwise a command that is
+	// pointed at the deployed database would change its tables by itself.
+	db: sqliteD1Adapter({ binding: env.D1, push: false }),
 	storage: [r2Storage({ bucket: env.R2, collections: { media: true } })],
 });

@@ -1,5 +1,5 @@
 import { getUniqueFieldValue, type Field, type FieldHook } from "payload";
-import { slugify } from "payload/shared";
+import { slugify as letters } from "payload/shared";
 
 interface Entry {
 	id: number;
@@ -8,6 +8,19 @@ interface Entry {
 	publishedAt?: string | null;
 	_status?: string;
 }
+
+/** Latin letters and numbers with hyphens between them, and none left over at the ends. */
+const slugify = (text: unknown) =>
+	typeof text === "string"
+		? letters(text)?.replaceAll(/-{2,}/gu, "-").replaceAll(/^-|-$/gu, "")
+		: undefined;
+
+const field = {
+	name: "slug",
+	type: "slug",
+	label: { en: "Address", zh: "网址" },
+	slugify: ({ valueToSlugify }: { valueToSlugify?: unknown }) => slugify(valueToSlugify),
+} as const;
 
 /** `slug` was made from this and not written by hand; a number at its end tells two apart. */
 const isMadeFrom = (slug: string, name: string | undefined) =>
@@ -25,7 +38,7 @@ const followTitle: FieldHook<Entry, string | null | undefined, Entry> = async ({
 	req,
 	value,
 }) => {
-	const wanted = slugify(data?.title ?? undefined);
+	const wanted = slugify(data?.title);
 	if (
 		!collection ||
 		!wanted ||
@@ -34,7 +47,7 @@ const followTitle: FieldHook<Entry, string | null | undefined, Entry> = async ({
 		before._status === "published" ||
 		before.publishedAt ||
 		isMadeFrom(value, wanted) ||
-		!(isMadeFrom(value, collection.slug) || isMadeFrom(value, slugify(before.title ?? undefined)))
+		!(isMadeFrom(value, collection.slug) || isMadeFrom(value, slugify(before.title)))
 	) {
 		return value;
 	}
@@ -51,10 +64,8 @@ const followTitle: FieldHook<Entry, string | null | undefined, Entry> = async ({
 
 /** The address of an entry: one in both languages, so the switch between them is only a prefix. */
 export const address: Field = {
-	name: "slug",
-	type: "slug",
+	...field,
 	useAsSlug: "title",
-	label: { en: "Address", zh: "网址" },
 	admin: {
 		position: "sidebar",
 		description: {
@@ -63,4 +74,16 @@ export const address: Field = {
 		},
 	},
 	hooks: { beforeChange: [followTitle] },
+};
+
+/** The address of a series, a category or a tag. */
+export const termAddress: Field = {
+	...field,
+	useAsSlug: "name",
+	admin: {
+		description: {
+			en: "Made from the name when it is first saved.",
+			zh: "第一次保存时按英文名称生成；名称是中文时，请自己填一个英文的。",
+		},
+	},
 };

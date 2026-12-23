@@ -1,6 +1,7 @@
 import type { CollectionConfig, Field } from "payload";
 
 import { anyone } from "./access";
+import { termAddress } from "./slug";
 
 const name: Field = {
 	name: "name",
@@ -9,7 +10,6 @@ const name: Field = {
 	localized: true,
 	required: true,
 };
-const slug: Field = { name: "slug", type: "slug", useAsSlug: "name" };
 const base = {
 	access: { read: anyone },
 	admin: { useAsTitle: "name" },
@@ -39,7 +39,7 @@ export const Series: CollectionConfig = {
 			on: "series",
 			defaultSort: "publishedAt",
 		},
-		slug,
+		termAddress,
 	],
 };
 
@@ -47,12 +47,12 @@ export const Categories: CollectionConfig = {
 	...base,
 	slug: "categories",
 	labels: { singular: { en: "Category", zh: "分类" }, plural: { en: "Categories", zh: "分类" } },
-	fields: [name, slug],
+	fields: [name, termAddress],
 };
 
 export const Tags: CollectionConfig = {
 	...base,
 	slug: "tags",
 	labels: { singular: { en: "Tag", zh: "标签" }, plural: { en: "Tags", zh: "标签" } },
-	fields: [name, slug],
+	fields: [name, termAddress],
 };

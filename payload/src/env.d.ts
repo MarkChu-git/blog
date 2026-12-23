@@ -4,6 +4,8 @@ declare module "cloudflare:workers" {
 		D1: Parameters<typeof import("@payloadcms/db-d1-sqlite").sqliteD1Adapter>[0]["binding"];
 		R2: Parameters<typeof import("@payloadcms/storage-r2").r2Storage>[0]["bucket"];
 		PAYLOAD_SECRET: string;
+		/** Where the site is, `https://…`: a variable of the deployed Worker, left out on this machine. */
+		SITE_URL?: string;
 	};
 }
 

@@ -11,10 +11,8 @@ import {
 import SiteShell, { type NavItem } from "../../../src/ui/SiteShell";
 import { documentTitle } from "../../../src/utils/site-identity";
 
-const ORIGIN = import.meta.env.VITE_SITE_URL ?? "https://blog.markos.cat";
-
 export interface SiteProps {
-	frame: { locale: Locale; siteTitle: string; menu: NavItem[] };
+	frame: { locale: Locale; origin: string; siteTitle: string; menu: NavItem[] };
 	/** This page's address in its own language, without the prefix: `/posts/a-post`. */
 	path: string;
 	title: string;
@@ -31,7 +29,7 @@ export interface SiteProps {
 
 /** The frame of a page and what its head says. React puts the tags into `<head>` by itself. */
 export function Site({
-	frame: { locale, siteTitle, menu },
+	frame: { locale, origin, siteTitle, menu },
 	path,
 	title,
 	description,
@@ -43,7 +41,7 @@ export function Site({
 	children,
 }: SiteProps) {
 	const own = localePath(locale, path);
-	const absolute = (to: string) => new URL(to, ORIGIN).href;
+	const absolute = (to: string) => new URL(to, origin).href;
 	return (
 		<>
 			<title>{documentTitle(title, siteTitle)}</title>

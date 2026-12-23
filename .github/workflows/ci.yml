@@ -124,6 +124,65 @@ jobs:
       - name: Seed content is valid JSON
         run: bun -e 'JSON.parse(await Bun.file("seed/seed.json").text())'
 
+  # The experiment in payload/ (its README says what it is): a project of its own, on Node, that takes
+  # its components from the site above it. Nothing here reaches Cloudflare.
+  payload:
+    name: Payload experiment
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: payload
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          check-latest: true
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-payload-${{ runner.os }}-${{ hashFiles('bun.lock', 'payload/bun.lock') }}
+          restore-keys: bun-
+      - name: Install the site, whose packages are used, and the experiment
+        run: (cd .. && bun install --frozen-lockfile) && bun install --frozen-lockfile
+      - name: Settings of a machine, and the generated import map
+        run: |
+          cp .dev.vars.example .dev.vars
+          ./node_modules/.bin/payload generate:importmap
+      - name: Typecheck
+        run: bun run typecheck
+      - name: The migrations make the tables the collections need
+        run: |
+          ./node_modules/.bin/payload migrate
+          ./node_modules/.bin/payload migrate:create drift --skip-empty
+          if compgen -G 'src/migrations/*drift*'; then
+            echo "::error::The collections changed without a migration. See payload/README.md."
+            exit 1
+          fi
+      - name: Build
+        run: bun run build
+      - name: An empty site answers, and tells a visitor nothing it should not
+        run: |
+          ./node_modules/.bin/vite preview --port 4620 > preview.log 2>&1 &
+          trap 'kill %1; cat preview.log' EXIT
+          timeout 60 sh -c 'until curl -sf -o /dev/null localhost:4620/; do sleep 1; done'
+          expect() {
+            got=$(curl -s -o /dev/null -w '%{http_code}' "localhost:4620$2")
+            echo "$2 answered $got"
+            test "$got" = "$1"
+          }
+          for page in / /zh /posts /zh/posts /notes /series /admin/create-first-user; do expect 200 "$page"; done
+          expect 404 /nope
+          expect 403 '/api/posts?locale=all&draft=true'
+          expect 403 /api/posts/versions
+          expect 403 /api/users
+
   # Decides how many Playwright shards each browser job runs: one runner per `per` tests, capped at
   # GitHub's 256 matrix jobs. Concurrency is bounded by the plan (20 jobs on Free, 40 Pro, 60 Team),
   # so extra shards queue rather than fail.
@@ -748,6 +807,7 @@ jobs:
         tooling,
         models,
         workflows,
+        payload,
       ]
     runs-on: ubuntu-latest
     steps:

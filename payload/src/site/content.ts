@@ -1,6 +1,7 @@
 /** What the pages show, read through Payload's Local API. Runs on the server only. */
 import config from "@payload-config";
 import { getRequest } from "@tanstack/react-start/server";
+import { env } from "cloudflare:workers";
 import { getPayload, type Where } from "payload";
 
 import { localePath, otherLocale, type Locale } from "../../../src/i18n/locale";
@@ -72,6 +73,8 @@ export async function frame(locale: Locale) {
 	const words = siteConfig.translations[locale];
 	return {
 		locale,
+		/** For the addresses in the head, which have to be whole. */
+		origin: env.SITE_URL ?? new URL(getRequest().url).origin,
 		siteTitle: settings.title || siteConfig.fallbackTitle,
 		tagline: settings.tagline || words?.tagline || siteConfig.fallbackTagline,
 		// An entry without a name in this language gets the site's own word for it, or is left out.
