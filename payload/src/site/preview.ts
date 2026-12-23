@@ -25,7 +25,8 @@ export function followEditor(redraw: () => void) {
 	};
 
 	addEventListener("message", (event) => {
-		if (isDocumentEvent(event, serverURL)) {
+		// The library asks for the origin too, but it is a beta, and this is what keeps others out.
+		if (event.origin === serverURL && isDocumentEvent(event, serverURL)) {
 			refresh().catch((error: unknown) => {
 				if (!(error instanceof DOMException && error.name === "AbortError")) {
 					console.error(error);
