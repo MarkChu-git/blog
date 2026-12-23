@@ -2,6 +2,7 @@ import type { CollectionConfig, Field } from "payload";
 
 import { signedIn } from "./access";
 import { address } from "./slug";
+import { turnFields, waitForTurn } from "./Turns";
 
 /** Set once, when an entry is first published in any language. */
 export const publishedAt: Field = {
@@ -35,12 +36,16 @@ export const Posts: CollectionConfig = {
 	access: { read: signedIn },
 	admin: {
 		useAsTitle: "title",
-		defaultColumns: ["title", "_status", "publishedAt", "series"],
+		components: { edit: { beforeDocumentControls: ["/admin/SaveState#SaveState"] } },
+		defaultColumns: ["title", "_status", "updatedAt", "publishedAt", "series"],
 		livePreview: { url: ({ data, locale }) => previewPath("posts", data.slug, locale?.code) },
 		preview: (doc, { locale }) => previewPath("posts", doc.slug, locale),
 	},
-	defaultSort: "-publishedAt",
+	// What is being written comes first, and a draft has no date yet.
+	defaultSort: "-updatedAt",
+	trash: true,
 	versions: writing,
+	hooks: { beforeChange: [waitForTurn] },
 	fields: [
 		{
 			name: "title",
@@ -58,6 +63,7 @@ export const Posts: CollectionConfig = {
 		},
 		address,
 		publishedAt,
+		...turnFields,
 		{
 			name: "cover",
 			type: "upload",

@@ -23,6 +23,7 @@ import { Pages } from "./collections/Pages";
 import { Posts } from "./collections/Posts";
 import { Settings } from "./collections/Settings";
 import { Categories, Series, Tags } from "./collections/terms";
+import { Turns } from "./collections/Turns";
 import { Users } from "./collections/Users";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -33,6 +34,9 @@ const NOT_OFFERED = new Set(["align", "checklist", "heading", "indent", "link", 
 export default buildConfig({
 	admin: {
 		user: Users.slug,
+		// Not Gravatar: it would be told who opens the admin.
+		avatar: "default",
+		dateFormat: "yyyy-MM-dd HH:mm",
 		importMap: {
 			baseDir: dirname,
 			importMapFile: path.resolve(dirname, "app/_payload/importMap.js"),
@@ -40,7 +44,7 @@ export default buildConfig({
 	},
 	// Workers cap PBKDF2 at 100,000 iterations.
 	auth: { passwordHashIterations: 100_000 },
-	collections: [Posts, Notes, Series, Pages, Media, Categories, Tags, Users],
+	collections: [Posts, Notes, Series, Pages, Media, Categories, Tags, Users, Turns],
 	globals: [Settings],
 	// With an address of its own, only pages of that address may act for whoever is signed in.
 	csrf: env.SITE_URL ? [env.SITE_URL] : [],

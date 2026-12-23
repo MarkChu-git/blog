@@ -19,6 +19,10 @@ export const Settings: GlobalConfig = {
 			name: "menu",
 			type: "array",
 			label: { en: "Menu", zh: "菜单" },
+			labels: {
+				singular: { en: "Link", zh: "链接" },
+				plural: { en: "Links", zh: "链接" },
+			},
 			fields: [
 				{
 					name: "label",

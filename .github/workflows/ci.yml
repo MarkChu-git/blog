@@ -182,6 +182,15 @@ jobs:
           expect 403 '/api/posts?locale=all&draft=true'
           expect 403 /api/posts/versions
           expect 403 /api/users
+      - name: Chromium
+        working-directory: .
+        run: bunx playwright install --with-deps chromium
+      - name: Writing in the admin loses nothing (tests/payload)
+        run: |
+          ./node_modules/.bin/vite preview --port 4620 > preview.log 2>&1 &
+          trap 'kill %1; cat preview.log' EXIT
+          timeout 60 sh -c 'until curl -sf -o /dev/null localhost:4620/; do sleep 1; done'
+          (cd .. && bunx playwright test -c tests/payload/playwright.config.ts --trace off)
 
   # Decides how many Playwright shards each browser job runs: one runner per `per` tests, capped at
   # GitHub's 256 matrix jobs. Concurrency is bounded by the plan (20 jobs on Free, 40 Pro, 60 Team),
@@ -745,7 +754,7 @@ jobs:
       - name: Tooling tests
         run: bunx vp test run --project tooling
 
-  # Model checking (tla-ts) and simulated journeys through the real scripts (tear), and the proof that
+  # Model checking (tla-ts), simulated journeys through the real code (tear), proofs (Dafny), and that
   # each model can fail: scripts/models.ts plants a mistake for every one of them.
   models:
     name: Models
@@ -763,9 +772,19 @@ jobs:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
       - run: bun install --frozen-lockfile
+      - name: Dafny and Z3, for the proofs
+        run: |
+          dotnet tool install --tool-path "$RUNNER_TEMP/dafny" dafny --version 4.11.0
+          echo "$RUNNER_TEMP/dafny" >> "$GITHUB_PATH"
+          pip install --quiet z3-solver==4.12.6.0
       - name: Models, and a planted mistake for each
         run: bun run test:models
+        env:
+          MODELS_REQUIRE_DAFNY: "1"
 
   workflows:
     name: Workflow files

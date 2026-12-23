@@ -182,6 +182,7 @@ export interface Config {
     categories: Category;
     tags: Tag;
     users: User;
+    turns: Turn;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -202,6 +203,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    turns: TurnsSelect<false> | TurnsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -264,6 +266,8 @@ export interface Post {
    */
   slug: string;
   publishedAt?: string | null;
+  turn?: number | null;
+  tab?: string | null;
   cover?: (number | null) | Media;
   series?: (number | null) | Series;
   category?: (number | null) | Category;
@@ -278,6 +282,7 @@ export interface Post {
   } | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -443,10 +448,12 @@ export interface Note {
   id: number;
   content?: LexicalRichText<LexicalNodes_A7687254> | null;
   /**
-   * Not shown on the site.
+   * The first words, unless you write another. Not shown on the site.
    */
   name?: string | null;
   publishedAt?: string | null;
+  turn?: number | null;
+  tab?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: number | User;
@@ -457,6 +464,7 @@ export interface Note {
   } | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -471,6 +479,8 @@ export interface Page {
    * Made from the title until the entry is published.
    */
   slug: string;
+  turn?: number | null;
+  tab?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: number | User;
@@ -481,7 +491,27 @@ export interface Page {
   } | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "turns".
+ */
+export interface Turn {
+  id: number;
+  entry: string;
+  number: number;
+  tab?: string | null;
+  at: number;
+  createdBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: number | User;
+  } | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -538,6 +568,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'turns';
+        value: number | Turn;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -613,6 +647,8 @@ export interface PostsSelect<T extends boolean = true> {
   content?: T;
   slug?: T;
   publishedAt?: T;
+  turn?: T;
+  tab?: T;
   cover?: T;
   series?: T;
   category?: T;
@@ -621,6 +657,7 @@ export interface PostsSelect<T extends boolean = true> {
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -631,10 +668,13 @@ export interface NotesSelect<T extends boolean = true> {
   content?: T;
   name?: T;
   publishedAt?: T;
+  turn?: T;
+  tab?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -661,10 +701,13 @@ export interface PagesSelect<T extends boolean = true> {
   title?: T;
   content?: T;
   slug?: T;
+  turn?: T;
+  tab?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -755,6 +798,18 @@ export interface UsersSelect<T extends boolean = true> {
         type?: T;
         metadata?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "turns_select".
+ */
+export interface TurnsSelect<T extends boolean = true> {
+  entry?: T;
+  number?: T;
+  tab?: T;
+  at?: T;
+  createdBy?: T;
+  updatedBy?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

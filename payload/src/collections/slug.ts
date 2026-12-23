@@ -1,5 +1,13 @@
-import { getUniqueFieldValue, type Field, type FieldHook } from "payload";
-import { slugify as letters } from "payload/shared";
+import {
+	ValidationError,
+	type Field,
+	type FieldHook,
+	type PayloadRequest,
+	type SlugField,
+	type Where,
+} from "payload";
+
+import { addressFor, isMadeUp, makeUp, slugify } from "./address";
 
 interface Entry {
 	id: number;
@@ -9,28 +17,49 @@ interface Entry {
 	_status?: string;
 }
 
-/** Latin letters and numbers with hyphens between them, and none left over at the ends. */
-const slugify = (text: unknown) =>
-	typeof text === "string"
-		? letters(text)?.replaceAll(/-{2,}/gu, "-").replaceAll(/^-|-$/gu, "")
-		: undefined;
-
 const field = {
 	name: "slug",
 	type: "slug",
 	label: { en: "Address", zh: "网址" },
-	slugify: ({ valueToSlugify }: { valueToSlugify?: unknown }) => slugify(valueToSlugify),
 } as const;
 
-/** `slug` was made from this and not written by hand; a number at its end tells two apart. */
-const isMadeFrom = (slug: string, name: string | undefined) =>
-	!!name && slug.startsWith(name) && /^(?:-\d+)?$/u.test(slug.slice(name.length));
+const TAKEN = {
+	en: "Another entry has this address.",
+	zh: "这个网址已经被别的内容用了，换一个吧。",
+};
+const MISSING = {
+	en: "Write an address for this entry before it is published.",
+	zh: "发布前请先填一个英文网址（点锁形图标解锁）。",
+};
+const inWords = (words: { en: string; zh: string }, { i18n }: PayloadRequest) =>
+	i18n.language.startsWith("zh") ? words.zh : words.en;
 
-/**
- * Payload makes a slug once. But an entry is saved from the moment it is opened, before it has a
- * title, and would be `posts-1` for good. So the slug follows the title until the entry is first
- * published, unless somebody has written one.
- */
+/** Payload looks at the drafts only, but the address of a row has to be its own as well. */
+const isTakenBeside =
+	(collection: "posts" | "pages", id: number | undefined, req: PayloadRequest) =>
+	async (slug: string) => {
+		const where: Where = {
+			slug: { equals: slug },
+			...(id === undefined ? {} : { id: { not_equals: id } }),
+		};
+		const found = await Promise.all(
+			[true, false].map((draft) =>
+				req.payload.find({
+					collection,
+					where,
+					draft,
+					limit: 1,
+					depth: 0,
+					pagination: false,
+					select: { slug: true },
+					overrideAccess: true,
+					req,
+				}),
+			),
+		);
+		return found.some(({ docs }) => docs.length > 0);
+	};
+
 const followTitle: FieldHook<Entry, string | null | undefined, Entry> = async ({
 	collection,
 	data,
@@ -38,34 +67,37 @@ const followTitle: FieldHook<Entry, string | null | undefined, Entry> = async ({
 	req,
 	value,
 }) => {
-	const wanted = slugify(data?.title);
-	if (
-		!collection ||
-		!wanted ||
-		!before?.slug ||
-		value !== before.slug ||
-		before._status === "published" ||
-		before.publishedAt ||
-		isMadeFrom(value, wanted) ||
-		!(isMadeFrom(value, collection.slug) || isMadeFrom(value, slugify(before.title)))
-	) {
+	if (!value || (collection?.slug !== "posts" && collection?.slug !== "pages")) {
 		return value;
 	}
-	return getUniqueFieldValue({
-		id: before.id,
-		collection: collection.slug,
-		draftsEnabled: true,
-		field: "slug",
-		overrideAccess: true,
-		req,
-		value: wanted,
+	const isTaken = isTakenBeside(collection.slug, before?.id, req);
+	const address = await addressFor({
+		before: before && {
+			slug: before.slug,
+			title: before.title,
+			isOut: before._status === "published" || Boolean(before.publishedAt),
+		},
+		isTaken,
+		title: data?.title,
+		value,
 	});
+	if (address !== before?.slug && address === value && (await isTaken(address))) {
+		throw new ValidationError(
+			{ collection: collection.slug, errors: [{ message: inWords(TAKEN, req), path: "slug" }] },
+			req.t,
+		);
+	}
+	return address;
 };
 
 /** The address of an entry: one in both languages, so the switch between them is only a prefix. */
-export const address: Field = {
+export const address: SlugField = {
 	...field,
 	useAsSlug: "title",
+	slugify: ({ valueToSlugify }) => slugify(valueToSlugify) || undefined,
+	defaultValue: makeUp,
+	validate: (value, { req }) =>
+		!value || isMadeUp(value) ? inWords(MISSING, req as PayloadRequest) : true,
 	admin: {
 		position: "sidebar",
 		description: {
@@ -80,6 +112,7 @@ export const address: Field = {
 export const termAddress: Field = {
 	...field,
 	useAsSlug: "name",
+	slugify: ({ valueToSlugify }) => slugify(valueToSlugify) || undefined,
 	admin: {
 		description: {
 			en: "Made from the name when it is first saved.",

@@ -2,7 +2,11 @@
  * Runs the models in tests/model, and then shows that each of them can fail: a mistake is planted
  * in a copy of the code, and the model has to find it. `*.tla.ts` goes to tla-ts, which visits
  * every state there is within the bounds of the model; `*.tear.ts` goes to tear, which drives the
- * code itself through random journeys and shortens the ones that fail.
+ * code itself through random journeys and shortens the ones that fail. `*.dfy` goes to Dafny, which
+ * proves its lemmas without any bounds. Dafny is not an npm package: without it these are left out,
+ * with a warning, unless `MODELS_REQUIRE_DAFNY` is set, as in CI. To have it here:
+ *
+ *     dotnet tool install --global dafny --version 4.11.0 && pip install z3-solver==4.12.6.0
  *
  *     bun run test:models
  *     bun run test:models links     only the models with this in their name
@@ -75,19 +79,65 @@ export const MISTAKES: Mistake[] = [
 		right: "rest(); // only stopped on its way, or a click",
 		wrong: "",
 	},
+	{
+		model: "turn.tla.ts",
+		file: "payload/src/collections/turn.ts",
+		right: "save.seen === last.number",
+		wrong: "save.seen <= last.number",
+	},
+	{
+		model: "turn.tla.ts",
+		file: "payload/src/collections/turn.ts",
+		right: "last.tab === save.tab ||",
+		wrong: "",
+	},
+	{
+		model: "turn.dfy",
+		file: "tests/model/turn.dfy",
+		right: "(seen == stored && last.isOld)",
+		wrong: "seen == stored",
+	},
+	{
+		model: "turn.tear.ts",
+		file: "payload/src/collections/turn.ts",
+		right: " WHERE number = ?2 - 1",
+		wrong: "",
+	},
+	{
+		model: "address.tear.ts",
+		file: "payload/src/collections/address.ts",
+		right: "crypto.randomUUID().slice(-12)",
+		wrong: '"000000000001"',
+	},
+	{
+		model: "address.tear.ts",
+		file: "payload/src/collections/address.ts",
+		right: "before?.isOut ||",
+		wrong: "",
+	},
 ];
 
-/** A failure of the model, not of the tool: a violation for tla-ts, a counterexample for tear. */
-const FOUND = /Error: (?:Invariant|Action property) \w+ is violated|failed: assert:/u;
+/** A failure of the model, not of the tool: a violation, a counterexample or a proof that fails. */
+const FOUND =
+	/Error: (?:Invariant|Action property) \w+ is violated|failed: assert:|verified, [1-9]\d* errors?/u;
 /** Tla-ts passes over what it cannot check, and still succeeds. */
 const SKIPPED = /^tla-ts calls no .*$/mu;
 
-async function run(model: string, root: string) {
+const bin = (tool: string) => path.join(ROOT, "node_modules/.bin", tool);
+
+function commandFor(model: string): string[] {
 	const file = path.join("tests/model", model);
-	const [tool, ...args] = model.endsWith(".tla.ts")
-		? ["tla", file, "-noGenerateSpecTE"]
-		: ["tear", "test", file, "--runs", RUNS, "--schedule", "random"];
-	const child = Bun.spawn([path.join(ROOT, "node_modules/.bin", tool), ...args], {
+	if (model.endsWith(".dfy")) {
+		const solver = Bun.which("z3") ?? "z3";
+		return ["dafny", "verify", "--solver-path", solver, "--verification-time-limit", "60", file];
+	}
+	return model.endsWith(".tla.ts")
+		? [bin("tla"), file, "-noGenerateSpecTE"]
+		: [bin("tear"), "test", file, "--runs", RUNS, "--schedule", "random"];
+}
+
+async function run(model: string, root: string) {
+	const child = Bun.spawn(commandFor(model), {
 		cwd: root,
 		stdout: "pipe",
 		stderr: "pipe",
@@ -109,7 +159,14 @@ async function check(model: string): Promise<string | null> {
 async function plant({ model, file, right, wrong }: Mistake): Promise<string | null> {
 	const copy = mkdtempSync(path.join(tmpdir(), "models-"));
 	try {
-		for (const part of ["src", "plugins", "tests/model", "package.json", "tsconfig.json"]) {
+		for (const part of [
+			"src",
+			"plugins",
+			"payload/src/collections",
+			"tests/model",
+			"package.json",
+			"tsconfig.json",
+		]) {
 			cpSync(path.join(ROOT, part), path.join(copy, part), { recursive: true });
 		}
 		symlinkSync(path.join(ROOT, "node_modules"), path.join(copy, "node_modules"));
@@ -128,8 +185,16 @@ async function plant({ model, file, right, wrong }: Mistake): Promise<string | n
 
 if (import.meta.main) {
 	const [only = ""] = process.argv.slice(2);
+	const canProve = Boolean(Bun.which("dafny") && Bun.which("z3"));
+	if (!canProve) {
+		if (process.env.MODELS_REQUIRE_DAFNY) {
+			throw new Error("Dafny or Z3 is not installed");
+		}
+		console.warn("skip  *.dfy: Dafny and Z3 are not installed (see scripts/models.ts)");
+	}
 	const models = readdirSync(path.join(ROOT, "tests/model"))
-		.filter((file) => /\.(?:tla|tear)\.ts$/u.test(file) && file.includes(only))
+		.filter((file) => /\.(?:tla\.ts|tear\.ts|dfy)$/u.test(file) && file.includes(only))
+		.filter((file) => canProve || !file.endsWith(".dfy"))
 		.toSorted();
 	const jobs = [
 		...models.map((model) => ({ name: model, start: () => check(model) })),

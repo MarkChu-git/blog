@@ -35,6 +35,14 @@ admin is at `/admin`, and the first visit creates the user. Stop the server befo
 - **Who reads what.** The API gives posts, notes and pages to whoever is signed in and to nobody
   else (`src/collections/access.ts` says why). The site's pages ask for what is published by
   themselves (`src/site/content.ts`), so every query there has to say so.
+- **Two tabs.** The last save would win, and Payload's own warning is off where saving is automatic.
+  So a save takes a numbered turn first (`src/collections/turn.ts`), and one from a tab that has not
+  seen the last text is refused. A script or the restoring of a version is not asked. The rule is
+  checked and proved in the parent's `tests/model`, and in a browser in `tests/payload`.
+- **What is not saved** is said beside the publish button for as long as it is so, and leaving asks
+  first (`src/admin/SaveState.tsx`).
+- **The address** of a post follows its English title until it is published
+  (`src/collections/address.ts`). Without one it cannot be published: a Chinese title gives none.
 - **The Worker's entry** is `src/server.tsx`: it sends a page whole, or an error when a part of it
   could not be made.
 - **Live preview.** The admin shows the real page beside the editor (`src/site/preview.ts`).

@@ -1,0 +1,6 @@
+/* The editor cannot get narrower than its toolbar, and pushed the preview's right edge off the window. */
+.live-preview-window:not(.live-preview-window--is-expanded) {
+	width: 50%;
+	flex-shrink: 1;
+	min-width: 0;
+}

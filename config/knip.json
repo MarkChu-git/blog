@@ -21,6 +21,7 @@
 		"config/*.ts"
 	],
 	"ignore": ["src/ui/vendor/**"],
+	"ignoreBinaries": ["payload", "vite"],
 	"ignoreDependencies": [
 		"@fontsource-variable/geist-mono",
 		"@cloudflare/vite-plugin",

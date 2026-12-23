@@ -3,6 +3,7 @@ import type { CollectionConfig } from "payload";
 import { signedIn } from "./access";
 import { previewPath, writing } from "./Posts";
 import { address } from "./slug";
+import { turnFields, waitForTurn } from "./Turns";
 
 export const Pages: CollectionConfig = {
 	slug: "pages",
@@ -10,9 +11,12 @@ export const Pages: CollectionConfig = {
 	access: { read: signedIn },
 	admin: {
 		useAsTitle: "title",
+		components: { edit: { beforeDocumentControls: ["/admin/SaveState#SaveState"] } },
 		livePreview: { url: ({ data, locale }) => previewPath("pages", data.slug, locale?.code) },
 	},
 	versions: writing,
+	trash: true,
+	hooks: { beforeChange: [waitForTurn] },
 	fields: [
 		{
 			name: "title",
@@ -23,5 +27,6 @@ export const Pages: CollectionConfig = {
 		},
 		{ name: "content", type: "richText", label: { en: "Text", zh: "正文" }, localized: true },
 		address,
+		...turnFields,
 	],
 };
