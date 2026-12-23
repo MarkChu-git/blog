@@ -53,7 +53,7 @@ const thoughts = notes
 	.filter(({ shown }) => shown.content.length > 0);
 ---
 
-<Base title={siteTitle} description={tagline}>
+<Base title={siteTitle} description={`${t.home.meta}${locale === "zh" ? "" : " "}${tagline}`}>
 	<HomePage
 		locale={locale}
 		seed={resolveBlogSiteIdentity(settings).siteTitle}

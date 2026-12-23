@@ -14,6 +14,11 @@ const en = {
 		"/archive": "Archive",
 	} as Record<string, string | undefined>,
 	home: {
+		/**
+		 * For search engines, before the sentence on the page, which can be too short to say what is
+		 * here.
+		 */
+		meta: "Articles, series and short notes.",
 		read: "Read my writing",
 		about: "About me",
 		series: "Series",
@@ -150,6 +155,7 @@ const zh: PageStrings = {
 		"/archive": "归档",
 	},
 	home: {
+		meta: "文章、专题和随想。",
 		read: "读我写的文章",
 		about: "关于我",
 		series: "专题",
