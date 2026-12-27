@@ -14,11 +14,9 @@ export interface Article {
 	tags: string[];
 }
 
-/** The code blocks of a text, in document order. Inkstone makes two spaces of a tab in Markdown. */
+/** The code blocks of a text, in document order. */
 const codesOf = ({ markdown }: DemoEntry) =>
-	[...markdown.matchAll(/^```[^\n]*\n(.*?)\n```$/gmsu)].map(([, code]) =>
-		code.replaceAll("\t", "  "),
-	);
+	[...markdown.matchAll(/^```[^\n]*\n(.*?)\n```$/gmsu)].map(([, code]) => code);
 
 /** Every published post, with the headings its text gives it. */
 export const POSTS: Article[] = published("posts").map((entry) => ({
