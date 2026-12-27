@@ -85,14 +85,12 @@ describe("home sections", () => {
 		expect(screen.getByRole("link", { name: /All writing/u }).getAttribute("href")).toBe("/posts");
 	});
 
-	it("homePage shows the empty-state prompt when nothing is published", () => {
+	it("homePage says so when nothing is published", () => {
 		render(
 			<HomePage series={[]} name="Mark" tagline="Writes things" hasAbout={false} posts={[]} />,
 		);
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mark");
-		expect(screen.getByRole("link", { name: "Write something." }).getAttribute("href")).toBe(
-			"/_emdash/admin",
-		);
+		expect(screen.getByText("Nothing published yet.")).toBeInstanceOf(HTMLElement);
 	});
 
 	it("homePage goes from the writing to the series to the thoughts", () => {

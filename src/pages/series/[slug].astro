@@ -1,70 +1,42 @@
 ---
-import { getTerm, getEmDashCollection, decodeSlug } from "emdash";
-
-import { localePath, toLocale } from "../../i18n/locale";
+import { toLocale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
+import { findGroup, notFound, otherGroup } from "../../inkstone/addresses";
+import { partTitle } from "../../inkstone/terms";
 import Base from "../../layouts/Base.astro";
 import { SeriesPage } from "../../ui/article/SeriesPage";
-import { coverImage, HERO } from "../../utils/cover-image";
-import { getReadingTime } from "../../utils/reading-time";
-import { inOrder, partTitle, seriesCovers } from "../../utils/series";
-import { entryPath, otherTerm } from "../../utils/translations";
+import { postRows } from "../../utils/cards";
+import { coverImage, HERO, WIDE } from "../../utils/cover-image";
 
 const locale = toLocale(Astro.currentLocale);
-const t = pageStrings[locale];
+const t = pageStrings[locale].series;
 
-const slug = decodeSlug(Astro.params.slug);
-if (!slug) {
-	return Astro.redirect(localePath(locale, "/404"));
+const found = await findGroup("series", Astro.params.slug, locale);
+if (!found) {
+	return notFound();
 }
-
-const term = await getTerm("series", slug, { locale });
-if (!term) {
-	return Astro.redirect(localePath(locale, "/404"));
+if (found.elsewhere !== undefined) {
+	return Astro.redirect(found.elsewhere);
 }
-
-// A term without a translation has only its own page.
-if (term.locale !== locale) {
-	return Astro.redirect(localePath(toLocale(term.locale), `/series/${term.slug}`));
-}
-
-const [{ entries, cacheHint }, other, { coverOf, cacheHints }] = await Promise.all([
-	getEmDashCollection("posts", {
-		locale,
-		where: { series: term.slug },
-	}),
-	otherTerm(locale, term),
-	seriesCovers(locale),
+const { slug, label, description, cover, entries, release } = found.group;
+const [image, parts] = await Promise.all([
+	coverImage(cover, WIDE, HERO),
+	postRows(locale, entries),
 ]);
-
-if (Astro.cache?.enabled) {
-	for (const hint of [cacheHint, ...cacheHints]) {
-		Astro.cache.set(hint);
-	}
-}
-
-const posts = inOrder(entries);
 ---
 
 <Base
-	title={t.series.title(term.label)}
-	description={term.description || t.series.description(term.label, posts.length)}
-	other={other}
+	title={t.title(label)}
+	description={description || t.description(label, parts.length)}
+	other={otherGroup(locale, "series", found.posts, slug)}
+	releases={release ? [release] : []}
 >
 	<SeriesPage
 		locale={locale}
-		slug={term.slug}
-		title={term.label}
-		description={term.description}
-		image={await coverImage(coverOf(term), Astro.url, HERO)}
-		parts={await Promise.all(
-			posts.map(async (post) => ({
-				href: entryPath(locale, "posts", post),
-				title: partTitle(term.label, post.data.title),
-				summary: post.data.excerpt,
-				image: await coverImage(post.data.featured_image, Astro.url),
-				readingTime: getReadingTime(post.data.content),
-			})),
-		)}
+		slug={slug}
+		title={label}
+		description={description}
+		image={image}
+		parts={parts.map((part) => ({ ...part, title: partTitle(label, part.title ?? "") }))}
 	/>
 </Base>

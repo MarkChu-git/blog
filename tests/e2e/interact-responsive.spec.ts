@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { PATH } from "../support/seed-content";
+import { PATH } from "../support/picks";
 import { MENU, open, POSTS_WITH_TOC } from "./interact-support";
 
 const VIEWPORTS = [
@@ -155,11 +155,6 @@ test.describe("masthead and home at each breakpoint", () => {
 			.first()
 			.evaluate((el) => Number(getComputedStyle(el).fontSize.slice(0, -2)));
 		expect(size).toBeGreaterThanOrEqual(16);
-		await page.getByText("Leave a comment").click();
-		const fieldSize = await page
-			.locator("form.ec-comment-form input[name='authorName']")
-			.evaluate((el) => Number(getComputedStyle(el).fontSize.slice(0, -2)));
-		expect(fieldSize, "iOS zooms into inputs below 16px").toBeGreaterThanOrEqual(16);
 	});
 
 	test("menu links are at least 24px tall on a phone (WCAG 2.5.8 target size)", async ({

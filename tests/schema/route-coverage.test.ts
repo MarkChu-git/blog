@@ -2,8 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { splitLocale } from "../../src/i18n/locale";
 import { ARTICLES, CHINESE_ROUTES, ROUTES } from "../e2e/routes";
-import { isPageOfItsOwn } from "../support/page-words";
-import { allEntries, seed } from "./support/seed";
+import { ownPages, published, termsOf } from "../support/demo";
 import {
 	matchesPattern,
 	normalisePath,
@@ -25,10 +24,40 @@ const EXEMPT: Record<string, { reason: string; coveredBy: string; mention: RegEx
 		coveredBy: "tests/e2e/smoke.spec.ts",
 		mention: /404/u,
 	},
-	"/zh/search.json": {
+	"/search.json": {
 		reason: "JSON for the command palette, not a page",
-		coveredBy: "tests/e2e/i18n.spec.ts",
-		mention: /\/zh\/search\.json/u,
+		coveredBy: "tests/e2e/http-search.spec.ts",
+		mention: /\/search\.json/u,
+	},
+	"/sitemap.xml": {
+		reason: "XML for search engines, not a page",
+		coveredBy: "tests/e2e/http-feeds.spec.ts",
+		mention: /\/sitemap\.xml/u,
+	},
+	"/robots.txt": {
+		reason: "text for search engines, not a page",
+		coveredBy: "tests/e2e/http-feeds.spec.ts",
+		mention: /\/robots\.txt/u,
+	},
+	"/api/inkstone": {
+		reason: "called by Inkstone, answers no reader",
+		coveredBy: "tests/e2e/http-errors.spec.ts",
+		mention: /\/api\/inkstone/u,
+	},
+	"/draft/[space]/[key]": {
+		reason: "opened from Inkstone with a key that is made for it",
+		coveredBy: "tests/e2e/http-errors.spec.ts",
+		mention: /\/draft\/blog\//u,
+	},
+	"/en/[...path]": {
+		reason: "only leads to the address without a prefix",
+		coveredBy: "tests/e2e/http-errors.spec.ts",
+		mention: /`\/en\$/u,
+	},
+	"/notes/[slug]": {
+		reason: "only leads to the note's place on /notes",
+		coveredBy: "tests/e2e/http-errors.spec.ts",
+		mention: /PATH\.note/u,
 	},
 	"/og/site.jpg": {
 		reason: "a picture, not an HTML page",
@@ -60,11 +89,6 @@ function uncovered(pages: PageRoute[], routes: readonly string[]): string[] {
 }
 
 const pages = pageRoutes();
-
-const published = (collection: string) =>
-	allEntries()
-		.filter((e) => e.collection === collection && e.entry.status !== "draft")
-		.map((e) => e.entry.slug);
 
 describe("every page in src/pages is in the e2e route matrix", () => {
 	it("finds the pages to check", () => {
@@ -161,42 +185,30 @@ describe("every ROUTES entry is a real page", () => {
 	});
 });
 
-describe("the route matrix stays in step with the seed", () => {
-	it("includes a page route for every seeded page, post and doc", () => {
-		for (const [collection, prefix] of [
-			["pages", "/pages"],
-			["posts", "/posts"],
-			["docs", "/docs"],
-		] as const) {
-			for (const slug of published(collection).filter(
-				(s) => collection !== "pages" || isPageOfItsOwn(s),
-			)) {
-				expect(ROUTES, `${prefix}/${slug}`).toContain(`${prefix}/${slug}`);
+describe("the route matrix stays in step with the demo texts", () => {
+	it("includes a route for every page, post and doc", () => {
+		for (const { folder, slug } of [...ownPages(), ...published("posts"), ...published("docs")]) {
+			expect(ROUTES).toContain(`/${folder}/${slug}`);
+		}
+	});
+
+	it("includes a route for every tag, series and category with something in it", () => {
+		for (const taxonomy of ["category", "tag", "series"] as const) {
+			expect(termsOf(taxonomy).length).toBeGreaterThan(0);
+			for (const { slug } of termsOf(taxonomy)) {
+				expect(ROUTES).toContain(`/${taxonomy}/${slug}`);
 			}
 		}
 	});
 
-	it("includes a route for every taxonomy term that has a public archive page", () => {
-		for (const [taxonomy, prefix] of [
-			["category", "/category"],
-			["tag", "/tag"],
-			["series", "/series"],
-		] as const) {
-			for (const term of seed.taxonomies?.find((t) => t.name === taxonomy)?.terms ?? []) {
-				expect(ROUTES).toContain(`${prefix}/${term.slug}`);
-			}
-		}
-	});
-
-	it("has no route for notes or sections, which have no detail or archive page", () => {
+	it("has no route for a note, which only has a place on /notes", () => {
 		expect(ROUTES.some((r) => r.startsWith("/notes/"))).toBe(false);
-		expect(ROUTES.some((r) => r.startsWith("/section/"))).toBe(false);
 	});
 
 	it("derives ARTICLES from the post routes only", () => {
 		expect(ARTICLES.length).toBeGreaterThan(0);
 		expect(ARTICLES.every((a) => /^(?:\/zh)?\/posts\//u.test(a) && ROUTES.includes(a))).toBe(true);
-		expect(ARTICLES).toHaveLength(published("posts").length);
+		expect(ARTICLES).toHaveLength(published("posts").length + published("posts", "zh").length);
 	});
 
 	it("lists the static pages first so a failing matrix reports them before content", () => {

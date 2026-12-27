@@ -2,8 +2,10 @@
   - article:
     - heading "关于简单的笔记" [level=1]
     - paragraph: 简单不是没有复杂，而是把问题理解透了，才能干净地解决它。
+    - figure:
+      - img "Geometric pattern carved into white paper"
     - complementary "文章信息":
-      - time: /\d+年6月\d+日/
+      - time: /\d+年7月\d+日/
       - text: 2 分钟读完
       - link "第 3 篇，共 3 篇：少一点，刚刚好":
         - /url: /zh/series/just-enough
@@ -24,7 +26,6 @@
       - /url: /zh/tag/opinion
     - navigation "专题导航":
       - group: 少一点，刚刚好，第 3 篇，共 3 篇
-    - group: 写评论
     - complementary:
       - text: 本页目录
       - navigation:
@@ -33,7 +34,7 @@
         - button "墓地测试"
         - button "是练习，不是终点"
     - navigation "更多文章":
-      - link "下一篇 从零开始用 EmDash（1）：内容模型":
-        - /url: /zh/posts/emdash-from-scratch-part-1
+      - link "下一篇 从零开始用 Inkstone（1）：内容模型":
+        - /url: /zh/posts/inkstone-from-scratch-part-1
       - link "上一篇 在限制中做设计":
         - /url: /zh/posts/designing-with-constraints

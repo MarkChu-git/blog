@@ -1,29 +1,36 @@
 ---
-import type { ComponentProps } from "astro/types";
 /**
- * Prose — shared Portable Text renderer with article typography.
- *
- * Wires the Shiki code-block override into every render; plugin block types (callout, youtube,
- * button) are merged automatically by EmDash.
+ * A text of Inkstone with the typography of an article. What has a look of its own on this site is
+ * drawn by the components in `Pieces.astro`; blocks somebody made in Inkstone bring theirs along.
  */
-import { PortableText } from "emdash/ui";
+import type { ChildNode } from "domhandler";
 
-import CodeBlock from "./CodeBlock.astro";
-import FocusWord from "./FocusWord.astro";
+import { piecesOf } from "../inkstone/html";
+import { INKSTONE } from "../inkstone/source";
+import Pieces from "./Pieces.astro";
 
 interface Props {
-	value: ComponentProps<typeof PortableText>["value"];
+	/** The text, or its tree, for a text that is not shown as it is written. */
+	text: string | ChildNode[];
 }
 
-const { value } = Astro.props;
+const { text } = Astro.props;
+const pieces = piecesOf(text);
+/** Scripts that make more of such a block than it is by itself, only where there is one. */
+const scripts = (
+	[
+		["data-widget=", "widgets"],
+		["data-speech=", "speech"],
+	] as const
+).filter(([sign]) => typeof text === "string" && text.includes(sign));
 ---
 
 <div class="prose">
-	<PortableText
-		value={value}
-		components={{ type: { code: CodeBlock }, mark: { word: FocusWord } }}
-	/>
+	<Pieces pieces={pieces} />
 </div>
+{scripts.map(([, name]) => (
+	<script is:inline defer src={`${INKSTONE}/${name}.js`} />
+))}
 
 <style>
 	/* Article typography for CMS-rendered HTML. These are descendant
@@ -167,8 +174,115 @@ const { value } = Astro.props;
 		background-color: var(--color-accent-muted);
 	}
 
-	/* Plugin blocks render their own <p>; avoid double spacing */
-	.prose :global(.button-block) {
+	/* Blocks of Inkstone that need no component of their own. */
+	.prose :global(.kg-card) {
 		margin: 2em 0;
+	}
+	.prose :global(.kg-card :is(img, video)) {
+		display: block;
+		margin: 0;
+	}
+	.prose :global(figcaption) {
+		margin-top: var(--spacing-2);
+		font-size: 0.875rem;
+		line-height: 1.5;
+		color: var(--color-text-secondary);
+		text-align: center;
+		text-wrap: balance;
+	}
+	.prose :global(:is(video, audio, .kg-embed-card iframe)) {
+		width: 100%;
+		border-radius: var(--radius-container);
+	}
+	.prose :global(.kg-gallery-container),
+	.prose :global(.kg-gallery-row) {
+		display: grid;
+		gap: var(--spacing-2);
+	}
+	.prose :global(.kg-gallery-row) {
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+	}
+	.prose :global(.kg-gallery-image img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.prose :global(.kg-audio-title) {
+		margin-bottom: var(--spacing-2);
+		font-weight: var(--font-weight-medium);
+	}
+	.prose :global(.kg-toggle-card) {
+		padding: var(--spacing-3) var(--spacing-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-container);
+	}
+	.prose :global(.kg-toggle-heading) {
+		font-weight: var(--font-weight-semibold);
+		cursor: pointer;
+	}
+	.prose :global(.kg-toggle-content) {
+		margin-top: var(--spacing-3);
+	}
+	.prose :global(.kg-toggle-content > :last-child) {
+		margin-bottom: 0;
+	}
+	.prose :global(.kg-file-card-container) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--spacing-4);
+		padding: var(--spacing-3) var(--spacing-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-container);
+		text-decoration: none;
+	}
+
+	.prose :global(:is(li, .task-list-item > div) > p) {
+		margin: 0;
+	}
+	.prose :global(.contains-task-list) {
+		padding: 0;
+		list-style: none;
+	}
+	.prose :global(.task-list-item) {
+		display: flex;
+		align-items: baseline;
+		gap: var(--spacing-2);
+	}
+
+	/* A table wider than the column moves by itself, not the page. */
+	.prose :global(table) {
+		display: block;
+		margin: 2em 0;
+		overflow-x: auto;
+		border-spacing: 0;
+		font-size: 0.9375rem;
+	}
+	.prose :global(:is(td, th)) {
+		padding: var(--spacing-2) var(--spacing-4) var(--spacing-2) 0;
+		border-bottom: 1px solid var(--color-border);
+		text-align: start;
+		vertical-align: top;
+	}
+	.prose :global(th) {
+		font-weight: var(--font-weight-semibold);
+	}
+
+	.prose :global(sup) {
+		font-size: 0.75em;
+		line-height: 0;
+	}
+	.prose :global(sup a) {
+		padding-inline: 0.1em;
+	}
+	.prose :global(.footnotes) {
+		margin-top: 3.5em;
+		padding-top: var(--spacing-5);
+		border-top: 1px solid var(--color-border);
+		color: var(--color-text-secondary);
+	}
+	.prose :global(.footnotes li) {
+		font-size: 0.875rem;
 	}
 </style>

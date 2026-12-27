@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { PATH } from "../support/seed-content";
+import { PATH } from "../support/picks";
 
 /** Collects uncaught exceptions and console errors for the life of a page. */
 export function watchErrors(page: Page): string[] {

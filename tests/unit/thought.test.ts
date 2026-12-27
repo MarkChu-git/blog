@@ -1,43 +1,44 @@
-import type { PortableTextBlock } from "emdash";
 import { describe, expect, it } from "vite-plus/test";
 
+import { htmlOf, parse, plainText } from "../../src/inkstone/html";
 import { lookOf, prepareThought, saidIn, wordsOf } from "../../src/utils/thought";
 
-const text = (words: string, more: Record<string, unknown> = {}): PortableTextBlock => ({
-	_type: "block",
-	_key: "b",
-	style: "normal",
-	children: [{ _type: "span", _key: "s", text: words }],
-	...more,
-});
-const picture = { _type: "image", _key: "i", asset: { _ref: "x" }, alt: "A cat" };
-const code = (lines: number) => ({
-	_type: "code",
-	_key: "c",
-	code: Array.from({ length: lines }, () => "x").join("\n"),
-});
-const item = (words: string) => text(words, { listItem: "bullet", level: 1 });
+const p = (words: string) => `<p>${words}</p>`;
+const QUOTE = "<blockquote><p>Less.</p></blockquote>";
+const PICTURE = '<figure class="kg-card kg-image-card"><img src="/a.png" alt="A cat"></figure>';
+const LIST = "<ul><li>one</li><li>two</li><li>three</li><li>four</li></ul>";
+const TABLE = "<table><tbody><tr><td>x</td></tr></tbody></table>";
+const SONG =
+	'<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://music.apple.com/us/album/a/1?i=2"><div class="kg-bookmark-title">A song</div></a></figure>';
+const code = (lines: number) =>
+	`<pre><code>${Array.from({ length: lines }, () => "x").join("\n")}</code></pre>`;
 
-const spans = (block: PortableTextBlock | undefined) =>
-	(block?.children ?? []) as { text: string; marks: string[] }[];
-const moments = (block: PortableTextBlock | undefined) =>
-	((block?.markDefs ?? []) as { _type: string; s: number }[])
-		.filter(({ _type }) => _type === "word")
-		.map(({ s }) => s);
+const prepared = (html: string) => {
+	const { content, more } = prepareThought(html, "en");
+	const out = htmlOf(content);
+	return {
+		out,
+		more,
+		blocks: content.length,
+		words: [...out.matchAll(/<span data-word[^>]*>(.*?)<\/span><wbr>/gu)].map((m) => m[1]),
+		moments: [...out.matchAll(/--s:([\d.]+)/gu)].map((m) => Number(m[1])),
+	};
+};
 
 describe("lookOf", () => {
 	it.each([
-		["line", [text("Ship it.")]],
-		["line", [text("One."), text("Two.")]],
-		["text", [text("word ".repeat(50))]],
-		["text", [text("字".repeat(90))]],
-		["text", [text("Things:"), item("one")]],
-		["quote", [text("Less.", { style: "blockquote" }), text("Somebody")]],
-		["picture", [text("Look:"), picture]],
-		["code", [text("Look:"), code(2)]],
-		["text", [{ _type: "youtube", _key: "y" }]],
-	])("is %s", (look, content) => {
-		expect(lookOf(content)).toBe(look);
+		["line", p("Ship it.")],
+		["line", p("One.") + p("Two.")],
+		["text", p("word ".repeat(50))],
+		["text", p("字".repeat(90))],
+		["text", p("Things:") + LIST],
+		["quote", QUOTE + p("Somebody")],
+		["picture", p("Look:") + PICTURE],
+		["code", p("Look:") + code(2)],
+		["link", p("Listen:") + SONG],
+		["text", TABLE],
+	])("is %s", (look, html) => {
+		expect(lookOf(html)).toBe(look);
 	});
 });
 
@@ -55,64 +56,58 @@ describe("wordsOf", () => {
 
 describe("prepareThought", () => {
 	it("gives each word its moment, one after the other through all the text", () => {
-		const { content, more } = prepareThought([text("Ship it."), text("Then rest.")], "en");
-		expect(spans(content[0]).map((span) => span.text)).toStrictEqual(["Ship ", "it."]);
-		expect([...moments(content[0]), ...moments(content[1])]).toStrictEqual([0, 0.25, 0.5, 0.75]);
+		const { words, moments, more } = prepared(p("Ship it.") + p("Then rest."));
+		expect(words).toStrictEqual(["Ship ", "it.", "Then ", "rest."]);
+		expect(moments).toStrictEqual([0, 0.25, 0.5, 0.75]);
 		expect(more).toBe(false);
 	});
 
 	it("keeps bold as it is, and links and code in one piece", () => {
-		const block = text("", {
-			children: [
-				{ _type: "span", text: "so very ", marks: ["strong"] },
-				{ _type: "span", text: "a long link", marks: ["l"] },
-				{ _type: "span", text: "npm run it", marks: ["code"] },
-			],
-			markDefs: [{ _key: "l", _type: "link", href: "/a" }],
-		});
-		const [out] = prepareThought([block], "en").content;
-		expect(spans(out).map((span) => span.text)).toStrictEqual([
+		const { words, out } = prepared(
+			p('<strong>so very </strong><a href="/a">a long link</a><code>npm run it</code>'),
+		);
+		expect(words).toStrictEqual([
 			"so ",
 			"very ",
-			"a long link",
-			"npm run it",
+			'<a href="/a">a long link</a>',
+			"<code>npm run it</code>",
 		]);
-		expect(spans(out)[1]?.marks).toContain("strong");
-		expect(spans(out)[2]?.marks).toContain("l");
+		expect(out).toMatch(/^<p><strong><span data-word/u);
+	});
+
+	it("leaves signs as text", () => {
+		expect(prepared(p("a &lt;b&gt; &amp; c")).out).not.toMatch(/<b>/u);
 	});
 
 	it("cuts a long text into few pieces, and loses nothing", () => {
-		const words = "One more word and then another. ".repeat(12);
-		const { content } = prepareThought([text(words)], "en");
-		expect(spans(content[0]).length).toBeLessThanOrEqual(24);
-		expect(saidIn(content)).toBe(words);
+		const said = "One more word and then another. ".repeat(12).trim();
+		const { words, out } = prepared(p(said));
+		expect(words.length).toBeLessThanOrEqual(24);
+		expect(plainText(parse(out))).toBe(said);
+	});
+
+	it("marks where a Chinese sentence ends a block, for its full stop to hang", () => {
+		const { content } = prepareThought(p("先睡。再想。"), "zh");
+		expect(htmlOf(content).match(/data-stop/gu)).toHaveLength(1);
 	});
 
 	it("takes what fits and says when there is more", () => {
-		const long = text("word ".repeat(80));
-		expect(prepareThought([long, long], "en")).toMatchObject({ content: [{}], more: true });
-		expect(prepareThought([text("Look:"), code(30)], "en").more).toBe(true);
-		expect(prepareThought([{ _type: "youtube", _key: "y" }], "en").content).toStrictEqual([]);
+		const long = p("word ".repeat(80));
+		expect(prepared(long + long)).toMatchObject({ blocks: 1, more: true });
+		expect(prepared(p("Look:") + code(30)).more).toBe(true);
+		expect(prepared(TABLE)).toMatchObject({ blocks: 0, more: true });
 	});
 
-	it("counts a list as one block and leaves its items whole", () => {
-		const list = ["one", "two", "three", "four"].map((words) => item(words));
-		const { content, more } = prepareThought([text("Things:"), ...list], "en");
-		expect(content).toHaveLength(5);
+	it("counts a list as one block and leaves it whole", () => {
+		const { out, blocks, more } = prepared(p("Things:") + LIST);
+		expect(blocks).toBe(2);
 		expect(more).toBe(false);
-		expect(content[1]).toBe(list[0]);
-	});
-
-	it("leaves what it was given as it was", () => {
-		const given = [text("Ship it.")];
-		const before = structuredClone(given);
-		prepareThought(given, "en");
-		expect(given).toStrictEqual(before);
+		expect(out).toContain(LIST);
 	});
 });
 
 describe("saidIn", () => {
-	it("says a picture by its description", () => {
-		expect(saidIn([picture, text("Asleep.")])).toBe("A cat Asleep.");
+	it("says a picture by its description and a song by its name", () => {
+		expect(saidIn(PICTURE + SONG + p("Asleep."))).toBe("A cat A song Asleep.");
 	});
 });

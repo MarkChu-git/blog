@@ -29,7 +29,7 @@ test.describe("fonts", () => {
 	test("Chinese is drawn in the weights that match Geist, from files fetched once", async ({
 		page,
 	}) => {
-		await page.goto("/zh/posts/emdash-from-scratch-part-2");
+		await page.goto("/zh/posts/inkstone-from-scratch-part-2");
 		await expect.poll(() => countFonts(page, "Noto Sans SC")).toBeGreaterThan(0);
 		const { weights, files } = await page.evaluate(async () => {
 			await document.fonts.ready;

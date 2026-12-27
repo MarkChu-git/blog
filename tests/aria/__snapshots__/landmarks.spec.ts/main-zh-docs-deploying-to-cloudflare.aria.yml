@@ -19,12 +19,12 @@
             - /url: /zh/docs/deploying-to-cloudflare
   - article:
     - heading "部署到 Cloudflare" [level=1]
-    - text: D1 做数据库，R2 存图片，一条命令完成部署。
-    - paragraph: 先登录 Cloudflare，再部署。第一次部署会创建 cloudflare.config.ts 里声明的 D1 数据库和 R2 存储桶：
+    - text: 网站一个 Worker，Inkstone 一个 Worker，一条命令完成部署。
+    - paragraph: 先登录 Cloudflare，再部署。网站需要一个已经在运行的 Inkstone，地址写在 site.config.ts 里：
     - text: Bash
     - code: bunx cf auth login bun run deploy
     - button "复制代码"
-    - paragraph: 第一次访问线上网站的 /_emdash/admin 时，会出现同样的安装向导，所以请马上打开它，创建管理员账号。之后就可以在管理后台或命令行里管理内容。
-    - time: /最后更新于 \d+年6月\d+日/
+    - paragraph: 然后运行一次 scripts/setup-inkstone.ts。它会建好网站要读的空间，告诉 Inkstone 每篇文章将来在哪里，并打印出要设为 Worker 密钥的几个 key。之后的一切都在 Inkstone 里进行。
+    - time: /最后更新于 \d+年\d+月\d+日/
     - separator
     - navigation "更多文档"

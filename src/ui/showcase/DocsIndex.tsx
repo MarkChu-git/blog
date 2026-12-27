@@ -26,22 +26,16 @@ export function DocsIndex({
 	locale = DEFAULT_LOCALE,
 	intro,
 	groups,
-	isEmpty,
 }: {
 	locale?: Locale;
 	intro: Intro;
 	groups: DocGroup[];
-	isEmpty: boolean;
 }) {
 	const t = pageStrings[locale].docs;
 	return (
 		<Container>
-			<PageHeader
-				title={intro.title}
-				titleEditProps={intro.titleEditProps}
-				description={intro.description}
-			/>
-			{isEmpty ? (
+			<PageHeader title={intro.title} description={intro.description} />
+			{groups.length === 0 ? (
 				<Text color="secondary">{t.empty}</Text>
 			) : (
 				<div {...stylex.props(styles.sections)}>

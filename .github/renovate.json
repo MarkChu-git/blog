@@ -21,8 +21,8 @@
 		},
 		{
 			"description": "Framework and CMS move together; review them as one PR.",
-			"matchPackageNames": ["astro", "/^@astrojs\\//", "emdash", "/^@emdash-cms\\//"],
-			"groupName": "astro and emdash",
+			"matchPackageNames": ["astro", "/^@astrojs\\//"],
+			"groupName": "astro",
 			"minimumReleaseAge": "7 days"
 		},
 		{

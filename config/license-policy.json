@@ -15,8 +15,13 @@
 		"Zlib"
 	],
 	"denied": ["AGPL", "BUSL", "CC-BY-NC", "GPL", "LGPL", "SSPL", "UNLICENSED"],
-	"exemptPackages": ["@local/blog-blocks"],
+	"exemptPackages": [],
 	"reviewed": [
+		{
+			"package": "@breezystack/lamejs",
+			"license": "LGPL-3.0",
+			"reason": "The MP3 encoder of Inkstone's speech recorder, a dependency of @tuuhub/inkstone as a whole. The site only imports `@tuuhub/inkstone/site`, so it is installed but in neither the Worker nor what a browser gets."
+		},
 		{
 			"package": "@fontsource-variable/*",
 			"license": "OFL-1.1",
@@ -26,11 +31,6 @@
 			"package": "@img/sharp-libvips-*",
 			"license": "LGPL-3.0-or-later",
 			"reason": "Prebuilt libvips shared library (one package per platform and libc) loaded by sharp for build-time image processing. Dynamically linked, unmodified, not part of the Worker bundle."
-		},
-		{
-			"package": "@wordpress/block-serialization-default-parser",
-			"license": "GPL-2.0-or-later",
-			"reason": "Pulled in by emdash's WordPress/Gutenberg import (@emdash-cms/gutenberg-to-portable-text). The site is served, not distributed, so GPL conveyance does not apply; revisit before distributing the code or if the import feature is bundled into public pages."
 		}
 	]
 }

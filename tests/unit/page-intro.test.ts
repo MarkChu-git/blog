@@ -1,44 +1,30 @@
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-const mocks = vi.hoisted(() => ({
-	getEmDashEntry: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
-	extractPlainText: (blocks: { text: string }[]) => blocks.map((b) => b.text).join("\n"),
-}));
-vi.mock(import("emdash"), () => mocks as never);
+import { introPath } from "../../src/inkstone/intros";
+import { siteConfig } from "../../src/site.config";
+import { homeSentence, pageIntro } from "../../src/utils/page-intro";
+import { postOf, pretendInkstone } from "../support/inkstone";
 
-import { homeSentence, introPath, pageIntro } from "../../src/utils/page-intro";
+const page = (slug: string, title: string, html: string, lang = "en") =>
+	postOf(slug, { visibility: "page", texts: { [lang]: { title, html } } });
 
-const titleEditProps = { "data-edit": "title" };
-const found = (title: string, texts: string[], fallbackLocale?: string) => ({
-	entry: {
-		data: { title, content: texts.map((text) => ({ text })) },
-		edit: { title: titleEditProps },
-	},
-	fallbackLocale,
-	cacheHint: { tags: ["a"] },
-});
-
-beforeEach(() => {
-	mocks.getEmDashEntry
-		.mockReset()
-		.mockResolvedValue({ entry: null, cacheHint: { tags: ["none"] } });
+afterEach(() => {
+	vi.unstubAllGlobals();
 });
 
 describe("pageIntro", () => {
-	it("says what the entry of Pages says, in one paragraph", async () => {
-		mocks.getEmDashEntry.mockResolvedValue(found("Small things", [" One. ", "Two\n\nlines."]));
+	it("says what the page in Inkstone says, in one paragraph", async () => {
+		pretendInkstone({ blog: [page("notes", "Small things", "<p>One.</p><p>Two\n\nlines.</p>")] });
 		await expect(pageIntro("notes", "en")).resolves.toStrictEqual({
 			title: "Small things",
 			description: "One. Two lines.",
 			meta: "One. Two lines.",
-			titleEditProps,
-			cacheHint: { tags: ["a"] },
+			releases: ["release-of-notes"],
 		});
-		expect(mocks.getEmDashEntry).toHaveBeenCalledWith("pages", "notes", { locale: "en" });
 	});
 
-	it("shows no introduction when the entry has none, and still tells search engines what it is", async () => {
-		mocks.getEmDashEntry.mockResolvedValue(found("Everything", []));
+	it("shows no introduction when the page has none, and still tells search engines what it is", async () => {
+		pretendInkstone({ blog: [page("series", "Everything", "")] });
 		const intro = await pageIntro("series", "en");
 		expect(intro).toMatchObject({ title: "Everything", description: "" });
 		expect(intro.meta).not.toBe("");
@@ -53,44 +39,43 @@ describe("pageIntro", () => {
 		["series", "zh", "专题"],
 		["docs", "en", "Docs"],
 		["docs", "zh", "文档"],
-	] as const)("has words of its own for %s in %s", async (page, locale, title) => {
-		const intro = await pageIntro(page, locale);
-		expect(intro).toMatchObject({
-			title,
-			titleEditProps: undefined,
-			cacheHint: { tags: ["none"] },
-		});
+	] as const)("has words of its own for %s in %s", async (name, locale, title) => {
+		pretendInkstone({ blog: [] });
+		const intro = await pageIntro(name, locale);
+		expect(intro).toMatchObject({ title, releases: [] });
 		expect(intro.meta).not.toBe("");
 		// Only the list of posts goes without an introduction.
-		expect(Boolean(intro.description)).toBe(page !== "posts");
+		expect(Boolean(intro.description)).toBe(name !== "posts");
 	});
 
-	it("does not show the words of the other language", async () => {
-		mocks.getEmDashEntry.mockResolvedValue(found("English title", ["English words."], "en"));
+	it("does not show the words of the other language, or a post that has the name", async () => {
+		pretendInkstone({ blog: [page("series", "English title", "<p>English words.</p>")] });
 		await expect(pageIntro("series", "zh")).resolves.toMatchObject({
 			title: "专题",
 			description: "有些话题一篇写不完。同一个主题的文章收在一起，每个专题自成一页。",
 		});
+		pretendInkstone({ blog: [postOf("notes", { texts: { en: "A post" } })] });
+		await expect(pageIntro("notes", "en")).resolves.toMatchObject({ title: "Notes" });
 	});
 });
 
 describe("homeSentence", () => {
-	it("is the text of the entry called home, or nothing", async () => {
+	it("is the text of the page called home, or the one that comes with the site", async () => {
+		pretendInkstone({ blog: [] });
 		await expect(homeSentence("zh")).resolves.toStrictEqual({
-			text: "",
-			cacheHint: { tags: ["none"] },
+			text: siteConfig.tagline.zh,
+			releases: [],
 		});
-		mocks.getEmDashEntry.mockResolvedValue(found("首页", ["一句话"]));
+		pretendInkstone({ blog: [page("home", "首页", "<p>一句话</p>", "zh")] });
 		await expect(homeSentence("zh")).resolves.toStrictEqual({
 			text: "一句话",
-			cacheHint: { tags: ["a"] },
+			releases: ["release-of-home"],
 		});
-		expect(mocks.getEmDashEntry).toHaveBeenLastCalledWith("pages", "home", { locale: "zh" });
 	});
 });
 
 describe("introPath", () => {
-	it("leads from the entry to the page that shows it", () => {
+	it("leads from such a page to the one that shows it", () => {
 		expect(introPath("en", "notes")).toBe("/notes");
 		expect(introPath("zh", "series")).toBe("/zh/series");
 		expect(introPath("en", "home")).toBe("/");

@@ -534,15 +534,9 @@ describe("discovering islands and stylesheets in the source", () => {
 	it("ignores vendored sources and node_modules", () => {
 		const p = project();
 		p.write("src/ui/vendor/x.astro", "<Vendored client:load />\n");
-		p.write("plugins/p/node_modules/q/y.astro", "<Hidden client:load />\n");
+		p.write("src/node_modules/q/y.astro", "<Hidden client:load />\n");
 		expect(islandComponents(p.root)).not.toContain("Vendored");
 		expect(islandComponents(p.root)).not.toContain("Hidden");
-	});
-
-	it("includes plugin components", () => {
-		const p = project();
-		p.write("plugins/blog/src/astro/Embed.astro", "<Player client:visible />\n");
-		expect(islandComponents(p.root)).toContain("Player");
 	});
 
 	it("maps pages and layouts to the stylesheet names Astro generates", () => {
@@ -558,7 +552,7 @@ describe("discovering islands and stylesheets in the source", () => {
 	it("finds a component's own stylesheet that it links by address, not a package's", () => {
 		const p = project();
 		p.write(
-			"plugins/blog/src/astro/Embed.astro",
+			"src/components/Embed.astro",
 			'import own from "./embed-card.css?url";\nimport font from "@fontsource/x/wght.css?url";\n',
 		);
 		expect(styleStems(p.root)).toContain("embed-card");
@@ -868,15 +862,6 @@ describe.skipIf(!REAL_BUILD)("the real production build", () => {
 					.map((name) => `${file}: ${name}`),
 			);
 		expect(missing).toStrictEqual([]);
-	});
-
-	it("keeps the multi-megabyte admin bundle out of the site graph", () => {
-		for (const admin of ["index.es", "PluginRegistry", "lib", "CodeEditor", "YoutubeLogo.es"]) {
-			expect(
-				graph.some((f) => f.startsWith(`${admin}.`)),
-				admin,
-			).toBe(false);
-		}
 	});
 
 	it("keeps every file in the graph under the per-chunk budget with headroom to spare", () => {

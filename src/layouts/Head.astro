@@ -1,0 +1,92 @@
+---
+/**
+ * What a page says of itself to those who do not read it: search engines, apps that show a link,
+ * and Inkstone, which looks for the version it has just published.
+ */
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "../i18n/locale";
+import { CARD } from "../ui/share/places";
+
+export interface Props {
+	/** The page without the name of the site. */
+	title: string;
+	siteTitle: string;
+	description: string;
+	/** Address of the share card, and the largest words on it. */
+	card: { src: string; alt: string };
+	/** Left out for a page that search engines should not keep. */
+	canonical?: string;
+	isIndexable: boolean;
+	article?: { publishedAt?: Date; updatedAt: Date };
+	/** The page in each language, when it says the same in both. */
+	alternates?: Record<Locale, string>;
+	releases: string[];
+}
+
+const {
+	title,
+	siteTitle,
+	description,
+	card,
+	canonical,
+	isIndexable,
+	article,
+	alternates,
+	releases,
+} = Astro.props;
+const { origin } = Astro.url;
+const published = article?.publishedAt?.toISOString();
+const updated = article?.updatedAt.toISOString();
+const data = article
+	? canonical && {
+			"@context": "https://schema.org",
+			"@type": "BlogPosting",
+			"@id": `${canonical}#article`,
+			headline: title,
+			description,
+			image: card.src,
+			url: canonical,
+			datePublished: published,
+			dateModified: updated,
+			publisher: { "@type": "Organization", "@id": `${origin}/#organization`, name: siteTitle },
+			mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+		}
+	: {
+			"@context": "https://schema.org",
+			"@type": "WebSite",
+			"@id": `${origin}/#website`,
+			name: siteTitle,
+			url: origin,
+		};
+// A "<" in a title must not end the script it is written into.
+const structured = data && JSON.stringify(data).replaceAll("<", String.raw`\u003c`);
+---
+
+<meta name="description" content={description} />
+{!isIndexable && <meta name="robots" content="noindex" />}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={card.src} />
+<meta name="twitter:image:alt" content={card.alt} />
+<meta property="og:type" content={article ? "article" : "website"} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={card.src} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content={String(CARD.width)} />
+<meta property="og:image:height" content={String(CARD.height)} />
+<meta property="og:image:alt" content={card.alt} />
+{canonical && <meta property="og:url" content={canonical} />}
+<meta property="og:site_name" content={siteTitle} />
+{published && <meta property="article:published_time" content={published} />}
+{updated && <meta property="article:modified_time" content={updated} />}
+{canonical && <link rel="canonical" href={canonical} />}
+{alternates &&
+	[...LOCALES, "x-default" as const].map((l) => (
+		<link rel="alternate" hreflang={l} href={alternates[l === "x-default" ? DEFAULT_LOCALE : l]} />
+	))}
+{releases.map((release) => (
+	<meta name="inkstone-release" content={release} />
+))}
+{/* nosemgrep: site.no-set-html-in-astro -- JSON-LD, with every "<" in it escaped above */}
+{structured && <script type="application/ld+json" is:inline set:html={structured} />}

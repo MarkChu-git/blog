@@ -1,75 +1,32 @@
-import type { PortableTextBlock } from "emdash";
 import { describe, it } from "vite-plus/test";
 
+import { parse, piecesOf, plainText } from "../../src/inkstone/html";
 import { formatDate, formatDateShort } from "../../src/ui/format";
 import { postSlugFromHref, postTitleName } from "../../src/ui/motion";
-import { getReadingTime } from "../../src/utils/reading-time";
-import { safeHref } from "../../src/utils/safe-href";
-import { resolveBlogSiteIdentity } from "../../src/utils/site-identity";
-import { allEntries, collectionOf, portableTextOf } from "../schema/support/seed";
+import { prepareThought } from "../../src/utils/thought";
 
 /**
  * Informational micro-benchmarks for the helpers that run on every request. They assert nothing:
  * run `bun run bench` to compare before and after a change.
  */
-const longPost: PortableTextBlock[] = Array.from({ length: 400 }, (_, i) => ({
-	_type: "block",
-	_key: `k${i}`,
-	style: "normal",
-	children: [{ _type: "span", _key: `s${i}`, text: "word ".repeat(60) }],
-})) as PortableTextBlock[];
+const paragraph = `<p>${"word ".repeat(60)}<a href="/a">link</a></p>`;
+const section = `${paragraph.repeat(10)}<pre><code class="language-ts">const a = 1;</code></pre>`;
+const long = section.repeat(40);
 
-const seeded = allEntries().flatMap(({ collection, entry }) =>
-	portableTextOf(entry, collectionOf(collection)),
-) as PortableTextBlock[];
-
-const hrefs = [
-	"/posts/hello",
-	"https://example.com/a?b=c#d",
-	"mailto:me@example.com",
-	"javascript:alert(1)",
-	"//evil.test",
-	"  /padded  ",
-	"contact.html",
-];
-
-describe("reading time", () => {
-	it("scales with document size", async ({ bench }) => {
+describe("a text of Inkstone", () => {
+	it("scales with its length", async ({ bench }) => {
 		await bench.compare(
-			bench("400 blocks (about 24k words)", () => {
-				getReadingTime(longPost);
+			bench("400 paragraphs in pieces (about 24k words)", () => {
+				piecesOf(long);
 			}),
-			bench("every seeded document", () => {
-				getReadingTime(seeded);
+			bench("one paragraph in pieces", () => {
+				piecesOf(paragraph);
 			}),
-			bench("empty content", () => {
-				getReadingTime([]);
+			bench("400 paragraphs as words, for the search", () => {
+				plainText(parse(long));
 			}),
-		);
-	});
-});
-
-describe("href sanitising", () => {
-	it("handles a mix of safe and hostile hrefs", async ({ bench }) => {
-		await bench("mixed safe and hostile hrefs", () => {
-			for (const href of hrefs) {
-				safeHref(href);
-			}
-		}).run();
-	});
-});
-
-describe("site identity", () => {
-	it("resolves with and without settings", async ({ bench }) => {
-		await bench.compare(
-			bench("settings with a logo", () => {
-				resolveBlogSiteIdentity({
-					title: "My Blog",
-					logo: { mediaId: "m1", alt: "logo", url: "/logo.png" },
-				});
-			}),
-			bench("empty settings", () => {
-				resolveBlogSiteIdentity();
+			bench("a thought for the lens", () => {
+				prepareThought(paragraph, "en");
 			}),
 		);
 	});

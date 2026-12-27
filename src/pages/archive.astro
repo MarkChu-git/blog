@@ -1,32 +1,21 @@
 ---
-import { getEmDashCollection } from "emdash";
-
 import { DATE_LOCALE, toLocale } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
+import { entryPath } from "../inkstone/addresses";
+import { entriesIn } from "../inkstone/entries";
+import { listOf } from "../inkstone/source";
 import Base from "../layouts/Base.astro";
 import { ArchivePage, type ArchiveYear } from "../ui/home/ArchivePage";
-import { entryPath } from "../utils/translations";
 
 const locale = toLocale(Astro.currentLocale);
-const t = pageStrings[locale];
-
-const { entries: posts, cacheHint } = await getEmDashCollection("posts", {
-	locale,
-	orderBy: { published_at: "desc" },
-});
-
-if (Astro.cache?.enabled) {
-	Astro.cache.set(cacheHint);
-}
+const t = pageStrings[locale].archive;
+const posts = entriesIn(await listOf("blog"), locale);
 
 // Group by year, then month — the blog's chronicle view. Posts arrive
 // newest first, so insertion order is already newest-first at every level.
 const years: ArchiveYear[] = [];
 for (const post of posts) {
-	const date = post.data.publishedAt;
-	if (!date) {
-		continue;
-	}
+	const date = post.publishedAt;
 	const name = date.toLocaleDateString(DATE_LOCALE[locale], { month: "long" });
 	let year = years.find((y) => y.year === date.getFullYear());
 	if (!year) {
@@ -38,12 +27,12 @@ for (const post of posts) {
 	}
 	month.posts.push({
 		href: entryPath(locale, "posts", post),
-		title: post.data.title,
+		title: post.title,
 		day: date.getDate(),
 	});
 }
 ---
 
-<Base title={t.archive.title} description={t.archive.description}>
+<Base title={t.title} description={t.description}>
 	<ArchivePage locale={locale} total={posts.length} years={years} />
 </Base>

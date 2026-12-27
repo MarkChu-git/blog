@@ -8,13 +8,11 @@ const MENU: NavItem[] = [
 	{ label: "Home", url: "/" },
 	{ label: "Writing", url: "/posts" },
 	{ label: "Series", url: "/series" },
-	{ label: "Elsewhere", url: "https://example.com", target: "_blank" },
+	{ label: "Elsewhere", url: "https://example.com" },
 ];
 
 function setup(props: Partial<Parameters<typeof Masthead>[0]> = {}) {
-	return render(
-		<Masthead siteTitle="Mark Chu" menu={MENU} pathname="/" isLoggedIn={false} {...props} />,
-	);
+	return render(<Masthead siteTitle="Mark Chu" menu={MENU} pathname="/" {...props} />);
 }
 
 beforeEach(() => {
@@ -67,14 +65,6 @@ describe("masthead navigation", () => {
 	it("does not treat a path that merely shares a prefix as current", () => {
 		setup({ pathname: "/posts-archive" });
 		expect(screen.getByRole("link", { name: "Writing" }).hasAttribute("aria-current")).toBe(false);
-	});
-
-	it("shows the Admin link only when logged in", () => {
-		const { unmount } = setup({ isLoggedIn: false });
-		expect(screen.queryByRole("link", { name: "Admin" })).toBeNull();
-		unmount();
-		setup({ isLoggedIn: true });
-		expect(screen.getByRole("link", { name: "Admin" }).getAttribute("href")).toBe("/_emdash/admin");
 	});
 });
 

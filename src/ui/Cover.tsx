@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 
-import type { ShowcaseImage } from "./showcase/media";
+import type { Picture } from "../utils/cover-image";
 
-export type CoverImage = ShowcaseImage;
+export type CoverImage = Picture;
 
 /**
  * An entry's own picture beside its title, cropped to fill its parent. Decorative there, since the

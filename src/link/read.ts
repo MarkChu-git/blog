@@ -1,0 +1,89 @@
+import type { Element } from "domhandler";
+import { DomUtils } from "htmlparser2";
+
+import { within } from "../inkstone/nodes";
+import { hostName, knownSite, placeOf, readUrl } from "./sites";
+import type { LinkData, LinkKind } from "./types";
+
+function wordsIn(element: Element | null): string | undefined {
+	const words = element ? DomUtils.textContent(element).trim() : "";
+	return words === "" ? undefined : words;
+}
+
+/** A link card of Inkstone, which asked the other site when it was made: a page never has to. */
+export function fromCard(card: Element): LinkData | undefined {
+	const url = readUrl(within(card, "kg-bookmark-container")?.attribs.href ?? "");
+	if (!url) {
+		return undefined;
+	}
+	const { kind, player, name } = knownSite(url);
+	const words = (part: string) => wordsIn(within(card, `kg-bookmark-${part}`));
+	const picture = within(card, "kg-bookmark-thumbnail");
+	const cover = picture && DomUtils.findOne(({ name: tag }) => tag === "img", picture.children);
+	const text = words("description");
+	return {
+		url: url.href,
+		// A post without its words is nothing to quote.
+		kind: kind === undefined || (kind === "post" && !text) ? "page" : kind,
+		site: name ?? words("author") ?? hostName(url),
+		title: words("title") ?? placeOf(url) ?? hostName(url),
+		author: words("publisher"),
+		text,
+		cover: cover?.attribs.src,
+		player,
+	};
+}
+
+/** The hosts that only play something, and what that is. */
+const PLAYERS: [RegExp, LinkKind][] = [
+	[/^embed\.(?:music|podcasts)\.apple\.com$|spotify\.com$|soundcloud\.com$/u, "sound"],
+	[/deezer\.com$|tidal\.com$|music\.163\.com$|y\.qq\.com$/u, "sound"],
+	[/vimeo\.com$|bilibili\.com$|twitch\.tv$|v\.qq\.com$|youku\.com$/u, "video"],
+	[/tiktok\.com$|douyin\.com$|loom\.com$/u, "video"],
+];
+
+/** The film behind a player of YouTube, whose picture and page have the same name. */
+const filmOf = (url: URL) =>
+	/youtube(?:-nocookie)?\.com$/u.test(url.hostname)
+		? /^\/embed\/([\w-]{6,})/u.exec(url.pathname)?.[1]
+		: undefined;
+
+/** How large the frame is said to be: in pixels for a player of sound, else as a shape. */
+function sizeOf({ attribs: { style = "", height = "" } }: Element) {
+	const shape = /aspect-ratio:\s*([\d.]+)(?:\s*\/\s*([\d.]+))?/u.exec(style);
+	const pixels = /(?:^|;)\s*height:\s*(\d+)px/u.exec(style)?.[1] ?? /^\d+$/u.exec(height)?.[0];
+	return {
+		ratio: shape ? Number(shape[1]) / Number(shape.at(2) ?? 1) : undefined,
+		height: pixels ? Number(pixels) : undefined,
+	};
+}
+
+/** Something of another site in a frame. It is shown as a key to press, and opens in its place. */
+export function fromFrame(card: Element): LinkData | undefined {
+	const frame = DomUtils.findOne(({ name }) => name === "iframe", card.children);
+	const url = readUrl(frame?.attribs.src ?? "");
+	// Other players come from the web, encrypted, or not at all.
+	if (!frame || url?.protocol !== "https:") {
+		return undefined;
+	}
+	const film = filmOf(url);
+	// Apple's players are the page itself on another host.
+	const page = new URL(
+		film
+			? `https://www.youtube.com/watch?v=${film}`
+			: url.href.replace(/^(https:\/\/)embed\.(?=(?:music|podcasts)\.apple\.com\/)/u, "$1"),
+	);
+	const known = knownSite(page);
+	const { ratio, height } = sizeOf(frame);
+	const caption = DomUtils.findOne(({ name }) => name === "figcaption", card.children);
+	return {
+		url: page.href,
+		kind: known.kind ?? PLAYERS.find(([host]) => host.test(url.hostname))?.[1] ?? "frame",
+		site: known.name ?? hostName(page),
+		title: wordsIn(caption) ?? (frame.attribs.title || hostName(url)),
+		cover: film && `https://i.ytimg.com/vi/${film}/hqdefault.jpg`,
+		player: known.player
+			? { ...known.player, ratio: ratio ?? known.player.ratio }
+			: { src: url.href, ratio, height },
+	};
+}

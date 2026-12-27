@@ -1,3 +1,4 @@
+import reactRenderer from "@astrojs/react/server.js";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { parseHTML } from "linkedom";
 
@@ -15,6 +16,21 @@ function getContainer(): Promise<AstroContainer> {
 export async function render(component: Component, options?: RenderOptions): Promise<string> {
 	const container = await getContainer();
 	return container.renderToString(component, options);
+}
+
+/** Renders a whole page, with the React parts in it, and gives what a browser would get. */
+export async function renderPage(
+	page: Component,
+	{ path, params }: { path: string; params: Record<string, string> },
+) {
+	const container = await AstroContainer.create();
+	container.addServerRenderer({ name: "@astrojs/react", renderer: reactRenderer });
+	const response = await container.renderToResponse(page, {
+		params,
+		partial: false,
+		request: new Request(new URL(path, "https://site.test")),
+	});
+	return { response, html: await response.text() };
 }
 
 /** Renders a component and parses the result, so tests can query the markup instead of grepping. */

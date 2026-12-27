@@ -1,7 +1,4 @@
-/**
- * Where the command palette may send the browser. Kept apart from `safe-href.ts`, which imports
- * `emdash` and so must stay out of the palette's client chunk.
- */
+/** Where the command palette may send the browser. */
 
 /**
  * True for a site-relative path (`/posts/x`) and nothing else. A search hit must never be able to
@@ -21,9 +18,8 @@ export function isInternalPath(href: string): boolean {
 }
 
 /**
- * True when the palette may follow the link: a site-relative path, or an absolute http(s) URL (an
- * editor can point a menu item at another site). Everything else, `javascript:` and `data:`
- * included, is refused.
+ * True when the palette may follow the link: a site-relative path, or an absolute http(s) URL (the
+ * menu can lead to another site). Everything else, `javascript:` and `data:` included, is refused.
  */
 export function isFollowableHref(href: string): boolean {
 	if (isInternalPath(href)) {

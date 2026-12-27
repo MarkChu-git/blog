@@ -4,7 +4,7 @@ export interface DocLink {
 	summary?: string | null;
 }
 
-/** A section of docs, already ordered by the `order` field. */
+/** A section of docs, in the order they have in Inkstone. */
 export interface DocGroup {
 	label: string;
 	docs: DocLink[];

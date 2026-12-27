@@ -8,7 +8,6 @@ import { pageStrings } from "../../i18n/page";
 import { keepNumbers } from "../format";
 import { enter, postTitleStyle } from "../motion";
 import { hangTitle } from "../optical";
-import type { EditAttrs } from "./types";
 
 const styles = stylex.create({
 	header: {
@@ -33,8 +32,6 @@ export interface ArticleHeaderProps {
 	date: string | null;
 	dateTime: string | null;
 	readingTime: number;
-	editTitle?: EditAttrs;
-	editExcerpt?: EditAttrs;
 }
 
 /** The one h1, across the page, the excerpt, and the date line (narrow screens only). */
@@ -46,8 +43,6 @@ export function ArticleHeader({
 	date,
 	dateTime,
 	readingTime,
-	editTitle,
-	editExcerpt,
 }: ArticleHeaderProps) {
 	return (
 		<header {...stylex.props(styles.header)}>
@@ -57,10 +52,8 @@ export function ArticleHeader({
 					type="display-2"
 					textWrap="balance"
 					style={{ ...postTitleStyle(slug ?? null), ...hangTitle(title) }}
-					{...(editTitle as object)}
 				>
-					{/* The visual editor writes back what it reads, so it gets the title untouched. */}
-					{editTitle && Object.keys(editTitle).length > 0 ? title : keepNumbers(title)}
+					{keepNumbers(title)}
 				</Heading>
 			</div>
 			{excerpt ? (
@@ -73,7 +66,6 @@ export function ArticleHeader({
 					data-enter=""
 					style={enter(1)}
 					xstyle={styles.excerpt}
-					{...(editExcerpt as object)}
 				>
 					{excerpt}
 				</Text>

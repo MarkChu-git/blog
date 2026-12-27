@@ -146,7 +146,7 @@ describe("supply chain: actions are pinned", () => {
 				/\b(?:pip install(?: --quiet)?|bunx|npx)\s+(@?[\w./-]+(?:@[\w.]+|==[\w.]+)?)/gu,
 			)) {
 				const pkg = m[1];
-				const local = ["astro", "playwright", "emdash", "knip", "vp", "wrangler", "cf", "tsc"];
+				const local = ["astro", "playwright", "knip", "vp", "wrangler", "cf", "tsc"];
 				if (local.includes(pkg) || pkg.startsWith("--")) {
 					continue; // resolved from the lockfile
 				}
@@ -725,24 +725,20 @@ describe("ci.yml: jobs wire the repo's scripts", () => {
 		}
 	});
 
-	it("seeds, builds and gates the bundle once, in the build job, then hands the site to the browser jobs", () => {
+	it("builds and gates the bundle once, in the build job, then hands the site to the browser jobs", () => {
 		const steps = CI.jobs.build.steps ?? [];
 		const runs = steps.map((s) => s.run ?? "");
-		const seed = runs.indexOf("bun run seed:local");
-		const build = runs.indexOf("bun run build");
+		const build = runs.indexOf("bun run build:demo");
 		const bundle = runs.indexOf("bun run check:bundle");
 		const upload = steps.findIndex((s) => s.uses?.startsWith("actions/upload-artifact@"));
-		expect(seed).toBeGreaterThanOrEqual(0);
-		expect(build).toBeGreaterThan(seed);
+		expect(build).toBeGreaterThanOrEqual(0);
 		expect(bundle).toBeGreaterThan(build);
 		expect(upload).toBeGreaterThan(build);
 		for (const id of [...PLAYWRIGHT_JOBS, "lighthouse"]) {
 			expect(needsOf(CI.jobs[id]), id).toContain("build");
 			const browser = CI.jobs[id].steps ?? [];
 			const download = browser.findIndex((s) => s.uses?.startsWith("actions/download-artifact@"));
-			const preview = browser.findIndex((s) =>
-				(s.run ?? "").includes("astro preview --background"),
-			);
+			const preview = browser.findIndex((s) => (s.run ?? "").includes("preview-demo.sh"));
 			expect(download, id).toBeGreaterThanOrEqual(0);
 			expect(preview, id).toBeGreaterThan(download);
 		}
@@ -771,13 +767,13 @@ describe("ci.yml: jobs wire the repo's scripts", () => {
 
 	it("waits for the preview server instead of sleeping a fixed time", () => {
 		for (const id of [...PLAYWRIGHT_JOBS, "lighthouse"]) {
-			const start = (CI.jobs[id].steps ?? []).find((s) =>
-				(s.run ?? "").includes("astro preview --background"),
-			);
-			expect(start?.run).toContain("curl -fsS");
-			expect(start?.run).toContain("seq 1 60");
-			expect(start?.run).toContain('echo "::error::');
+			const runs = (CI.jobs[id].steps ?? []).map((s) => s.run);
+			expect(runs, id).toContain("./scripts/preview-demo.sh");
 		}
+		const start = readFileSync(fromRoot("scripts/preview-demo.sh"), "utf8");
+		expect(start).toContain("curl -fsS");
+		expect(start).toContain("seq 1 60");
+		expect(start).toContain('echo "::error::');
 	});
 
 	it("checks the generated theme is committed", () => {

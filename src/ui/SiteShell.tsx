@@ -15,11 +15,9 @@ export interface SiteShellProps {
 	/** This page, or the nearest thing to it, in the other language. */
 	otherHref?: string;
 	siteTitle: string;
-	logo?: { url: string; alt: string } | null;
 	menu: NavItem[];
 	/** Current pathname, used to mark the active nav item. */
 	pathname: string;
-	isLoggedIn: boolean;
 	year: number;
 	/** Footer link ("Built with ..."); omit for none. */
 	credit?: { label: string; href: string } | null;
@@ -49,10 +47,8 @@ export default function SiteShell({
 	locale = DEFAULT_LOCALE,
 	otherHref,
 	siteTitle,
-	logo,
 	menu,
 	pathname,
-	isLoggedIn,
 	year,
 	credit,
 	children,
@@ -64,10 +60,8 @@ export default function SiteShell({
 					locale={locale}
 					otherHref={otherHref}
 					siteTitle={siteTitle}
-					logo={logo}
 					menu={menu}
 					pathname={pathname}
-					isLoggedIn={isLoggedIn}
 				/>
 				<main {...stylex.props(styles.main)}>{children}</main>
 				<Footer locale={locale} siteTitle={siteTitle} year={year} credit={credit} />

@@ -2,8 +2,10 @@
   - article:
     - heading "Notes on Simplicity" [level=1]
     - paragraph: Simplicity isn't the absence of complexity. It's the result of understanding a problem well enough to solve it cleanly.
+    - figure:
+      - img "Geometric pattern carved into white paper"
     - complementary "Post details":
-      - time: /June \d+, \d+/
+      - time: /July \d+, \d+/
       - text: 2 min read
       - 'link "Part 4 of 4: Just Enough"':
         - /url: /series/just-enough
@@ -24,7 +26,6 @@
       - /url: /tag/opinion
     - navigation "Series navigation":
       - group: Part 4 of 4 in Just Enough
-    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:
@@ -33,7 +34,7 @@
         - button "The graveyard test"
         - button "A practice, not a destination"
     - navigation "More posts":
-      - 'link "Next EmDash from Scratch, Part 1: Content Models"':
-        - /url: /posts/emdash-from-scratch-part-1
+      - 'link "Next Inkstone from Scratch, Part 1: Content Models"':
+        - /url: /posts/inkstone-from-scratch-part-1
       - link "Previous A Weekend with a Side Project":
         - /url: /posts/a-weekend-with-a-side-project

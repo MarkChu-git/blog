@@ -1,0 +1,21 @@
+- main:
+  - text: 专题
+  - heading "从零开始用 Inkstone" [level=1]
+  - paragraph: 从内容模型到上线，用 Inkstone 和 Astro 从头搭一个博客。建议按顺序读。
+  - img "Someone drawing a plan on a large sheet of paper"
+  - list:
+    - listitem:
+      - heading "内容模型" [level=2]:
+        - link "内容模型":
+          - /url: /zh/posts/inkstone-from-scratch-part-1
+      - text: 第 1 篇
+    - listitem:
+      - heading "把文字变成页面" [level=2]:
+        - link "把文字变成页面":
+          - /url: /zh/posts/inkstone-from-scratch-part-2
+      - text: 第 2 篇
+    - listitem:
+      - heading "部署到边缘" [level=2]:
+        - link "部署到边缘":
+          - /url: /zh/posts/inkstone-from-scratch-part-3
+      - text: 第 3 篇

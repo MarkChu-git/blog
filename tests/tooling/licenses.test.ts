@@ -15,7 +15,7 @@ import {
 	satisfies,
 } from "../../scripts/check-licenses";
 import { fromRoot } from "./helpers/paths";
-import { PKG, readJson } from "./helpers/pkg";
+import { readJson } from "./helpers/pkg";
 import { run } from "./helpers/spawn";
 
 const POLICY = readJson("config/license-policy.json") as Policy & { _doc: string };
@@ -349,9 +349,8 @@ describe("the committed licence policy", () => {
 		}
 	});
 
-	it("exempts only the workspace plugin", () => {
-		expect(POLICY.exemptPackages).toStrictEqual(["@local/blog-blocks"]);
-		expect(PKG.dependencies["@local/blog-blocks"]).toBe("file:plugins/blog-blocks");
+	it("exempts nothing", () => {
+		expect(POLICY.exemptPackages).toStrictEqual([]);
 	});
 });
 
@@ -365,7 +364,7 @@ describe("production dependencies of this repository", () => {
 	it("form a real closure (hundreds of packages, including the framework)", () => {
 		expect(packages.length).toBeGreaterThan(200);
 		const names = new Set(packages.map((p) => p.name));
-		for (const name of ["astro", "emdash", "react", "react-dom", "@astryxdesign/core"]) {
+		for (const name of ["astro", "@tuuhub/inkstone", "react", "react-dom", "@astryxdesign/core"]) {
 			expect(names.has(name), name).toBe(true);
 		}
 	});
@@ -374,7 +373,7 @@ describe("production dependencies of this repository", () => {
 		expect(evaluate(packages, missing, POLICY)).toStrictEqual([]);
 	});
 
-	it("declare a licence (or are the exempt workspace package)", () => {
+	it("declare a licence", () => {
 		const undeclared = packages
 			.filter((p) => p.license === "" && !POLICY.exemptPackages.includes(p.name))
 			.map((p) => p.name);

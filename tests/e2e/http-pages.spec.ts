@@ -51,7 +51,8 @@ for (const path of PAGE_ROUTES) {
 				"duplicate id attributes",
 			).toEqual([]);
 
-			const text = visibleText(get.body);
+			// A text may well say "undefined" about code.
+			const text = visibleText(get.body.replaceAll(/<code\b.*?<\/code>/gsu, ""));
 			for (const leak of LEAKS) {
 				expect(text, `visible text matches ${leak}`).not.toMatch(leak);
 			}

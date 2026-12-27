@@ -2,8 +2,10 @@
   - article:
     - heading "Learning in Public" [level=1]
     - paragraph: Writing about what you're learning is the fastest way to find out what you don't actually understand.
+    - figure:
+      - img "Notebook and pen on a desk"
     - complementary "Post details":
-      - time: /June \d+, \d+/
+      - time: /March \d+, \d+/
       - text: 2 min read
     - paragraph: I started writing about things I was learning not because I had anything original to say, but because I kept forgetting what I'd figured out. The blog posts were notes to my future self, published publicly more out of laziness than courage.
     - paragraph: What I didn't expect was how much the writing itself would accelerate the learning. There's a particular kind of clarity that comes from trying to explain something to someone else. The gaps in your understanding, which you can happily ignore when the knowledge lives only in your head, become painfully obvious when you try to put it into sentences.
@@ -19,7 +21,6 @@
     - paragraph: The posts that helped me most weren't written by experts. They were written by people one step ahead of me on the same path, in language that hadn't yet been polished into abstraction. There's a place for that kind of writing, and it's more valuable than most people realize.
     - link "Opinion":
       - /url: /tag/opinion
-    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:

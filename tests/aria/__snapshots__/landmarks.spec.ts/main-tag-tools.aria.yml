@@ -4,12 +4,12 @@
   - paragraph: 2 posts
   - list:
     - listitem:
-      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]':
-        - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
-          - /url: /posts/emdash-from-scratch-part-3
-      - time: /Jun \d+, \d+/
+      - 'heading "Inkstone from Scratch, Part 3: Deploying to the Edge" [level=2]':
+        - 'link "Inkstone from Scratch, Part 3: Deploying to the Edge"':
+          - /url: /posts/inkstone-from-scratch-part-3
+      - time: /Nov 2, \d+/
     - listitem:
       - heading "Small Tools, Big Impact" [level=2]:
         - link "Small Tools, Big Impact":
           - /url: /posts/small-tools-big-impact
-      - time: /Jun \d+, \d+/
+      - time: /Apr \d+, \d+/

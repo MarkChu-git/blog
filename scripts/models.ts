@@ -5,7 +5,7 @@
  * code itself through random journeys and shortens the ones that fail.
  *
  *     bun run test:models
- *     bun run test:models links     only the models with this in their name
+ *     bun run test:models tray      only the models with this in their name
  */
 import {
 	cpSync,
@@ -44,18 +44,6 @@ export const MISTAKES: Mistake[] = [
 		file: "src/scripts/wall/hold.ts",
 		right: "to.time - from.time >= REST",
 		wrong: "to.time - from.time > REST",
-	},
-	{
-		model: "links.tla.ts",
-		file: "plugins/blog-blocks/src/link/beats.ts",
-		right: "mine.cover !== undefined && first.cover === undefined",
-		wrong: "mine.cover !== undefined",
-	},
-	{
-		model: "links.tear.ts",
-		file: "plugins/blog-blocks/src/link/save.ts",
-		right: "await ctx.media?.delete?.(link.cover.id);",
-		wrong: "",
 	},
 	{
 		model: "tray.tear.ts",
@@ -109,7 +97,7 @@ async function check(model: string): Promise<string | null> {
 async function plant({ model, file, right, wrong }: Mistake): Promise<string | null> {
 	const copy = mkdtempSync(path.join(tmpdir(), "models-"));
 	try {
-		for (const part of ["src", "plugins", "tests/model", "package.json", "tsconfig.json"]) {
+		for (const part of ["src", "tests/model", "package.json", "tsconfig.json"]) {
 			cpSync(path.join(ROOT, part), path.join(copy, part), { recursive: true });
 		}
 		symlinkSync(path.join(ROOT, "node_modules"), path.join(copy, "node_modules"));

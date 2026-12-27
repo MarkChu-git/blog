@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { TITLE } from "../support/seed-content";
+import { TITLE } from "../support/picks";
 import { watchErrors } from "./helpers";
 import { open, POSTS } from "./interact-support";
 
@@ -163,7 +163,7 @@ test.describe("odd and hostile queries", () => {
 	test("a query that tries to close the <title> tag stays inside it", async ({ page }) => {
 		const q = "</title><script>window.__xss=1</script>";
 		await page.goto(`/search?q=${encodeURIComponent(q)}`);
-		await expect(page).toHaveTitle(`Search: ${q} — Mark’s Blog`);
+		await expect(page).toHaveTitle(`Search: ${q} | Mark’s Blog`);
 		expect(
 			await page.evaluate(() => (globalThis as unknown as { __xss?: number }).__xss),
 		).toBeUndefined();

@@ -19,15 +19,18 @@
             - /url: /docs/deploying-to-cloudflare
   - article:
     - heading "Configuration" [level=1]
-    - text: "The three files that control everything: astro.config.mjs, seed.json, and theme.css."
-    - paragraph: Most customization touches one of three files. The Astro config wires the database, storage, and plugins. The seed defines the schema. The theme file overrides design tokens.
-    - text: src/styles/theme.css
-    - code: "/* Unlayered declarations always beat the @layer base defaults */ :root { --color-brand: light-dark(#0f766e, #2dd4bf); --font-heading: Georgia, serif; }"
+    - text: "The three files that control everything: astro.config.ts, site.config.ts, and cat.ts."
+    - paragraph: Most customization touches one of three files. The Astro config wires the adapter, the fonts, and the cache. The site config holds the title, the menu, and the address of your Inkstone. The theme file holds the design tokens.
+    - text: src/site.config.ts
+    - code: "export const siteConfig = { title: \"My Site\", menu: [\"/posts\", \"/notes\", \"/pages/about\"], inkstone: \"https://write.example.com\", };"
     - button "Copy code to clipboard"
     - complementary:
-      - text: Don't edit tokens.css
-      - paragraph: Design tokens live in tokens.css with their defaults. Override them in theme.css instead — unlayered styles always win, and upgrades stay painless.
-    - time: /Last updated June \d+, \d+/
+      - text: Don't edit cat.css The stylesheet of the theme is generated. Change
+      - code: cat.ts
+      - text: instead and run
+      - code: bun run theme:build
+      - text: ": what you write into the generated file is gone the next time somebody does."
+    - time: /Last updated December \d+, \d+/
     - separator
     - navigation "More docs":
       - 'link "Previous: Installation"':

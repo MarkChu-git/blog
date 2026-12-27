@@ -4,8 +4,8 @@ import { ARTICLE } from "../e2e/helpers";
 import { ROUTES } from "../e2e/routes";
 import { clippedText, spyOnViewTransitions, viewTransitions } from "../support/audit";
 import { brightness, contrastIssues } from "../support/contrast";
+import { PATH } from "../support/picks";
 import { SAMPLE_ROUTES } from "../support/routes";
-import { PATH } from "../support/seed-content";
 import { describeOverflow, horizontalOverflow, px, watchUncaught } from "../support/stabilize";
 
 async function load(page: Page, path: string) {
@@ -80,7 +80,7 @@ test.describe("forced colors (Windows High Contrast)", () => {
 
 	test("links are underlined or otherwise distinguishable inside prose", async ({ page }) => {
 		await load(page, ARTICLE);
-		// The seed has no links in its prose, so add one the way a post would render it.
+		// Add a link the way a post would render it, wherever the post has none.
 		await page.evaluate(() => {
 			const a = document.createElement("a");
 			a.href = "/posts";

@@ -2,7 +2,6 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { colorVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
-import type { ReactNode } from "react";
 
 import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
@@ -166,26 +165,5 @@ export function PrevNext({ locale = DEFAULT_LOCALE, prev, next }: PrevNextProps)
 				);
 			})}
 		</nav>
-	);
-}
-
-/** Frame for the emdash comments (rendered by the page): what was said, then a way to answer. */
-export function CommentsSection({
-	locale = DEFAULT_LOCALE,
-	form,
-	children,
-}: {
-	locale?: Locale;
-	form?: ReactNode;
-	children?: ReactNode;
-}) {
-	return (
-		<section {...stylex.props(styles.discussion)}>
-			{children}
-			<details className="more more--form">
-				<summary>{pageStrings[locale].article.comment}</summary>
-				{form}
-			</details>
-		</section>
 	);
 }

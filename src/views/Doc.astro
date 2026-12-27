@@ -1,0 +1,50 @@
+---
+/** A page of the docs, with all the others beside it. */
+import Prose from "../components/Prose.astro";
+import type { Locale } from "../i18n/locale";
+import { cardPath, entryPath, otherEntry } from "../inkstone/addresses";
+import type { Entry } from "../inkstone/entries";
+import type { Post } from "../inkstone/source";
+import Base from "../layouts/Base.astro";
+import { DocsPage } from "../ui/showcase/DocsPage";
+import { docGroups } from "../utils/docs";
+
+export interface Props {
+	entry: Entry;
+	docs: Post[];
+	locale: Locale;
+	isDraft?: boolean;
+}
+
+const { entry, docs, locale, isDraft } = Astro.props;
+const href = entryPath(locale, "docs", entry);
+const groups = docGroups(docs, locale);
+// The one before and the one after, in the same section.
+const siblings = groups.find((group) => group.docs.some((doc) => doc.href === href))?.docs ?? [];
+const at = siblings.findIndex((doc) => doc.href === href);
+---
+
+<Base
+	title={entry.title}
+	description={entry.description}
+	card={cardPath(locale, "docs", entry)}
+	canonical={entry.canonical}
+	noindex={entry.noindex || isDraft}
+	article={{ updatedAt: entry.updatedAt }}
+	other={otherEntry(locale, "docs", entry)}
+	releases={[entry.release]}
+	isDraft={isDraft}
+>
+	<DocsPage
+		locale={locale}
+		title={entry.title}
+		summary={entry.excerpt}
+		updatedAt={entry.updatedAt.toISOString()}
+		currentHref={href}
+		groups={groups}
+		prev={siblings[at - 1] ?? null}
+		next={at === -1 ? null : (siblings[at + 1] ?? null)}
+	>
+		<Prose text={entry.html} />
+	</DocsPage>
+</Base>

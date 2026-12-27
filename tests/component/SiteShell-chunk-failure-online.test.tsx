@@ -23,13 +23,7 @@ let assign: Mock<(url: string) => void>;
 
 function renderShell() {
 	return render(
-		<SiteShell
-			siteTitle="Mark Chu"
-			menu={[{ label: "Home", url: "/" }]}
-			pathname="/"
-			isLoggedIn={false}
-			year={2026}
-		>
+		<SiteShell siteTitle="Mark Chu" menu={[{ label: "Home", url: "/" }]} pathname="/" year={2026}>
 			<p>page body</p>
 		</SiteShell>,
 	);

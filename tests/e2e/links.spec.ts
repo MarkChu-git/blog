@@ -13,7 +13,7 @@ test("internal links from the main pages all resolve", async ({ page, request })
 				continue;
 			}
 			const path = href.split("#")[0] ?? "";
-			if (!path || path.startsWith("/_emdash") || seen.has(path)) {
+			if (!path || seen.has(path)) {
 				continue;
 			}
 			seen.add(path);

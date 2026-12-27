@@ -1,177 +1,113 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
-import { PATH, SLUG } from "../support/seed-content";
+import { PATH, TITLE } from "../support/picks";
 import {
 	SITE,
 	attrValues,
 	drafts,
+	plain,
 	published,
-	str,
 	titleOf,
 	visibleText,
 	bodyOf,
 	finalStatusOf,
-	statusOf,
 } from "./http-util";
 
-// The EmDash search API (/_emdash/api/search) and the server-rendered /search page.
+// Search: what the palette asks (/search.json), and the server-rendered /search page.
 
-interface SearchItem {
-	url: string;
+interface Hit {
 	collection: string;
-	id: string;
-	slug: string;
-	locale: string;
 	title: string;
+	url: string;
 	snippet: string;
-	score: number;
 }
 
-interface ErrorBody {
-	success: false;
-	error: { code: string; details: { issues: { path: string }[] } };
+const api = (q: string) => `/search.json?q=${encodeURIComponent(q)}`;
+
+async function search(request: APIRequestContext, q: string) {
+	const res = await request.get(api(q));
+	const { items } = (await res.json()) as { items: Hit[] };
+	return { res, items };
 }
 
-interface SearchOk {
-	success: true;
-	data: { items: SearchItem[] };
-}
-
-const api = (q: string, extra = "") => `/_emdash/api/search?q=${encodeURIComponent(q)}${extra}`;
-
-async function search(request: APIRequestContext, q: string, extra = "") {
-	const res = await request.get(api(q, extra));
-	return { res, json: (await res.json()) as SearchOk };
-}
-
-test.describe("search API", () => {
-	test("returns the documented envelope and item shape", async ({ request }) => {
-		const { res, json } = await search(request, "static");
+test.describe("the results for the palette", () => {
+	test("are JSON with an address, a title and a passage each", async ({ request }) => {
+		const { res, items } = await search(request, "static");
 		expect(res.status()).toBe(200);
 		expect(res.headers()["content-type"]).toContain("application/json");
-		expect(json.success).toBe(true);
-		expect(json.data.items.length).toBeGreaterThan(0);
-		for (const item of json.data.items) {
+		expect(items.length).toBeGreaterThan(1);
+		for (const item of items) {
 			expect(item).toEqual({
-				url: expect.stringMatching(/^\/[a-z]+\/[a-z0-9-]+$/u),
-				collection: expect.any(String),
-				id: expect.stringMatching(/^[0-9A-Z]{26}$/u),
-				slug: expect.any(String),
-				locale: expect.any(String),
+				collection: expect.stringMatching(/^(?:posts|docs|notes)$/u),
 				title: expect.any(String),
+				url: expect.stringMatching(/^\/[a-z]+[/#][a-z0-9-]+$/u),
 				snippet: expect.any(String),
-				score: expect.any(Number),
 			});
-			expect(item.score).toBeGreaterThan(0);
-			expect(item.score).toBeLessThanOrEqual(1);
+			expect.soft(await finalStatusOf(request, item.url), item.url).toBe(200);
 		}
 	});
 
-	test("ranks the best match first and orders by descending score", async ({ request }) => {
-		const { json } = await search(request, "static");
-		expect(json.data.items[0].slug).toBe(SLUG.post);
-		const scores = json.data.items.map((i) => i.score);
-		expect(scores).toEqual([...scores].toSorted((a, b) => b - a));
+	test("have the best match first: a title counts more than a mention", async ({ request }) => {
+		const { items } = await search(request, "static");
+		expect(items[0].url).toBe(PATH.post);
 	});
 
-	test("every result URL is /<collection>/<slug> and resolves to a page", async ({ request }) => {
-		const { json } = await search(request, "static");
-		for (const item of json.data.items) {
-			expect(item.url).toBe(`/${item.collection}/${item.slug}`);
-			expect.soft(await statusOf(request, item.url), item.url).toBe(200);
-		}
-	});
-
-	test("snippets highlight matches with <mark> and escape every other character", async ({
-		request,
-	}) => {
-		const { json } = await search(request, "static");
-		for (const { snippet } of json.data.items) {
-			expect(snippet).toContain("<mark>static</mark>");
+	test("mark what was found and escape every other character", async ({ request }) => {
+		const { items } = await search(request, "static");
+		for (const { snippet } of items) {
+			expect(snippet).toMatch(/<mark>static<\/mark>/iu);
 			const withoutMarks = snippet.replaceAll(/<\/?mark>/gu, "");
 			expect(withoutMarks).not.toMatch(/[<>]/u);
-			expect(withoutMarks).not.toMatch(/&(?!(?:amp|lt|gt|quot|#\d+);)/u);
+			expect(withoutMarks).not.toMatch(/&(?!(?:amp|lt|gt|quot|apos|#\d+);)/u);
 		}
 	});
 
-	test("matching is case-insensitive", async ({ request }) => {
+	test("do not depend on capital letters", async ({ request }) => {
 		const lower = await search(request, "static");
 		const upper = await search(request, "STATIC");
-		expect(upper.json.data.items.map((i) => i.id)).toEqual(lower.json.data.items.map((i) => i.id));
+		expect(upper.items).toEqual(lower.items);
 	});
 
-	test("limit caps the number of results", async ({ request }) => {
-		const all = await search(request, "the");
-		expect(all.json.data.items.length).toBeGreaterThan(2);
-		const one = await search(request, "the", "&limit=1");
-		expect(one.json.data.items).toHaveLength(1);
-		expect(one.json.data.items[0].id).toBe(all.json.data.items[0].id);
-		const two = await search(request, "the", "&limit=2");
-		expect(two.json.data.items).toHaveLength(2);
+	test("have every word of the query in them", async ({ request }) => {
+		const { items } = await search(request, "static irony");
+		expect(items.map(({ url }) => url)).toEqual([PATH.post]);
 	});
 
-	test("the collections filter restricts the result set", async ({ request }) => {
-		const { json } = await search(request, "the", "&collections=docs");
-		expect(json.data.items.length).toBeGreaterThan(0);
-		for (const item of json.data.items) {
-			expect(item.collection).toBe("docs");
+	test("are few enough for the palette", async ({ request }) => {
+		const { items } = await search(request, "the");
+		expect(items).toHaveLength(8);
+	});
+
+	test("reach notes and docs too", async ({ request }) => {
+		const note = await search(request, plain(published("notes")[0].markdown).slice(0, 20));
+		expect(note.items.map(({ collection }) => collection)).toContain("notes");
+		const doc = await search(request, TITLE.docDeploy);
+		expect(doc.items.map(({ url }) => url)).toContain(PATH.docDeploy);
+	});
+
+	test("are none, and no error, for no query and for no match", async ({ request }) => {
+		for (const path of ["/search.json", "/search.json?q=", api("zzzzqqqqxxxx")]) {
+			const res = await request.get(path);
+			expect.soft(res.status(), path).toBe(200);
+			expect.soft(await res.json(), path).toEqual({ items: [] });
 		}
 	});
 
-	test("a query without hits is an empty 200, not an error", async ({ request }) => {
-		const { res, json } = await search(request, "zzzzqqqqxxxx");
-		expect(res.status()).toBe(200);
-		expect(json.data.items).toEqual([]);
-	});
-
-	test("draft content is never searchable", async ({ request }) => {
-		for (const draft of drafts("posts")) {
-			const { json } = await search(request, str(draft.data.title));
-			expect(json.data.items.map((i) => i.slug)).not.toContain(draft.slug);
+	test("never have a draft, or what is in no list", async ({ request }) => {
+		for (const { title } of [...drafts("posts"), { title: TITLE.blocks }]) {
+			const { items } = await search(request, title);
+			expect(items.map((i) => i.title)).not.toContain(title);
 		}
 	});
 
-	test("published titles are findable by their own title", async ({ request }) => {
-		for (const post of published("posts").slice(0, 5)) {
-			const { json } = await search(request, str(post.data.title));
-			expect
-				.soft(
-					json.data.items.map((i) => i.slug),
-					str(post.data.title),
-				)
-				.toContain(post.slug);
+	test("have a post by its own title", async ({ request }) => {
+		for (const { title, slug } of published("posts").slice(0, 5)) {
+			const { items } = await search(request, title);
+			expect.soft(items[0]?.url, title).toBe(`/posts/${slug}`);
 		}
 	});
 
-	test("an empty query is a 400 VALIDATION_ERROR naming the field", async ({ request }) => {
-		const res = await request.get("/_emdash/api/search?q=");
-		expect(res.status()).toBe(400);
-		const json = (await res.json()) as ErrorBody;
-		expect(json.success).toBe(false);
-		expect(json.error.code).toBe("VALIDATION_ERROR");
-		expect(json.error.details.issues[0].path).toBe("q");
-	});
-
-	test("a missing query is a 400, not a 500", async ({ request }) => {
-		const res = await request.get("/_emdash/api/search");
-		expect(res.status()).toBe(400);
-		expect(((await res.json()) as ErrorBody).error.code).toBe("VALIDATION_ERROR");
-	});
-
-	test("an out-of-range or malformed limit is a 400 naming the limit field", async ({
-		request,
-	}) => {
-		for (const limit of ["0", "-5", "1000", "abc", "1.5"]) {
-			const res = await request.get(`/_emdash/api/search?q=static&limit=${limit}`);
-			expect.soft(res.status(), `limit=${limit}`).toBe(400);
-			const json = (await res.json()) as ErrorBody;
-			expect.soft(json.error.details.issues[0].path, `limit=${limit}`).toBe("limit");
-		}
-	});
-
-	test("special characters, operators, unicode and SQL never cause a server error", async ({
-		request,
-	}) => {
+	test("take signs and operators as what they are, and never fail", async ({ request }) => {
 		for (const q of [
 			`"`,
 			"'",
@@ -179,57 +115,35 @@ test.describe("search API", () => {
 			"*",
 			"-",
 			"(",
-			")",
 			'"unterminated',
 			"AND OR NOT",
-			"NEAR(a b)",
+			"!static",
+			"^static",
+			"static | notes",
 			String.raw`\\`,
 			"a:b",
 			"日本語 テスト",
 			"émoji 🎉",
-			"; DROP TABLE ec_posts; --",
 			"' OR 1=1 --",
+			"a".repeat(8000),
 		]) {
-			const res = await request.get(api(q));
-			expect.soft(res.status(), JSON.stringify(q)).toBeLessThan(500);
-			expect.soft(res.headers()["content-type"], JSON.stringify(q)).toContain("application/json");
-			expect.soft(typeof ((await res.json()) as { success: unknown }).success).toBe("boolean");
-		}
-		// The data is still intact afterwards.
-		const after = await search(request, "static");
-		expect(after.json.data.items.length).toBeGreaterThan(0);
-	});
-
-	test("a 10,000 character query is handled without a server error", async ({ request }) => {
-		const res = await request.get(api("a".repeat(10_000)));
-		expect(res.status()).toBeLessThan(500);
-		if (res.status() === 200) {
-			expect(((await res.json()) as SearchOk).data.items).toEqual([]);
+			const { res, items } = await search(request, q);
+			expect.soft(res.status(), q.slice(0, 40)).toBe(200);
+			expect.soft(Array.isArray(items)).toBe(true);
 		}
 	});
 
-	test("XSS payloads are never echoed as live markup in JSON snippets", async ({ request }) => {
+	test("never echo a payload as live markup", async ({ request }) => {
 		for (const payload of [
 			"<script>alert(1)</script>",
 			'"><img src=x onerror=alert(1)>',
 			"static<svg onload=alert(1)>",
 		]) {
 			const res = await request.get(api(payload));
-			expect(res.status()).toBeLessThan(500);
+			expect(res.status()).toBe(200);
 			expect(res.headers()["x-content-type-options"]).toBe("nosniff");
 			expect(res.headers()["content-type"]).toContain("application/json");
-			const body = await res.text();
-			expect(body).not.toContain("<script>alert(1)");
-			expect(body).not.toContain("<img src=x");
-			expect(body).not.toContain("<svg onload");
-		}
-	});
-
-	test("write methods on the search endpoint are not accepted", async ({ request }) => {
-		for (const method of ["POST", "PUT", "DELETE"] as const) {
-			const res = await request.fetch(api("static"), { method, data: {} });
-			expect.soft(res.status(), method).toBeGreaterThanOrEqual(400);
-			expect.soft(res.status(), method).toBeLessThan(500);
+			expect(await res.text()).not.toMatch(/<(?:script|img|svg)/u);
 		}
 	});
 });
@@ -269,7 +183,9 @@ test.describe("/search page", () => {
 			const res = await request.get(`/search?q=${encodeURIComponent(payload)}`);
 			expect.soft(res.status(), payload).toBe(200);
 			const html = await res.text();
-			expect.soft(html, payload).not.toContain(forbidden);
+			// Between the quotes of an attribute a "<" is only a character.
+			const outside = html.replaceAll(/[=]"[^"]*"/gu, '=""');
+			expect.soft(outside, payload).not.toContain(forbidden);
 			expect.soft(html.match(/<title\b/giu), payload).toHaveLength(1);
 			const input = /<input\b[^>]*name="q"[^>]*>/u.exec(html)?.[0] ?? "";
 			expect.soft(input, payload).not.toContain(payload);
@@ -284,9 +200,7 @@ test.describe("/search page", () => {
 		expect(long.status()).toBeLessThan(500);
 	});
 
-	test("a query the full-text index cannot parse shows no results instead of a 500", async ({
-		request,
-	}) => {
+	test("a query of signs shows no results instead of a 500", async ({ request }) => {
 		for (const q of [
 			"NEAR(a%20b,%20x)",
 			"NEAR(a%20b,%201e3)",

@@ -1,45 +1,39 @@
 /**
- * Response headers the public site adds on top of EmDash's baseline (nosniff, framing, referrer and
- * permissions policy, all set by EmDash itself).
+ * Response headers of the public site.
  *
- * The Content-Security-Policy here is deliberately the part that needs no inventory of the page's
- * inline scripts: it stops a page being used to inject plugins or a `<base>`, to post a form to
- * another site, or to be framed by one. It does not restrict `script-src`; the site's inline
- * scripts (theme, speculation rules, island hydration) would each need a hash for that.
+ * The Content-Security-Policy is deliberately the part that needs no inventory of the page's inline
+ * scripts: it stops a page being used to inject plugins or a `<base>`, to post a form to another
+ * site, or to be framed by one. It does not restrict `script-src`; the site's inline scripts
+ * (theme, speculation rules, island hydration) would each need a hash for that, and a block made in
+ * Inkstone can bring a script of its own.
  *
- * There is no Cross-Origin-Opener-Policy on purpose. The admin opens previews with a named
- * `window.open`, so a second Preview click reuses the tab; a COOP page would move that tab into a
- * new browsing-context group and the name lookup would miss, giving the editor a new tab each
- * time.
- *
- * `/_emdash/*` is left alone: EmDash sets its own, stricter policy on the admin and the API.
+ * There is no X-Frame-Options: `frame-ancestors` says the same, and the page for drafts has to say
+ * that Inkstone may frame it, which the older header cannot.
  */
 
 export const SECURITY_HEADERS = {
 	"Content-Security-Policy":
 		"base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'",
+	"X-Content-Type-Options": "nosniff",
+	"Referrer-Policy": "strict-origin-when-cross-origin",
+	"Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
 } as const;
 
 /** Two years, the value hstspreload.org asks for. No `preload`: that is the owner's decision. */
 export const HSTS = "max-age=63072000; includeSubDomains";
 
-/** True for admin, API and auth responses, which carry EmDash's own headers. */
-export function isEmDashPath(pathname: string): boolean {
-	return pathname === "/_emdash" || pathname.startsWith("/_emdash/");
-}
+/** The policy of a page that Inkstone shows in a frame, beside what is being written. */
+export const framedBy = (origin: string): string =>
+	SECURITY_HEADERS["Content-Security-Policy"].replace(
+		"frame-ancestors 'self'",
+		`frame-ancestors ${origin}`,
+	);
 
 /**
  * Returns the response with the site's security headers added. A header the response already has is
- * kept, so a route can set a stricter policy of its own. Upgrades (WebSocket) and EmDash's own
- * paths are returned untouched.
+ * kept, so a route can set a policy of its own.
  */
 export function withSecurityHeaders(request: Request, response: Response): Response {
-	const url = new URL(request.url);
-	const upgraded =
-		response.status === 101 || Boolean((response as Response & { webSocket?: unknown }).webSocket);
-	if (upgraded || isEmDashPath(url.pathname)) {
-		return response;
-	}
 	// A response from fetch() or the assets binding has immutable headers; copy it to change them.
 	const out = new Response(response.body, response);
 	for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
@@ -48,7 +42,7 @@ export function withSecurityHeaders(request: Request, response: Response): Respo
 		}
 	}
 	// Browsers ignore HSTS over http, but a local preview should not advertise it either.
-	if (url.protocol === "https:" && !out.headers.has("Strict-Transport-Security")) {
+	if (new URL(request.url).protocol === "https:" && !out.headers.has("Strict-Transport-Security")) {
 		out.headers.set("Strict-Transport-Security", HSTS);
 	}
 	return out;

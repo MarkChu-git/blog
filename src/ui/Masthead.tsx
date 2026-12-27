@@ -1,4 +1,3 @@
-import { Avatar } from "@astryxdesign/core/Avatar";
 import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tokens.stylex";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import * as stylex from "@stylexjs/stylex";
@@ -19,7 +18,6 @@ import { ThemeToggle } from "./ThemeToggle";
 export interface NavItem {
 	label: string;
 	url: string;
-	target?: string;
 }
 
 const FORCED = "@media (forced-colors: active)";
@@ -211,26 +209,22 @@ const SearchIcon = () => (
 );
 
 /**
- * The site's header: a small tray that floats over the page. The face (the site logo, or the cat
- * when none is set) leads home, the key that stands up marks where you are.
+ * The site's header: a small tray that floats over the page. The face (the cat when none is set)
+ * leads home, the key that stands up marks where you are.
  */
 export function Masthead({
 	locale = DEFAULT_LOCALE,
 	otherHref,
 	siteTitle,
-	logo,
 	menu,
 	pathname,
-	isLoggedIn,
 }: {
 	locale?: Locale;
 	/** This page, or the nearest thing to it, in the other language. */
 	otherHref?: string;
 	siteTitle: string;
-	logo?: { url: string; alt: string } | null;
 	menu: NavItem[];
 	pathname: string;
-	isLoggedIn: boolean;
 }) {
 	const t = shellStrings[locale];
 	const home = localePath(locale, "/");
@@ -253,11 +247,7 @@ export function Masthead({
 						>
 							{isHome ? <Mark isPlain /> : null}
 							<span aria-hidden="true" {...stylex.props(styles.face)}>
-								{logo ? (
-									<Avatar name={siteTitle} src={logo.url} size="sm" tooltip={false} />
-								) : (
-									<Cat size="1.5rem" />
-								)}
+								<Cat size="1.5rem" />
 							</span>
 							<VisuallyHidden>{siteTitle}</VisuallyHidden>
 						</a>
@@ -274,7 +264,6 @@ export function Masthead({
 										<div>
 											<a
 												href={item.url}
-												target={item.target}
 												data-menu-item=""
 												data-stop=""
 												draggable={false}
@@ -289,15 +278,6 @@ export function Masthead({
 										</div>
 									</li>
 								))}
-								{isLoggedIn ? (
-									<li data-slides="" data-fold="" {...stylex.props(styles.item)}>
-										<div>
-											<a href="/_emdash/admin" {...stylex.props(styles.link)}>
-												{t.admin}
-											</a>
-										</div>
-									</li>
-								) : null}
 							</ul>
 						</nav>
 						<div data-slides="" data-fold="" {...stylex.props(styles.toolsFold)}>

@@ -3,7 +3,6 @@ import nodePath from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { splitLocale } from "../../../src/i18n/locale";
-import type { PortableTextNode } from "./seed";
 
 export const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -81,63 +80,12 @@ export function matchesPattern(pattern: string, path: string): boolean {
 	);
 }
 
-/** Routes EmDash itself injects (admin UI, API, media); they have no file in `src/pages`. */
-export const INJECTED_PREFIXES = ["/_emdash/"];
-
-export function isInjected(path: string): boolean {
-	return INJECTED_PREFIXES.some((prefix) => path.startsWith(prefix));
-}
-
-/** Whether `path` is served by a file in `src/pages` (or by EmDash itself). */
+/** Whether `path` is served by a file in `src/pages`. */
 export function resolvesToPage(path: string, routes: PageRoute[] = pageRoutes()): boolean {
 	const normalised = normalisePath(path);
 	// Every page is served a second time under /zh (astro.config.ts).
 	const { path: page } = splitLocale(normalised);
-	return (
-		isInjected(normalised) ||
-		routes.some((r) => matchesPattern(r.pattern, normalised) || matchesPattern(r.pattern, page))
+	return routes.some(
+		(r) => matchesPattern(r.pattern, normalised) || matchesPattern(r.pattern, page),
 	);
-}
-
-/** Every string value stored under a `href`/`url` key, anywhere in a Portable Text tree. */
-export function collectLinks(nodes: unknown): string[] {
-	const links: string[] = [];
-	const visit = (value: unknown) => {
-		if (Array.isArray(value)) {
-			for (const item of value) {
-				visit(item);
-			}
-		} else if (typeof value === "object" && value !== null) {
-			for (const [key, child] of Object.entries(value)) {
-				if ((key === "href" || key === "url") && typeof child === "string") {
-					links.push(child);
-				} else {
-					visit(child);
-				}
-			}
-		}
-	};
-	visit(nodes);
-	return links;
-}
-
-/** All nodes in a tree that carry `_type`, depth-first. */
-export function collectNodes(nodes: unknown): PortableTextNode[] {
-	const found: PortableTextNode[] = [];
-	const visit = (value: unknown) => {
-		if (Array.isArray(value)) {
-			for (const item of value) {
-				visit(item);
-			}
-		} else if (typeof value === "object" && value !== null) {
-			if (typeof (value as { _type?: unknown })._type === "string") {
-				found.push(value as PortableTextNode);
-			}
-			for (const child of Object.values(value)) {
-				visit(child);
-			}
-		}
-	};
-	visit(nodes);
-	return found;
 }

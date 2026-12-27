@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { PATH } from "../support/seed-content";
+import { PATH } from "../support/picks";
 import { watchErrors } from "./helpers";
 import {
 	CALLOUTS,
@@ -62,7 +62,7 @@ const scale = (page: Page) =>
 		return bar ? new DOMMatrix(getComputedStyle(bar).transform).a : -1;
 	});
 
-/** The seed has no locally stored images, so put a real one into the article body. */
+/** Puts a picture into the article body, wherever a test wants one. */
 async function plant(page: Page, where: "prose" | "figure" | "link" | "outside") {
 	await page.evaluate((target) => {
 		const svg = `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -126,7 +126,7 @@ test.describe("table of contents", () => {
 		page,
 	}) => {
 		const withBranches = POSTS_WITH_TOC.find((p) => p.headings.some((h) => h.level === 3));
-		expect(withBranches, "the seed has a post with h3s").toBeDefined();
+		expect(withBranches, "a demo post has h3s").toBeDefined();
 		for (const post of POSTS_WITH_TOC) {
 			await open(page, post.path);
 			const sections = expectedSections(post);
@@ -248,7 +248,7 @@ test.describe("table of contents", () => {
 	}) => {
 		const post = POSTS_WITH_TOC.find((p) => p.headings.some((h) => h.level === 3));
 		if (!post) {
-			throw new Error("the seed has no article with h3 branches");
+			throw new Error("no demo post has h3 branches");
 		}
 		await open(page, post.path);
 		const section = expectedSections(post).find((s) => s.kids.length > 0);
@@ -289,7 +289,7 @@ test.describe("code blocks", () => {
 		await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 	});
 
-	test("every code block in the seed shows its language and copies exactly its source", async ({
+	test("every code block in the demo texts shows its language and copies exactly its source", async ({
 		page,
 	}) => {
 		test.setTimeout(90_000);
@@ -456,9 +456,7 @@ test.describe("image zoom", () => {
 	});
 });
 
-test("every seeded callout renders its icon, label and text under its own variant", async ({
-	page,
-}) => {
+test("every callout renders its icon, label and text under its own variant", async ({ page }) => {
 	expect(CALLOUTS.length).toBeGreaterThanOrEqual(3);
 	for (const callout of CALLOUTS) {
 		await open(page, callout.path);
@@ -521,42 +519,5 @@ test.describe("moving between posts", () => {
 			await expect(page, post.slug).toHaveURL((url) => url.href.endsWith(`/tag/${post.tags[0]}`));
 			await expect(page.locator(`main a[href="${post.path}"]`).first(), post.slug).toBeVisible();
 		}
-	});
-});
-
-test.describe("comment form", () => {
-	test("an empty submission is stopped by the browser and never reaches the server", async ({
-		page,
-	}) => {
-		const posted: string[] = [];
-		page.on("request", (r) => {
-			if (r.method() === "POST" && r.url().includes("/api/comments")) {
-				posted.push(r.url());
-			}
-		});
-		await open(page, POSTS[0]?.path ?? "/");
-		await page.getByText("Leave a comment").click();
-		const form = page.locator("form.ec-comment-form");
-		await form.getByRole("button", { name: "Post Comment" }).scrollIntoViewIfNeeded();
-		await form.getByRole("button", { name: "Post Comment" }).click();
-		expect(await form.evaluate((f) => (f as HTMLFormElement).checkValidity())).toBe(false);
-		expect(await form.locator("input:invalid, textarea:invalid").count()).toBe(3);
-		expect(posted).toEqual([]);
-	});
-
-	test("the anti-spam trap field is invisible and skipped by Tab", async ({ page }) => {
-		await open(page, POSTS[0]?.path ?? "/");
-		const trap = page.locator('input[name="website_url"]');
-		await expect(trap).toHaveAttribute("tabindex", "-1");
-		await expect(trap.locator("xpath=ancestor::div[@aria-hidden='true']")).toHaveCount(1);
-		await page.getByText("Leave a comment").click();
-		const name = page.getByLabel("Name", { exact: true });
-		// The form can take focus from the first frame of its opening, not from the click itself.
-		await expect(name).toBeVisible();
-		await name.focus();
-		await page.keyboard.press("Tab");
-		await expect(page.getByLabel("Email")).toBeFocused();
-		await page.keyboard.press("Tab");
-		await expect(page.getByLabel("Comment")).toBeFocused();
 	});
 });

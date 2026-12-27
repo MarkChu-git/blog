@@ -14,9 +14,7 @@ export default defineConfig({
 			".cloudflare/**",
 			".astro/**",
 			".lighthouseci/**",
-			"emdash-env.d.ts",
 			"bun.lock",
-			"seed/seed.json",
 			"tests/aria/__snapshots__/**",
 		],
 	},
@@ -44,13 +42,7 @@ export default defineConfig({
 			restriction: "error",
 			nursery: "error",
 		},
-		ignorePatterns: [
-			"src/ui/vendor/**",
-			"src/ui/theme/cat.*",
-			".cloudflare/**",
-			".astro/**",
-			"emdash-env.d.ts",
-		],
+		ignorePatterns: ["src/ui/vendor/**", "src/ui/theme/cat.*", ".cloudflare/**", ".astro/**"],
 		rules: {
 			"sort-keys": "off",
 			"one-var": "off",
@@ -162,11 +154,6 @@ export default defineConfig({
 		},
 		overrides: [
 			{
-				// `.astro` modules are resolved by the Astro language server, not tsgolint.
-				files: ["plugins/**/astro/index.ts"],
-				rules: { "typescript/no-unsafe-assignment": "off" },
-			},
-			{
 				// prefer-to-be-truthy/falsy rewrite `toBe(true)`, which prefer-strict-boolean-matchers
 				// then rewrites back: the two cannot both hold. Keep the strict one.
 				files: ["tests/**"],
@@ -232,7 +219,18 @@ export default defineConfig({
 		projects: [
 			{
 				extends: true,
-				test: { name: "unit", include: ["tests/unit/**/*.test.ts"], environment: "node" },
+				// What only a Worker has: the keys of a made-up Inkstone (tests/support/inkstone.ts).
+				resolve: {
+					alias: {
+						"cloudflare:workers": new URL("tests/support/cloudflare.ts", import.meta.url).pathname,
+					},
+				},
+				test: {
+					name: "unit",
+					include: ["tests/unit/**/*.test.ts"],
+					environment: "node",
+					env: { INKSTONE_URL: "https://ink.test" },
+				},
 			},
 			{
 				extends: true,
@@ -246,10 +244,6 @@ export default defineConfig({
 			{
 				extends: true,
 				test: { name: "property", include: ["tests/property/**/*.test.ts"], environment: "node" },
-			},
-			{
-				extends: true,
-				test: { name: "plugin", include: ["tests/plugin/**/*.test.ts"], environment: "node" },
 			},
 			{
 				extends: true,
@@ -282,8 +276,8 @@ export default defineConfig({
 		],
 		coverage: {
 			provider: "v8",
-			// The logic that Node-side tests can reach: helpers, the Prose/CodeBlock/blog-blocks
-			// components, the RSS endpoint and the Worker entry. Pages, layouts and React islands are
+			// The logic that Node-side tests can reach: helpers, the components that draw
+			// an entry, the RSS endpoint and the Worker entry. Pages, layouts and React islands are
 			// presentation shells exercised by the Playwright matrix, not by this report. The Worker
 			// project is left out of the coverage run because workerd cannot report v8 coverage.
 			include: [
@@ -292,7 +286,8 @@ export default defineConfig({
 				"src/ui/*.ts",
 				"src/pages/rss.xml.ts",
 				"src/worker.ts",
-				"plugins/*/src/**/*.{ts,astro}",
+				"src/inkstone/**/*.ts",
+				"src/link/**/*.ts",
 			],
 			exclude: ["**/*.d.ts"],
 			reporter: ["text-summary", "lcov"],

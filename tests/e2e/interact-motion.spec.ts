@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
-import { SLUG } from "../support/seed-content";
+import { SLUG } from "../support/picks";
 import { ARTICLE, watchErrors } from "./helpers";
 import { open, POSTS, pretendGraphicsCard } from "./interact-support";
 

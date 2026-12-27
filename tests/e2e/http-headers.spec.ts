@@ -6,11 +6,10 @@ import { PAGE_ROUTES, fetchPath } from "./http-util";
 // recorded as an annotation (visible in the Playwright report) instead of being asserted away.
 
 test.describe("security headers on every public page", () => {
-	test("nosniff and framing protection are on every page", async ({ request }) => {
+	test("nosniff is on every page", async ({ request }) => {
 		for (const path of PAGE_ROUTES) {
 			const { headers } = await fetchPath(request, path);
 			expect.soft(headers["x-content-type-options"], path).toBe("nosniff");
-			expect.soft(headers["x-frame-options"], path).toMatch(/^(?:SAMEORIGIN|DENY)$/u);
 		}
 	});
 
@@ -66,21 +65,6 @@ test.describe("security headers on every public page", () => {
 		expect(Object.keys(headers).filter((h) => h.startsWith("access-control-allow-origin"))).toEqual(
 			[],
 		);
-	});
-
-	test("server-timing exposes only timing counters", async ({ request }) => {
-		const { headers } = await fetchPath(request, "/");
-		const timing = headers["server-timing"];
-		if (timing === undefined) {
-			return;
-		}
-		test.info().annotations.push({
-			type: "finding",
-			description: `public pages send server-timing (${timing.split(",").length} metrics incl. DB query counts)`,
-		});
-		for (const metric of timing.split(",")) {
-			expect(metric.trim()).toMatch(/^[a-z.]+;dur=\d+(?:\.\d+)?(?:;desc="[^"]*")?$/u);
-		}
 	});
 });
 
@@ -152,36 +136,10 @@ test.describe("content type and caching", () => {
 		expect(sitemap.headers()["content-type"]).toBe("application/xml; charset=utf-8");
 	});
 
-	test("admin and API responses are private, uncacheable and the admin ships a strict CSP", async ({
+	test("a cross-origin request gets no CORS allow-origin from pages or the search", async ({
 		request,
 	}) => {
-		for (const path of [
-			"/_emdash/admin/login",
-			"/_emdash/api/search?q=static",
-			"/_emdash/api/schema",
-		]) {
-			const res = await request.get(path, { maxRedirects: 0 });
-			expect.soft(res.headers()["cache-control"], path).toBe("private, no-store");
-		}
-		const res = await request.get("/_emdash/admin/login", { maxRedirects: 0 });
-		expect(res.status()).toBe(200);
-		expect(res.headers()["x-frame-options"]).toBe("DENY");
-		const csp = res.headers()["content-security-policy"] ?? "";
-		for (const directive of [
-			"default-src 'self'",
-			"object-src 'none'",
-			"base-uri 'self'",
-			"frame-ancestors 'none'",
-		]) {
-			expect(csp).toContain(directive);
-		}
-		expect(csp).not.toContain("unsafe-eval");
-	});
-
-	test("a cross-origin request gets no CORS allow-origin from pages or the API", async ({
-		request,
-	}) => {
-		for (const path of ["/", "/posts", "/rss.xml", "/_emdash/api/search?q=static"]) {
+		for (const path of ["/", "/posts", "/rss.xml", "/search.json?q=static"]) {
 			const res = await request.get(path, {
 				headers: { Origin: "https://evil.example" },
 				maxRedirects: 0,

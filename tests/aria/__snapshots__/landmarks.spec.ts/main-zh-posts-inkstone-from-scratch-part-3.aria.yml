@@ -1,0 +1,42 @@
+- main:
+  - article:
+    - heading "从零开始用 Inkstone（3）：部署到边缘" [level=1]
+    - paragraph: 一个 Worker 管写作，一个 Worker 管网站，再加一条部署命令。整个网站离读者只有几毫秒。
+    - complementary "文章信息":
+      - time: /\d+年\d+月2日/
+      - text: 2 分钟读完
+      - link "第 3 篇，共 3 篇：从零开始用 Inkstone":
+        - /url: /zh/series/inkstone-from-scratch
+        - text: ""
+    - paragraph: 这是系列的最后一篇。空间有了，展示内容的页面也有了，该把它放到互联网上了。具体来说是放到 Cloudflare 上，两个部分在同一个网络里运行。
+    - heading "有哪些部件" [level=2]
+    - paragraph: 整个网站靠两个 Worker 支撑。第一个是 Inkstone：文字存在一个 Durable Object 里，上传的图片存在 R2 里。第二个就是网站本身：Astro 在边缘渲染页面，向 Inkstone 要已经发布的内容，自己什么也不存。
+    - heading "缓存为什么重要" [level=3]
+    - paragraph: 一个页面如果要向别人要文字，它就只能和对方的回答一样快。所以 Cloudflare 会把做好的页面保留一天，下一位读者拿到它时，两个 Worker 都不用运行。延迟基本上就是读者到最近的 Cloudflare 节点的距离，和静态网站遵循同样的物理规律。
+    - heading "部署" [level=2]
+    - text: Bash
+    - code: "# 构建 Astro 网站并部署 Worker bun run deploy # 然后让 Inkstone 认识这个网站，只需要一次 bun scripts/setup-inkstone.ts"
+    - button "复制代码"
+    - complementary: WASM 和 Workers 如果要加语法高亮，请使用 Shiki 的 JavaScript 正则引擎。默认的 Oniguruma 引擎会加载一个 WASM 文件，在 Workers 上需要额外配置。JS 引擎稍慢一点，但到处都能用。
+    - heading "不留遗憾地发布" [level=2]
+    - paragraph: 按下发布，Inkstone 就会通知网站，网站随即忘掉所有展示这个空间内容的页面，下一次访问时重新生成。Inkstone 会一直去看公开的页面，直到新版本真的出现在那里，才告诉你已经上线。
+    - paragraph: 有个习惯值得早点养成：在文章将来所在的页面上看草稿。Inkstone 可以把网站自己的页面放在编辑器旁边，而用最终的排版读自己的文字，意外地很适合用来发现错误。
+    - heading "走到这里" [level=2]
+    - paragraph: 系列到此结束。如果你一路跟下来，现在应该有了一个网站：文字有版本记录，可以全文搜索，编辑器知道页面长什么样，并且全部部署在边缘。剩下的就是写作了。
+    - link "Web 开发":
+      - /url: /zh/tag/webdev
+    - link "工具":
+      - /url: /zh/tag/tools
+    - navigation "专题导航":
+      - group: 从零开始用 Inkstone，第 3 篇，共 3 篇
+    - complementary:
+      - text: 本页目录
+      - navigation:
+        - button "有哪些部件" [expanded]
+        - button "缓存为什么重要"
+        - button "部署"
+        - button "不留遗憾地发布"
+        - button "走到这里"
+    - navigation "更多文章":
+      - link "上一篇 从零开始用 Inkstone（2）：把文字变成页面":
+        - /url: /zh/posts/inkstone-from-scratch-part-2

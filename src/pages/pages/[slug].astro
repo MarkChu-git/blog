@@ -1,52 +1,30 @@
 ---
-import { decodeSlug, extractPlainText, getEmDashEntry } from "emdash";
-
-import Prose from "../../components/Prose.astro";
-import { localePath, toLocale } from "../../i18n/locale";
-import Base from "../../layouts/Base.astro";
-import { PageArticle } from "../../ui/lists/PageArticle";
-import { introPath } from "../../utils/page-intro";
-import { snippetLine } from "../../utils/snippet";
-import { cardPath, entryPath, otherEntry } from "../../utils/translations";
+import { toLocale } from "../../i18n/locale";
+import { findEntry, groupPath, notFound } from "../../inkstone/addresses";
+import { introPath } from "../../inkstone/intros";
+import { listOf } from "../../inkstone/source";
+import { describedBy } from "../../inkstone/terms";
+import Page from "../../views/Page.astro";
 
 const locale = toLocale(Astro.currentLocale);
-
-const slug = decodeSlug(Astro.params.slug);
-
-if (!slug) {
-	return Astro.redirect(localePath(locale, "/404"));
+const [found, posts] = await Promise.all([
+	findEntry("pages", Astro.params.slug, locale),
+	listOf("blog"),
+]);
+if (!found) {
+	return notFound();
+}
+if (found.elsewhere !== undefined) {
+	return Astro.redirect(found.elsewhere + Astro.url.search, found.status);
 }
 
-// Its words are the introduction of a list, and that is where they are read, a preview included.
-const list = introPath(locale, slug);
-if (list) {
-	return Astro.redirect(list + Astro.url.search);
-}
-
-const { entry: page, cacheHint, fallbackLocale } = await getEmDashEntry("pages", slug, { locale });
-
-if (!page) {
-	return Astro.redirect(localePath(locale, "/404"));
-}
-
-// No translation: the page is the original's, at its own address.
-if (fallbackLocale) {
-	return Astro.redirect(entryPath(toLocale(fallbackLocale), "pages", page));
-}
-
-if (Astro.cache?.enabled) {
-	Astro.cache.set(cacheHint);
+// Its words are the introduction of a list or a series, and that is where they are read.
+const { slug } = found.entry;
+const group = describedBy(posts, slug, locale);
+const place = introPath(locale, slug) ?? (group && groupPath(locale, group, slug));
+if (place) {
+	return Astro.redirect(place + Astro.url.search);
 }
 ---
 
-<Base
-	title={page.data.title}
-	description={snippetLine(extractPlainText(page.data.content ?? []), 160)}
-	card={cardPath(locale, "pages", page)}
-	other={await otherEntry(locale, "pages", page.data.id)}
-	content={{ collection: "pages", id: page.data.id, slug }}
->
-	<PageArticle title={page.data.title} titleEditProps={page.edit.title}>
-		<Prose value={page.data.content} />
-	</PageArticle>
-</Base>
+<Page entry={found.entry} locale={locale} />

@@ -9,7 +9,8 @@ import { run } from "./helpers/spawn";
 import { loadWorkflows } from "./helpers/workflows";
 
 const TRACKED = run("git", ["ls-files"], { cwd: fromRoot() }).stdout.split("\n").filter(Boolean);
-const MARKDOWN = TRACKED.filter((file) => file.endsWith(".md") && !file.startsWith("src/"));
+/** What is in `demo/` are texts for the site and not documentation of it. */
+const MARKDOWN = TRACKED.filter((file) => file.endsWith(".md") && !/^(?:src|demo)\//u.test(file));
 const AGENTS = readFileSync(fromRoot("AGENTS.md"), "utf8");
 const SCRIPTS = Object.keys(PKG.scripts);
 
@@ -31,11 +32,6 @@ describe("documentation entry points", () => {
 		expect(readlinkSync(fromRoot("CLAUDE.md"))).toBe("AGENTS.md");
 	});
 
-	it("keeps the skills folder reachable for Claude through a symlink into .agents", () => {
-		expect(lstatSync(fromRoot(".claude/skills")).isSymbolicLink()).toBe(true);
-		expect(readlinkSync(fromRoot(".claude/skills"))).toBe("../.agents/skills");
-	});
-
 	it("has the standard project documents", () => {
 		for (const file of [
 			"README.md",
@@ -53,7 +49,7 @@ describe("documentation entry points", () => {
 			"bun run build",
 			"bun run test",
 			"bun run ci",
-			"bun run seed:local",
+			"bun run demo",
 		]) {
 			expect(AGENTS, command).toContain(command);
 		}
@@ -80,10 +76,9 @@ function pageFile(route: string): string | undefined {
 }
 
 describe("the AGENTS.md page table", () => {
-	const section = AGENTS.split("| Home ")[1] ?? "";
+	const section = AGENTS.split("| Home ")[1]?.split("\n\n")[0] ?? "";
 	const routes = section
 		.split("\n")
-		.slice(0, 14)
 		.flatMap((line) => [...line.matchAll(/`(\/[^`]*)`/gu)].map((m) => m[1]))
 		.filter((route) => !route.includes(" "));
 
@@ -170,16 +165,7 @@ describe("commands mentioned in markdown", () => {
 
 	it("every npm script that a human is expected to run is mentioned somewhere", () => {
 		const text = MARKDOWN.map((file) => read(file)).join("\n");
-		for (const script of [
-			"dev",
-			"build",
-			"test",
-			"test:e2e",
-			"knip",
-			"typecheck",
-			"seed:local",
-			"ci",
-		]) {
+		for (const script of ["dev", "build", "test", "test:e2e", "knip", "typecheck", "demo", "ci"]) {
 			expect(text, script).toContain(script);
 		}
 	});
@@ -201,48 +187,6 @@ describe("links in markdown", () => {
 	it("every relative link points at a file that exists", () => {
 		const broken = links.filter((link) => !exists(link)).map((l) => `${l.file} -> ${l.target}`);
 		expect(broken).toStrictEqual([]);
-	});
-});
-
-interface McpServer {
-	type: string;
-	url: string;
-}
-
-/** The docs server entry, whichever key (`mcpServers` or `servers`) the tool's schema uses. */
-function docsServer(config: Record<string, Record<string, McpServer> | undefined>): McpServer {
-	const servers = config.mcpServers ?? config.servers ?? {};
-	return servers["emdash-docs"];
-}
-
-describe("the MCP and editor configuration", () => {
-	const files = [".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json"];
-	const configs = files.map(
-		(file) => JSON.parse(read(file)) as Record<string, Record<string, McpServer> | undefined>,
-	);
-
-	it("is valid JSON in all three tools' files", () => {
-		expect(configs).toHaveLength(3);
-	});
-
-	it("points every tool at the same documentation server", () => {
-		const urls = configs.map((config) => docsServer(config).url);
-		expect(new Set(urls).size).toBe(1);
-		expect(urls[0]).toBe("https://docs.emdashcms.com/mcp");
-	});
-
-	it("only talks to the server over HTTPS", () => {
-		for (const config of configs) {
-			const server = docsServer(config);
-			expect(server.url.startsWith("https://")).toBe(true);
-			expect(server.type).toBe("http");
-		}
-	});
-
-	it("uses `mcpServers` for Claude and Cursor and `servers` for VS Code (their schemas differ)", () => {
-		expect(Object.keys(configs[0])).toStrictEqual(["mcpServers"]);
-		expect(Object.keys(configs[1])).toStrictEqual(["mcpServers"]);
-		expect(Object.keys(configs[2])).toStrictEqual(["servers"]);
 	});
 });
 

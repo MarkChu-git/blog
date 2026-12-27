@@ -3,10 +3,10 @@ import { existsSync } from "node:fs";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 
+import { cardPath, hasPages } from "../../src/inkstone/addresses";
 import { subsetsFor } from "../../src/ui/share/fonts";
 import { CARD, pick, PLACES, toPixels, WALLS, type Companion } from "../../src/ui/share/places";
 import { words } from "../../src/ui/share/title";
-import { cardPath, hasPages } from "../../src/utils/translations";
 
 const COMPANIONS: Companion[] = ["cat", "picture"];
 
@@ -93,13 +93,12 @@ describe("the fonts of a card", () => {
 });
 
 describe("the address of a card", () => {
-	const data = { id: "01H", slug: "a-post", updatedAt: new Date(1000) };
-
 	it("is that of the entry in its language, and new after an edit", () => {
-		expect(cardPath("en", "posts", { data })).toBe("/og/posts/a-post.jpg?v=rs");
-		expect(cardPath("zh", "docs", { data })).toBe("/zh/og/docs/a-post.jpg?v=rs");
-		expect(cardPath("en", "posts", { data: { ...data, updatedAt: new Date(2000) } })).not.toBe(
-			cardPath("en", "posts", { data }),
+		const entry = { slug: "a-post", release: "1a" };
+		expect(cardPath("en", "posts", entry)).toBe("/og/posts/a-post.jpg?v=1a");
+		expect(cardPath("zh", "docs", entry)).toBe("/zh/og/docs/a-post.jpg?v=1a");
+		expect(cardPath("en", "posts", { ...entry, release: "2b" })).not.toBe(
+			cardPath("en", "posts", entry),
 		);
 	});
 

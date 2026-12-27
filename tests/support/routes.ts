@@ -1,5 +1,5 @@
 import { ROUTES } from "../e2e/routes";
-import { PATH } from "./seed-content";
+import { PATH } from "./picks";
 
 /**
  * A small, representative slice of the route table for the heavier resilience scenarios: a list, an
@@ -11,7 +11,7 @@ export const SAMPLE_ROUTES: string[] = [
 	PATH.article,
 	"/notes",
 	"/series",
-	"/series/emdash-from-scratch",
+	"/series/inkstone-from-scratch",
 	PATH.docDeploy,
 	"/search",
 	"/archive",

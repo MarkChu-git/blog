@@ -69,9 +69,8 @@ real noise floor.
 
 ## What is made deterministic
 
-- **Dates and the year.** Entries are stamped with the moment the database was seeded and the
-  footer prints the current year. `tests/support/stabilize.ts` rewrites both to fixed text of the
-  same shape before capture.
+- **The year.** The footer prints the current one; `tests/support/stabilize.ts` rewrites it to a
+  fixed one before capture. The dates of the entries are written in `demo/`.
 - **Motion.** The projects set `reducedMotion: "reduce"` and every screenshot uses
   `animations: "disabled"`, so load-in, scroll reveals and the theme view transition cannot be
   caught mid-flight.
@@ -81,12 +80,11 @@ real noise floor.
 
 ## Things that change every baseline at once
 
-- A different seed: list order follows the millisecond each entry was inserted.
+- Other texts in `demo/`.
 - A different font build or Chromium version (Playwright update).
 - A change to `src/ui/theme/cat.ts` (colour or type tokens).
 
 ## Flakes
 
-The local preview runs on SQLite inside workerd. Under several parallel workers it can answer
-`SQLITE_BUSY` ("database is locked"), which the site turns into a 404 for a page that exists or
-into an empty search. CI runs two workers with one retry; locally prefer `--workers=1` or `2`.
+Every page asks the one local Inkstone, so many parallel workers make each other slow. CI runs two
+workers with one retry; locally prefer `--workers=1` or `2`.

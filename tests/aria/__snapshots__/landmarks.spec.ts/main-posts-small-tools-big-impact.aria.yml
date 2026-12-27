@@ -2,8 +2,10 @@
   - article:
     - heading "Small Tools, Big Impact" [level=1]
     - paragraph: The best developer tools do one thing well and get out of your way. A love letter to focused software.
+    - figure:
+      - img "Wrenches and hand tools hanging on a workshop wall"
     - complementary "Post details":
-      - time: /June \d+, \d+/
+      - time: /April \d+, \d+/
       - text: 3 min read
       - 'link "Part 2 of 4: Just Enough"':
         - /url: /series/just-enough
@@ -24,7 +26,6 @@
       - /url: /tag/tools
     - navigation "Series navigation":
       - group: Part 2 of 4 in Just Enough
-    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:

@@ -18,7 +18,7 @@ test.describe("a cover as a keycap", () => {
 		await expect(cover(page).locator("img")).toBeVisible();
 	});
 
-	for (const path of ["/series", "/series/emdash-from-scratch"]) {
+	for (const path of ["/series", "/series/inkstone-from-scratch"]) {
 		test(`has its light exactly over the picture on ${path}`, async ({ page }) => {
 			const said: string[] = [];
 			page.on("console", (m) => {

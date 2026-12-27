@@ -3,8 +3,8 @@ rules:
     languages: [typescript]
     severity: ERROR
     message: >-
-      Do not assign to innerHTML/outerHTML. Build DOM nodes, or render through React; CMS HTML
-      goes through Portable Text, which escapes it.
+      Do not assign to innerHTML/outerHTML. Build DOM nodes, or render through React; the
+      HTML of an entry goes through src/components/Pieces.astro.
     pattern-either:
       - pattern: $EL.innerHTML = $X
       - pattern: $EL.outerHTML = $X
@@ -15,7 +15,7 @@ rules:
   - id: site.no-dangerously-set-inner-html
     languages: [typescript]
     severity: ERROR
-    message: dangerouslySetInnerHTML bypasses React's escaping. Render Portable Text instead.
+    message: dangerouslySetInnerHTML bypasses React's escaping. Render nodes instead.
     pattern: <$C dangerouslySetInnerHTML={...} />
     paths:
       exclude: [src/ui/vendor/**]
@@ -71,13 +71,13 @@ rules:
       `import.meta.env`.
     pattern: process.env
     paths:
-      include: ["src/**", "plugins/**"]
+      include: ["src/**"]
 
   - id: site.no-node-builtins-in-worker
     languages: [typescript]
     severity: ERROR
     message: >-
-      The site runs in a Worker: there is no file system or child process. Use bindings (D1, R2) or
+      The site runs in a Worker: there is no file system or child process. Use bindings or
       fetch instead of node:fs / node:child_process.
     patterns:
       - pattern-either:
@@ -89,7 +89,7 @@ rules:
           metavariable: $MOD
           regex: ^(node:)?(fs|fs/promises|child_process)$
     paths:
-      include: ["src/**", "plugins/**"]
+      include: ["src/**"]
 
   - id: site.no-math-random-for-ids
     languages: [typescript]
@@ -109,7 +109,7 @@ rules:
               metavariable: $X
               regex: (?i)^(.*[_-])?(id|uuid|guid|token|nonce|secret|session|key|salt)s?$|^.*(Id|Uuid|Token|Nonce|Secret|Key|Salt)s?$
     paths:
-      include: ["src/**", "plugins/**"]
+      include: ["src/**"]
 
   - id: site.no-unguarded-web-storage
     languages: [typescript]
@@ -142,7 +142,7 @@ rules:
             ...
           }
     paths:
-      include: ["src/**", "plugins/**"]
+      include: ["src/**"]
 
   - id: site.no-console-log
     languages: [typescript]
@@ -155,7 +155,7 @@ rules:
       - pattern: console.debug(...)
       - pattern: console.trace(...)
     paths:
-      include: ["src/**", "plugins/**"]
+      include: ["src/**"]
 
   - id: site.no-hardcoded-dev-or-platform-url
     languages: [typescript]
@@ -171,7 +171,7 @@ rules:
           metavariable: $URL
           regex: ^https?://(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|[a-z0-9-]+(\.[a-z0-9-]+)*\.(workers|pages)\.dev)([:/?#].*)?$
     paths:
-      include: ["src/**", "plugins/**"]
+      include: ["src/**"]
 
   - id: site.no-insecure-http-url
     languages: [typescript]
@@ -188,7 +188,7 @@ rules:
           metavariable: $URL
           regex: ^(?!http://(localhost|127\.0\.0\.1|www\.w3\.org/|www\.sitemaps\.org/|purl\.org/|schemas\.xmlsoap\.org/|www\.google\.com/schemas/)).*
     paths:
-      include: ["src/**", "plugins/**"]
+      include: ["src/**"]
 
   - id: site.fetch-without-ok-check
     languages: [typescript]
@@ -215,7 +215,7 @@ rules:
           if (<... $R.status ...>) $S
           ...
     paths:
-      include: ["src/**", "plugins/**"]
+      include: ["src/**"]
 
   - id: site.no-wildcard-cors
     languages: [typescript]

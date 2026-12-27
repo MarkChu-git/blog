@@ -4,22 +4,22 @@
   - paragraph: 4 posts
   - list:
     - listitem:
-      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]':
-        - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
-          - /url: /posts/emdash-from-scratch-part-3
-      - time: /Jun \d+, \d+/
+      - 'heading "Inkstone from Scratch, Part 3: Deploying to the Edge" [level=2]':
+        - 'link "Inkstone from Scratch, Part 3: Deploying to the Edge"':
+          - /url: /posts/inkstone-from-scratch-part-3
+      - time: /Nov 2, \d+/
     - listitem:
-      - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=2]':
-        - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
-          - /url: /posts/emdash-from-scratch-part-2
-      - time: /Jun \d+, \d+/
+      - 'heading "Inkstone from Scratch, Part 2: Rendering What You Wrote" [level=2]':
+        - 'link "Inkstone from Scratch, Part 2: Rendering What You Wrote"':
+          - /url: /posts/inkstone-from-scratch-part-2
+      - time: /Oct 5, \d+/
     - listitem:
-      - 'heading "EmDash from Scratch, Part 1: Content Models" [level=2]':
-        - 'link "EmDash from Scratch, Part 1: Content Models"':
-          - /url: /posts/emdash-from-scratch-part-1
-      - time: /Jun \d+, \d+/
+      - 'heading "Inkstone from Scratch, Part 1: Content Models" [level=2]':
+        - 'link "Inkstone from Scratch, Part 1: Content Models"':
+          - /url: /posts/inkstone-from-scratch-part-1
+      - time: /Sep \d+, \d+/
     - listitem:
       - heading "The Case for Static" [level=2]:
         - link "The Case for Static":
           - /url: /posts/the-case-for-static
-      - time: /Jun \d+, \d+/
+      - time: /Mar 2, \d+/

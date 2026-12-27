@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-import { PATH } from "../support/seed-content";
+import { PATH } from "../support/picks";
 import {
 	SITE,
 	attrValues,
 	drafts,
 	fetchPath,
 	metaContent,
+	plain,
 	published,
-	str,
 	termsOf,
 	titleOf,
 	visibleText,
@@ -16,21 +16,14 @@ import {
 	pageBody,
 } from "./http-util";
 
-// Content from seed/seed.json must show up on the right pages, and only on those.
+// The texts of demo/ must show up on the right pages, and only on those.
 
 const posts = published("posts");
 const hrefsOf = (html: string) => attrValues(html, "a", "href");
 const h1Of = (html: string) =>
 	visibleText(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u.exec(html)?.[1] ?? "").trim();
-const textOfPortable = (blocks: unknown): string => {
-	if (!Array.isArray(blocks)) {
-		return "";
-	}
-	return blocks
-		.flatMap((b: { children?: { text?: string }[] }) => b.children ?? [])
-		.map((c) => c.text ?? "")
-		.join(" ");
-};
+/** The first words of a text, without its signs. */
+const startOf = (markdown: string) => plain(markdown).slice(0, 40).replaceAll("’", "'");
 
 test.describe("home and navigation", () => {
 	test("home shows the site title and tagline", async ({ request }) => {
@@ -43,7 +36,7 @@ test.describe("home and navigation", () => {
 		expect(description.endsWith(` ${SITE.tagline}`), description).toBe(true);
 	});
 
-	test("the primary menu from the seed is linked on every kind of page", async ({ request }) => {
+	test("the primary menu is linked on every kind of page", async ({ request }) => {
 		for (const path of ["/", PATH.post, PATH.doc, "/search", "/404"]) {
 			const html = path === "/404" ? await bodyOf(request, path) : await pageBody(request, path);
 			const hrefs = hrefsOf(html);
@@ -69,32 +62,29 @@ test.describe("posts", () => {
 		const text = visibleText(body);
 		for (const post of posts) {
 			expect.soft(hrefs, post.slug).toContain(`/posts/${post.slug}`);
-			expect.soft(text, post.slug).toContain(str(post.data.title));
+			expect.soft(text, post.slug).toContain(post.title);
 		}
 		for (const draft of drafts("posts")) {
 			expect(hrefs).not.toContain(`/posts/${draft.slug}`);
-			expect(text).not.toContain(str(draft.data.title));
+			expect(text).not.toContain(draft.title);
 		}
 	});
 
 	test("each post page has its title as h1 and its excerpt as description", async ({ request }) => {
 		for (const post of posts) {
 			const { body } = await fetchPath(request, `/posts/${post.slug}`);
-			expect.soft(h1Of(body), post.slug).toBe(str(post.data.title));
-			expect.soft(titleOf(body), post.slug).toBe(`${str(post.data.title)} | ${SITE.title}`);
-			expect.soft(metaContent(body, "description"), post.slug).toBe(str(post.data.excerpt));
+			expect.soft(h1Of(body), post.slug).toBe(post.title);
+			expect.soft(titleOf(body), post.slug).toBe(`${post.title} | ${SITE.title}`);
+			expect.soft(metaContent(body, "description"), post.slug).toBe(post.excerpt);
 		}
 	});
 
 	test("each post page renders the start of its body text", async ({ request }) => {
 		for (const post of posts) {
 			const { body } = await fetchPath(request, `/posts/${post.slug}`);
-			const firstSentence = textOfPortable(post.data.content)
-				.split(/(?<=[.!?])\s/u)[0]
-				.slice(0, 60);
 			expect
 				.soft(visibleText(body).replaceAll("’", "'"), post.slug)
-				.toContain(firstSentence.replaceAll("’", "'"));
+				.toContain(startOf(post.markdown));
 		}
 	});
 
@@ -118,15 +108,15 @@ test.describe("posts", () => {
 	});
 
 	test("posts in the series link to each other", async ({ request }) => {
-		const inSeries = posts.filter((p) => p.taxonomies?.series?.includes("emdash-from-scratch"));
+		const inSeries = posts.filter((p) => p.series === "inkstone-from-scratch");
 		expect(inSeries.length).toBeGreaterThan(1);
-		const { body } = await fetchPath(request, "/series/emdash-from-scratch");
+		const { body } = await fetchPath(request, "/series/inkstone-from-scratch");
 		const hrefs = hrefsOf(body);
 		for (const post of inSeries) {
 			expect.soft(hrefs, post.slug).toContain(`/posts/${post.slug}`);
 		}
 		const part = await fetchPath(request, `/posts/${inSeries[0].slug}`);
-		expect(hrefsOf(part.body)).toContain("/series/emdash-from-scratch");
+		expect(hrefsOf(part.body)).toContain("/series/inkstone-from-scratch");
 	});
 });
 
@@ -140,7 +130,7 @@ test.describe("taxonomy archives", () => {
 					.filter((h, i, all) => all.indexOf(h) === i)
 					.toSorted();
 				const expected = posts
-					.filter((p) => p.taxonomies?.[taxonomy]?.includes(term.slug))
+					.filter((p) => (taxonomy === "tag" ? p.tags : [p[taxonomy]]).includes(term.slug))
 					.map((p) => `/posts/${p.slug}`)
 					.toSorted();
 				expect.soft(listed, `/${taxonomy}/${term.slug}`).toEqual(expected);
@@ -154,8 +144,7 @@ test.describe("notes, docs and pages", () => {
 	test("/notes renders the text of every published note", async ({ request }) => {
 		const text = visibleText(await pageBody(request, "/notes")).replaceAll("’", "'");
 		for (const note of published("notes")) {
-			const snippet = textOfPortable(note.data.content).slice(0, 40).replaceAll("’", "'");
-			expect.soft(text, note.slug).toContain(snippet);
+			expect.soft(text, note.slug).toContain(startOf(note.markdown));
 		}
 	});
 
@@ -165,7 +154,7 @@ test.describe("notes, docs and pages", () => {
 		const hrefs = hrefsOf(body);
 		for (const doc of published("docs")) {
 			expect.soft(hrefs, doc.slug).toContain(`/docs/${doc.slug}`);
-			expect.soft(text, doc.slug).toContain(str(doc.data.title));
+			expect.soft(text, doc.slug).toContain(doc.title);
 		}
 	});
 
@@ -175,9 +164,9 @@ test.describe("notes, docs and pages", () => {
 		const known = new Set(published("docs").map((d) => `/docs/${d.slug}`));
 		for (const doc of published("docs")) {
 			const { body } = await fetchPath(request, `/docs/${doc.slug}`);
-			expect.soft(h1Of(body), doc.slug).toBe(str(doc.data.title));
-			expect.soft(visibleText(body), doc.slug).toContain(str(doc.data.summary));
-			expect.soft(metaContent(body, "description"), doc.slug).toBe(str(doc.data.summary));
+			expect.soft(h1Of(body), doc.slug).toBe(doc.title);
+			expect.soft(visibleText(body), doc.slug).toContain(doc.excerpt);
+			expect.soft(metaContent(body, "description"), doc.slug).toBe(doc.excerpt);
 			// Prev/next and sidebar links stay inside the published docs.
 			for (const href of hrefsOf(body).filter((h) => h.startsWith("/docs/"))) {
 				expect.soft(known.has(href), `${doc.slug} → ${href}`).toBe(true);
@@ -185,11 +174,10 @@ test.describe("notes, docs and pages", () => {
 		}
 	});
 
-	test("the about page renders the seed page body", async ({ request }) => {
+	test("the about page renders its text", async ({ request }) => {
 		const page = published("pages")[0];
 		const { body } = await fetchPath(request, `/pages/${page.slug}`);
-		expect(h1Of(body)).toBe(str(page.data.title));
-		const start = textOfPortable(page.data.content).slice(0, 40).replaceAll("’", "'");
-		expect(visibleText(body).replaceAll("’", "'")).toContain(start);
+		expect(h1Of(body)).toBe(page.title);
+		expect(visibleText(body).replaceAll("’", "'")).toContain(startOf(page.markdown));
 	});
 });

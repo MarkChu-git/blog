@@ -3,7 +3,6 @@ import type { Locale } from "./locale";
 /** Words of the parts that also run in the browser: the masthead, the footer, the palette. */
 const en = {
 	nav: "Primary",
-	admin: "Admin",
 	search: "Search (⌘K)",
 	/** The link to the other language, in that language. */
 	otherLanguage: { short: "中", name: "中文" },
@@ -51,7 +50,6 @@ export type ShellStrings = typeof en;
 
 const zh: ShellStrings = {
 	nav: "主导航",
-	admin: "后台",
 	search: "搜索（⌘K）",
 	otherLanguage: { short: "EN", name: "English" },
 	theme: { light: "浅色", dark: "深色", system: "跟随系统" },

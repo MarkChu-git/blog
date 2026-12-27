@@ -58,7 +58,7 @@ describe("vite.config.ts", () => {
 		expect(config.fmt).toMatchObject({ useTabs: true, sortImports: true, printWidth: 100 });
 	});
 
-	it("splits tests into node, jsdom, Astro Container, workerd, plugin, schema, property, bench and tooling projects", () => {
+	it("splits tests into node, jsdom, Astro Container, workerd, schema, property, bench and tooling projects", () => {
 		const projects = (config.test as { projects: ({ test: Record<string, unknown> } | string)[] })
 			.projects;
 		const inline = projects.filter(
@@ -68,7 +68,6 @@ describe("vite.config.ts", () => {
 		expect(Object.keys(byName).toSorted()).toStrictEqual([
 			"bench",
 			"component",
-			"plugin",
 			"property",
 			"schema",
 			"tooling",
@@ -134,26 +133,9 @@ describe("site conventions (AGENTS.md rules)", () => {
 		expect(readFileSync("astro.config.ts", "utf8")).toMatch(/output:\s*"server"/u);
 	});
 
-	it("never uses getStaticPaths for CMS pages", () => {
+	it("never uses getStaticPaths: what is published after a build has to be there", () => {
 		for (const file of pages) {
 			expect(readFileSync(file, "utf8"), `[${file}]`).not.toContain("getStaticPaths");
-		}
-	});
-
-	it("sets the cache hint on every page that queries content", () => {
-		const queries = /getEmDashCollection|getEmDashEntry|getEntryTerms|getTerm\b/u;
-		const querying = pages.filter(
-			(f) => f.endsWith(".astro") && queries.test(readFileSync(f, "utf8")),
-		);
-		expect(querying.length).toBeGreaterThan(5);
-		for (const file of querying) {
-			expect(readFileSync(file, "utf8"), `[${file}]`).toContain("Astro.cache.set");
-		}
-	});
-
-	it("keeps taxonomy names singular in queries, matching the seed", () => {
-		for (const file of pages.filter((f) => f.endsWith(".astro"))) {
-			expect(readFileSync(file, "utf8"), `[${file}]`).not.toMatch(/["'](?:categories|tags)["']/u);
 		}
 	});
 });

@@ -2,7 +2,7 @@
    The callbacks passed to page.evaluate run inside the page, so each one carries its own helpers. */
 import { expect, test, type Page } from "@playwright/test";
 
-import { PATH } from "../support/seed-content";
+import { PATH } from "../support/picks";
 import { ARTICLE } from "./helpers";
 
 // A4 at 96 dpi.
@@ -16,7 +16,6 @@ function renderedControls(page: Page): Promise<Record<string, number>> {
 			searchIcon: 'a[aria-label^="Search"]',
 			progress: ".reading-progress",
 			copy: ".code-copy",
-			commentForm: ".ec-comment-form",
 			footerCat: ".cat--peek",
 		};
 		const shown = (el: Element) => {
@@ -57,7 +56,6 @@ test.describe("print", () => {
 				searchIcon: 0,
 				progress: 0,
 				copy: 0,
-				commentForm: 0,
 				footerCat: 0,
 			});
 		});

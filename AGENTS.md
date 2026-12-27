@@ -1,12 +1,14 @@
-This is an EmDash site -- a CMS built on Astro with a full admin UI. The UI layer is **React + Astryx + StyleX**; Astro pages are thin shells around it. Deployed to Cloudflare Workers (D1 + R2).
+This is a personal site whose texts are written in [Inkstone](https://github.com/TuuHub/inkstone) and shown here: Astro pages are thin shells around a UI in **React + Astryx + StyleX**. Deployed to Cloudflare Workers. It stores nothing itself.
 
 ## Commands
 
 ```bash
-bun run dev           # Start the Astro dev server
+bun run demo          # A local Inkstone with the texts of demo/ in it; leave it running, and start it again after changing them
+bun run dev           # Start the Astro dev server (asks the local Inkstone, or INKSTONE_URL)
 bun run typecheck     # astro check -- must stay at 0 errors
 bun run check:no-js   # fails if any .js/.jsx/.mjs/.cjs file is tracked (pre-commit hook + CI)
 bun run build         # Production build (output in .cloudflare/output/)
+bun run build:demo    # The same, but it asks the local Inkstone: for a preview and the browser tests
 bun run preview       # Preview the production build
 bun run deploy        # astro build && cf deploy --prebuilt
 bun run lint          # vp check: Oxfmt + Oxlint (every category, type-aware) -- config is the `fmt`/`lint` blocks in vite.config.ts
@@ -14,7 +16,7 @@ bun run fmt           # vp fmt: format everything (also `bunx vp check --fix`)
 bun run semgrep       # Semgrep: every rule file in .semgrep/ + registry packs (needs `pip install semgrep` and network)
 bun run check:no-coauthor  # fails if a tracked file carries a model-named co-author trailer
 bun run knip          # unused files, exports and dependencies
-bun run test          # vp test run: every Vitest project (unit, component, property, plugin, schema, astro, worker, tooling; config in vite.config.ts)
+bun run test          # vp test run: every Vitest project (unit, component, property, schema, astro, worker, tooling; config in vite.config.ts)
 bunx vp test run --project tooling  # only the repository-tooling tests (hooks, workflows, scanners, gates); needs semgrep, gitleaks, actionlint, shellcheck or skips with a warning
 bun run check:bundle  # JS/CSS budgets for the built site (run after `bun run build`; config/bundle-budget.json)
 bun run audit:gate    # bun audit with expiring, reasoned waivers in config/audit-exceptions.json (needs network)
@@ -23,35 +25,36 @@ bun run test:mutation # Stryker mutation testing of src/utils and the pure UI mo
 bun run test:models   # model checking (tla-ts) and simulated journeys (tear) of what depends on the order of things, and a planted mistake for each model; about a minute
 bun run test:load     # autocannon smoke against a running preview (LOAD_URL), thresholds in config/load-budget.json
 bun run check:renovate  # renovate-config-validator on .github/renovate.json (downloads renovate)
-bun run seed:local    # seed the local database (needed once on a fresh checkout before e2e)
-bun run test:e2e      # Playwright (desktop + phone projects) against a running `astro preview` (build + preview first)
+bun run test:e2e      # Playwright (desktop + phone projects) against a running preview (`bun run build:demo`, then `./scripts/preview-demo.sh`)
 bun run test:aria     # Playwright ARIA snapshots of every route and widget; accept a change with `-- --update-snapshots=changed`
 bun run test:visual   # Playwright pixel comparison (needs baselines recorded by CI; see tests/visual/README.md)
 bun run test:resilience  # Playwright resilience scenarios: offline/slow networks, blocked resources, hostile input, devices, preferences
 bun run test:cross-browser  # the smoke and SEO specs on Firefox and WebKit (opt-in: `BROWSERS=all`; run `bunx playwright install firefox webkit` once)
 bun run ci            # the fast checks CI runs: no-js, no-coauthor, vp check, knip, typecheck, unit tests, build
 bun run theme:build   # Rebuild the Astryx theme (src/ui/theme/cat.{css,js,d.ts}) after editing cat.ts
-bunx emdash types     # Regenerate TypeScript types from a running site
+bun scripts/setup-inkstone.ts https://site  # Set up a real Inkstone for the site and give its keys to the Worker (README, Deploy)
 ```
 
-The admin UI is at `http://localhost:4321/_emdash/admin`.
+What is written is not in this repository. In development it comes from `demo/`, Markdown files that `bun run demo` puts into an Inkstone on this computer.
 
 ## Key Files
 
 | File                     | Purpose                                                                                                                                                                         |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `astro.config.ts`        | Astro config: `emdash()`, React, `stylex.vite()`, fonts                                                                                                                         |
-| `cloudflare.config.ts`   | Worker name, compat flags, D1 / R2 / Worker Loader bindings (replaces `wrangler.jsonc`)                                                                                         |
-| `src/live.config.ts`     | EmDash loader registration (boilerplate -- don't modify)                                                                                                                        |
-| `seed/seed.json`         | Schema definition + demo content (collections, fields, taxonomies, menus, widgets)                                                                                              |
-| `emdash-env.d.ts`        | Generated types for collections (auto-regenerated on dev server start)                                                                                                          |
-| `src/layouts/Base.astro` | Only layout: EmDash wiring (menus, SEO, page contributions) around `SiteShell`                                                                                                  |
+| `astro.config.ts`        | Astro config: both languages, React, `stylex.vite()`, fonts, whose pictures may be resized, the cache                                                                           |
+| `cloudflare.config.ts`   | Worker name, domain, compat flags and bindings: the three site keys as secrets, Images, assets (replaces `wrangler.jsonc`)                                                      |
+| `src/site.config.ts`     | Title, tagline, menu, footer credit, and the address of the Inkstone                                                                                                            |
+| `src/inkstone/`          | All that is asked of Inkstone and what is made of it (see Content)                                                                                                              |
+| `src/link/`              | Links to other sites: whose player follows from an address, and what a card says                                                                                                |
+| `scripts/spaces.ts`      | What the site needs to find in Inkstone: three spaces, their addresses and fields                                                                                               |
+| `demo/`                  | The texts of the local Inkstone, for development and the tests: `<slug>.<language>.md`, `pictures/`, `tags.yaml`                                                                |
+| `src/layouts/Base.astro` | Only layout: menu, languages and SEO (`Head.astro`) around `SiteShell`                                                                                                          |
 | `src/pages/`             | Astro pages -- all server-rendered, thin shells (see Architecture)                                                                                                              |
 | `src/ui/`                | All React UI (Astryx components + StyleX styles)                                                                                                                                |
 | `src/ui/theme/cat.ts`    | The design tokens: Astryx `defineTheme`: neutrals, hairlines, one accent. Single source of truth for colours                                                                    |
 | `config/`                | Tool configs that need not sit at the root (knip, Lighthouse CI, Stryker + its Vitest config, gitleaks) and the gate policies (audit waivers, bundle, licence and load budgets) |
 | `tsconfig.json`          | Extends `astro/tsconfigs/strict`; keep `bun run typecheck` at 0 errors                                                                                                          |
-| `src/styles/global.css`  | Only global CSS: html/body defaults + legacy token aliases for EmDash-owned markup                                                                                              |
+| `src/styles/global.css`  | Only global CSS: html/body defaults, motion, and what cannot be StyleX                                                                                                          |
 | `src/i18n/`              | The two languages: addresses, and every word of the interface                                                                                                                   |
 | `src/ui/keys.ts`         | The wall of keys, laid by rule from the site's name, and the one of the 404 (`home/Wall.tsx`)                                                                                   |
 | `src/scripts/wall/`      | The same wall as a lit WebGL scene (`ogl`): shaders, springs, one rig of lights per theme; loaded by `src/scripts/gpu.ts`                                                       |
@@ -62,34 +65,32 @@ The admin UI is at `http://localhost:4321/_emdash/admin`.
 | `config/route-cache.ts`  | How long Cloudflare may keep each page, and what clears it                                                                                                                      |
 | `config/astryx-css.ts`   | Cuts the library's stylesheet to the components in use (PurgeCSS, build only)                                                                                                   |
 | `config/chinese-font.ts` | Offers Noto Sans SC in the weights that look like Geist's, on the pages and the share cards                                                                                     |
-| `src/components/`        | Astro-only content renderers (`Prose.astro`, `CodeBlock.astro`)                                                                                                                 |
-| `plugins/blog-blocks/`   | Portable Text block plugin (Link, Callout, YouTube, ButtonLink) -- Astro components                                                                                             |
+| `src/components/`        | Astro-only content renderers: `Prose.astro`, the pieces of a text (`Pieces.astro`), `CodeBlock`, `Callout`, `ButtonLink`, `Picture`, `LinkFace`                                 |
 
-## Skills
+## Content
 
-Agent skills are in `.agents/skills/`. Load them when working on specific tasks:
+Three spaces in Inkstone, each with a key of its own: `blog`, `notes` and `docs` (`src/inkstone/source.ts`). `scripts/spaces.ts` says what they need there, for the demo and a real one alike.
 
-- **building-emdash-site** -- Querying content, rendering Portable Text, schema design, seed files, site features (menus, widgets, search, SEO, comments, bylines). Start here.
-- **creating-plugins** -- Building EmDash plugins with hooks, storage, admin UI, API routes, and Portable Text block types.
-- **emdash-cli** -- CLI commands for content management, seeding, type generation, and visual editing flow.
-
-## Documentation
-
-The EmDash docs are available as an MCP server at `https://docs.emdashcms.com/mcp`. When you need to verify an API, hook, config option, field type, or pattern, call `search_docs` against the live documentation rather than relying on training-data recall. The docs reflect current behaviour; assumptions may not.
-
-This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json` so Claude Code, Cursor, and VS Code auto-discover the docs server. Other tools (OpenCode, Windsurf, etc.) need a manual one-time setup -- see [docs.emdashcms.com/docs-mcp](https://docs.emdashcms.com/docs-mcp).
+- **An entry** is a post of Inkstone read in one language (`entries.ts`): everything that says anything is a text of one of its languages, so `read` gives nothing for a language it was not written in. A post is public, unlisted (at its address, in no list, kept from search engines) or a page.
+- **Series and categories** are two fields of the space `blog` (`terms.ts`). What is typed there may be the name or the slug. A page with that slug is the description of the series: its title in each language, its excerpt, its share image as the cover.
+- **Pages** with the slug `home`, `posts`, `notes`, `series` or `docs` hold the words of those lists (`intros.ts`); every other page is at `/pages/<slug>`.
+- **A text** is HTML. `html.ts` cuts it into pieces, `Pieces.astro` draws those that have a look of their own here (code, callouts, buttons, pictures, links to other sites), and the rest goes out as it came: Inkstone has cleaned it. Footnotes are made here.
+- **Addresses** are in `addresses.ts`: where an entry is, its share card, the same in the other language, and where to send somebody for a slug that has changed (301) or a translation that is missing (302).
+- **Published:** Inkstone calls `/api/inkstone`, signed with the key of the space, and every page with the tag of that space is cleared from Cloudflare's cache.
+- **Drafts** are at `/draft/<space>/<key>`, drawn by the same views as what is published (`src/views/`), in a frame beside the editor. They are never cached and never indexed.
+- **Without Inkstone** a page fails instead of saying that there is nothing: an empty list would be kept for a day, and an error is not.
 
 ## Architecture
 
 Three layers, one direction of dependency: **pages → ui → theme**.
 
-1. **`src/pages/*.astro` -- thin shells.** Fetch content, call `Astro.cache.set(cacheHint)`, build SEO props, then render one React component from `src/ui/**`. No `<style>`, no `<script>`, no layout markup. Keep it that way.
+1. **`src/pages/*.astro` -- thin shells.** Fetch content, build SEO props, then render one React component from `src/ui/**`. What a page and its draft share is a view in `src/views/`. No `<style>`, no `<script>`, no layout markup. Keep it that way.
 2. **`src/ui/**` -- React + Astryx + StyleX.** Grouped by area: `home/`, `article/`, `lists/`, `showcase/` (docs), plus shared `Container`, `EntryList`, `TagChips`, `SiteShell`, `Masthead`, `Footer`, `ThemeToggle`, `Cat`, `Cover`, `DateLabel`, `format.ts`. Style with `stylex.create` and Astryx tokens (`colorVars`, `spacingVars` -- the scale ends at `--spacing-12`, `radiusVars`, `sizeVars` from `@astryxdesign/core/theme/tokens.stylex`). Prefer Astryx components (`Heading`, `Text`, `Link`, `Badge`, `Token`, `ClickableCard`, `Outline`, ...) over hand-rolled markup. Never hard-code hex colours outside `src/ui/theme/`.
-3. **Astro-only content renderers.** `PortableText`, `Image`, `Comments`, `Prose.astro`, `CodeBlock.astro` and the plugin blocks exist only as Astro components, so they cannot be React. They are passed into React components as `children` or named slots. Their CSS is plain `<style>` using Astryx CSS variables (`--color-text-accent`, `--text-heading-2-size`, ...). Prose, code and comments CSS are the intended exceptions to "all StyleX".
+3. **Astro-only content renderers.** `src/components/`: the pieces of a text exist only as Astro components, so they cannot be React. They are passed into React components as `children` or named slots. Their CSS is plain `<style>` using Astryx CSS variables (`--color-text-accent`, `--text-heading-2-size`, ...), the one intended exception to "all StyleX".
 
 Hydration: one island only, `ArticleOutline`, and only from 1100px up, where it is shown (`client:media`). Everything else is server-rendered React with no React in the browser. `src/scripts/` (`shell.ts`, `theme.ts`, `article.ts`, `motion.ts`, `tray.ts`, `slide.ts`, `cat.ts`, `quote.ts`, `focus.ts`, `wall.ts`) are small bundled scripts on every page, about 6 KB together. `shell.ts` handles the keys and buttons of the masthead and footer, and fetches React, the ⌘K palette and the shortcut list the first time one of them is asked for (the palette a moment earlier: when its key is pointed at, or ⌘ is pressed) (`src/ui/overlay.tsx` draws them). Don't add `client:*` to a component unless it needs interactivity, and first try a small script: React costs a page about 60 KB. A component that only the browser draws must be imported once in `Base.astro`, or its StyleX rules are missing from the stylesheet (`tests/tooling/bundle.test.ts` checks this).
 
-Performance: `coverImage()` (`src/utils/cover-image.ts`) gives an uploaded picture in the sizes it is shown in; `Cover` needs `sizes`. The cat is `public/cat.webp` (the same pixels as `favicon.png`, a third of the bytes). Pages are cached by Cloudflare (Astro's `cache` with `cacheCloudflare()`, rules in `config/route-cache.ts`) and EmDash clears them by tag when content, menus or settings change. Queries that do not need each other's result go in one `Promise.all`: D1 answers them in one trip (`coalesce`), otherwise each waits for the last. So a page must be the same for every visitor: nothing that depends on a cookie, the time of day or who is signed in, except what a script adds. A new page needs a rule there (a test says so). `src/worker.ts` extends `EmDashWorker` because scheduled publishing can only clear the cache from that class.
+Performance: `coverImage()` (`src/utils/cover-image.ts`) gives a picture of Inkstone in the shape and the sizes it is shown in, made by Astro's image service; `Cover` needs `sizes`. The cat is `public/cat.webp` (the same pixels as `favicon.png`, a third of the bytes). Pages are cached by Cloudflare (Astro's `cache` with `cacheCloudflare()`, rules and tags in `config/route-cache.ts`) until Inkstone says that something in one of their spaces was published. Questions that do not need each other's answer go in one `Promise.all`. So a page must be the same for every visitor: nothing that depends on a cookie, the time of day or who is signed in, except what a script adds. A new page needs a rule there (a test says so).
 
 Theme mode: cookie `theme=light|dark|system`; an inline script in `Base.astro` `<head>` sets `<html data-theme>` before paint; no attribute = follow the system. The theme button is server-rendered with all three icons and `global.css` shows the right one.
 
@@ -98,12 +99,10 @@ Dev note: StyleX CSS is linked from `/virtual:stylex.css` in dev (see `Base.astr
 ## Rules
 
 - All content pages must be server-rendered (`output: "server"`). No `getStaticPaths()` for CMS content.
-- Image fields are objects (`{ src, alt }`), not strings. Use `<Image image={...} />` from `"emdash/ui"`.
-- `entry.id` is the slug (for URLs). `entry.data.id` is the database ULID (for API calls like `getEntryTerms`).
-- Always call `Astro.cache.set(cacheHint)` on pages that query content, and give a new page a rule in `config/route-cache.ts`.
-- Taxonomy names in queries must match the seed's `"name"` field exactly (e.g., `"category"` not `"categories"`).
+- What may be shown of an entry is what `read()` gives; a page never looks into a post of Inkstone itself.
+- A new page gets a rule in `config/route-cache.ts`, with the name of every space that something on it comes from.
 - Shared helpers (`formatDate`, image normalisers) live in `src/ui`; don't copy them into pages.
-- Response headers: EmDash sets nosniff, framing, referrer and permissions policy; `src/worker.ts` adds the CSP (`base-uri`, `object-src`, `form-action`, `frame-ancestors`) and, over https, HSTS through `src/utils/security-headers.ts`. `script-src` is not restricted yet (each inline script would need a hash), and there is no COOP: the admin reuses its preview tab by name, which a COOP page would break. Don't add a header in a page; change that module and its tests.
+- Response headers: `src/worker.ts` adds them to everything, from `src/utils/security-headers.ts`: a CSP (`base-uri`, `object-src`, `form-action`, `frame-ancestors`), nosniff, referrer and permissions policy and, over https, HSTS. `script-src` is not restricted yet (each inline script would need a hash). Only a draft has a policy of its own, because Inkstone frames it. Don't add a header in a page; change that module and its tests.
 
 ## This Site
 
@@ -114,40 +113,38 @@ A place for articles, not a portfolio: blog posts, series of posts on one subjec
 English is the default and has no prefix; Chinese lives under `/zh` (`src/i18n/locale.ts`).
 
 - **Routes:** every file in `src/pages` is served again under `/zh` by the `chinesePages` integration in `astro.config.ts`; `Astro.currentLocale` says which language to speak. `src/pages/zh/` holds only what exists in Chinese alone (`search.json`, for the palette).
-- **Content:** a translation is an EmDash entry of its own (`locale: "zh"`, linked by `translationOf`), made in the admin with "Translate", which copies the original into a draft; nothing is translated automatically. Lists show only what is translated. The Chinese address of an untranslated entry redirects to the original.
+- **Content:** a translation is another language of the same entry in Inkstone; nothing is translated by the site. Lists show only what is translated. The Chinese address of an untranslated entry redirects to the original.
 - **In a page:** pass `locale` to every query, build links with `localePath` / `entryPath`, and give `Base` its `other` (`otherEntry` / `otherTerm`) so that the switch and `hreflang` are right.
-- **Words of the lists:** title and introduction of `/posts`, `/notes`, `/series` and `/docs` are entries of Pages with that slug, one for each language (`src/utils/page-intro.ts`); without one the words in `src/i18n/page.ts` are used. The sentence on the home page is the tagline in the settings, or the entry `home`, which is how Chinese gets its own.
-- **Words:** `src/i18n/page.ts` (server only), `shell.ts` (the islands; keep it small), `scripts.ts` (the small scripts). Both languages have the same type, so a missing string is a type error. The site has one name in both languages, from the CMS settings; the Chinese tagline is in `src/site.config.ts`.
-- **Search:** EmDash's index cannot cut Chinese into words, so `src/utils/chinese-search.ts` looks through the texts with Fuse.
-- **Seed:** the Chinese demo entries make the seed too long for one request's query budget; `seed:local` asks again until it is done.
+- **Words of the lists:** title and introduction of `/posts`, `/notes`, `/series` and `/docs` are the page in Inkstone with that slug, in each language (`src/utils/page-intro.ts`); without one the words in `src/i18n/page.ts` are used. The sentence on the home page is the page `home`, or the tagline in `src/site.config.ts`.
+- **Words:** `src/i18n/page.ts` (server only), `shell.ts` (the islands; keep it small), `scripts.ts` (the small scripts). Both languages have the same type, so a missing string is a type error. The site has one name in both languages (`src/site.config.ts`).
+- **Search:** there is no index: `src/utils/search.ts` looks through every text with Fuse, in both languages. An index would have to know where Chinese words end, and one person's blog is small enough.
 
 ## Libraries
 
-Be inventive in design, not in plumbing: before writing a helper, look for one in EmDash, Astryx or the platform, then for a well-known library. Write it only when none fits, and say why next to it.
+Be inventive in design, not in plumbing: before writing a helper, look for one in Inkstone's packages, Astryx or the platform, then for a well-known library. Write it only when none fits, and say why next to it.
 
 ## Pages
 
-| Page           | Path                                          | What it shows                                                            |
-| -------------- | --------------------------------------------- | ------------------------------------------------------------------------ |
-| Home           | `/`                                           | Site title, one sentence, the wall, writing, series, the notes in a lens |
-| All posts      | `/posts`                                      | Titles and dates; picture and excerpt of the current row beside them     |
-| Post detail    | `/posts/[slug]`                               | Three-column reading view: meta (date, length, part) / body / TOC gutter |
-| Series         | `/series`, `/series/[slug]`                   | Every series with its cover and posts, and one series in reading order   |
-| Notes          | `/notes`                                      | Every note, the newest first; what is in the middle is sharp             |
-| Docs           | `/docs`, `/docs/[slug]`                       | Sectioned docs with sidebar and prev/next                                |
-| Archive        | `/archive`                                    | All posts by year/month                                                  |
-| Search         | `/search`                                     | Full-text search (SSR GET form, no JS)                                   |
-| Page           | `/pages/[slug]`                               | Static page content (Portable Text), e.g. About                          |
-| Category/Tag   | `/category/[slug]`, `/tag/[slug]`             | Posts filtered by taxonomy term                                          |
-| RSS            | `/rss.xml`                                    | Generated feed                                                           |
-| Share cards    | `/og/site.jpg`, `/og/[collection]/[slug].jpg` | The picture of a shared link                                             |
-| Chinese search | `/zh/search.json`                             | Chinese search results as JSON, for the palette                          |
-
-## Schema
-
-- Collections: `posts`, `pages`, `notes`, `docs`, `series_covers` (see `seed/seed.json`). The last has no pages: an entry is one picture, given to its series, because an EmDash term cannot carry one.
-- Taxonomies: `category`, `tag`, `series`, `section`.
-- Single `primary` menu (Writing, Notes, Series, About). Archive is linked from the footer.
+| Page           | Path                                          | What it shows                                                                     |
+| -------------- | --------------------------------------------- | --------------------------------------------------------------------------------- |
+| Home           | `/`                                           | Site title, one sentence, the wall, writing, series, the notes in a lens          |
+| All posts      | `/posts`                                      | Titles and dates; picture and excerpt of the current row beside them              |
+| Post detail    | `/posts/[slug]`                               | Three-column reading view: meta (date, length, part) / body / TOC gutter          |
+| Series         | `/series`, `/series/[slug]`                   | Every series with its cover and posts, and one series in reading order            |
+| Notes          | `/notes`                                      | Every note, the newest first; what is in the middle is sharp                      |
+| Docs           | `/docs`, `/docs/[slug]`                       | Sectioned docs with sidebar and prev/next                                         |
+| Archive        | `/archive`                                    | All posts by year/month                                                           |
+| Search         | `/search`                                     | Search in every text (SSR GET form, no JS)                                        |
+| Page           | `/pages/[slug]`                               | A page of Inkstone, e.g. About                                                    |
+| Category/Tag   | `/category/[slug]`, `/tag/[slug]`             | Posts with that category or tag                                                   |
+| RSS            | `/rss.xml`                                    | Generated feed                                                                    |
+| Share cards    | `/og/site.jpg`, `/og/[collection]/[slug].jpg` | The picture of a shared link                                                      |
+| Search results | `/search.json`                                | What the palette asks for, as JSON                                                |
+| Sitemap        | `/sitemap.xml`, `/robots.txt`                 | Every public page, both languages in one file; what may be crawled                |
+| Drafts         | `/draft/[space]/[key]`                        | An entry as it is being written, for Inkstone to frame                            |
+| From Inkstone  | `/api/inkstone`                               | Where Inkstone says that something was published (POST, signed)                   |
+| Forwarding     | `/en/[...path]`, `/notes/[slug]`              | Addresses Inkstone writes: English without its prefix, a note's place on `/notes` |
+| Not found      | `/404`                                        | Two milk fours and the cat as the zero                                            |
 
 ## Visual character
 
@@ -161,10 +158,10 @@ Be inventive in design, not in plumbing: before writing a helper, look for one i
 - **Selecting:** what is pressed cannot be selected, what is read can (`global.css`, "What is there to be pressed"). On a touch screen that covers links, rows and cards too, or a resting finger selects them; running text, titles and code always stay selectable. Links in prose too.
 - **Panels:** a card is `--color-background-card`, a 1px border that lights up under the pointer (`Glow`), a 12-14px radius and `--shadow-low`.
 - **Keys:** the site's one piece of illustration, on the home page and the 404: caps with a lit upper edge in a bed, in four tones named after the painting (fur, slate, milk, nose; milk is the contrasting one in either theme). Their colours are in `global.css`, "Keys", for the CSS wall and the rendered one.
-- **Pictures:** a post shows the picture uploaded as its `featured_image`: beside the title in lists, under the title on its page. Without one there is no picture. Never generate a stand-in.
-- **Share cards** (`og:image`): a close-up of the wall with the title on the largest key, and beside it the entry's `featured_image` on a key of its own, or the cat. Always daylight. EmDash writes the tags; `src/ui/share/draw.ts` draws the picture with Takumi, in the site's own fonts, from `ShareCard` (inline styles only: no StyleX there). An image in the entry's SEO panel wins over its card, and a default social image in Settings, SEO over the site's. A new page needs nothing; a new collection with pages passes `card={cardPath(...)}` to `Base`. The walls are stills (a Worker has no graphics card): after changing the keys, their light or `places.ts`, run `bun scripts/share-walls.ts` and commit them.
-- **A series** is a term of the `series` taxonomy: its name and description are what the page and the card say, and posts are given to it in the editor. Its cover is an entry of Series Covers in the admin, given to the series there; one does for both languages (`seriesCovers`), and without one there is no picture. Its card (`article/SeriesCards.tsx`) is the cover over a small table of contents, with no lines between the titles and without the name of the series in them (`partTitle`). Posts are in order of date, oldest first (`src/utils/series.ts`).
-- **Notes** (随想) are whatever came to mind: no title on the site (the field is only their name in the admin), no slug needed, no stages, no cards. How one is set follows from what it is (`lookOf` in `src/utils/thought.ts`, `data-look` in `global.css`): one line is large and in the middle, longer text is set like an article, and a quotation, a picture, code and a list each have their own way. A new kind of block needs a look there, not a field in the admin.
+- **Pictures:** a post shows its share image in Inkstone, called its cover here: beside the title in lists, under the title on its page. Without one there is no picture. Never generate a stand-in.
+- **Share cards** (`og:image`): a close-up of the wall with the title on the largest key, and beside it the entry's cover on a key of its own, or the cat. Always daylight. `Head.astro` writes the tags; `src/ui/share/draw.ts` draws the picture with Takumi, in the site's own fonts, from `ShareCard` (inline styles only: no StyleX there). A new page needs nothing; a new collection with pages passes `card={cardPath(...)}` to `Base`. The walls are stills (a Worker has no graphics card): after changing the keys, their light or `places.ts`, run `bun scripts/share-walls.ts` and commit them.
+- **A series** is a field of the post in Inkstone, and a page there with its slug says what it is: title, excerpt and share image are the name, the words and the cover on its page and its card. One picture does for both languages, and without one there is none. Its card (`article/SeriesCards.tsx`) is the cover over a small table of contents, with no lines between the titles and without the name of the series in them (`partTitle`). Posts are in order of date, oldest first (`src/inkstone/terms.ts`).
+- **Notes** (随想) are whatever came to mind: no title on the site (it is only their name in Inkstone), no stages, no cards. How one is set follows from what it is (`lookOf` in `src/utils/thought.ts`, `data-look` in `global.css`): one line is large and in the middle, longer text is set like an article, and a quotation, a picture, code and a list each have their own way. A new kind of block needs a look there, not a field in Inkstone.
 - **Notes on the home page** (`home/Thoughts.tsx`): the seven newest, one at a time, over a ring like the one that focuses a lens. `prepareThought` cuts them into words and to what fits; the rest is behind "Read on".
 - **Progressive disclosure:** a page opens with what is needed to choose or to start reading, and the rest comes when asked for. Lists are titles and dates, with a preview for the row under the pointer or focus; series parts and the comment form are behind one line (`details.more`); tags stand at the end of the text. Don't add a second place that says the same thing.
 - **The wall** (`src/ui/home/Wall.tsx`): 24 by 8 cells of keys drawn from the site title, with the cat in one of the places. On the 404 the milk keys are the two fours and the cat is the zero (`missingWall`); `fit` keeps all three in the picture on a phone.
@@ -193,10 +190,10 @@ One system, defined in `src/styles/global.css` ("Motion system") plus small help
 - **Pointer:** `[data-glide]` container + `[data-glide-item]` children get a sliding highlight (`src/scripts/motion.ts`). The same items are what `j`/`k` step through (`src/ui/shortcuts.ts`).
 - **Theme:** `ThemeToggle` reveals the new theme as a growing circle (View Transitions API).
 - **Article:** the TOC is `BranchedMenu` (`ArticleOutline`, scroll-spy); `src/scripts/article.ts` adds the copy button to code blocks and click-to-zoom on images (View Transitions morph); `src/scripts/quote.ts` offers a text-fragment link to a selected passage.
-- **Embeds:** the editor's "Link" block (`/link`; `/embed` is EmDash's own iframe) takes any address, and `plugins/blog-blocks/src/link/` finds out what it is when the entry is saved (`content:beforeSave`): `sites.ts` knows whose player follows from the address, `resolve.ts` asks the site (oEmbed) and reads the head of the page, `save.ts` keeps the answer for a month and puts the picture into the media library. So a page asks no other site for anything until somebody presses play. `LinkFace.astro` shows it as a record with a key (sound), a stage with its picture (video, tools), a quotation (posts) or a card (everything else), in the site's own letters and in ink; a player is a lazy frame in a closed `<details>`, without a script. A site that does not answer never stops a save: the link is shown by its address. For one more player add a line to `sites.ts`. Its stylesheet is linked only by pages with an embed.
-- **Callouts / quotes:** `plugins/blog-blocks/src/astro/Callout.astro` is a soft status-tinted wash with a square icon (the one place status colours appear as fills); blockquotes are pull quotes with a hanging accent quote mark (`Prose.astro`).
-- **⌘K:** `CommandMenu` (Astryx `CommandPalette`, lazy-loaded by `src/scripts/shell.ts`): pages, theme, and EmDash search results. Single keys (`/`, `j`, `k`, `t`, `?`) are listed in `ShortcutSheet` and can be switched off there (WCAG 2.1.4).
-- **Prefetch:** speculation rules in `Base.astro` prerender same-site links on hover (admin, feed and search excluded).
+- **Links to other sites:** a link card or a frame in Inkstone. Inkstone asks the other site when it is made and keeps the answer and the picture; `src/link/read.ts` reads it from the card, and `sites.ts` knows whose player follows from the address. So a page asks no other site for anything until somebody presses play. `LinkFace.astro` shows it as a record with a key (sound), a stage with its picture (video, tools), a quotation (posts) or a card (everything else), in the site's own letters and in ink; a player is a lazy frame in a closed `<details>`, without a script. For one more player add a line to `sites.ts`. Its stylesheet is linked only by pages with such a link.
+- **Callouts / quotes:** `src/components/Callout.astro` is a soft status-tinted wash with a square icon (the one place status colours appear as fills); blockquotes are pull quotes with a hanging accent quote mark (`Prose.astro`).
+- **⌘K:** `CommandMenu` (Astryx `CommandPalette`, lazy-loaded by `src/scripts/shell.ts`): pages, theme, and what `/search.json` finds. Single keys (`/`, `j`, `k`, `t`, `?`) are listed in `ShortcutSheet` and can be switched off there (WCAG 2.1.4).
+- **Prefetch:** speculation rules in `Base.astro` prerender same-site links on hover (feed and search excluded).
 - WebGL is for what is made of something: the wall, the ring under the notes and the covers of series. Text, glass and glows stay CSS (a canvas cannot see the page behind it, and its text cannot be selected). At most two of them at work on a screen, nothing drawn while nothing moves, always a CSS version under it. No decorative shaders, no engine larger than `ogl`.
 
 ## Vendored ReactBits
@@ -213,7 +210,7 @@ All workflows are in `.github/workflows/`; `bun run ci` runs the fast part local
 | `ci.yml` `commit-policy` | commit messages and PR title/body never name an AI model as co-author; pushes to `main` scan the whole history                                                                                                                                |
 | `ci.yml` `semgrep`       | Semgrep: every rule file in `.semgrep/` + registry packs (default, typescript, react, xss, secrets, OWASP, CWE top 25); any finding fails                                                                                                     |
 | `ci.yml` `tooling`       | the `tooling` vitest project with Semgrep, gitleaks, actionlint and shellcheck required (`TOOLING_REQUIRE_BINARIES=1`): git and agent hooks, workflow policy, Semgrep fixtures, gitleaks, audit/licence/Renovate/Lighthouse config            |
-| `ci.yml` `build`         | production build; `check:bundle` budgets and their tests against the real build; generated theme files are up to date; seed JSON parses                                                                                                       |
+| `ci.yml` `build`         | production build; `check:bundle` budgets and their tests against the real build; generated theme files are up to date; the demo texts go into an Inkstone and the site shows them                                                             |
 | `ci.yml` `plan`          | counts the Playwright tests and sizes the shard matrix                                                                                                                                                                                        |
 | `ci.yml` `e2e`           | Playwright (desktop + phone) against the production build: every page renders without console errors, features (TOC, palette, copy, theme), SEO tags, link crawl, axe a11y (serious/critical fail), JS budget per page                        |
 | `ci.yml` `aria`          | Playwright ARIA snapshots (`tests/aria`, baselines in `tests/aria/__snapshots__`): the landmarks and main region of every route, the palette, theme toggle and article widgets, sharded against the same build                                |
@@ -236,14 +233,14 @@ All workflows are in `.github/workflows/`; `bun run ci` runs the fast part local
 
 Tooling tests that need a scanner (`semgrep`, `gitleaks`, `actionlint`, `shellcheck`) skip with a warning on a machine without it; CI sets `TOOLING_REQUIRE_BINARIES=1` so a missing scanner fails there instead. Opt-in tests that need the network or a long run (`AUDIT_LIVE=1`, `RENOVATE_VALIDATE=1`, `MUTATION=1`, `LOAD_URL`, `BUNDLE_URL`) are switched on by the CI job that runs them.
 
-Fresh checkouts have an empty local database: run `bun run seed:local` before `bun run test:e2e` (CI does this). Don't weaken a budget or an a11y rule to make a change pass; fix the cause or say why.
+The browser tests run against the built site with the demo texts (`bun run build:demo`, then `./scripts/preview-demo.sh`). A new Inkstone has new keys, and the preview reads them when it starts: start both again together. Don't weaken a budget or an a11y rule to make a change pass; fix the cause or say why.
 
 ## Models
 
-Code whose answer depends on the order of events (a scroll, a press, a save while another is under way) is checked with models in `tests/model/`, not only with examples. `scripts/models.ts` runs them.
+Code whose answer depends on the order of events (a scroll, a press) is checked with models in `tests/model/`, not only with examples. `scripts/models.ts` runs them.
 
-- **`*.tla.ts` is for tla-ts:** it visits every state there is within the values the types allow, so put the values on, before and after each limit into the types. It reads pure functions, imported from the code with their `.ts` ending: keep a decision in one (`follow` in `src/scripts/way.ts`, `decide` in `wall/hold.ts`, `beats` in `link/beats.ts`) and the browser's events around it. `links.tla.ts` repeats the steps of `link/save.ts` by hand: change them together.
-- **`*.tear.ts` is for tear:** it drives the real scripts (on a jsdom page whose layout the model gives) and the real saving of links through random journeys, with things under way at once, and prints the shortest one that fails with a command to replay it.
+- **`*.tla.ts` is for tla-ts:** it visits every state there is within the values the types allow, so put the values on, before and after each limit into the types. It reads pure functions, imported from the code with their `.ts` ending: keep a decision in one (`follow` in `src/scripts/way.ts`, `decide` in `wall/hold.ts`) and the browser's events around it.
+- **`*.tear.ts` is for tear:** it drives the real scripts (on a jsdom page whose layout the model gives) through random journeys and prints the shortest one that fails with a command to replay it.
 - **A model that cannot fail proves nothing:** every model has a mistake in `MISTAKES` (`scripts/models.ts`), planted in a copy, that it has to find.
 - **A pass is no proof of the program:** tla-ts covers the bounds and rules of the model, tear the journeys it took, and neither knows the browser's layout. What they find gets a browser test too (`tests/e2e/thoughts.spec.ts`).
 - Both tools are young, so their versions are exact.
@@ -253,7 +250,6 @@ Code whose answer depends on the order of events (a scroll, a press, a save whil
 - **Colours, type, radius, motion:** edit `src/ui/theme/cat.ts`, then `bun run theme:build`. Colours are `[light, dark]` tuples, so both modes live in one token. Don't hand-edit the generated `cat.css/.js/.d.ts`.
 - **Fonts:** configured in `astro.config.ts` under `fonts:` (`--font-body`, `--font-mono`); the theme refers to them via those variables. The files come from npm packages (`@fontsource-variable/*`), so a build fetches nothing. The Chinese font (`--font-chinese` in `global.css`) is the package's own stylesheet with every rule in three weights: it is long, so `Base.astro` links it only from a page with Chinese on it, where the browser keeps it between pages and fetches only the pieces of the font it needs.
 - **Component look:** use Astryx component props and StyleX. If a one-off needs tokens, import them from `@astryxdesign/core/theme/tokens.stylex`.
-- **Legacy aliases:** `src/styles/global.css` maps old names (`--color-bg`, `--color-text`, `--color-muted`, `--color-brand`, `--emdash-search-*`) to Astryx tokens, only because EmDash-owned markup (search UI, comments, admin toolbar) still uses them. Don't use them in new code.
 
 ## What not to do
 
@@ -266,5 +262,5 @@ Code whose answer depends on the order of events (a scroll, a press, a save whil
 - Don't add new global stylesheets or page-level `<style>` blocks; extend the theme or use StyleX (view-transition, scroll-timeline and prose CSS in `global.css` are the exceptions).
 - Don't hard-code colours outside `src/ui/theme/`. The exceptions are the material of the keys in `global.css`, the lights in `src/scripts/wall/rig.ts` and the language logos. The favicon is a painted image in `public/` (`favicon.ico`, `favicon.png`, `apple-touch-icon.png`), linked from `Base.astro`.
 - Don't use stock blog copy ("Welcome to my blog", "Stay tuned for more").
-- Don't enable comments without a plan to moderate them.
+- Don't show the comments of Inkstone's readers here: its site API leaves them out, and somebody would have to moderate them.
 - Don't re-add `wrangler.jsonc` or a committed `worker-configuration.d.ts`; bindings live in `cloudflare.config.ts`.

@@ -17,11 +17,7 @@ export function SeriesIndex({
 }) {
 	return (
 		<Container>
-			<PageHeader
-				title={intro.title}
-				titleEditProps={intro.titleEditProps}
-				description={intro.description}
-			/>
+			<PageHeader title={intro.title} description={intro.description} />
 			{series.length === 0 ? (
 				<Text color="secondary">{pageStrings[locale].series.list.empty}</Text>
 			) : (

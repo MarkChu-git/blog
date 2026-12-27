@@ -35,10 +35,10 @@ export function splitLocale(path: string): { locale: Locale; path: string } {
 
 /**
  * The address of one of the site's pages in a language: `/posts` becomes `/zh/posts`. An address
- * that already names a language keeps it; the admin, files and other sites are left alone.
+ * that already names a language keeps it; other sites are left alone.
  */
 export function localePath(locale: Locale, path: string): string {
-	const isPage = /^\/(?![/\\]|_emdash(?:\/|$))/u.test(path);
+	const isPage = /^\/(?![/\\])/u.test(path);
 	if (locale === DEFAULT_LOCALE || !isPage || splitLocale(path).locale !== DEFAULT_LOCALE) {
 		return path;
 	}

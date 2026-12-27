@@ -1,0 +1,15 @@
+- main:
+  - text: Category
+  - heading "Musings" [level=1]
+  - paragraph: 2 posts
+  - list:
+    - listitem:
+      - heading "Notes on Simplicity" [level=2]:
+        - link "Notes on Simplicity":
+          - /url: /posts/notes-on-simplicity
+      - time: /Jul \d+, \d+/
+    - listitem:
+      - heading "Learning in Public" [level=2]:
+        - link "Learning in Public":
+          - /url: /posts/learning-in-public
+      - time: /Mar \d+, \d+/

@@ -73,7 +73,7 @@ for (const path of ROUTES) {
 			const broken: string[] = [];
 			for (const href of hrefs) {
 				const target = href.split("#")[0] ?? "";
-				if (!target || target.startsWith("//") || target.startsWith("/_emdash")) {
+				if (!target || target.startsWith("//")) {
 					continue;
 				}
 				const res = await request.get(target);

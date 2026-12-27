@@ -7,9 +7,9 @@
       - heading "A Weekend with a Side Project" [level=2]:
         - link "A Weekend with a Side Project":
           - /url: /posts/a-weekend-with-a-side-project
-      - time: /Jun \d+, \d+/
+      - time: /Jun 8, \d+/
     - listitem:
       - heading "Designing with Constraints" [level=2]:
         - link "Designing with Constraints":
           - /url: /posts/designing-with-constraints
-      - time: /Jun \d+, \d+/
+      - time: /May 4, \d+/

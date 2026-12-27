@@ -20,7 +20,7 @@ must be verified (reproduced or traced to `file:line`) before it counts. Nits ne
 ## Always check
 
 - Behaviour claims come with `file:line` evidence. No guesses.
-- New routes and pages have e2e coverage and appear in `tests/e2e/routes.ts` (derived from the seed).
+- New routes and pages have e2e coverage and appear in `tests/e2e/routes.ts` (derived from `demo/`).
 - Output built from CMS strings is escaped; hrefs from CMS fields are sanitised.
 - A change to a hook, workflow or script is exercised by a test, not only by reading it.
 - Workflow actions are pinned to a full commit SHA with a version comment.

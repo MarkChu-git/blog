@@ -32,7 +32,7 @@ afterEach(() => {
 
 function shell() {
 	render(
-		<SiteShell siteTitle="S" menu={[]} pathname="/" isLoggedIn={false} year={2026}>
+		<SiteShell siteTitle="S" menu={[]} pathname="/" year={2026}>
 			<ul>
 				<li data-glide-item>
 					<a href="/a">a</a>

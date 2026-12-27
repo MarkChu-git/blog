@@ -1,50 +1,21 @@
 ---
-export const prerender = false;
-
-import { search } from "emdash";
-
-import { localePath, toLocale } from "../i18n/locale";
+import { toLocale } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
 import Base from "../layouts/Base.astro";
 import { SearchPage } from "../ui/lists/SearchPage";
-import { searchChinese } from "../utils/chinese-search";
-import { cleanQuery, isQueryParseError } from "../utils/search-query";
+import { search } from "../utils/search";
+import { cleanQuery } from "../utils/search-query";
 
 const locale = toLocale(Astro.currentLocale);
-const t = pageStrings[locale];
-
+const t = pageStrings[locale].search;
 const query = cleanQuery(Astro.url.searchParams.get("q"));
-
-// Use the FTS-backed search() API instead of loading every post and
-// filtering in JS. FTS scales as the post count grows, returns ranked
-// results, and handles tokenization/stemming. Templates that grep all
-// post bodies in JS quickly become unusable past a few hundred posts.
-//
-// FTS can reject input it cannot parse. That is the visitor's typo, not a server fault, so it
-// shows "no results" instead of a 500. Any other failure (a locked database, a missing index
-// table) is a real fault and is not hidden behind an empty page.
-let results: { slug?: string | null; id?: string; title?: string | null; snippet?: string }[] = [];
-if (locale === "zh") {
-	// EmDash's index does not cut Chinese into words.
-	results = await searchChinese(query, { collections: ["posts"] });
-} else if (query) {
-	try {
-		({ items: results } = await search(query, { collections: ["posts"], locale, limit: 30 }));
-	} catch (error) {
-		if (!isQueryParseError(error)) {
-			throw error;
-		}
-		results = [];
-	}
-}
-
-const hits = results.map((r) => ({
-	href: localePath(locale, `/posts/${r.slug ?? r.id}`),
-	title: r.title ?? t.untitled,
-	snippet: r.snippet,
-}));
+const hits = await search(query, locale, { only: "posts" });
 ---
 
-<Base title={query ? t.search.titleFor(query) : t.search.title} description={t.search.meta}>
-	<SearchPage locale={locale} query={query} results={hits} />
+<Base title={query ? t.titleFor(query) : t.title} description={t.meta}>
+	<SearchPage
+		locale={locale}
+		query={query}
+		results={hits.map(({ url, title, snippet }) => ({ href: url, title, snippet }))}
+	/>
 </Base>

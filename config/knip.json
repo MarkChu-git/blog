@@ -5,15 +5,12 @@
 		"src/layouts/**/*.astro",
 		"src/scripts/*.ts",
 		"src/ui/theme/cat.ts",
-		"plugins/blog-blocks/src/index.ts",
-		"plugins/blog-blocks/src/astro/index.ts",
 		"tests/**/*.ts",
 		".agents/hooks/*.ts",
 		"scripts/*.ts"
 	],
 	"project": [
 		"src/**/*.{ts,tsx,astro}",
-		"plugins/**/*.{ts,astro}",
 		"tests/**/*.ts",
 		".agents/**/*.ts",
 		"scripts/**/*.ts",

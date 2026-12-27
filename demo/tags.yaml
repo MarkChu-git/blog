@@ -1,0 +1,7 @@
+# Names of the tags, by slug.
+webdev: { en: Web Development, zh: Web 开发 }
+opinion: { en: Opinion, zh: 观点 }
+tools: { en: Tools, zh: 工具 }
+creativity: { en: Creativity, zh: 创造力 }
+getting-started: { en: Getting Started, zh: 入门 }
+guides: { en: Guides, zh: 指南 }

@@ -8,10 +8,8 @@ build/
 .wrangler/
 .output/
 
-# EmDash local
-.emdash/migrations.json
-uploads
-data.db
+# Demo content (bun run demo)
+.inkstone/
 
 # Environment / Wrangler secrets
 .env
@@ -40,9 +38,6 @@ coverage/
 # Cache
 .cache/
 *.tsbuildinfo
-
-# Local clone scratch
-.tmp-emdash-templates/
 
 worker-configuration.d.ts
 

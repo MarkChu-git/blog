@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { PATH } from "../support/seed-content";
+import { PATH } from "../support/picks";
 import { watchErrors } from "./helpers";
 import { MENU, open, POSTS } from "./interact-support";
 
@@ -28,7 +28,7 @@ const press = async (page: Page, name: string) => {
 };
 
 test.describe("masthead links", () => {
-	test("the primary menu lists exactly the seeded items, in order", async ({ page }) => {
+	test("the primary menu lists exactly the configured items, in order", async ({ page }) => {
 		await open(page, "/");
 		await expect(primary(page).getByRole("link")).toHaveText(MENU.map((m) => m.label));
 		for (const item of MENU) {
@@ -56,7 +56,7 @@ test.describe("masthead links", () => {
 	test("pages inside a section keep that section's link current", async ({ page }) => {
 		for (const [path, current] of [
 			[POSTS[0]?.path ?? "/posts", "Writing"],
-			["/series/emdash-from-scratch", "Series"],
+			["/series/inkstone-from-scratch", "Series"],
 		] as const) {
 			await open(page, path);
 			const marked = primary(page).locator("[aria-current='page']");
@@ -211,7 +211,7 @@ test.describe("footer", () => {
 			await expect(footer(page).getByRole("link"), path).toHaveText([
 				"RSS",
 				"Archive",
-				/Built with EmDash/u,
+				/Written in Inkstone/u,
 			]);
 		}
 	});
@@ -238,8 +238,8 @@ test.describe("footer", () => {
 		page,
 	}) => {
 		await open(page, "/");
-		const credit = footer(page).getByRole("link", { name: /Built with EmDash/u });
-		await expect(credit).toHaveAttribute("href", "https://emdashcms.com");
+		const credit = footer(page).getByRole("link", { name: /Written in Inkstone/u });
+		await expect(credit).toHaveAttribute("href", "https://inkstone.tuuhub.com");
 		await expect(credit).toHaveAttribute("target", "_blank");
 		await expect(credit).toHaveAttribute("rel", /noopener/u);
 		await expect(footer(page)).toContainText(`© ${new Date().getFullYear()}`);
@@ -274,7 +274,7 @@ test.describe("pages that do not exist", () => {
 		}
 	});
 
-	test("a draft in the seed is not public", async ({ page }) => {
+	test("a draft is not public", async ({ page }) => {
 		const res = await page.goto(PATH.draft);
 		expect(res?.status()).toBe(404);
 		await expect(page.locator("main")).not.toContainText("Work in progress");

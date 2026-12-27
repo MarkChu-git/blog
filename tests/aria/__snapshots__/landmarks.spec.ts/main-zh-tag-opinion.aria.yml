@@ -7,9 +7,9 @@
       - heading "关于简单的笔记" [level=2]:
         - link "关于简单的笔记":
           - /url: /zh/posts/notes-on-simplicity
-      - time: /\d+年6月\d+日/
+      - time: /\d+年7月\d+日/
     - listitem:
       - heading "为静态网站说几句" [level=2]:
         - link "为静态网站说几句":
           - /url: /zh/posts/the-case-for-static
-      - time: /\d+年6月\d+日/
+      - time: /\d+年3月2日/

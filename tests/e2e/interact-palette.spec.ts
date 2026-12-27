@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { PATH, TITLE } from "../support/seed-content";
+import { PATH, TITLE } from "../support/picks";
 import { watchErrors } from "./helpers";
 import { hydrated, MENU, open, POSTS } from "./interact-support";
 
@@ -235,7 +235,7 @@ test.describe("typing filters the list", () => {
 		// A search hit for a page the menu already lists is shown once, as the menu entry.
 		const searched = page.waitForResponse((r) => {
 			const url = new URL(r.url());
-			return url.pathname.endsWith("/api/search") && url.searchParams.get("q") === "about";
+			return url.pathname.endsWith("/search.json") && url.searchParams.get("q") === "about";
 		});
 		await input(page).fill("about");
 		await searched;
@@ -259,10 +259,12 @@ test.describe("typing filters the list", () => {
 		expect(names.indexOf("Notes")).toBeLessThan(names.indexOf(TITLE.postTwo));
 	});
 
-	test("the API is asked from two characters on, with the query URL-encoded", async ({ page }) => {
+	test("the server is asked from two characters on, with the query URL-encoded", async ({
+		page,
+	}) => {
 		const seen: URL[] = [];
 		page.on("request", (r) => {
-			if (r.url().includes("/_emdash/api/search")) {
+			if (r.url().includes("/search.json")) {
 				seen.push(new URL(r.url()));
 			}
 		});
@@ -272,25 +274,20 @@ test.describe("typing filters the list", () => {
 		expect(seen).toEqual([]);
 		await page.keyboard.type("t&b=c d");
 		await expect.poll(() => seen.at(-1)?.searchParams.get("q")).toBe("st&b=c d");
-		expect(seen.at(-1)?.searchParams.get("limit")).toBe("8");
 		expect(seen.at(-1)?.search).not.toContain("&b=c");
 	});
 
-	test("if the search API fails, local commands still work and nothing blows up", async ({
-		page,
-	}) => {
+	test("if the search fails, local commands still work and nothing blows up", async ({ page }) => {
 		const errors = watchErrors(page);
-		await page.route("**/_emdash/api/search*", (route) =>
-			route.fulfill({ status: 500, body: "boom" }),
-		);
+		await page.route("**/search.json*", (route) => route.fulfill({ status: 500, body: "boom" }));
 		await openPalette(page);
 		await page.keyboard.type("archive");
 		await expect(option(page, "Archive")).toBeVisible();
-		await expect(option(page, /EmDash from Scratch/u)).toHaveCount(0);
+		await expect(option(page, /Inkstone from Scratch/u)).toHaveCount(0);
 		expect(errors.filter((e) => !e.includes("500"))).toEqual([]);
 		// ...and the same when the connection drops outright.
-		await page.unroute("**/_emdash/api/search*");
-		await page.route("**/_emdash/api/search*", (route) => route.abort());
+		await page.unroute("**/search.json*");
+		await page.route("**/search.json*", (route) => route.abort());
 		await input(page).fill("series");
 		await expect(option(page, "Series")).toBeVisible();
 		await expect(dialog(page)).toBeVisible();

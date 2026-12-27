@@ -39,7 +39,7 @@ describe("config/gitleaks.toml: structure", () => {
 	});
 
 	it("does not allowlist source, workflow, config or environment files", () => {
-		for (const dir of ["src/", "plugins/", ".github/", "scripts/", "seed/", ".env"]) {
+		for (const dir of ["src/", ".github/", "scripts/", "demo/", ".env"]) {
 			expect(CONFIG_TEXT, dir).not.toContain(`^${dir}`);
 		}
 	});

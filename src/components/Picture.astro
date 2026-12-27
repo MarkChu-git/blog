@@ -1,0 +1,31 @@
+---
+/** A picture in a text, in the sizes a column can show (src/utils/cover-image.ts). */
+import { wholeImage } from "../utils/cover-image";
+
+export interface Props {
+	attributes: Record<string, string>;
+}
+
+const { src, alt = "", width, height, class: name } = Astro.props.attributes;
+const known =
+	Number(width) > 0 && Number(height) > 0
+		? { width: Number(width), height: Number(height) }
+		: undefined;
+const image = await wholeImage(
+	{ src: new URL(src, import.meta.env.INKSTONE_URL).href, alt },
+	undefined,
+	known,
+);
+---
+
+<img
+	src={image.src}
+	srcset={image.srcSet}
+	sizes={image.srcSet && "(min-width: 730px) 680px, 94vw"}
+	alt={image.alt}
+	width={image.width}
+	height={image.height}
+	class={name}
+	loading="lazy"
+	decoding="async"
+/>

@@ -1,55 +1,39 @@
 import type { APIRoute } from "astro";
-import { getEmDashCollection, getSiteSettings } from "emdash";
+import { escapeUTF8 } from "entities";
 
 import { DATE_LOCALE, localePath, toLocale } from "../i18n/locale";
-import { pageStrings } from "../i18n/page";
+import { entryPath } from "../inkstone/addresses";
+import { entriesIn } from "../inkstone/entries";
+import { listOf } from "../inkstone/source";
+import { siteConfig } from "../site.config";
 import { homeSentence } from "../utils/page-intro";
-import { resolveBlogSiteIdentity } from "../utils/site-identity";
-import { entryPath } from "../utils/translations";
 
-export const GET: APIRoute = async ({ site, url, currentLocale }) => {
+export const GET: APIRoute = async ({ url: { origin }, currentLocale }) => {
 	const locale = toLocale(currentLocale);
-	// `site` stringifies with a trailing slash ("https://x.com/"); the links below add their own.
-	const siteUrl = (site?.toString() ?? url.origin).replace(/\/+$/u, "");
-	const [settings, sentence] = await Promise.all([getSiteSettings(), homeSentence(locale)]);
-	const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings, locale);
-
-	const { entries: posts } = await getEmDashCollection("posts", {
-		locale,
-		orderBy: { published_at: "desc" },
-		limit: 20,
-	});
+	const [posts, sentence] = await Promise.all([listOf("blog"), homeSentence(locale)]);
 
 	const home = localePath(locale, "/");
-	const items = posts
+	const items = entriesIn(posts, locale)
+		.slice(0, 20)
 		.map((post) => {
-			if (!post.data.publishedAt) {
-				return null;
-			}
-			const pubDate = post.data.publishedAt.toUTCString();
-
-			const postUrl = `${siteUrl}${entryPath(locale, "posts", post)}`;
-			const title = escapeXml(post.data.title || pageStrings[locale].untitled);
-			const description = escapeXml(post.data.excerpt ?? "");
-
+			const url = `${origin}${entryPath(locale, "posts", post)}`;
 			return `    <item>
-      <title>${title}</title>
-      <link>${postUrl}</link>
-      <guid isPermaLink="true">${postUrl}</guid>
-      <pubDate>${pubDate}</pubDate>
-      <description>${description}</description>
+      <title>${escapeUTF8(post.title)}</title>
+      <link>${url}</link>
+      <guid isPermaLink="true">${url}</guid>
+      <pubDate>${post.publishedAt.toUTCString()}</pubDate>
+      <description>${escapeUTF8(post.excerpt)}</description>
     </item>`;
 		})
-		.filter(Boolean)
 		.join("\n");
 
 	const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml(siteTitle)}</title>
-    <description>${escapeXml(sentence.text || siteTagline)}</description>
-    <link>${siteUrl}${home === "/" ? "" : home}</link>
-    <atom:link href="${siteUrl}${localePath(locale, "/rss.xml")}" rel="self" type="application/rss+xml"/>
+    <title>${escapeUTF8(siteConfig.title)}</title>
+    <description>${escapeUTF8(sentence.text)}</description>
+    <link>${origin}${home === "/" ? "" : home}</link>
+    <atom:link href="${origin}${localePath(locale, "/rss.xml")}" rel="self" type="application/rss+xml"/>
     <language>${DATE_LOCALE[locale].toLowerCase()}</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
 ${items}
@@ -63,19 +47,3 @@ ${items}
 		},
 	});
 };
-
-const XML_ESCAPE_PATTERNS = [
-	[/&/gu, "&amp;"],
-	[/</gu, "&lt;"],
-	[/>/gu, "&gt;"],
-	[/"/gu, "&quot;"],
-	[/'/gu, "&apos;"],
-] as const;
-
-function escapeXml(str: string): string {
-	let result = str;
-	for (const [pattern, replacement] of XML_ESCAPE_PATTERNS) {
-		result = result.replace(pattern, replacement);
-	}
-	return result;
-}

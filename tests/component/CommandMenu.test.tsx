@@ -14,12 +14,12 @@ const MENU = [
 interface Hit {
 	url: string;
 	collection: string;
-	title: string | null;
-	slug?: string;
+	title: string;
 	snippet?: string;
 }
 
-const apiResponse = (items: Hit[]) => Response.json({ data: { items } });
+const apiResponse = (items: Hit[]) =>
+	Response.json({ items: items.map((hit) => ({ snippet: "", ...hit })) });
 
 let fetchMock: Mock<(url: string) => Promise<Response>>;
 let assign: Mock<(url: string) => void>;
@@ -79,14 +79,14 @@ describe("commandMenu filtering", () => {
 		});
 	});
 
-	it("queries the search API with an encoded term and a result limit", async () => {
+	it("queries the search API with an encoded term", async () => {
 		setup();
 		await userEvent.setup().type(input(), "a&b c");
 		await waitFor(() => {
 			expect(fetchMock.mock.calls.length).toBeGreaterThan(0);
 		});
 		const urls = fetchMock.mock.calls.map((c) => c[0]);
-		expect(urls.at(-1)).toBe("/_emdash/api/search?q=a%26b%20c&limit=8&locale=en");
+		expect(urls.at(-1)).toBe("/search.json?q=a%26b%20c");
 	});
 
 	it("shows API results in groups named after their collection", async () => {
@@ -142,10 +142,9 @@ describe("commandMenu filtering", () => {
 
 	it("lists a note, which has no title, by its text and opens it on the notes page", async () => {
 		const hit = {
-			url: "/notes/ship-small",
+			url: "/notes#ship-small",
 			collection: "notes",
-			slug: "ship-small",
-			title: null,
+			title: "",
 			snippet: "The version you <mark>ship</mark> embarrasses you, and that&#39;s fine.",
 		};
 		// Every key press asks again, and a Response can be read once.
@@ -164,7 +163,7 @@ describe("commandMenu filtering", () => {
 	});
 
 	it("survives a hit with neither title nor text", async () => {
-		const hit = { url: "/posts/draft", collection: "posts", title: null };
+		const hit = { url: "/posts/draft", collection: "posts", title: "" };
 		fetchMock.mockImplementation((url) =>
 			Promise.resolve(apiResponse(url.includes("q=draft") ? [hit] : [])),
 		);

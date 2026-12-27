@@ -191,15 +191,8 @@ describe(".github/renovate.json: package rules", () => {
 		}
 	});
 
-	it("never automerges the framework, the CMS, React or the runtime", () => {
-		const critical = [
-			"astro",
-			"emdash",
-			"react",
-			"react-dom",
-			"@astrojs/cloudflare",
-			"@emdash-cms/cloudflare",
-		];
+	it("never automerges the framework, Inkstone, React or the runtime", () => {
+		const critical = ["astro", "@tuuhub/inkstone", "react", "react-dom", "@astrojs/cloudflare"];
 		for (const rule of RULES.filter((r) => r.automerge)) {
 			for (const name of critical) {
 				expect(ruleMatches(rule, name), `${rule.description} matches ${name}`).toBe(false);
@@ -242,14 +235,10 @@ describe(".github/renovate.json: package rules", () => {
 		expect(clashes).toStrictEqual([]);
 	});
 
-	it("keeps the framework group complete: astro, its integrations, emdash and its plugins", () => {
-		const framework = GROUPED.find((rule) => rule.groupName === "astro and emdash");
+	it("keeps the framework group complete: astro and its integrations", () => {
+		const framework = GROUPED.find((rule) => rule.groupName === "astro");
 		for (const name of ALL_DEPENDENCY_NAMES.filter(
-			(n) =>
-				n === "astro" ||
-				n === "emdash" ||
-				n.startsWith("@astrojs/") ||
-				n.startsWith("@emdash-cms/"),
+			(n) => n === "astro" || n.startsWith("@astrojs/"),
 		)) {
 			expect(ruleMatches(framework ?? {}, name), name).toBe(true);
 		}

@@ -1,128 +1,20 @@
 ---
-import {
-	getEmDashEntry,
-	getEmDashCollection,
-	getTaxonomyTerms,
-	getTermsForEntries,
-	getSeoMeta,
-	getSiteSettings,
-	decodeSlug,
-} from "emdash";
-
-import Prose from "../../components/Prose.astro";
-import { localePath, toLocale } from "../../i18n/locale";
-import { pageStrings } from "../../i18n/page";
-import Base from "../../layouts/Base.astro";
-import { DocsPage } from "../../ui/showcase/DocsPage";
-import { resolveBlogSiteIdentity } from "../../utils/site-identity";
-import { cardPath, entryPath, otherEntry } from "../../utils/translations";
+import { toLocale } from "../../i18n/locale";
+import { findEntry, notFound } from "../../inkstone/addresses";
+import { listOf } from "../../inkstone/source";
+import Doc from "../../views/Doc.astro";
 
 const locale = toLocale(Astro.currentLocale);
-const t = pageStrings[locale];
-
-const slug = decodeSlug(Astro.params.slug);
-if (!slug) {
-	return Astro.redirect(localePath(locale, "/404"));
-}
-
-const { entry: doc, cacheHint, fallbackLocale } = await getEmDashEntry("docs", slug, { locale });
-if (!doc) {
-	return Astro.redirect(localePath(locale, "/404"));
-}
-
-// No translation: the page is the original's, at its own address.
-if (fallbackLocale) {
-	return Astro.redirect(entryPath(toLocale(fallbackLocale), "docs", doc));
-}
-
-if (Astro.cache?.enabled) {
-	Astro.cache.set(cacheHint);
-}
-
-// Sidebar data: every doc, grouped by section.
-const [{ entries: allDocs, cacheHint: docsHint }, sections, settings, other] = await Promise.all([
-	getEmDashCollection("docs", { locale }),
-	getTaxonomyTerms("section", { locale }),
-	getSiteSettings(),
-	otherEntry(locale, "docs", doc.data.id),
+const [found, docs] = await Promise.all([
+	findEntry("docs", Astro.params.slug, locale),
+	listOf("docs"),
 ]);
-if (Astro.cache?.enabled) {
-	Astro.cache.set(docsHint);
+if (!found) {
+	return notFound();
 }
-const termsByEntry = await getTermsForEntries(
-	"docs",
-	allDocs.map((d) => d.data.id),
-	"section",
-	{ locale },
-);
-
-const sortDocs = (list: typeof allDocs) =>
-	list.toSorted(
-		(a, b) => (a.data.order ?? 999) - (b.data.order ?? 999) || a.id.localeCompare(b.id),
-	);
-
-const toLink = (d: (typeof allDocs)[number]) => ({
-	href: entryPath(locale, "docs", d),
-	title: d.data.title,
-	summary: d.data.summary,
-});
-
-const docsBySection = sections.map((section) => ({
-	section,
-	docs: sortDocs(
-		allDocs.filter((d) =>
-			(termsByEntry.get(d.data.id) ?? []).some((term) => term.slug === section.slug),
-		),
-	),
-}));
-const uncategorized = sortDocs(
-	allDocs.filter((d) => (termsByEntry.get(d.data.id) ?? []).length === 0),
-);
-
-const groups = [
-	...docsBySection.map(({ section, docs }) => ({ label: section.label, docs: docs.map(toLink) })),
-	{ label: t.docs.other, docs: uncategorized.map(toLink) },
-].filter((g) => g.docs.length > 0);
-
-// Prev/next within the current doc's section (falling back to the full list).
-const currentSections = termsByEntry.get(doc.data.id) ?? [];
-const siblings =
-	docsBySection.find((g) => currentSections.some((term) => term.slug === g.section.slug))?.docs ??
-	sortDocs(allDocs);
-const index = siblings.findIndex((d) => d.id === doc.id);
-const prev = index > 0 ? toLink(siblings[index - 1]) : null;
-const next = index !== -1 && index < siblings.length - 1 ? toLink(siblings[index + 1]) : null;
-
-const { siteTitle } = resolveBlogSiteIdentity(settings, locale);
-const seo = getSeoMeta(doc, {
-	siteTitle,
-	siteUrl: Astro.url.origin,
-	path: entryPath(locale, "docs", doc),
-});
+if (found.elsewhere !== undefined) {
+	return Astro.redirect(found.elsewhere + Astro.url.search, found.status);
+}
 ---
 
-<Base
-	title={seo.title}
-	description={seo.description || doc.data.summary}
-	image={seo.ogImage}
-	card={cardPath(locale, "docs", doc)}
-	canonical={seo.canonical}
-	type="article"
-	modifiedTime={doc.data.updatedAt.toISOString()}
-	other={other}
-	content={{ collection: "docs", id: doc.data.id, slug }}
->
-	<DocsPage
-		locale={locale}
-		title={doc.data.title}
-		summary={doc.data.summary}
-		updatedAt={doc.data.updatedAt.toISOString()}
-		currentHref={entryPath(locale, "docs", doc)}
-		groups={groups}
-		prev={prev}
-		next={next}
-		edit={{ title: doc.edit.title, summary: doc.edit.summary }}
-	>
-		<Prose value={doc.data.content} />
-	</DocsPage>
-</Base>
+<Doc entry={found.entry} docs={docs} locale={locale} />

@@ -20,12 +20,15 @@
   - article:
     - heading "安装" [level=1]
     - text: 五分钟内在本地跑起来。
-    - paragraph: /需要先安装 Bun（或者 Node \d+ 以上）。克隆模板，安装依赖，启动开发服务器：/
+    - paragraph: 需要先安装 Bun。克隆网站，安装依赖，带着一些内容启动它：
     - text: Bash
-    - code: git clone <your-fork> my-site cd my-site bun install bun run dev
+    - code: git clone <your-fork> my-site cd my-site bun install bun run demo
     - button "复制代码"
-    - paragraph: 第一次访问时，EmDash 会运行数据库迁移。打开 /_emdash/admin，安装向导会询问网站标题和标语，以及要不要载入示例内容，然后创建你的账号。请赶在别人之前完成这一步。
-    - time: /最后更新于 \d+年6月\d+日/
+    - paragraph:
+      - text: 这会启动一个小小的 Inkstone，里面是 demo 文件夹里的文章。再开一个终端，用
+      - code: bun run dev
+      - text: 看网站。改其中一个文件，重新启动示例，然后刷新页面。
+    - time: /最后更新于 \d+年\d+月\d+日/
     - separator
     - navigation "更多文档":
       - 'link "下一篇: 配置"':
