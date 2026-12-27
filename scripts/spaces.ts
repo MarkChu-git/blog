@@ -51,7 +51,13 @@ export async function setUp(ink: ReturnType<typeof inkstone>, site: string) {
 		const { spaces } = await ink.list_spaces();
 		const known = space ?? spaces.find(({ name }) => name === settings.name)?.space;
 		// oxlint-disable-next-line no-await-in-loop
-		const { space: id } = await ink.save_space({ ...settings, space: known, kind: "site" });
+		const { space: id } = await ink.save_space({
+			...settings,
+			space: known,
+			kind: "site",
+			// Readers have the texts here and nowhere else: Inkstone's own pages would be a second copy.
+			reader: false,
+		});
 		// oxlint-disable-next-line no-await-in-loop
 		const { new_key: key } = await ink.connect_site({
 			space: id,
