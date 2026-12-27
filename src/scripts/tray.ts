@@ -214,14 +214,20 @@ export function setupTray(tray: HTMLElement) {
 
 /**
  * Sliding a key (slide.ts) is fetched when a pointer first comes to the tray, not with every page.
- * A finger comes and presses at once, so its press is kept until the code is there.
+ * A finger comes and presses at once, so its press, and how far it has gone since, are kept until
+ * the code is there.
  */
 function awaitSlide(tray: HTMLElement) {
 	let press: PointerEvent | null = null;
+	let move: PointerEvent | null = null;
 	const keep = (e: PointerEvent) => {
 		press = e.type === "pointerdown" ? e : null;
+		move = null;
 	};
 	tray.addEventListener("pointerdown", keep);
+	tray.addEventListener("pointermove", (e) => {
+		move = press && e;
+	});
 	tray.addEventListener("pointerup", keep);
 	tray.addEventListener("pointercancel", keep);
 	tray.addEventListener(
@@ -229,7 +235,7 @@ function awaitSlide(tray: HTMLElement) {
 		() => {
 			import("./slide")
 				.then(({ setupSlide }) => {
-					setupSlide(tray, press);
+					setupSlide(tray, press, move);
 				})
 				.catch(() => null); // Offline, say: the keys are still links.
 		},

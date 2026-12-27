@@ -50,8 +50,15 @@ function between(stops: Stop[], x: number): Stop {
 	return { ...(part < 0.5 ? a : b), middle, width: a.width + (b.width - a.width) * part };
 }
 
-/** `first` is a press that is already under way (tray.ts fetches this when a pointer comes). */
-export function setupSlide(tray: HTMLElement, first: PointerEvent | null) {
+/**
+ * `first` is a press that is already under way, and `last` where it has got to (tray.ts fetches
+ * this when a pointer comes).
+ */
+export function setupSlide(
+	tray: HTMLElement,
+	first: PointerEvent | null,
+	last: PointerEvent | null = null,
+) {
 	const mark = tray.querySelector<HTMLElement>("[data-mark]");
 	const links = [...tray.querySelectorAll<HTMLAnchorElement>("[data-stop]")];
 	if (!mark || links.length < 2) {
@@ -135,11 +142,7 @@ export function setupSlide(tray: HTMLElement, first: PointerEvent | null) {
 		// The first touch on a drawn-in tray only opens it.
 		press = link && isPlain && !("tucked" in dataset) ? { x: e.clientX, y: e.clientY, link } : null;
 	};
-	tray.addEventListener("pointerdown", take);
-	if (first) {
-		take(first);
-	}
-	tray.addEventListener("pointermove", (e) => {
+	const move = (e: PointerEvent) => {
 		if (!press) {
 			return;
 		}
@@ -161,7 +164,15 @@ export function setupSlide(tray: HTMLElement, first: PointerEvent | null) {
 		const at = isAway ? from : between(stops, e.clientX + grip);
 		slide.near = stops[links.indexOf(at.link)];
 		place(at, from);
-	});
+	};
+	tray.addEventListener("pointerdown", take);
+	tray.addEventListener("pointermove", move);
+	if (first) {
+		take(first);
+	}
+	if (last) {
+		move(last);
+	}
 	tray.addEventListener("pointerup", () => {
 		finish(true);
 	});
