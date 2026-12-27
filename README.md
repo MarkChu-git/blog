@@ -47,6 +47,7 @@ The site needs an Inkstone that is on the web, and a key for each of its three s
    It makes the spaces, tells them where the site is and which address to call when something is published, and gives the keys to the Worker as secrets without showing them. Delete the access key afterwards.
 
 3. **The site:** `bun run deploy` builds it and runs `cf deploy --prebuilt`. Without the three secrets the deploy is refused.
+4. **Watching it** (Better Stack, UptimeRobot and the like): `/api/health` answers 200 when every space of Inkstone can be read and 503 when one cannot. Watch `/` as well: Cloudflare can go on showing pages while Inkstone is away. Inkstone has a `/health` of its own.
 
 Public pages send HSTS with `includeSubDomains`; if other subdomains of your domain are not https-only, change it in `src/utils/security-headers.ts`.
 

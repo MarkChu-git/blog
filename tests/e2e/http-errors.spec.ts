@@ -242,6 +242,17 @@ test.describe("unsupported methods", () => {
 		}
 		expect(await statusOf(request, "/api/inkstone")).toBe(404);
 	});
+
+	test("a service that watches the site hears that all is well, however it asks", async ({
+		request,
+	}) => {
+		const res = await request.get("/api/health");
+		expect(res.status()).toBe(200);
+		expect(await res.json()).toMatchObject({ status: "ok" });
+		expect(res.headers()["cache-control"]).toBe("no-store");
+		const head = await request.head("/api/health");
+		expect(head.status()).toBe(200);
+	});
 });
 
 test("a note has an address of its own, which leads to its place on the page", async ({

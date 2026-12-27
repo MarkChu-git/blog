@@ -143,6 +143,7 @@ Be inventive in design, not in plumbing: before writing a helper, look for one i
 | Sitemap        | `/sitemap.xml`, `/robots.txt`                 | Every public page, both languages in one file; what may be crawled                |
 | Drafts         | `/draft/[space]/[key]`                        | An entry as it is being written, for Inkstone to frame                            |
 | From Inkstone  | `/api/inkstone`                               | Where Inkstone says that something was published (POST, signed)                   |
+| Health         | `/api/health`                                 | For a monitor: 200 when every space of Inkstone can be read, or else 503          |
 | Forwarding     | `/en/[...path]`, `/notes/[slug]`              | Addresses Inkstone writes: English without its prefix, a note's place on `/notes` |
 | Not found      | `/404`                                        | Two milk fours and the cat as the zero                                            |
 

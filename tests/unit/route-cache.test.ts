@@ -8,6 +8,7 @@ import { routeRules } from "../../config/route-cache";
 const UNCACHED = new Set([
 	"/404",
 	"/draft/[space]/[key]",
+	"/api/health",
 	"/api/inkstone",
 	"/en/[...path]",
 	"/robots.txt",
