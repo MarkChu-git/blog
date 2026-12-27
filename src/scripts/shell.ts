@@ -54,8 +54,10 @@ function takeTyped() {
 
 function changeTheme(mode: ThemeMode) {
 	setThemeMode(mode);
-	// Its own theme provider would otherwise put the old one back.
+	// Both stay in the page once they have been opened, and their own theme providers would
+	// otherwise put the old one back.
 	drawPalette();
+	drawSheet();
 }
 
 function drawPalette() {
@@ -129,21 +131,27 @@ for (const type of ["pointerover", "pointerdown", "focusin"]) {
 /* The list of shortcuts --------------------------------------------- */
 
 let sheet: ((props: ShortcutSheetProps) => void) | null = null;
+let isSheetOpen = false;
 
-function drawSheet(open: boolean) {
+function drawSheet() {
 	sheet?.({
 		locale,
-		isOpen: open,
+		isOpen: isSheetOpen,
 		onClose: () => {
-			drawSheet(false);
+			setSheetOpen(false);
 		},
 	});
+}
+
+function setSheetOpen(next: boolean) {
+	isSheetOpen = next;
+	drawSheet();
 }
 
 async function openSheet() {
 	try {
 		sheet ??= await importSheet();
-		drawSheet(true);
+		setSheetOpen(true);
 	} catch {
 		// Not to be had right now; the next press tries again.
 	}
