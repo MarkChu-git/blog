@@ -58,8 +58,7 @@ test.describe("document head", () => {
 		page,
 	}) => {
 		await page.goto("/");
-		// The server's own; the menu's come from src/scripts/ahead.ts and are tested below.
-		const raw = await page.locator('script[type="speculationrules"]').first().textContent();
+		const raw = await page.locator('script[type="speculationrules"]').textContent();
 		const rules = JSON.parse(raw ?? "{}") as {
 			prerender: { where: { and: unknown[] }; eagerness: string }[];
 		};
