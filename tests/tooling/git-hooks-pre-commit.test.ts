@@ -131,7 +131,7 @@ const ACCEPTED_FILES = [
 	"foo.js/index.ts",
 	"readme.ts.txt",
 	"style.css",
-	"seed/seed.json",
+	"demo/tags.yaml",
 ];
 
 describe("pre-commit hook: accepts everything else", () => {

@@ -3,20 +3,8 @@ import type { Page } from "@playwright/test";
 export type Theme = "light" | "dark";
 export const THEMES: readonly Theme[] = ["light", "dark"];
 
-/**
- * The site stamps every entry with the moment the database was seeded, and the footer carries the
- * current year. Both would make a pixel or ARIA baseline expire on its own, so they are rewritten
- * to fixed values (same shape, so layout is unchanged) before anything is captured.
- */
-export const FIXED = {
-	long: "June 15, 2025",
-	short: "Jun 15, 2025",
-	year: "2025",
-	month: "June",
-	day: "15",
-	chinese: "2025年6月15日",
-	chineseMonth: "六月",
-} as const;
+/** The footer carries the current year, so that a pixel or ARIA baseline would expire on its own. */
+const YEAR = "2025";
 
 /** `/posts/my-post` -> `posts-my-post`; `/` -> `home`. Used to name snapshot files. */
 export function routeSlug(path: string): string {
@@ -58,50 +46,17 @@ export async function settle(page: Page, theme?: Theme): Promise<void> {
 	}
 }
 
-/** Rewrites seed-time dates and the footer year to fixed text. Safe to call more than once. */
+/** Rewrites the year in the footer to a fixed one. Safe to call more than once. */
 export async function freezeVolatileText(page: Page): Promise<void> {
-	await page.evaluate((fixed) => {
-		const months =
-			"January|February|March|April|May|June|July|August|September|October|November|December";
-		const long = new RegExp(String.raw`\b(?:${months}) \d{1,2}, \d{4}\b`, "gu");
-		const short = new RegExp(
-			String.raw`\b(?:${months.replaceAll(/([A-Z][a-z]{2})[a-z]*/gu, "$1")}) \d{1,2}, \d{4}\b`,
-			"gu",
-		);
-		const chinese = /\d{4}年\d{1,2}月\d{1,2}日/gu;
-		const copyright = /©\s*\d{4}/gu;
-		const archive = /^(?:\/zh)?\/archive$/u.test(location.pathname);
+	await page.evaluate((year) => {
 		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-		const nodes: Text[] = [];
-		for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-			const parent = n.parentElement;
-			if (parent && !["SCRIPT", "STYLE", "NOSCRIPT"].includes(parent.tagName)) {
-				nodes.push(n as Text);
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const text = node as Text;
+			if (/©\s*\d{4}/u.test(text.data)) {
+				text.data = text.data.replace(/©\s*\d{4}/u, `© ${year}`);
 			}
 		}
-		for (const node of nodes) {
-			let text = node.data
-				.replaceAll(long, fixed.long)
-				.replaceAll(short, fixed.short)
-				.replaceAll(chinese, fixed.chinese)
-				.replaceAll(copyright, `© ${fixed.year}`);
-			if (archive) {
-				const trimmed = text.trim();
-				if (/^\d{4}$/u.test(trimmed)) {
-					text = fixed.year;
-				} else if (new RegExp(`^(?:${months})$`, "u").test(trimmed)) {
-					text = fixed.month;
-				} else if (/^[一二三四五六七八九十]{1,2}月$/u.test(trimmed)) {
-					text = fixed.chineseMonth;
-				} else if (/^\d{1,2}$/u.test(trimmed)) {
-					text = fixed.day;
-				}
-			}
-			if (text !== node.data) {
-				node.data = text;
-			}
-		}
-	}, FIXED);
+	}, YEAR);
 }
 
 /** Hides what depends on the scroll position or the blink of a caret. */

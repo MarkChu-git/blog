@@ -77,9 +77,9 @@ test.describe("article", () => {
 		await expect(page.locator(".branched-menu")).toMatchAriaSnapshot(`
 			- navigation:
 			  - button "The moving pieces" [expanded]
-			  - button "Why colocation matters"
+			  - button "Why the cache matters"
 			  - button "The deploy"
-			  - button "Seeding production without regret"
+			  - button "Publishing without regret"
 			  - button "Where this leaves us"
 		`);
 	});
@@ -103,20 +103,20 @@ test.describe("article", () => {
 		const series = page.getByRole("navigation", { name: "Series navigation" });
 		await expect(series).toMatchAriaSnapshot(`
 			- navigation "Series navigation":
-			  - group: Part 3 of 3 in EmDash from Scratch
+			  - group: Part 3 of 3 in Inkstone from Scratch
 		`);
 		await series.getByText("Part 3 of 3").click();
 		await expect(series.getByRole("list")).toMatchAriaSnapshot(`
 			  - list:
 			    - listitem:
-			      - link /1\\. EmDash from Scratch, Part 1/
+			      - link /1\\. Inkstone from Scratch, Part 1/
 			    - listitem:
-			      - link /2\\. EmDash from Scratch, Part 2/
-			    - listitem: /3\\. EmDash from Scratch, Part 3/
+			      - link /2\\. Inkstone from Scratch, Part 2/
+			    - listitem: /3\\. Inkstone from Scratch, Part 3/
 		`);
 		await expect(series.getByRole("link", { name: "See the series" })).toHaveAttribute(
 			"href",
-			"/series/emdash-from-scratch",
+			"/series/inkstone-from-scratch",
 		);
 		await expect(page.getByRole("navigation", { name: "More posts" })).toBeVisible();
 	});
@@ -127,8 +127,8 @@ test.describe("article", () => {
 			- complementary "Post details":
 			  - time
 			  - text: /\\d+ min read/
-			  - 'link "Part 3 of 3: EmDash from Scratch"':
-			    - /url: /series/emdash-from-scratch
+			  - 'link "Part 3 of 3: Inkstone from Scratch"':
+			    - /url: /series/inkstone-from-scratch
 		`);
 	});
 
@@ -145,25 +145,7 @@ test.describe("article", () => {
 	test("the callout is a complementary landmark with its label and body", async ({ page }) => {
 		await openStable(page, ARTICLE, "light");
 		await expect(page.locator("aside.callout")).toMatchAriaSnapshot(`
-			- complementary:
-			  - text: WASM and Workers
-			  - paragraph: /Shiki's JavaScript regex engine/
-		`);
-	});
-
-	test("the comment form has labelled, required fields and a submit button", async ({ page }) => {
-		await openStable(page, ARTICLE, "light");
-		await expect(page.locator(".ec-comments")).toBeHidden();
-		await expect(page.locator(".ec-comment-form")).toBeHidden();
-		await page.getByText("Leave a comment").click();
-		await expect(page.locator(".ec-comment-form")).toMatchAriaSnapshot(`
-			- text: Name
-			- textbox "Name" [required]
-			- text: Email
-			- textbox "Email" [required]
-			- text: Comment
-			- textbox "Comment" [required]
-			- button "Post Comment"
+			- complementary: /WASM and Workers If you add syntax highlighting, use Shiki's JavaScript regex engine/
 		`);
 	});
 

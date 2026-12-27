@@ -9,14 +9,14 @@
         - heading "Installation" [level=3]
         - text: ""
     - listitem:
-      - 'link "Configuration The three files that control everything: astro.config.mjs, seed.json, and theme.css."':
+      - 'link "Configuration The three files that control everything: astro.config.ts, site.config.ts, and cat.ts."':
         - /url: /docs/configuration
         - heading "Configuration" [level=3]
         - text: ""
   - heading "Guides" [level=2]
   - list:
     - listitem:
-      - link "Deploying to Cloudflare D1 for the database, R2 for media, one command to deploy.":
+      - link "Deploying to Cloudflare One Worker for the site, one for Inkstone, one command to deploy.":
         - /url: /docs/deploying-to-cloudflare
         - heading "Deploying to Cloudflare" [level=3]
         - text: ""

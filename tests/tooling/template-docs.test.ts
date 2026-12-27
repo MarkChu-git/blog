@@ -33,7 +33,7 @@ describe("the README", () => {
 	it("names the files a fork edits", () => {
 		for (const file of [
 			"src/site.config.ts",
-			"seed/seed.json",
+			"scripts/spaces.ts",
 			"src/ui/theme/cat.ts",
 			"astro.config.ts",
 			"cloudflare.config.ts",

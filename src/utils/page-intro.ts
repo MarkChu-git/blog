@@ -1,16 +1,10 @@
-import { extractPlainText, getEmDashEntry } from "emdash";
-
-import { localePath, type Locale } from "../i18n/locale";
+import type { Locale } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
-
-/** The pages whose words are entries of Pages, by the slug of the entry. */
-const INTRO_PAGES = {
-	home: "/",
-	posts: "/posts",
-	notes: "/notes",
-	series: "/series",
-	docs: "/docs",
-} as const;
+import { read } from "../inkstone/entries";
+import { parse, plainText } from "../inkstone/html";
+import type { INTRO_PAGES } from "../inkstone/intros";
+import { oneOf } from "../inkstone/source";
+import { siteConfig } from "../site.config";
 
 type IntroPage = keyof typeof INTRO_PAGES;
 
@@ -25,44 +19,44 @@ const WORDS = {
 >;
 
 /**
- * The entry of Pages (in the admin) that holds the words of a page which is a list, or the sentence
- * on the home page. EmDash has no setting for either, and its tagline exists in one language only.
+ * The page in Inkstone that holds the words of one which is a list, or the sentence on the home
+ * page. Written in the other language only it is no use here: the words in the code are in this
+ * one.
  */
-async function introEntry(page: IntroPage, locale: Locale) {
-	const { entry, fallbackLocale, cacheHint } = await getEmDashEntry("pages", page, { locale });
-	// The words of the other language are no use here: those in the code are in the right one.
-	const own = fallbackLocale ? null : entry;
-	const text = extractPlainText(own?.data.content ?? [])
-		.replaceAll(/\s+/gu, " ")
-		.trim();
-	return { own, text, cacheHint };
+async function introOf(page: IntroPage, locale: Locale) {
+	const post = await oneOf("blog", page);
+	const own = post?.visibility === "page" ? read(post, locale) : undefined;
+	return { own, text: own ? plainText(parse(own.html)) : "" };
 }
 
-/** Title and introduction of a list: what Pages says, or else the words that come with the site. */
-export async function pageIntro(page: Exclude<IntroPage, "home">, locale: Locale) {
-	const { own, text, cacheHint } = await introEntry(page, locale);
+export interface PageIntro {
+	title: string;
+	description?: string;
+	/** For search engines, which want a sentence in any case. */
+	meta: string;
+	/** Which version of the words this is, for Inkstone to see. */
+	releases: string[];
+}
+
+/** Title and introduction of a list: what Inkstone says, or else the words that come with the site. */
+export async function pageIntro(
+	page: Exclude<IntroPage, "home">,
+	locale: Locale,
+): Promise<PageIntro> {
+	const { own, text } = await introOf(page, locale);
 	const words: { title: string; description?: string; meta: string } = WORDS[page](
 		pageStrings[locale],
 	);
 	return {
-		title: own?.data.title ?? words.title,
-		// An entry without text is a list without an introduction.
+		title: own?.title ?? words.title,
 		description: own ? text : words.description,
-		/** For search engines, which want a sentence in any case. */
 		meta: text || words.meta,
-		titleEditProps: own?.edit.title,
-		cacheHint,
+		releases: own ? [own.release] : [],
 	};
 }
 
-/** The sentence under the site's name, where Pages has one in this language. */
+/** The sentence under the site's name. */
 export async function homeSentence(locale: Locale) {
-	const { text, cacheHint } = await introEntry("home", locale);
-	return { text, cacheHint };
-}
-
-/** Where the words of an entry of Pages are shown, if that is not a page of its own. */
-export function introPath(locale: Locale, slug: string): string | undefined {
-	const found = Object.entries(INTRO_PAGES).find(([page]) => page === slug);
-	return found && localePath(locale, found[1]);
+	const { own, text } = await introOf("home", locale);
+	return { text: text || siteConfig.tagline[locale], releases: own ? [own.release] : [] };
 }

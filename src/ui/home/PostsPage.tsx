@@ -18,11 +18,7 @@ export function PostsPage({
 	const t = pageStrings[locale].posts;
 	return (
 		<Container>
-			<PageHeader
-				title={intro.title}
-				titleEditProps={intro.titleEditProps}
-				description={intro.description}
-			/>
+			<PageHeader title={intro.title} description={intro.description} />
 			{posts.length === 0 ? (
 				<Text color="secondary">{t.empty}</Text>
 			) : (

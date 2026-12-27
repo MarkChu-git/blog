@@ -1,0 +1,58 @@
+- main:
+  - article:
+    - heading "从零开始用 Inkstone（1）：内容模型" [level=1]
+    - paragraph: 这个网站的一切都从 Inkstone 的空间开始。怎样安排空间、字段和标签，以后才不会跟自己过不去。
+    - complementary "文章信息":
+      - time: /\d+年9月\d+日/
+      - text: 2 分钟读完
+      - link "第 1 篇，共 3 篇：从零开始用 Inkstone":
+        - /url: /zh/series/inkstone-from-scratch
+        - text: ""
+    - paragraph: 这是用 Inkstone 搭建网站系列的第一篇，一共三篇。我们会从一个空的空间开始，一直走到上线的网站。哪些地方花的时间比应该的更久，我也会尽量如实说。
+    - heading "从空间开始" [level=2]
+    - paragraph: 空间就是一架有自己地址的文章：博客、随想、文档。每个空间除了标题和正文，还可以向文章多要几样东西，这些字段都会出现在编辑器旁边。下面是博客这个空间，也就是本站的设置脚本提交的内容：
+    - text: JSON
+    - code: "{ \"space\": \"default\", \"name\": \"Blog\", \"sort\": \"date\", \"address\": \"https://example.com/posts/{slug}\", \"translation\": \"https://example.com/{lang}/posts/{slug}\", \"fields\": [ { \"key\": \"series\", \"label\": \"Series\", \"type\": \"text\" }, { \"key\": \"category\", \"label\": \"Category\", \"type\": \"text\" } ] }"
+    - button "复制代码"
+    - paragraph:
+      - code: translation
+      - text: 这个地址很容易被忽略，事后改主意却很麻烦。搜索引擎记得译文原来在哪里，链接过它的人也记得。早点决定，哪怕现在只用一种语言写。
+    - heading "标签不是字段" [level=2]
+    - paragraph: 我的第一反应是把标签也做成文章上的一个文本字段。这样确实能用，直到你想给每个标签做一个归档页，或者统计每个标签有多少文章，或者想给标签改名又不想逐篇去改。
+    - paragraph: 在 Inkstone 里，标签是一等公民：每个标签有自己的 slug、每种语言的名字，还有自己的图片。字段存的是一个值，标签表达的是一种关系。只要你将来想一次性给“归在 X 下的所有东西”改名，X 就应该是标签。
+    - complementary:
+      - text: 给字段起名要小心 代码里读的是字段的键。空间里写的是
+      - code: series
+      - text: ，就要读
+      - code: post.fields.series
+      - text: ，而不是
+      - code: fields.Series
+      - text: 。名字写错，结果为空，也不会报错。
+    - heading "命名的坑" [level=3]
+    - paragraph:
+      - text: 上面的提示不是假设出来的。我曾经盯着一个空白的专题页看了二十分钟，才发现设置里写的是
+      - code: category
+      - text: ，读的却是
+      - code: categories
+      - text: 。它不会报错，因为一个不存在的字段只会得到
+      - code: undefined
+      - text: 。现在我的命名都很短，用单数，并且到处保持一致。
+    - heading "如果重来一次" [level=2]
+    - paragraph: 我会一口气安排好所有空间，而不是一个字段一个字段地加。空的空间怎么改都是免费的，写了一年之后再改，就得把一年的文章重新打开。先把你觉得会用到的字段都画出来，删掉那些只是为了好看的，然后再开始写。
+    - paragraph: 第二篇会把写好的东西变成页面，包括像上面那个提示框一样的块。
+    - link "Web 开发":
+      - /url: /zh/tag/webdev
+    - navigation "专题导航":
+      - group: 从零开始用 Inkstone，第 1 篇，共 3 篇
+    - complementary:
+      - text: 本页目录
+      - navigation:
+        - button "从空间开始"
+        - button "标签不是字段" [expanded]
+        - button "命名的坑"
+        - button "如果重来一次"
+    - navigation "更多文章":
+      - link "下一篇 从零开始用 Inkstone（2）：把文字变成页面":
+        - /url: /zh/posts/inkstone-from-scratch-part-2
+      - link "上一篇 关于简单的笔记":
+        - /url: /zh/posts/notes-on-simplicity

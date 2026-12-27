@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { ARTICLE } from "../e2e/helpers";
-import { TITLE } from "../support/seed-content";
+import { PATH, TITLE } from "../support/picks";
 import { openPalette, openStable, THEMES, type Theme } from "../support/stabilize";
 
 const WIDE_ARTICLE = 1100;
@@ -14,7 +14,7 @@ const VARIANTS = {
 } as const;
 
 /**
- * The seed has one callout. The other tones are cloned from it with the class, glyph and label the
+ * The page has one callout. The other tones are cloned from it with the class, glyph and label the
  * real Callout.astro would emit, so the component's own scoped styles are what get captured.
  */
 async function showCallout(page: Page, variant: keyof typeof VARIANTS) {
@@ -69,7 +69,7 @@ for (const theme of THEMES) {
 			});
 
 			test("inline code inside prose", async ({ page }) => {
-				await openStable(page, ARTICLE, theme);
+				await openStable(page, PATH.blocks, theme);
 				const paragraph = page.locator(".prose p:has(code)").first();
 				await paragraph.scrollIntoViewIfNeeded();
 				await expect(paragraph).toHaveScreenshot(`inline-code-${theme}.webp`);
@@ -205,14 +205,6 @@ for (const theme of THEMES) {
 				await openStable(page, "/search", theme);
 				await page.getByRole("searchbox").focus();
 				await expect(page.getByRole("search")).toHaveScreenshot(`search-form-focus-${theme}.webp`);
-			});
-
-			test("the comment form", async ({ page }) => {
-				await openStable(page, ARTICLE, theme);
-				await page.getByText("Leave a comment").click();
-				const comments = page.locator(".ec-comment-form");
-				await comments.scrollIntoViewIfNeeded();
-				await expect(comments).toHaveScreenshot(`comments-${theme}.webp`);
 			});
 		});
 	});

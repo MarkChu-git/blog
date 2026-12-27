@@ -105,7 +105,7 @@ test.describe("back and forward", () => {
 		await page.waitForLoadState("networkidle");
 		const buttons = page.locator(".branched-menu button:visible");
 		await buttons.last().click();
-		await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#heading-\d+$/u);
+		await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#[a-z]+(?:-[a-z]+)+$/u);
 		await page.goBack();
 		await expect(page).toHaveURL(/\/posts$/u);
 	});

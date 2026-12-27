@@ -4,37 +4,37 @@
   - paragraph: 7 posts
   - list:
     - listitem:
-      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=2]':
-        - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
-          - /url: /posts/emdash-from-scratch-part-3
-      - time: /Jun \d+, \d+/
+      - 'heading "Inkstone from Scratch, Part 3: Deploying to the Edge" [level=2]':
+        - 'link "Inkstone from Scratch, Part 3: Deploying to the Edge"':
+          - /url: /posts/inkstone-from-scratch-part-3
+      - time: /Nov 2, \d+/
     - listitem:
-      - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=2]':
-        - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
-          - /url: /posts/emdash-from-scratch-part-2
-      - time: /Jun \d+, \d+/
+      - 'heading "Inkstone from Scratch, Part 2: Rendering What You Wrote" [level=2]':
+        - 'link "Inkstone from Scratch, Part 2: Rendering What You Wrote"':
+          - /url: /posts/inkstone-from-scratch-part-2
+      - time: /Oct 5, \d+/
     - listitem:
-      - 'heading "EmDash from Scratch, Part 1: Content Models" [level=2]':
-        - 'link "EmDash from Scratch, Part 1: Content Models"':
-          - /url: /posts/emdash-from-scratch-part-1
-      - time: /Jun \d+, \d+/
+      - 'heading "Inkstone from Scratch, Part 1: Content Models" [level=2]':
+        - 'link "Inkstone from Scratch, Part 1: Content Models"':
+          - /url: /posts/inkstone-from-scratch-part-1
+      - time: /Sep \d+, \d+/
     - listitem:
       - heading "A Weekend with a Side Project" [level=2]:
         - link "A Weekend with a Side Project":
           - /url: /posts/a-weekend-with-a-side-project
-      - time: /Jun \d+, \d+/
+      - time: /Jun 8, \d+/
     - listitem:
       - heading "Small Tools, Big Impact" [level=2]:
         - link "Small Tools, Big Impact":
           - /url: /posts/small-tools-big-impact
-      - time: /Jun \d+, \d+/
+      - time: /Apr \d+, \d+/
     - listitem:
       - heading "The Case for Static" [level=2]:
         - link "The Case for Static":
           - /url: /posts/the-case-for-static
-      - time: /Jun \d+, \d+/
+      - time: /Mar 2, \d+/
     - listitem:
       - heading "Building for the Long Term" [level=2]:
         - link "Building for the Long Term":
           - /url: /posts/building-for-the-long-term
-      - time: /Jun \d+, \d+/
+      - time: /Feb 9, \d+/

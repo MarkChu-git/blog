@@ -4,7 +4,7 @@ import type { Locale } from "./locale";
 const en = {
 	untitled: "Untitled",
 	minRead: (minutes: number) => `${minutes} min read`,
-	/** Labels of the menu, for a language that has no menu of its own yet, by address. */
+	/** Names of what can be in the menu, by address (`src/site.config.ts` says what is). */
 	menu: {
 		"/posts": "Writing",
 		"/notes": "Notes",
@@ -29,7 +29,6 @@ const en = {
 		allNotes: "All notes",
 		readOn: "Read on",
 		empty: "Nothing published yet.",
-		emptyLink: "Write something.",
 	},
 	posts: {
 		title: "Writing",
@@ -47,26 +46,7 @@ const en = {
 		morePosts: "More posts",
 		next: "Next",
 		previous: "Previous",
-		comment: "Leave a comment",
 	},
-	/** The words of EmDash's comments; `undefined` leaves its own, which are English. */
-	comments: undefined as
-		| {
-				list: { heading: (count: number) => string; member: string; like: string };
-				form: Record<
-					| "name"
-					| "email"
-					| "comment"
-					| "submit"
-					| "submitting"
-					| "published"
-					| "pending"
-					| "error"
-					| "networkError",
-					string
-				>;
-		  }
-		| undefined,
 	series: {
 		kicker: "Series",
 		title: (series: string) => `${series} — Series`,
@@ -138,7 +118,6 @@ const en = {
 		home: "Go back home",
 	},
 	feed: (site: string) => `${site} feed`,
-	breadcrumbs: "Breadcrumb",
 };
 
 export type PageStrings = typeof en;
@@ -166,7 +145,6 @@ const zh: PageStrings = {
 		allNotes: "全部随想",
 		readOn: "接着读",
 		empty: "还没有发布内容。",
-		emptyLink: "写点什么。",
 	},
 	posts: {
 		title: "文章",
@@ -183,21 +161,6 @@ const zh: PageStrings = {
 		morePosts: "更多文章",
 		next: "下一篇",
 		previous: "上一篇",
-		comment: "写评论",
-	},
-	comments: {
-		list: { heading: (count) => `${count} 条评论`, member: "作者", like: "赞" },
-		form: {
-			name: "名字",
-			email: "邮箱",
-			comment: "评论",
-			submit: "发表评论",
-			submitting: "正在提交…",
-			published: "评论已发布。",
-			pending: "评论已提交，审核后显示。",
-			error: "评论没有提交成功，请再试一次。",
-			networkError: "网络出错了，请再试一次。",
-		},
 	},
 	series: {
 		kicker: "专题",
@@ -267,7 +230,6 @@ const zh: PageStrings = {
 		home: "回到首页",
 	},
 	feed: (site) => `${site} 订阅`,
-	breadcrumbs: "面包屑导航",
 };
 
 export const pageStrings: Record<Locale, PageStrings> = { en, zh };

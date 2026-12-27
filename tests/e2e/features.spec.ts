@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { PATH, TITLE } from "../support/seed-content";
+import { PATH, TITLE } from "../support/picks";
 import { ARTICLE, watchErrors } from "./helpers";
 
 test.describe("article", () => {
@@ -14,7 +14,7 @@ test.describe("article", () => {
 
 		// Clicking a row scrolls to its heading and pins it as the current one.
 		await heads.nth(2).click();
-		await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#heading-\d+$/u);
+		await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#[a-z]+(?:-[a-z]+)+$/u);
 		await expect(toc.locator("[data-active], [aria-current='true']").first()).toBeVisible();
 		expect(errors).toEqual([]);
 	});

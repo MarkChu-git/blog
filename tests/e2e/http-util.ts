@@ -1,66 +1,14 @@
-import { readFileSync } from "node:fs";
-
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 
-import { isPageOfItsOwn } from "../support/page-words";
-import { seedIn } from "../support/seed-locale";
+import { siteConfig } from "../../src/site.config";
+import { routesIn } from "../support/demo";
 
-interface SeedEntry {
-	slug: string;
-	status?: string;
-	data: Record<string, unknown>;
-	taxonomies?: Record<string, string[] | undefined>;
-}
+export { drafts, plain, published, termsOf } from "../support/demo";
 
-interface SeedTaxonomy {
-	name: string;
-	terms?: { slug: string; label: string }[];
-}
+export const SITE = { title: siteConfig.title, tagline: siteConfig.tagline.en };
 
-interface Seed {
-	settings: { title: string; tagline: string };
-	content: Record<string, SeedEntry[] | undefined>;
-	taxonomies: SeedTaxonomy[];
-}
-
-export const seed = seedIn(JSON.parse(readFileSync("seed/seed.json", "utf8")) as Seed);
-
-/** Site title and tagline from the seed settings. */
-export const SITE = seed.settings;
-
-const entries = (collection: string): SeedEntry[] => seed.content[collection] ?? [];
-
-/** Entries with `status: "published"` in the seed. */
-export const published = (collection: string): SeedEntry[] =>
-	entries(collection).filter((e) => e.status === "published");
-
-/** Entries that must never be public. */
-export const drafts = (collection: string): SeedEntry[] =>
-	entries(collection).filter((e) => e.status !== "published");
-
-export const termsOf = (taxonomy: string): { slug: string; label: string }[] =>
-	seed.taxonomies.find((t) => t.name === taxonomy)?.terms ?? [];
-
-export const str = (value: unknown): string => (typeof value === "string" ? value : "");
-
-/** Every public page route that the seed produces, with the published entries only. */
-export const PAGE_ROUTES: string[] = [
-	"/",
-	"/posts",
-	"/notes",
-	"/series",
-	"/docs",
-	"/search",
-	"/archive",
-	...published("pages")
-		.filter((e) => isPageOfItsOwn(e.slug))
-		.map((e) => `/pages/${e.slug}`),
-	...published("posts").map((e) => `/posts/${e.slug}`),
-	...published("docs").map((e) => `/docs/${e.slug}`),
-	...termsOf("category").map((t) => `/category/${t.slug}`),
-	...termsOf("tag").map((t) => `/tag/${t.slug}`),
-	...termsOf("series").map((t) => `/series/${t.slug}`),
-];
+/** Every public page in English. */
+export const PAGE_ROUTES: string[] = routesIn("en");
 
 /** Routes that render a single entry (and so must carry article-style metadata). */
 export const ENTRY_ROUTES = PAGE_ROUTES.filter((r) => /^\/(?:posts|docs|pages)\/[^/]+$/u.test(r));

@@ -1,8 +1,8 @@
-import { bindings, defineConfig, triggers } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 
 // Keep this file free of imports from src/. The dev server cannot load a module that this config
-// also imports (every page 500s with "Failed to load url"), so the Worker, database and bucket
-// names live here and the site's own fallbacks live in src/site.config.ts.
+// also imports (every page 500s with "Failed to load url"), so the name of the
+// Worker lives here and what the site is called in src/site.config.ts.
 export default defineConfig({
 	worker: {
 		name: "blog",
@@ -12,19 +12,12 @@ export default defineConfig({
 		// The only address. With a domain the one at workers.dev is off, and has to be: the cache of
 		// pages goes by path, so what was rendered for one host would be served on the other.
 		domains: ["blog.markos.cat"],
-		triggers: [
-			triggers.scheduled({
-				schedule: "* * * * *",
-			}),
-		],
 		env: {
-			DB: bindings.d1({
-				name: "blog",
-			}),
-			MEDIA: bindings.r2({
-				name: "blog-media",
-			}),
-			LOADER: bindings.workerLoader(),
+			// The site keys of the three spaces in Inkstone (`scripts/setup-inkstone.ts`). A deploy without
+			// them is refused. On this computer they come from `.dev.vars` (`bun run demo`).
+			INKSTONE_KEY: bindings.secret(),
+			INKSTONE_NOTES_KEY: bindings.secret(),
+			INKSTONE_DOCS_KEY: bindings.secret(),
 			// Astro's adapter adds these two by itself; named here, the code can be checked against them.
 			IMAGES: bindings.images(),
 			ASSETS: bindings.assets(),

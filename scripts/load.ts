@@ -16,7 +16,7 @@
  * Thresholds live in config/load-budget.json. Exit codes: 0 ok, 1 threshold violated, 2 the target
  * could not be reached or the config is invalid.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import autocannon from "autocannon";
@@ -47,7 +47,7 @@ export interface LoadViolation {
 	message: string;
 }
 
-/** Routes under test. `/posts/*` is replaced by the first seed post. */
+/** Routes under test. `/posts/*` is replaced by the first of the demo texts. */
 export const ROUTES = ["/", "/posts", "/posts/*", "/rss.xml"] as const;
 
 /** Same `Accept` for warm-up and measured requests, so both hit the same cache variant. */
@@ -60,12 +60,10 @@ export function loadBudget(root: string): LoadBudget {
 	return JSON.parse(readFileSync(file, "utf8")) as LoadBudget;
 }
 
-/** First seed post slug, used as the article route. */
+/** The first of the demo texts, used as the article route. */
 export function articlePath(root: string): string {
-	const seed = JSON.parse(readFileSync(path.join(root, "seed/seed.json"), "utf8")) as {
-		content: { posts: { slug: string }[] };
-	};
-	return `/posts/${seed.content.posts[0].slug}`;
+	const [first = ""] = readdirSync(path.join(root, "demo/posts")).toSorted();
+	return `/posts/${first.split(".")[0]}`;
 }
 
 /** Replace the `/posts/*` placeholder with a concrete article path. */

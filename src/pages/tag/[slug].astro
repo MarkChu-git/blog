@@ -1,54 +1,28 @@
 ---
-import { getTerm, getEmDashCollection, decodeSlug } from "emdash";
-
-import { localePath, toLocale } from "../../i18n/locale";
+import { toLocale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
+import { findGroup, notFound, otherGroup } from "../../inkstone/addresses";
 import Base from "../../layouts/Base.astro";
 import { TermPage } from "../../ui/lists/TermPage";
-import { coverImage } from "../../utils/cover-image";
-import { getReadingTime } from "../../utils/reading-time";
-import { entryPath, otherTerm } from "../../utils/translations";
+import { postRows } from "../../utils/cards";
 
 const locale = toLocale(Astro.currentLocale);
-const t = pageStrings[locale];
+const t = pageStrings[locale].tag;
 
-const slug = decodeSlug(Astro.params.slug);
-const term = slug ? await getTerm("tag", slug, { locale }) : null;
-
-if (!term) {
-	return Astro.redirect(localePath(locale, "/404"));
+const found = await findGroup("tag", Astro.params.slug, locale);
+if (!found) {
+	return notFound();
 }
-
-// A term without a translation has only its own page.
-if (term.locale !== locale) {
-	return Astro.redirect(localePath(toLocale(term.locale), `/tag/${term.slug}`));
+if (found.elsewhere !== undefined) {
+	return Astro.redirect(found.elsewhere);
 }
-
-const [{ entries: posts, cacheHint }, other] = await Promise.all([
-	getEmDashCollection("posts", {
-		locale,
-		where: { tag: term.slug },
-		orderBy: { published_at: "desc" },
-	}),
-	otherTerm(locale, term),
-]);
-
-if (Astro.cache?.enabled) {
-	Astro.cache.set(cacheHint);
-}
-
-const cards = await Promise.all(
-	posts.map(async (post) => ({
-		href: entryPath(locale, "posts", post),
-		title: post.data.title,
-		summary: post.data.excerpt,
-		date: post.data.publishedAt,
-		image: await coverImage(post.data.featured_image, Astro.url),
-		readingTime: getReadingTime(post.data.content),
-	})),
-);
+const { slug, label, entries } = found.group;
 ---
 
-<Base title={t.tag.title(term.label)} description={t.tag.description(term.label)} other={other}>
-	<TermPage locale={locale} taxonomy="tag" label={term.label} posts={cards} />
+<Base
+	title={t.title(label)}
+	description={t.description(label)}
+	other={otherGroup(locale, "tag", found.posts, slug)}
+>
+	<TermPage locale={locale} taxonomy="tag" label={label} posts={await postRows(locale, entries)} />
 </Base>

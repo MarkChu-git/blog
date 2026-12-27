@@ -1,0 +1,53 @@
+---
+/** Notes, one under the other. */
+import { Text } from "@astryxdesign/core/Text";
+
+import Prose from "../components/Prose.astro";
+import type { Locale } from "../i18n/locale";
+import { pageStrings } from "../i18n/page";
+import type { Entry } from "../inkstone/entries";
+import { parse } from "../inkstone/html";
+import Base from "../layouts/Base.astro";
+import { Container, PageHeader } from "../ui/Container";
+import { NoteEntry, NotesTimeline } from "../ui/lists/Notes";
+import type { PageIntro } from "../utils/page-intro";
+import { lookOf } from "../utils/thought";
+
+export interface Props {
+	notes: Entry[];
+	intro: PageIntro;
+	locale: Locale;
+	isDraft?: boolean;
+}
+
+const { notes, intro, locale, isDraft } = Astro.props;
+---
+
+<Base
+	title={intro.title}
+	description={intro.meta}
+	noindex={isDraft}
+	releases={[...intro.releases, ...notes.map(({ release }) => release)]}
+	isDraft={isDraft}
+>
+	<Container>
+		<PageHeader title={intro.title} description={intro.description} />
+		{notes.length === 0 ? (
+			<Text color="secondary">{pageStrings[locale].notes.empty}</Text>
+		) : (
+			<NotesTimeline>
+				{notes.map((note) => (
+					<NoteEntry
+						locale={locale}
+						id={note.slug}
+						date={note.publishedAt}
+						look={lookOf(note.html)}
+					>
+						{/* The footnotes of several texts are on one page. */}
+						<Prose text={parse(note.html, `${note.slug}-`)} />
+					</NoteEntry>
+				))}
+			</NotesTimeline>
+		)}
+	</Container>
+</Base>

@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
-import { PATH } from "../support/seed-content";
+import { PATH } from "../support/picks";
 import { PAGE_ROUTES, attrValues, fetchPath, internalRefs, textOf } from "./http-util";
 
 // Every same-site reference found in the HTML of every route must resolve. References are

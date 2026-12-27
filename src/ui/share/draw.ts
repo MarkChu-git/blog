@@ -2,7 +2,6 @@ import { env } from "cloudflare:workers";
 import { createElement } from "react";
 import { measure, render, type FontLoader } from "takumi-js";
 
-import { toImage } from "../showcase/media";
 import { subsetsFor } from "./fonts";
 import {
 	BESIDE_IMAGE,
@@ -34,24 +33,18 @@ async function asset(path: string, origin: string): Promise<ArrayBuffer> {
 	return response.arrayBuffer();
 }
 
-const MEDIA = "/_emdash/api/media/file/";
-
-/** An uploaded picture in the size of its key, or nothing when it cannot be had. */
-async function picture(value: unknown): Promise<ArrayBuffer | null> {
-	const src = toImage(value)?.src;
+/** A picture in the size of its key, or nothing when it cannot be had. */
+async function picture(src: string | undefined): Promise<ArrayBuffer | null> {
 	if (!src) {
 		return null;
 	}
 	try {
-		const source = await (src.startsWith(MEDIA)
-			? env.MEDIA.get(src.slice(MEDIA.length))
-			: fetch(src, { signal: AbortSignal.timeout(5000) }));
-		const body: ReadableStream<Uint8Array> | null | undefined = source?.body;
-		if (!body) {
+		const { ok, body } = await fetch(src, { signal: AbortSignal.timeout(5000) });
+		if (!ok || !body) {
 			return null;
 		}
 		const { width, height } = toPixels(PLACES.picture.beside, 0.1);
-		const result = await env.IMAGES.input(body)
+		const result = await env.IMAGES.input(body as ReadableStream<Uint8Array>)
 			.transform({ width: Math.round(width), height: Math.round(height), fit: "cover" })
 			.output({ format: "image/jpeg", quality: 92 });
 		return await result.response().arrayBuffer();
@@ -80,13 +73,13 @@ async function fit(
 	return height <= room.height && isInside ? size : fit(card, fonts, at + 1);
 }
 
-/** Draws a share card. `image` is the entry's image field, if it has one. */
+/** Draws a share card. `cover` is the address of the entry's picture, if it has one. */
 export async function shareImage(
 	content: Omit<ShareCardProps, "companion" | "size">,
 	origin: string,
-	image?: unknown,
+	cover?: string,
 ): Promise<Response> {
-	const uploaded = await picture(image);
+	const uploaded = await picture(cover);
 	const companion: Companion = uploaded ? "picture" : "cat";
 	const wall = pick(content.title, WALLS[companion].length) + 1;
 	const text = [content.title, content.line, content.site, content.date].join("");

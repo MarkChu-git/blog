@@ -6,7 +6,7 @@
 			"startServerReadyTimeout": 20000,
 			"url": [
 				"http://localhost:4322/",
-				"http://localhost:4322/posts/emdash-from-scratch-part-3",
+				"http://localhost:4322/posts/inkstone-from-scratch-part-3",
 				"http://localhost:4322/series"
 			],
 			"numberOfRuns": 3,

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { PATH, SLUG } from "../support/seed-content";
+import { PATH, SLUG } from "../support/picks";
 import { open, POSTS } from "./interact-support";
 
 const SAMPLE = [
@@ -9,7 +9,7 @@ const SAMPLE = [
 	POSTS[0]?.path ?? "/posts",
 	"/notes",
 	"/series",
-	"/series/emdash-from-scratch",
+	"/series/inkstone-from-scratch",
 	"/docs",
 	PATH.doc,
 	"/search",
@@ -67,7 +67,7 @@ test.describe("document head", () => {
 		expect(rule.eagerness).toBe("moderate");
 		const flat = JSON.stringify(rule.where);
 		expect(flat).toContain('"href_matches":"/*"');
-		for (const excluded of ["/_emdash/*", "/rss.xml", "/search*"]) {
+		for (const excluded of ["/rss.xml", "/search*"]) {
 			expect(flat, excluded).toContain(excluded);
 		}
 	});
@@ -81,11 +81,5 @@ test.describe("document head", () => {
 		expect(viewport).toContain("width=device-width");
 		expect(viewport).not.toMatch(/user-scalable\s*=\s*(no|0)/u);
 		expect(viewport).not.toMatch(/maximum-scale\s*=\s*1(\.0)?(?!\d)/u);
-	});
-
-	test("an anonymous visitor is never shown an Admin link", async ({ page }) => {
-		await open(page, "/");
-		await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
-		await expect(page.locator('a[href^="/_emdash/admin"]')).toHaveCount(0);
 	});
 });

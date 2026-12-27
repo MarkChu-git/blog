@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { PATH } from "../support/seed-content";
+import { PATH } from "../support/picks";
 import { open } from "./interact-support";
 
 /** What a finger or a mouse could select: the first element of each kind on the page. */

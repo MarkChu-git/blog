@@ -27,6 +27,3 @@ export interface ArticleMetaData {
 	readingTime: number;
 	series: ArticleSeriesRef | null;
 }
-
-/** Spread-able visual editing attributes from `entry.edit.<field>`. */
-export type EditAttrs = Record<string, unknown> | undefined;

@@ -233,18 +233,11 @@ describe("package.json: dependencies", () => {
 	it.each(ALL_DEPENDENCIES)("%s (%s) uses an acceptable version specifier", (name, spec) => {
 		const ok =
 			/^\^?\d+\.\d+\.\d+$/u.test(spec) ||
-			spec === "file:plugins/blog-blocks" ||
+			// Inkstone is still a beta; it and its server have to be of one version.
+			(name.startsWith("@tuuhub/inkstone") && /^1\.0\.0-beta\.\d+$/u.test(spec)) ||
 			spec.startsWith("npm:@voidzero-dev/vite-plus-core@");
 		expect(ok, `${name}: ${spec}`).toBe(true);
 		expect(spec).not.toMatch(/^[*]|latest|next|git|http/u);
-	});
-
-	it("allows `file:` only for the workspace plugin", () => {
-		const files = ALL_DEPENDENCIES.filter(([, spec]) => spec.startsWith("file:")).map(
-			([name]) => name,
-		);
-		expect(files).toStrictEqual(["@local/blog-blocks"]);
-		expect(existsSync(fromRoot("plugins/blog-blocks/package.json"))).toBe(true);
 	});
 
 	it("pins React and React DOM to the same exact version (they must match)", () => {
@@ -355,13 +348,10 @@ describe("tsconfig.json", () => {
 		expect(uncovered).toStrictEqual([]);
 	});
 
-	it.each(["src", "scripts", "tests", ".agents/hooks", "plugins/blog-blocks/src"])(
-		"includes %s",
-		(dir) => {
-			const files = [...listed].filter((file) => file.startsWith(`${fromRoot(dir)}${path.sep}`));
-			expect(files.length, dir).toBeGreaterThan(0);
-		},
-	);
+	it.each(["src", "scripts", "tests", ".agents/hooks"])("includes %s", (dir) => {
+		const files = [...listed].filter((file) => file.startsWith(`${fromRoot(dir)}${path.sep}`));
+		expect(files.length, dir).toBeGreaterThan(0);
+	});
 
 	it("includes the root config files (vite, astro, playwright, cloudflare, vitest mutation)", () => {
 		for (const file of [
@@ -375,13 +365,9 @@ describe("tsconfig.json", () => {
 		}
 	});
 
-	it("includes the generated Astro, EmDash and Cloudflare type files", () => {
+	it("includes the generated Astro and Cloudflare type files", () => {
 		expect(TSCONFIG.include).toStrictEqual(
-			expect.arrayContaining([
-				".astro/types.d.ts",
-				"emdash-env.d.ts",
-				"./.cloudflare/types/index.d.ts",
-			]),
+			expect.arrayContaining([".astro/types.d.ts", "./.cloudflare/types/index.d.ts"]),
 		);
 	});
 

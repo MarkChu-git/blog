@@ -1,0 +1,21 @@
+- main:
+  - text: Series
+  - heading "Inkstone from Scratch" [level=1]
+  - paragraph: Building a blog with Inkstone and Astro, from the content model to the edge. Best read in order.
+  - img "Someone drawing a plan on a large sheet of paper"
+  - list:
+    - listitem:
+      - heading "Content Models" [level=2]:
+        - link "Content Models":
+          - /url: /posts/inkstone-from-scratch-part-1
+      - text: Part 1
+    - listitem:
+      - heading "Rendering What You Wrote" [level=2]:
+        - link "Rendering What You Wrote":
+          - /url: /posts/inkstone-from-scratch-part-2
+      - text: Part 2
+    - listitem:
+      - heading "Deploying to the Edge" [level=2]:
+        - link "Deploying to the Edge":
+          - /url: /posts/inkstone-from-scratch-part-3
+      - text: Part 3

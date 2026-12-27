@@ -1,0 +1,32 @@
+---
+/** A page of its own, such as About. */
+import Prose from "../components/Prose.astro";
+import type { Locale } from "../i18n/locale";
+import { cardPath, otherEntry } from "../inkstone/addresses";
+import type { Entry } from "../inkstone/entries";
+import Base from "../layouts/Base.astro";
+import { PageArticle } from "../ui/lists/PageArticle";
+
+export interface Props {
+	entry: Entry;
+	locale: Locale;
+	isDraft?: boolean;
+}
+
+const { entry, locale, isDraft } = Astro.props;
+---
+
+<Base
+	title={entry.title}
+	description={entry.description}
+	card={cardPath(locale, "pages", entry)}
+	canonical={entry.canonical}
+	noindex={entry.noindex || isDraft}
+	other={otherEntry(locale, "pages", entry)}
+	releases={[entry.release]}
+	isDraft={isDraft}
+>
+	<PageArticle title={entry.title}>
+		<Prose text={entry.html} />
+	</PageArticle>
+</Base>

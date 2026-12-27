@@ -6,10 +6,10 @@
  * bun scripts/check-bundle.ts --measure print what is measured, as JSON, and exit 0 bun
  * scripts/check-bundle.ts --suggest print a budget file (measured + headroom), exit 0
  *
- * The client asset directory also contains the whole EmDash admin app (several megabytes). Visitors
- * never download it, so budgets apply to the _site graph_: the JavaScript and CSS that the public
- * pages load, found either by crawling pages (`--url`) or, offline, from the island components the
- * source renders with a `client:` directive plus everything those import statically.
+ * The client asset directory also contains what a page only fetches when somebody asks for it, so
+ * budgets apply to the _site graph_: the JavaScript and CSS that the public pages load, found
+ * either by crawling pages (`--url`) or, offline, from the island components the source renders
+ * with a `client:` directive plus everything those import statically.
  *
  * Budgets live in config/bundle-budget.json (gzip level 9 bytes: measured size + 10% headroom).
  * Exit codes: 0 ok, 1 budget or hygiene violation, 2 the gate could not run (no build, bad
@@ -152,7 +152,7 @@ export function closure(
 	return { graph: [...graph].toSorted(), lazy: [...lazy].toSorted() };
 }
 
-/** The first group of every match in the Astro sources of the site and its plugins. */
+/** The first group of every match in the Astro sources of the site. */
 function findInSources(root: string, pattern: RegExp): string[] {
 	const names = new Set<string>();
 	const walk = (dir: string): void => {
@@ -169,13 +169,7 @@ function findInSources(root: string, pattern: RegExp): string[] {
 			}
 		}
 	};
-	for (const sub of ["src", "plugins"]) {
-		try {
-			walk(path.join(root, sub));
-		} catch {
-			// directory missing
-		}
-	}
+	walk(path.join(root, "src"));
 	return [...names].toSorted();
 }
 
@@ -522,10 +516,8 @@ async function fetchHtml(base: string, route: string): Promise<string> {
 }
 
 function firstPostSlug(root: string): string {
-	const seed = JSON.parse(readFileSync(path.join(root, "seed/seed.json"), "utf8")) as {
-		content: { posts: { slug: string }[] };
-	};
-	return seed.content.posts[0].slug;
+	const [first] = readdirSync(path.join(root, "demo/posts")).toSorted();
+	return first.replace(/\.\w+\.md$/u, "");
 }
 
 function log(line: string): void {

@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vite-plus/test";
 
+import { spacesFor } from "../../scripts/spaces";
 import { ROOT, read } from "./support/site";
 
 /**
@@ -37,7 +38,7 @@ describe("cloudflare.config.ts", () => {
 		expect(date >= "2025-01-01").toBe(true);
 	});
 
-	it("enables Node.js compatibility, which EmDash and Kysely rely on", () => {
+	it("enables Node.js compatibility", () => {
 		expect(cloudflare).toMatch(/compatibilityFlags: \[[^\]]*"nodejs_compat"/u);
 	});
 
@@ -54,31 +55,20 @@ describe("cloudflare.config.ts", () => {
 		expect(cloudflare).not.toContain("workersDev: true");
 	});
 
-	it("runs a scheduled trigger every minute, matching the 70s publish look-ahead", () => {
-		expect(cloudflare).toMatch(/triggers\.scheduled\(\{\s*schedule: "\* \* \* \* \*"/u);
-	});
-
-	it("declares exactly the bindings the site uses", () => {
+	it("declares exactly the bindings the site uses: nothing is stored here", () => {
 		expect(bindingNames).toStrictEqual([
-			{ name: "DB", kind: "d1" },
-			{ name: "MEDIA", kind: "r2" },
-			{ name: "LOADER", kind: "workerLoader" },
+			{ name: "INKSTONE_KEY", kind: "secret" },
+			{ name: "INKSTONE_NOTES_KEY", kind: "secret" },
+			{ name: "INKSTONE_DOCS_KEY", kind: "secret" },
 			{ name: "IMAGES", kind: "images" },
 			{ name: "ASSETS", kind: "assets" },
 		]);
+		expect(cloudflare).not.toMatch(/durableObject|triggers|d1\(|r2\(/u);
 	});
 
-	it("does not declare a Durable Object it has no class for", () => {
-		expect(cloudflare).not.toContain("durableObject");
-		expect(worker).not.toContain("EmDashRoom");
-	});
-
-	it("names its D1 database and R2 bucket distinctly", () => {
-		const names = [...cloudflare.matchAll(/bindings\.(?:d1|r2)\(\{\s*name: "([^"]+)"/gu)].map(
-			(m) => m[1],
-		);
-		expect(names).toHaveLength(2);
-		expect(new Set(names).size).toBe(2);
+	it("has a secret for each space that is set up in Inkstone, and the other way round", () => {
+		const secrets = bindingNames.filter(({ kind }) => kind === "secret").map(({ name }) => name);
+		expect(spacesFor("https://site.test").map(({ secret }) => secret)).toStrictEqual(secrets);
 	});
 
 	it("uses the framework's config helper", () => {
@@ -87,7 +77,7 @@ describe("cloudflare.config.ts", () => {
 });
 
 describe("astro.config.ts agrees with cloudflare.config.ts", () => {
-	it("renders on demand, as the CMS requires", () => {
+	it("renders on demand, as texts are published at any time", () => {
 		expect(astro).toMatch(/output: "server"/u);
 	});
 
@@ -96,25 +86,9 @@ describe("astro.config.ts agrees with cloudflare.config.ts", () => {
 		expect(astro).toMatch(/adapter: cloudflare\(\)/u);
 	});
 
-	it("opens the D1 binding the Worker config declares", () => {
-		expect(astro).toMatch(/d1\(\{ binding: "DB"/u);
-		expect(bindingNames.find((b) => b.name === "DB")?.kind).toBe("d1");
-	});
-
-	it("opens the R2 binding the Worker config declares", () => {
-		expect(astro).toMatch(/r2\(\{ binding: "MEDIA" \}\)/u);
-		expect(bindingNames.find((b) => b.name === "MEDIA")?.kind).toBe("r2");
-	});
-
-	it("only enables sandboxed plugins when the Worker Loader binding exists", () => {
-		if (/sandboxRunner: sandbox\(\)/u.test(astro)) {
-			expect(bindingNames.map((b) => b.name)).toContain("LOADER");
-		}
-	});
-
-	it("registers the local blog-blocks plugin", () => {
-		expect(astro).toContain("blogBlocksPlugin()");
-		expect(pkg.dependencies["@local/blog-blocks"]).toBe("file:plugins/blog-blocks");
+	it("may take pictures from the Inkstone it is built for, and from nowhere else", () => {
+		expect(astro).toContain("siteConfig.inkstone");
+		expect(astro).toMatch(/remotePatterns|domains/u);
 	});
 
 	it("configures the site's fonts through Astro's font pipeline", () => {
@@ -124,13 +98,9 @@ describe("astro.config.ts agrees with cloudflare.config.ts", () => {
 });
 
 describe("src/worker.ts", () => {
-	it("is EmDash's Worker, whose cron can clear the page cache", () => {
-		expect(worker).toContain('from "@emdash-cms/cloudflare/worker"');
-		expect(worker).toMatch(/export default class \w+ extends EmDashWorker/u);
-	});
-
-	it("re-exports PluginBridge so the sandbox can bind to it", () => {
-		expect(worker).toMatch(/export \{ PluginBridge \} from "@emdash-cms\/cloudflare\/worker"/u);
+	it("is Astro's own, with a guard and headers around it", () => {
+		expect(worker).toContain('from "@astrojs/cloudflare/entrypoints/server"');
+		expect(worker).toMatch(/satisfies ExportedHandler<Env>/u);
 	});
 
 	it("stays tiny: no routing or business logic belongs here", () => {
@@ -143,9 +113,10 @@ describe("scripts and dependencies the Worker needs", () => {
 		expect(pkg.scripts.deploy).toBe("astro build && cf deploy --prebuilt");
 	});
 
-	it("depends on the EmDash Cloudflare integration", () => {
-		expect(pkg.dependencies["@emdash-cms/cloudflare"]).toBeDefined();
-		expect(pkg.dependencies.emdash).toBeDefined();
+	it("depends on Inkstone's client only: the server of the demo stays on this computer", () => {
+		expect(pkg.dependencies["@tuuhub/inkstone"]).toBeDefined();
+		expect(pkg.dependencies["@tuuhub/inkstone-core"]).toBeUndefined();
+		expect(pkg.devDependencies["@tuuhub/inkstone-core"]).toBe(pkg.dependencies["@tuuhub/inkstone"]);
 	});
 
 	it("keeps CI's gate list complete", () => {

@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -221,11 +221,9 @@ describe("route helpers", () => {
 		expect(ROUTES).toStrictEqual(["/", "/posts", "/posts/*", "/rss.xml"]);
 	});
 
-	it("takes the article from the first seed post", () => {
-		const seed = JSON.parse(readFileSync(fromRoot("seed/seed.json"), "utf8")) as {
-			content: { posts: { slug: string }[] };
-		};
-		expect(articlePath(fromRoot())).toBe(`/posts/${seed.content.posts[0].slug}`);
+	it("takes the article from the demo texts", () => {
+		const slug = articlePath(fromRoot()).replace("/posts/", "");
+		expect(existsSync(fromRoot(`demo/posts/${slug}.en.md`))).toBe(true);
 	});
 
 	it("defaults to the dev server port", () => {

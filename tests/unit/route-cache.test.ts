@@ -4,6 +4,15 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { routeRules } from "../../config/route-cache";
 
+/** Nobody keeps these: errors, what is being written, calls, and addresses that lead elsewhere. */
+const UNCACHED = new Set([
+	"/404",
+	"/draft/[space]/[key]",
+	"/api/inkstone",
+	"/en/[...path]",
+	"/robots.txt",
+]);
+
 const pages = readdirSync("src/pages", { recursive: true, encoding: "utf8" })
 	.filter((file) => /\.(?:astro|ts)$/u.test(file))
 	.map((file) =>
@@ -14,13 +23,13 @@ const pages = readdirSync("src/pages", { recursive: true, encoding: "utf8" })
 			.replace(/\/index$/u, ""),
 	)
 	.map((route) => (route === "" ? "/" : route))
-	.filter((route) => route !== "/404");
+	.filter((route) => !UNCACHED.has(route));
 
 describe("the page cache", () => {
 	it("has a rule for every page, in both languages", () => {
 		for (const page of pages) {
 			expect(routeRules, page).toHaveProperty([page]);
-			if (!page.startsWith("/zh")) {
+			if (page !== "/sitemap.xml") {
 				expect(routeRules).toHaveProperty([page === "/" ? "/zh" : `/zh${page}`]);
 			}
 		}
@@ -33,9 +42,9 @@ describe("the page cache", () => {
 		}
 	});
 
-	it("never covers the admin, its API or the images", () => {
+	it("never covers drafts, calls or the images", () => {
 		for (const route of Object.keys(routeRules)) {
-			expect(route).not.toMatch(/^\/(?:_|\[)/u);
+			expect(route).not.toMatch(/^\/(?:zh\/)?(?:_|\[|draft|api|en\/)/u);
 		}
 	});
 

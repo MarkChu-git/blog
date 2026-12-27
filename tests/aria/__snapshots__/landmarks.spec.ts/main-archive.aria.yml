@@ -2,36 +2,50 @@
   - heading "Archive" [level=1]
   - paragraph: /\d+ posts total\./
   - heading /\d+/ [level=2]
-  - heading "June" [level=3]
+  - heading "November" [level=3]
   - list:
     - listitem:
       - text: /\d+/
-      - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
-        - /url: /posts/emdash-from-scratch-part-3
+      - 'link "Inkstone from Scratch, Part 3: Deploying to the Edge"':
+        - /url: /posts/inkstone-from-scratch-part-3
+  - heading "October" [level=3]
+  - list:
     - listitem:
       - text: /\d+/
-      - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
-        - /url: /posts/emdash-from-scratch-part-2
+      - 'link "Inkstone from Scratch, Part 2: Rendering What You Wrote"':
+        - /url: /posts/inkstone-from-scratch-part-2
+  - heading "September" [level=3]
+  - list:
     - listitem:
       - text: /\d+/
-      - 'link "EmDash from Scratch, Part 1: Content Models"':
-        - /url: /posts/emdash-from-scratch-part-1
+      - 'link "Inkstone from Scratch, Part 1: Content Models"':
+        - /url: /posts/inkstone-from-scratch-part-1
+  - heading "July" [level=3]
+  - list:
     - listitem:
       - text: /\d+/
       - link "Notes on Simplicity":
         - /url: /posts/notes-on-simplicity
+  - heading "June" [level=3]
+  - list:
     - listitem:
       - text: /\d+/
       - link "A Weekend with a Side Project":
         - /url: /posts/a-weekend-with-a-side-project
+  - heading "May" [level=3]
+  - list:
     - listitem:
       - text: /\d+/
       - link "Designing with Constraints":
         - /url: /posts/designing-with-constraints
+  - heading "April" [level=3]
+  - list:
     - listitem:
       - text: /\d+/
       - link "Small Tools, Big Impact":
         - /url: /posts/small-tools-big-impact
+  - heading "March" [level=3]
+  - list:
     - listitem:
       - text: /\d+/
       - link "Learning in Public":
@@ -40,6 +54,8 @@
       - text: /\d+/
       - link "The Case for Static":
         - /url: /posts/the-case-for-static
+  - heading "February" [level=3]
+  - list:
     - listitem:
       - text: /\d+/
       - link "Building for the Long Term":

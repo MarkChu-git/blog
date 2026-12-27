@@ -2,8 +2,10 @@
   - article:
     - heading "Designing with Constraints" [level=1]
     - paragraph: Limitations aren't obstacles to creativity. They're the structure that makes creativity possible.
+    - figure:
+      - img "Pencils and design tools on a desk"
     - complementary "Post details":
-      - time: /June \d+, \d+/
+      - time: /May 4, \d+/
       - text: 2 min read
       - 'link "Part 3 of 4: Just Enough"':
         - /url: /series/just-enough
@@ -24,7 +26,6 @@
       - /url: /tag/creativity
     - navigation "Series navigation":
       - group: Part 3 of 4 in Just Enough
-    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:

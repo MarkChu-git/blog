@@ -125,7 +125,7 @@ test.describe("keyboard-only navigation", () => {
 			await page.keyboard.press("Enter");
 		}
 		await page.keyboard.press("Enter");
-		await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#heading-\d+$/u);
+		await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#[a-z]+(?:-[a-z]+)+$/u);
 		await expect(target).toBeFocused();
 		await page.keyboard.press("Tab");
 		const next = await focusedName(page);

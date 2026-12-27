@@ -7,7 +7,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { SearchPage } from "../../src/ui/lists/SearchPage";
 import { must } from "../component/helpers";
 
-/** What emdash's FTS snippet does to plain text before wrapping matches in <mark>. */
+/** What a search index does to plain text before wrapping matches in <mark>. */
 const escapeHtml = (s: string) =>
 	// nosemgrep: detect-replaceall-sanitization -- test oracle that models the library's escaper
 	s

@@ -1,0 +1,115 @@
+---
+/** A post on its page, and in Inkstone while it is written (src/pages/draft). */
+import Prose from "../components/Prose.astro";
+import type { Locale } from "../i18n/locale";
+import { shellStrings } from "../i18n/shell";
+import { cardPath, entryPath, groupPath, otherEntry } from "../inkstone/addresses";
+import { entriesIn, inOrder, readingTime, type Entry } from "../inkstone/entries";
+import type { Post } from "../inkstone/source";
+import { groupsIn } from "../inkstone/terms";
+import Base from "../layouts/Base.astro";
+import { ArticleFigure } from "../ui/article/ArticleFigure";
+import { ArticleTags, PrevNext, SeriesNav } from "../ui/article/ArticleFooter";
+import { ArticleHeader } from "../ui/article/ArticleHeader";
+import { ArticleLayout } from "../ui/article/ArticleLayout";
+import ArticleOutline from "../ui/article/ArticleOutline";
+import { formatDate } from "../ui/format";
+import { coverImage, HERO, wholeImage } from "../utils/cover-image";
+
+export interface Props {
+	entry: Entry;
+	/** The list it is from, for its series and its neighbours. */
+	posts: Post[];
+	locale: Locale;
+	isDraft?: boolean;
+}
+
+const { entry, posts, locale, isDraft } = Astro.props;
+
+const isThis = ({ id }: Entry) => id === entry.id;
+const series = groupsIn(posts, "series", locale).find(({ entries }) => entries.some(isThis));
+const seriesLink = series && {
+	label: series.label,
+	href: groupPath(locale, "series", series.slug),
+};
+const parts = series?.entries ?? [];
+
+const chronological = inOrder(entriesIn(posts, locale));
+const at = chronological.findIndex(isThis);
+const neighbour = async (near: Entry | undefined) =>
+	near
+		? {
+				label: near.title,
+				href: entryPath(locale, "posts", near),
+				image: await coverImage(near.cover),
+			}
+		: null;
+const [image, previous, next] = await Promise.all([
+	entry.cover && wholeImage(entry.cover, HERO),
+	neighbour(chronological.at(at > 0 ? at - 1 : chronological.length)),
+	neighbour(at === -1 ? undefined : chronological[at + 1]),
+]);
+
+const meta = {
+	// One person's site: who wrote it is only said when it was more than one.
+	bylines:
+		entry.authors.length > 1
+			? entry.authors.map(({ name, avatar }) => ({ name, avatarUrl: avatar || null }))
+			: [],
+	date: formatDate(entry.publishedAt, locale) || null,
+	dateTime: entry.publishedAt.toISOString(),
+	readingTime: readingTime(entry, locale),
+	series: seriesLink
+		? { ...seriesLink, part: parts.findIndex(isThis) + 1, total: parts.length }
+		: null,
+};
+---
+
+<Base
+	title={entry.title}
+	description={entry.description}
+	card={cardPath(locale, "posts", entry)}
+	canonical={entry.canonical}
+	noindex={entry.noindex || isDraft}
+	article={entry}
+	other={otherEntry(locale, "posts", entry)}
+	releases={[entry.release]}
+	isDraft={isDraft}
+>
+	<ArticleLayout locale={locale} meta={meta}>
+		<Fragment slot="opening">
+			<ArticleHeader
+				locale={locale}
+				slug={entry.slug}
+				title={entry.title}
+				excerpt={entry.excerpt}
+				date={meta.date}
+				dateTime={meta.dateTime}
+				readingTime={meta.readingTime}
+			/>
+			{image && <ArticleFigure slug={entry.slug} image={image} />}
+		</Fragment>
+		<div slot="toc">
+			<ArticleOutline client:media="(min-width: 1100px)" label={shellStrings[locale].onThisPage} />
+		</div>
+
+		<Prose text={entry.html} />
+		<ArticleTags
+			tags={entry.tags.map(({ slug, label }) => ({ label, href: groupPath(locale, "tag", slug) }))}
+		/>
+
+		{seriesLink && parts.length > 1 && (
+			<SeriesNav
+				locale={locale}
+				series={seriesLink}
+				parts={parts.map((part) => ({
+					title: part.title,
+					href: entryPath(locale, "posts", part),
+					isCurrent: isThis(part),
+				}))}
+			/>
+		)}
+
+		<PrevNext locale={locale} slot="ending" prev={previous} next={next} />
+	</ArticleLayout>
+</Base>

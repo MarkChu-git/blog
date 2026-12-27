@@ -3,8 +3,8 @@ import { expect, test, type CDPSession, type Page } from "@playwright/test";
 import { localePath, splitLocale } from "../../src/i18n/locale";
 import { ARTICLE } from "../e2e/helpers";
 import { ROUTES } from "../e2e/routes";
+import { PATH, TITLE } from "../support/picks";
 import { SAMPLE_ROUTES } from "../support/routes";
-import { PATH, TITLE } from "../support/seed-content";
 import {
 	horizontalOverflow,
 	ignore,
@@ -341,7 +341,7 @@ test.describe("web fonts blocked", () => {
 });
 
 test.describe("images blocked", () => {
-	const IMAGE = /\.(?:png|jpe?g|webp|avif|gif|svg|ico)(?:\?.*)?$|\/_image|\/_emdash\/api\/media/u;
+	const IMAGE = /\.(?:png|jpe?g|webp|avif|gif|svg|ico)(?:\?.*)?$|\/_image/u;
 	for (const path of SAMPLE_ROUTES) {
 		test(`${path} keeps its layout and text when no image loads`, async ({ page, context }) => {
 			await context.route(IMAGE, (route) => route.abort());
@@ -378,7 +378,7 @@ test.describe("images blocked", () => {
 });
 
 test.describe("the search API misbehaves", () => {
-	const API = "**/_emdash/api/search*";
+	const API = "**/search.json*";
 
 	test("a 500 leaves the palette open with local commands still matching", async ({ page }) => {
 		const errors = watchUncaught(page);
@@ -409,7 +409,7 @@ test.describe("the search API misbehaves", () => {
 
 	test("a JSON body with the wrong shape is treated as no results", async ({ page }) => {
 		const errors = watchUncaught(page);
-		await page.route(API, (route) => route.fulfill({ json: { data: null } }));
+		await page.route(API, (route) => route.fulfill({ json: { items: null } }));
 		await searchWith(page, "zzzzqqqq");
 		await expect(page.locator(".astryx-command-palette-empty")).toBeVisible();
 		expect(errors).toEqual([]);
@@ -431,15 +431,14 @@ test.describe("the search API misbehaves", () => {
 		await page.route(API, (route) =>
 			route.fulfill({
 				json: {
-					data: {
-						items: [
-							{
-								url: "/posts/x",
-								collection: "posts",
-								title: '<img src=x onerror="window.__pwned()"><b>bold</b>',
-							},
-						],
-					},
+					items: [
+						{
+							url: "/posts/x",
+							collection: "posts",
+							title: '<img src=x onerror="window.__pwned()"><b>bold</b>',
+							snippet: "",
+						},
+					],
 				},
 			}),
 		);
@@ -455,10 +454,10 @@ test.describe("the search API misbehaves", () => {
 		await page.route(API, (route) =>
 			route.fulfill({
 				json: {
-					data: {
-						// oxlint-disable-next-line no-script-url -- this is the hostile input under test
-						items: [{ url: "javascript:window.__pwned=1", collection: "posts", title: "Evil" }],
-					},
+					// oxlint-disable-next-line no-script-url -- this is the hostile input under test
+					items: [
+						{ url: "javascript:window.__pwned=1", collection: "posts", title: "Evil", snippet: "" },
+					],
 				},
 			}),
 		);
@@ -475,7 +474,7 @@ test.describe("the search API misbehaves", () => {
 		const errors = watchUncaught(page);
 		await page.route(API, async (route) => {
 			await sleep(2000);
-			await route.fulfill({ json: { data: { items: [] } } }).catch(ignore);
+			await route.fulfill({ json: { items: [] } }).catch(ignore);
 		});
 		await searchWith(page, "static");
 		await page.keyboard.press("Escape");
@@ -495,7 +494,9 @@ test.describe("the search API misbehaves", () => {
 			}
 			await route.fulfill({
 				json: {
-					data: { items: [{ url: `/posts/${q}`, collection: "posts", title: `Result for ${q}` }] },
+					items: [
+						{ url: `/posts/${q}`, collection: "posts", title: `Result for ${q}`, snippet: "" },
+					],
 				},
 			});
 		});
@@ -722,7 +723,7 @@ test.describe("rapid navigation and history", () => {
 		await page.goto(ARTICLE);
 		await page.waitForLoadState("networkidle");
 		await page.getByRole("button", { name: "The deploy" }).click();
-		await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#heading-\d+$/u);
+		await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#[a-z]+(?:-[a-z]+)+$/u);
 		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
 	});
 

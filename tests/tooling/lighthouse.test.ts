@@ -29,7 +29,6 @@ interface Lighthouserc {
 const RC = readJson("config/lighthouserc.json") as Lighthouserc;
 const { collect, assert: assertConfig, upload } = RC.ci;
 const ASSERTIONS = assertConfig.assertions;
-const SEED = readJson("seed/seed.json") as { content: Record<string, { slug: string }[]> };
 const EDGE_SCRIPT = readFileSync(fromRoot("scripts/lighthouse-edge.ts"), "utf8");
 
 /**
@@ -54,7 +53,7 @@ describe("config/lighthouserc.json: collection", () => {
 	it("audits the home page, an article and the list of series", () => {
 		expect(collect.url.map(urlPath)).toStrictEqual([
 			"/",
-			"/posts/emdash-from-scratch-part-3",
+			"/posts/inkstone-from-scratch-part-3",
 			"/series",
 		]);
 	});
@@ -68,8 +67,10 @@ describe("config/lighthouserc.json: collection", () => {
 		}
 		const lighthouse = workflow("ci.yml").jobs.lighthouse;
 		const starts = (lighthouse.steps ?? []).map((s) => s.run ?? "").join("\n");
-		expect(starts).toContain("astro preview --background");
-		expect(starts).toContain(`http://localhost:${upstream}/`);
+		expect(starts).toContain("./scripts/preview-demo.sh");
+		const script = readFileSync(fromRoot("scripts/preview-demo.sh"), "utf8");
+		expect(script).toContain("astro preview --background");
+		expect(script).toContain(`http://localhost:${upstream}/`);
 	});
 
 	it("starts the edge proxy itself and waits for the line it prints", () => {
@@ -78,9 +79,9 @@ describe("config/lighthouserc.json: collection", () => {
 		expect(EDGE_SCRIPT).toContain(collect.startServerReadyPattern);
 	});
 
-	it("audits real pages: the article slug exists in the seed", () => {
-		const slugs = SEED.content.posts.map((p) => p.slug);
-		expect(slugs).toContain(urlPath(collect.url[1]).replace("/posts/", ""));
+	it("audits real pages: the article slug is one of the demo texts", () => {
+		const slug = urlPath(collect.url[1]).replace("/posts/", "");
+		expect(existsSync(fromRoot(`demo/posts/${slug}.en.md`))).toBe(true);
 	});
 
 	it("audits real pages: every URL has a route in src/pages", () => {

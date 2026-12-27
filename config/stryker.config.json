@@ -29,8 +29,8 @@
 		"reports",
 		"tests/e2e",
 		"public",
-		".emdash",
-		"uploads"
+		".inkstone",
+		"demo"
 	],
 	"disableTypeChecks": "{src,tests}/**/*.{ts,tsx}"
 }

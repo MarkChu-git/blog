@@ -40,8 +40,6 @@ describe("localePath", () => {
 	it.each([
 		"/zh",
 		"/zh/posts",
-		"/_emdash/admin",
-		"/_emdash",
 		"https://example.com/",
 		"//example.com",
 		String.raw`/\example.com`,

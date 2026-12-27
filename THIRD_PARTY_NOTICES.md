@@ -26,9 +26,9 @@ Production dependencies are checked against an allowlist by `bun run check:licen
 
 - `@fontsource-variable/*` (OFL-1.1): the site's fonts, see [Fonts](#fonts).
 - `@img/sharp-libvips-*` (LGPL-3.0-or-later): prebuilt libvips loaded by `sharp` for image processing at build time, dynamically linked and not part of the Worker bundle.
-- `@wordpress/block-serialization-default-parser` (GPL-2.0-or-later): pulled in by EmDash's WordPress import. The site is served, not distributed, so conveyance does not apply; revisit it if you redistribute a build that includes that import.
+- `@breezystack/lamejs` (LGPL-3.0): the MP3 encoder of Inkstone's speech recorder, a dependency of `@tuuhub/inkstone` as a whole. The site only imports `@tuuhub/inkstone/site`, so it is in neither the Worker nor what a browser gets.
 
-Main frameworks, all MIT: [EmDash](https://github.com/emdash-cms/emdash), [Astro](https://astro.build) and `@astrojs/cloudflare`, [React](https://react.dev), [Astryx](https://www.npmjs.com/package/@astryxdesign/core), [StyleX](https://stylexjs.com). The wall on the home page is drawn with [OGL](https://github.com/oframe/ogl), which is in the public domain (Unlicense).
+The texts come from [Inkstone](https://github.com/TuuHub/inkstone) through its own client, `@tuuhub/inkstone`. Main frameworks, all MIT: [Astro](https://astro.build) and `@astrojs/cloudflare`, [React](https://react.dev), [Astryx](https://www.npmjs.com/package/@astryxdesign/core), [StyleX](https://stylexjs.com). The wall on the home page is drawn with [OGL](https://github.com/oframe/ogl), which is in the public domain (Unlicense).
 
 ## Fonts
 
@@ -40,9 +40,7 @@ The logos on code blocks come from [Simple Icons](https://simpleicons.org) (CC0-
 
 ## Origin
 
-The project started as a fork of the EmDash blog template for Cloudflare ([emdash-cms/templates](https://github.com/emdash-cms/templates/tree/main/blog-cloudflare)). The Worker setup, seed schema, blog-blocks plugin and parts of the layout and agent skills descend from it. The theme, UI, tests and tooling since then are this repository's own.
-
-The EmDash CMS package this site depends on is published under the MIT licence; its notice is reproduced below. The upstream template repository carries its own LICENSE, which governs the parts of this repository derived from it.
+The project started as a fork of the EmDash blog template for Cloudflare ([emdash-cms/templates](https://github.com/emdash-cms/templates/tree/main/blog-cloudflare)). It no longer uses EmDash, but the setup of the Worker, the callouts and buttons in a text and parts of the layout descend from that template. The upstream repository carries its own LICENSE, which governs the parts derived from it, and the notice of EmDash is reproduced below.
 
 ```text
 The MIT License

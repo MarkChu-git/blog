@@ -69,7 +69,7 @@ describe("semgrep rule files: static quality", () => {
 		}
 	});
 
-	it("scopes project-specific rules to src/ and plugins/ so scripts and tests are not flagged", () => {
+	it("scopes project-specific rules to src/ so scripts and tests are not flagged", () => {
 		const scoped = [
 			"site.no-process-env",
 			"site.no-node-builtins-in-worker",
@@ -82,7 +82,7 @@ describe("semgrep rule files: static quality", () => {
 		];
 		for (const id of scoped) {
 			const rule = ALL_RULES.find((r) => r.id === id);
-			expect(rule?.paths?.include, id).toStrictEqual(["src/**", "plugins/**"]);
+			expect(rule?.paths?.include, id).toStrictEqual(["src/**"]);
 		}
 	});
 
@@ -198,12 +198,6 @@ const SCOPE_CASES: ScopeCase[] = [
 	{
 		rule: "site.no-process-env",
 		path: "src/a.ts",
-		content: "export const a = process.env.X;\n",
-		fires: true,
-	},
-	{
-		rule: "site.no-process-env",
-		path: "plugins/p/src/a.ts",
 		content: "export const a = process.env.X;\n",
 		fires: true,
 	},

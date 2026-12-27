@@ -1,7 +1,7 @@
 /**
  * The site's theme for Astryx: the single source of truth for colour, type, radius and motion.
- * StyleX styles read these tokens through `@astryxdesign/core/theme/tokens.stylex`, and the few
- * legacy CSS variables EmDash's own components expect are aliased to them in src/styles/global.css.
+ * StyleX styles read these tokens through `@astryxdesign/core/theme/tokens.stylex`, and what blocks
+ * made in Inkstone are given of them is in src/styles/global.css.
  *
  * The canvas is a cool, almost neutral white or black, and depth comes from light: hairlines, a lit
  * upper edge, soft layered shadows. Colour is saved for one thing, the pink nose of the painted cat

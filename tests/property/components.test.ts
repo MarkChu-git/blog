@@ -21,7 +21,6 @@ function currentLinks(pathname: string, urls: string[]) {
 			siteTitle: "S",
 			menu: urls.map((url) => ({ label: url, url })),
 			pathname,
-			isLoggedIn: false,
 		}),
 	);
 	const current = [...container.querySelectorAll("nav a[aria-current='page']")].map((a) =>

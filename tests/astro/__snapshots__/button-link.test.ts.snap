@@ -1,5 +1,5 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`buttonLink markup snapshots > external outline button 1`] = `"<p class="button-block"><a href="https://example.com" class="button-link button-link--outline" target="_blank" rel="noopener noreferrer">Visit</a></p>"`;
+exports[`buttonLink > markup of /posts 1`] = `"<p class="button-block"><a href="/posts" class="button-link">Read</a></p>"`;
 
-exports[`buttonLink markup snapshots > internal primary button 1`] = `"<p class="button-block"><a href="/posts" class="button-link button-link--primary">Read</a></p>"`;
+exports[`buttonLink > markup of https://example.com 1`] = `"<p class="button-block"><a href="https://example.com" class="button-link" target="_blank" rel="noopener noreferrer">Read</a></p>"`;

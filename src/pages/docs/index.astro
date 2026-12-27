@@ -1,63 +1,15 @@
 ---
-import { getEmDashCollection, getTaxonomyTerms, getTermsForEntries } from "emdash";
-
 import { toLocale } from "../../i18n/locale";
-import { pageStrings } from "../../i18n/page";
+import { listOf } from "../../inkstone/source";
 import Base from "../../layouts/Base.astro";
 import { DocsIndex } from "../../ui/showcase/DocsIndex";
+import { docGroups } from "../../utils/docs";
 import { pageIntro } from "../../utils/page-intro";
-import { entryPath } from "../../utils/translations";
 
 const locale = toLocale(Astro.currentLocale);
-const t = pageStrings[locale];
-
-const [{ entries: docs, cacheHint }, sections, intro] = await Promise.all([
-	getEmDashCollection("docs", { locale }),
-	getTaxonomyTerms("section", { locale }),
-	pageIntro("docs", locale),
-]);
-
-if (Astro.cache?.enabled) {
-	Astro.cache.set(cacheHint);
-	Astro.cache.set(intro.cacheHint);
-}
-
-// One batched query for every doc's section, instead of N getEntryTerms calls.
-const termsByEntry = await getTermsForEntries(
-	"docs",
-	docs.map((d) => d.data.id),
-	"section",
-	{ locale },
-);
-
-const sortDocs = (list: typeof docs) =>
-	list.toSorted(
-		(a, b) => (a.data.order ?? 999) - (b.data.order ?? 999) || a.id.localeCompare(b.id),
-	);
-
-const toLinks = (list: typeof docs) =>
-	sortDocs(list).map((d) => ({
-		href: entryPath(locale, "docs", d),
-		title: d.data.title,
-		summary: d.data.summary,
-	}));
-
-const groups = [
-	...sections.map((section) => ({
-		label: section.label,
-		docs: toLinks(
-			docs.filter((d) =>
-				(termsByEntry.get(d.data.id) ?? []).some((term) => term.slug === section.slug),
-			),
-		),
-	})),
-	{
-		label: t.docs.other,
-		docs: toLinks(docs.filter((d) => (termsByEntry.get(d.data.id) ?? []).length === 0)),
-	},
-].filter((g) => g.docs.length > 0);
+const [docs, intro] = await Promise.all([listOf("docs"), pageIntro("docs", locale)]);
 ---
 
-<Base title={intro.title} description={intro.meta}>
-	<DocsIndex locale={locale} intro={intro} groups={groups} isEmpty={docs.length === 0} />
+<Base title={intro.title} description={intro.meta} releases={intro.releases}>
+	<DocsIndex locale={locale} intro={intro} groups={docGroups(docs, locale)} />
 </Base>

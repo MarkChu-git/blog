@@ -19,15 +19,18 @@
             - /url: /zh/docs/deploying-to-cloudflare
   - article:
     - heading "配置" [level=1]
-    - text: 决定一切的三个文件：astro.config.mjs、seed.json 和 theme.css。
-    - paragraph: 大部分定制只涉及三个文件之一。Astro 配置连接数据库、存储和插件；种子文件定义内容结构；主题文件覆盖设计变量。
-    - text: src/styles/theme.css
-    - code: "/* 不在 @layer 里的声明总是优先于 base 层的默认值 */ :root { --color-brand: light-dark(#0f766e, #2dd4bf); --font-heading: Georgia, serif; }"
+    - text: 决定一切的三个文件：astro.config.ts、site.config.ts 和 cat.ts。
+    - paragraph: 大部分定制只涉及三个文件之一。Astro 配置管适配器、字体和缓存；站点配置里有标题、菜单和你的 Inkstone 的地址；主题文件里是设计变量。
+    - text: src/site.config.ts
+    - code: "export const siteConfig = { title: \"My Site\", menu: [\"/posts\", \"/notes\", \"/pages/about\"], inkstone: \"https://write.example.com\", };"
     - button "复制代码"
     - complementary:
-      - text: 不要直接改 tokens.css
-      - paragraph: 设计变量和它们的默认值都在 tokens.css 里。请在 theme.css 里覆盖它们：不分层的样式总是优先，以后升级也不会麻烦。
-    - time: /最后更新于 \d+年6月\d+日/
+      - text: 不要直接改 cat.css 主题的样式表是生成出来的。请改
+      - code: cat.ts
+      - text: ，然后运行
+      - code: bun run theme:build
+      - text: ：写在生成文件里的东西，下次有人运行时就没了。
+    - time: /最后更新于 \d+年\d+月\d+日/
     - separator
     - navigation "更多文档":
       - 'link "上一篇: 安装"':

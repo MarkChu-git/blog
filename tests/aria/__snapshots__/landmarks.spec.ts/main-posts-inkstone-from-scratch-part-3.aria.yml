@@ -1,0 +1,42 @@
+- main:
+  - article:
+    - 'heading "Inkstone from Scratch, Part 3: Deploying to the Edge" [level=1]'
+    - paragraph: One Worker for the writing, one for the site, and a deploy command. The whole thing runs within a few milliseconds of your readers.
+    - complementary "Post details":
+      - time: /November 2, \d+/
+      - text: 2 min read
+      - 'link "Part 3 of 3: Inkstone from Scratch"':
+        - /url: /series/inkstone-from-scratch
+        - text: ""
+    - paragraph: The final part of the series. We have spaces and pages that show what is in them. Time to put it on the internet, specifically on Cloudflare, where both halves run on the same network.
+    - heading "The moving pieces" [level=2]
+    - paragraph: "Two Workers carry the whole site. Inkstone is the first: a Durable Object holds the text, and R2 holds the uploaded pictures. The second is the site itself: Astro server-rendering pages at the edge, asking Inkstone for what is published and keeping nothing of its own."
+    - heading "Why the cache matters" [level=3]
+    - paragraph: A page that asks somebody else for its text is only as fast as the answer. So Cloudflare keeps the finished page for a day, and the next reader gets it without either Worker running at all. The latency budget is basically the reader's distance to the nearest Cloudflare node, which is the same physics a static site enjoys.
+    - heading "The deploy" [level=2]
+    - text: Bash
+    - code: "# Build the Astro site and deploy the Worker bun run deploy # Then tell Inkstone about the site, once bun scripts/setup-inkstone.ts"
+    - button "Copy code to clipboard"
+    - complementary: WASM and Workers If you add syntax highlighting, use Shiki's JavaScript regex engine. The default Oniguruma engine loads a WASM binary, which needs extra setup on Workers. The JS engine is slightly slower and works everywhere.
+    - heading "Publishing without regret" [level=2]
+    - paragraph: When you press Publish, Inkstone calls the site, and the site forgets every page that shows something from that space. The next visit makes them anew. Inkstone keeps reading the public page until the new version is really there, and only then says that it is live.
+    - paragraph: "One habit worth forming early: look at the draft on the page it will have. Inkstone can show the site's own page beside the editor, and reading your text in its final typography turns out to be a surprisingly good way to notice mistakes."
+    - heading "Where this leaves us" [level=2]
+    - paragraph: That's the series. If you followed along, you have a site with versioned writing, full-text search, and an editor that knows what your pages look like, all of it deployed to the edge. The rest is writing.
+    - link "Web Development":
+      - /url: /tag/webdev
+    - link "Tools":
+      - /url: /tag/tools
+    - navigation "Series navigation":
+      - group: Part 3 of 3 in Inkstone from Scratch
+    - complementary:
+      - text: On this page
+      - navigation:
+        - button "The moving pieces" [expanded]
+        - button "Why the cache matters"
+        - button "The deploy"
+        - button "Publishing without regret"
+        - button "Where this leaves us"
+    - navigation "More posts":
+      - 'link "Previous Inkstone from Scratch, Part 2: Rendering What You Wrote"':
+        - /url: /posts/inkstone-from-scratch-part-2

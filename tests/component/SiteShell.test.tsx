@@ -12,14 +12,7 @@ const MENU = [
 
 function renderShell(props: Partial<Parameters<typeof SiteShell>[0]> = {}) {
 	return render(
-		<SiteShell
-			siteTitle="Mark Chu"
-			menu={MENU}
-			pathname="/posts"
-			isLoggedIn={false}
-			year={2026}
-			{...props}
-		>
+		<SiteShell siteTitle="Mark Chu" menu={MENU} pathname="/posts" year={2026} {...props}>
 			<p>page body</p>
 		</SiteShell>,
 	);

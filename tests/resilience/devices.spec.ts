@@ -120,7 +120,7 @@ test.describe("locale and time zone", () => {
 		"/notes",
 		"/archive",
 		"/category/development",
-		"/series/emdash-from-scratch",
+		"/series/inkstone-from-scratch",
 	];
 
 	for (const path of DATED) {
@@ -271,14 +271,14 @@ test.describe("hostile and unusual input", () => {
 	}) => {
 		await page.goto("/search");
 		const box = page.getByRole("searchbox", { name: "Search posts" });
-		await box.fill("rendering portable");
+		await box.fill("rendering wrote");
 		await box.press("Enter");
-		await expect(page).toHaveURL(/q=rendering(?:\+|%20)portable/u);
+		await expect(page).toHaveURL(/q=rendering(?:\+|%20)wrote/u);
 		await expect(page.getByRole("searchbox", { name: "Search posts" })).toHaveValue(
-			"rendering portable",
+			"rendering wrote",
 		);
 		await expect(
-			page.getByRole("link", { name: /Rendering Portable Text/u }).first(),
+			page.getByRole("link", { name: /Rendering What You Wrote/u }).first(),
 		).toBeVisible();
 	});
 

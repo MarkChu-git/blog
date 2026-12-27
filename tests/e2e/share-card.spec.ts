@@ -9,7 +9,7 @@ const PAGES = [
 	["/zh", "/zh/og/site.jpg"],
 	["/posts/designing-with-constraints", "/og/posts/designing-with-constraints.jpg"],
 	["/zh/posts/designing-with-constraints", "/zh/og/posts/designing-with-constraints.jpg"],
-	["/posts/emdash-from-scratch-part-3", "/og/posts/emdash-from-scratch-part-3.jpg"],
+	["/posts/inkstone-from-scratch-part-3", "/og/posts/inkstone-from-scratch-part-3.jpg"],
 	["/docs/installation", "/og/docs/installation.jpg"],
 	["/pages/about", "/og/pages/about.jpg"],
 ] as const;

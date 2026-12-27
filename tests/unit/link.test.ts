@@ -1,0 +1,157 @@
+import { DomUtils, parseDocument } from "htmlparser2";
+import { describe, expect, it } from "vite-plus/test";
+
+import { fromCard, fromFrame } from "../../src/link/read";
+import { knownSite, readUrl } from "../../src/link/sites";
+
+const element = (html: string) => {
+	const found = DomUtils.findOne(() => true, parseDocument(html).children);
+	if (!found) {
+		throw new Error("no element");
+	}
+	return found;
+};
+
+const playerOf = (address: string) => {
+	const url = readUrl(address);
+	return url && knownSite(url).player?.src;
+};
+
+describe("players that follow from the address", () => {
+	it.each([
+		["https://youtu.be/dQw4w9WgXcQ?si=x", "youtube-nocookie.com/embed/dQw4w9WgXcQ"],
+		["https://www.youtube.com/shorts/dQw4w9WgXcQ", "youtube-nocookie.com/embed/dQw4w9WgXcQ"],
+		["https://www.bilibili.com/video/BV1GJ411x7h7", "bvid=BV1GJ411x7h7"],
+		["https://vimeo.com/76979871", "player.vimeo.com/video/76979871"],
+		["https://music.apple.com/us/album/a/1?i=2", "embed.music.apple.com/us/album/a/1?i=2"],
+		["https://open.spotify.com/intl-de/track/11dFgh", "open.spotify.com/embed/track/11dFgh"],
+		["https://music.163.com/#/song?id=186016", "id=186016"],
+		["https://www.figma.com/design/abc/Name", "figma.com"],
+		["https://www.google.com/maps/place/West+Lake/@30.24,120.13,14z", "ll=30.24%2C120.13&z=14"],
+	])("%s", (address, part) => {
+		const src = playerOf(address);
+		expect(src).toContain(part);
+		expect(src).toMatch(/^https:\/\//u);
+	});
+
+	it("has none for a page, and none for what is not a web address", () => {
+		expect(playerOf("https://example.com/video")).toBeUndefined();
+		for (const text of [
+			"javascript:alert(1)",
+			"data:text/html,x",
+			"file:///etc/passwd",
+			"  ",
+			"a b",
+		]) {
+			expect(readUrl(text), text).toBeUndefined();
+		}
+	});
+});
+
+const card = (url: string, parts: Record<string, string> = {}, picture = "") =>
+	fromCard(
+		element(
+			`<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="${url}">${Object.entries(
+				parts,
+			)
+				.map(([name, text]) => `<span class="kg-bookmark-${name}">${text}</span>`)
+				.join("")}<div class="kg-bookmark-thumbnail">${picture}</div></a></figure>`,
+		),
+	);
+
+describe("a card of Inkstone", () => {
+	it("says what Inkstone found out", () => {
+		expect(
+			card(
+				"https://example.com/a",
+				{ title: "A &amp; B", description: "About", author: "Example", publisher: "Ann" },
+				'<img src="/media/a.webp">',
+			),
+		).toStrictEqual({
+			url: "https://example.com/a",
+			kind: "page",
+			site: "Example",
+			title: "A & B",
+			text: "About",
+			author: "Ann",
+			cover: "/media/a.webp",
+			player: undefined,
+		});
+	});
+
+	it("is a record or a film where the address has a player", () => {
+		expect(card("https://music.apple.com/us/album/a/1?i=2", { title: "Song" })).toMatchObject({
+			kind: "sound",
+			site: "Apple Music",
+			title: "Song",
+		});
+		expect(card("https://youtu.be/dQw4w9WgXcQ", { title: "Film" })?.kind).toBe("video");
+	});
+
+	it("quotes a post only when it knows what it says", () => {
+		const post = "https://bsky.app/profile/a.test/post/1";
+		expect(card(post, { description: "Hello" })?.kind).toBe("post");
+		expect(card(post)?.kind).toBe("page");
+	});
+
+	it("falls back to the address, and is nothing without one", () => {
+		expect(card("https://www.example.com/a")?.title).toContain("example.com");
+		expect(card("javascript:alert(1)")).toBeUndefined();
+	});
+});
+
+const frame = (attributes: string, caption = "") =>
+	fromFrame(
+		element(
+			`<figure class="kg-card kg-embed-card"><iframe ${attributes}></iframe>${caption}</figure>`,
+		),
+	);
+
+describe("a frame", () => {
+	it("of YouTube is the film, with its picture and the player that sets no cookies", () => {
+		expect(
+			frame(
+				'src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="Film" style="aspect-ratio: 4 / 3"',
+			),
+		).toMatchObject({
+			url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+			kind: "video",
+			title: "Film",
+			cover: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+			player: {
+				src: expect.stringContaining(
+					"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+				) as string,
+				ratio: 4 / 3,
+			},
+		});
+	});
+
+	it("of Apple is the song, at its page", () => {
+		expect(frame('src="https://embed.music.apple.com/us/album/a/1?i=2"')).toMatchObject({
+			url: "https://music.apple.com/us/album/a/1?i=2",
+			kind: "sound",
+			site: "Apple Music",
+		});
+	});
+
+	it("of any other site is as large as it says, and named by its caption", () => {
+		expect(
+			frame(
+				'src="https://tool.example.com/x" style="height: 420px"',
+				"<figcaption>Try it</figcaption>",
+			),
+		).toMatchObject({
+			kind: "frame",
+			site: "tool.example.com",
+			title: "Try it",
+			player: { src: "https://tool.example.com/x", height: 420 },
+		});
+	});
+
+	it("is nothing without an address that is encrypted", () => {
+		expect(frame('src="http://example.com"')).toBeUndefined();
+		expect(frame('src="javascript:alert(1)"')).toBeUndefined();
+		expect(frame("")).toBeUndefined();
+	});
+});

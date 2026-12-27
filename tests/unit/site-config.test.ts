@@ -2,36 +2,24 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vite-plus/test";
 
+import { LOCALES } from "../../src/i18n/locale";
+import { pageStrings } from "../../src/i18n/page";
 import { siteConfig } from "../../src/site.config";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const cloudflare = read("cloudflare.config.ts");
 
-/** The three names cloudflare.config.ts gives its Worker, database and bucket, in that order. */
-function cloudflareNames(): { worker: string; database: string; bucket: string } {
-	const worker = /worker: \{\s*name: "([^"]+)"/u.exec(cloudflare)?.[1] ?? "";
-	const database = /bindings\.d1\(\{\s*name: "([^"]+)"/u.exec(cloudflare)?.[1] ?? "";
-	const bucket = /bindings\.r2\(\{\s*name: "([^"]+)"/u.exec(cloudflare)?.[1] ?? "";
-	return { worker, database, bucket };
-}
+const worker = /worker: \{\s*name: "([^"]+)"/u.exec(cloudflare)?.[1] ?? "";
 
-describe("the Cloudflare names a fork renames", () => {
+describe("the Cloudflare name a fork changes", () => {
 	it("names the package after the Worker, so a fork renames both together", () => {
 		const pkg = JSON.parse(read("package.json")) as { name: string };
-		expect(pkg.name).toBe(cloudflareNames().worker);
+		expect(pkg.name).toBe(worker);
 	});
 
-	it.each(Object.entries(cloudflareNames()))(
-		"%s name is a valid Cloudflare resource name",
-		(_k, name) => {
-			// Lowercase letters, digits and dashes; no leading or trailing dash; at most 63 characters.
-			expect(name).toMatch(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u);
-		},
-	);
-
-	it("gives the database and the bucket different names", () => {
-		const { database, bucket } = cloudflareNames();
-		expect(database).not.toBe(bucket);
+	it("is a valid name for a Worker", () => {
+		// Lowercase letters, digits and dashes; no leading or trailing dash; at most 63 characters.
+		expect(worker).toMatch(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u);
 	});
 
 	it("imports nothing local: the dev server cannot load a module this file also imports", () => {
@@ -40,14 +28,25 @@ describe("the Cloudflare names a fork renames", () => {
 });
 
 describe("src/site.config.ts", () => {
-	it("has a non-empty fallback title and tagline", () => {
-		expect(siteConfig.fallbackTitle.trim()).not.toBe("");
-		expect(siteConfig.fallbackTagline.trim()).not.toBe("");
+	it("has a title, and a sentence in each language", () => {
+		expect(siteConfig.title.trim()).not.toBe("");
+		for (const locale of LOCALES) {
+			expect(siteConfig.tagline[locale].trim(), locale).not.toBe("");
+		}
 	});
 
-	it("keeps the seed's site title in step with the fallback", () => {
-		const seed = JSON.parse(read("seed/seed.json")) as { settings: { title: string } };
-		expect(seed.settings.title).toBe(siteConfig.fallbackTitle);
+	it("has a name in each language for everything in the menu", () => {
+		for (const path of siteConfig.menu) {
+			for (const locale of LOCALES) {
+				expect(pageStrings[locale].menu[path], `${locale} ${path}`).toMatch(/\S/u);
+			}
+		}
+	});
+
+	it("is written in an Inkstone that is reached encrypted, by its bare address", () => {
+		const { protocol, origin } = new URL(siteConfig.inkstone);
+		expect(protocol).toBe("https:");
+		expect(siteConfig.inkstone).toBe(origin);
 	});
 
 	it("gives the credit link an https URL and a label, or none at all", () => {

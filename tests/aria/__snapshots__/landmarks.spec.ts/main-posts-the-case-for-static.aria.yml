@@ -2,8 +2,10 @@
   - article:
     - heading "The Case for Static" [level=1]
     - paragraph: Static sites aren't a step backwards. They're what you get when you take performance and simplicity seriously.
+    - figure:
+      - img "Laptop and coffee on a wooden table"
     - complementary "Post details":
-      - time: /June \d+, \d+/
+      - time: /March 2, \d+/
       - text: 2 min read
       - 'link "Part 1 of 4: Just Enough"':
         - /url: /series/just-enough
@@ -20,16 +22,15 @@
     - paragraph: A static file served from a CDN is as fast as the web gets. No cold starts, no database queries, no server-side rendering overhead. The Time to First Byte is essentially the network latency to your nearest edge node. You can't beat physics.
     - paragraph: And when you do need dynamic behavior, you can add it surgically. An island of interactivity in a sea of static HTML. The best of both worlds, without paying the cost of either at all times.
     - heading "Dynamic where it counts" [level=3]
-    - paragraph: "The honest version of this argument admits the exceptions. Search, comments, personalization, auth — these want a server. The modern answer isn't to abandon static, it's to draw the boundary carefully: static by default, dynamic at the edges, and no apology for the mix. This site does exactly that; the pages are served fast, and the CMS behind them only wakes up when an editor does."
+    - paragraph: "The honest version of this argument admits the exceptions. Search, comments, personalization, auth — these want a server. The modern answer isn't to abandon static, it's to draw the boundary carefully: static by default, dynamic at the edges, and no apology for the mix. This site does exactly that; the pages are served fast, and the Inkstone behind them only wakes up when an editor does."
     - heading "The real reason" [level=2]
     - paragraph: Strip away the benchmarks and the case for static is mostly about ownership. Files you can see, in a format that will outlive every framework, deployable anywhere that serves bytes. The web's oldest architecture turns out to be its most durable one.
-    - link "Opinion":
-      - /url: /tag/opinion
     - link "Web Development":
       - /url: /tag/webdev
+    - link "Opinion":
+      - /url: /tag/opinion
     - navigation "Series navigation":
       - group: Part 1 of 4 in Just Enough
-    - group: Leave a comment
     - complementary:
       - text: On this page
       - navigation:

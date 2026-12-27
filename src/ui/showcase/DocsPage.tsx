@@ -12,7 +12,6 @@ import { Container } from "../Container";
 import { formatDate } from "../format";
 import { hangTitle } from "../optical";
 import type { DocGroup, DocLink } from "./docs-types";
-import type { EditAttrs } from "./media";
 
 const styles = stylex.create({
 	title: {
@@ -112,8 +111,7 @@ export interface DocsPageProps {
 	groups: DocGroup[];
 	prev?: DocLink | null;
 	next?: DocLink | null;
-	edit?: { title?: EditAttrs; summary?: EditAttrs };
-	/** The Portable Text body, rendered by Prose.astro in the shell. */
+	/** The text, rendered by Prose.astro in the shell. */
 	children?: ReactNode;
 }
 
@@ -127,7 +125,6 @@ export function DocsPage({
 	groups,
 	prev,
 	next,
-	edit,
 	children,
 }: DocsPageProps) {
 	const t = pageStrings[locale].docs;
@@ -167,7 +164,7 @@ export function DocsPage({
 
 				<article {...stylex.props(styles.main)}>
 					<header {...stylex.props(styles.header)}>
-						<div {...edit?.title}>
+						<div>
 							<Heading
 								level={1}
 								type="display-3"
@@ -179,7 +176,7 @@ export function DocsPage({
 							</Heading>
 						</div>
 						{summary ? (
-							<div {...edit?.summary}>
+							<div>
 								<Text type="large" color="secondary" textWrap="pretty">
 									{summary}
 								</Text>

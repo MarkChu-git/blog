@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
-	collectLinks,
-	collectNodes,
-	isInjected,
 	matchesPattern,
 	normalisePath,
 	pageRoutes,
@@ -75,48 +72,6 @@ describe("resolvesToPage", () => {
 		for (const path of ["/nope", "/posts/x/y", "/post/x"]) {
 			expect(resolvesToPage(path, routes), path).toBe(false);
 		}
-	});
-
-	it("trusts EmDash's own routes", () => {
-		expect(isInjected("/_emdash/admin")).toBe(true);
-		expect(resolvesToPage("/_emdash/api/anything", routes)).toBe(true);
-		expect(isInjected("/emdash")).toBe(false);
-	});
-});
-
-describe("collectLinks / collectNodes", () => {
-	const tree = [
-		{
-			_type: "block",
-			markDefs: [{ _type: "link", _key: "m", href: "/posts/a" }],
-			children: [{ _type: "span", text: "x", marks: ["m"] }],
-		},
-		{ _type: "button", label: "go", url: "https://example.com" },
-		{
-			_type: "callout",
-			body: "nested",
-			children: [{ _type: "block", markDefs: [{ _type: "link", href: "/deep" }] }],
-		},
-	];
-
-	it("finds links in mark definitions, block fields and deep nesting", () => {
-		expect(collectLinks(tree)).toStrictEqual(["/posts/a", "https://example.com", "/deep"]);
-	});
-
-	it("ignores non-string link values", () => {
-		expect(collectLinks([{ href: 3 }, { url: null }])).toStrictEqual([]);
-	});
-
-	it("lists every typed node depth-first", () => {
-		expect(collectNodes(tree).map((n) => n._type)).toStrictEqual([
-			"block",
-			"link",
-			"span",
-			"button",
-			"callout",
-			"block",
-			"link",
-		]);
 	});
 });
 

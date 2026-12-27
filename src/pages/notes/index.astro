@@ -1,52 +1,12 @@
 ---
-import { Text } from "@astryxdesign/core/Text";
-import { getEmDashCollection } from "emdash";
-
-import Prose from "../../components/Prose.astro";
 import { toLocale } from "../../i18n/locale";
-import { pageStrings } from "../../i18n/page";
-import Base from "../../layouts/Base.astro";
-import { Container, PageHeader } from "../../ui/Container";
-import { NotesTimeline, NoteEntry } from "../../ui/lists/Notes";
+import { entriesIn } from "../../inkstone/entries";
+import { textsOf } from "../../inkstone/source";
 import { pageIntro } from "../../utils/page-intro";
-import { lookOf } from "../../utils/thought";
+import Notes from "../../views/Notes.astro";
 
 const locale = toLocale(Astro.currentLocale);
-const t = pageStrings[locale];
-
-const [{ entries: notes, cacheHint }, intro] = await Promise.all([
-	getEmDashCollection("notes", { locale, orderBy: { published_at: "desc" } }),
-	pageIntro("notes", locale),
-]);
-
-if (Astro.cache?.enabled) {
-	Astro.cache.set(cacheHint);
-	Astro.cache.set(intro.cacheHint);
-}
+const [notes, intro] = await Promise.all([textsOf("notes"), pageIntro("notes", locale)]);
 ---
 
-<Base title={intro.title} description={intro.meta}>
-	<Container>
-		<PageHeader
-			title={intro.title}
-			titleEditProps={intro.titleEditProps}
-			description={intro.description}
-		/>
-		{notes.length === 0 ? (
-			<Text color="secondary">{t.notes.empty}</Text>
-		) : (
-			<NotesTimeline>
-				{notes.map((note) => (
-					<NoteEntry
-						locale={locale}
-						id={note.data.slug ?? note.data.id}
-						date={note.data.publishedAt}
-						look={lookOf(note.data.content)}
-					>
-						<Prose value={note.data.content} />
-					</NoteEntry>
-				))}
-			</NotesTimeline>
-		)}
-	</Container>
-</Base>
+<Notes notes={entriesIn(notes, locale)} intro={intro} locale={locale} />

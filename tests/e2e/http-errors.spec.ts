@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { PATH, SLUG, TITLE } from "../support/seed-content";
+import { PATH, SLUG, TITLE } from "../support/picks";
 import {
 	drafts,
 	fetchPath,
@@ -10,13 +10,13 @@ import {
 	bodyOf,
 	finalStatusOf,
 	headersOf,
+	statusOf,
 } from "./http-util";
 
 // 404 behaviour, malformed URLs, URL variants and unsupported methods.
 
 const NOT_FOUND_TITLE = /Page not found/u;
 
-// Detail routes do not 404 directly: they redirect to /404, which answers 404.
 for (const [collection, route] of [
 	["posts", "/posts/no-such-post"],
 	["docs", "/docs/no-such-doc"],
@@ -26,14 +26,9 @@ for (const [collection, route] of [
 	["series", "/series/no-such-series"],
 ] as const) {
 	test(`unknown ${collection} slug leads to a 404 page, never a 200`, async ({ request }) => {
-		const first = await request.get(route, { maxRedirects: 0 });
-		expect([302, 404]).toContain(first.status());
-		if (first.status() === 302) {
-			expect(new URL(headersOf(first).location ?? "", "http://x").pathname).toBe("/404");
-		}
-		const final = await request.get(route);
-		expect(final.status()).toBe(404);
-		expect(titleOf(await final.text())).toMatch(NOT_FOUND_TITLE);
+		const res = await request.get(route, { maxRedirects: 0 });
+		expect(res.status()).toBe(404);
+		expect(titleOf(await res.text())).toMatch(NOT_FOUND_TITLE);
 	});
 }
 
@@ -70,6 +65,8 @@ test("probes for admin, secret and source files are 404s that leak nothing", asy
 		"/nope",
 		"/admin",
 		"/wp-login.php",
+		"/_emdash/admin",
+		"/_emdash/api/content/posts",
 		"/.env",
 		"/.git/config",
 		"/package.json",
@@ -87,7 +84,6 @@ test("case, extension and alias variants of real URLs are 404, not duplicates", 
 	request,
 }) => {
 	for (const path of [
-		PATH.note,
 		"/index.html",
 		"/POSTS",
 		`/Posts/${SLUG.post}`,
@@ -102,7 +98,7 @@ test("case, extension and alias variants of real URLs are 404, not duplicates", 
 	}
 });
 
-const TRAVERSAL_BODY = /root:.*:0:0|\[fonts\]|"name":\s*"@emdash-cms/u;
+const TRAVERSAL_BODY = /root:.*:0:0|\[fonts\]|"name":\s*"blog"/u;
 
 test("encoded path traversal in a slug never reaches the filesystem", async ({ request }) => {
 	for (const path of [
@@ -120,11 +116,11 @@ test("encoded path traversal in a slug never reaches the filesystem", async ({ r
 	}
 });
 
-test("traversal out of /_astro, /_emdash and via a null byte is refused", async ({ request }) => {
+test("traversal out of /_astro, /api and via a null byte is refused", async ({ request }) => {
 	for (const path of [
 		"/_astro/..%2f..%2fpackage.json",
 		"/_astro/%2e%2e/%2e%2e/package.json",
-		"/_emdash/api/..%2f..%2fetc%2fpasswd",
+		"/api/..%2f..%2fetc%2fpasswd",
 		`${PATH.post}%00.html`,
 	]) {
 		const res = await request.get(path, { maxRedirects: 0 });
@@ -234,11 +230,50 @@ test.describe("unsupported methods", () => {
 		}
 	});
 
-	test("the API still accepts its own writes' methods (rejected only for auth)", async ({
-		request,
-	}) => {
-		const res = await request.fetch("/_emdash/api/content/posts", { method: "POST", data: {} });
-		expect(res.status()).not.toBe(405);
-		expect([400, 401, 403]).toContain(res.status());
+	test("only Inkstone may say that something was published", async ({ request }) => {
+		const data = { event: "publish", post: { id: "1", slug: "a", url: null } };
+		for (const headers of [
+			undefined,
+			{ "X-Inkstone-Signature": "sha256=" },
+			{ "X-Inkstone-Signature": `sha256=${"0".repeat(64)}` },
+		]) {
+			const res = await request.post("/api/inkstone", { data, headers });
+			expect(res.status()).toBe(401);
+		}
+		expect(await statusOf(request, "/api/inkstone")).toBe(404);
 	});
+});
+
+test("a note has an address of its own, which leads to its place on the page", async ({
+	request,
+}) => {
+	const res = await request.get(PATH.note, { maxRedirects: 0 });
+	expect(res.status()).toBe(302);
+	expect(headersOf(res).location).toBe(`/notes#${SLUG.note}`);
+	expect(await statusOf(request, "/notes/no-such-note")).toBe(404);
+});
+
+test("a post that is in no list is there for who has its address, and not for search engines", async ({
+	request,
+}) => {
+	const { status, body } = await fetchPath(request, PATH.blocks);
+	expect(status).toBe(200);
+	expect(metaContent(body, "robots")).toBe("noindex");
+	for (const list of ["/", "/posts", "/archive", "/sitemap.xml", "/rss.xml", "/tag/tools"]) {
+		expect.soft(await bodyOf(request, list), list).not.toContain(SLUG.blocks);
+	}
+});
+
+test("a draft needs a key, and an old or invented one opens nothing", async ({ request }) => {
+	for (const path of ["/draft/blog/nothing", "/zh/draft/notes/nothing", "/draft/nowhere/nothing"]) {
+		expect.soft(await statusOf(request, path), path).toBe(404);
+	}
+});
+
+test("the addresses Inkstone writes for English lead to those without a prefix", async ({
+	request,
+}) => {
+	const res = await request.get(`/en${PATH.post}`, { maxRedirects: 0 });
+	expect(res.status()).toBe(301);
+	expect(headersOf(res).location).toBe(PATH.post);
 });

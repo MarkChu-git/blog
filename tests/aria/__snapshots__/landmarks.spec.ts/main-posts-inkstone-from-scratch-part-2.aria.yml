@@ -1,0 +1,52 @@
+- main:
+  - article:
+    - 'heading "Inkstone from Scratch, Part 2: Rendering What You Wrote" [level=1]'
+    - paragraph: Inkstone hands your site clean HTML with a few well-named classes. That sounds limiting until you realize you can draw any block as any component.
+    - complementary "Post details":
+      - time: /October 5, \d+/
+      - text: 2 min read
+      - 'link "Part 2 of 3: Inkstone from Scratch"':
+        - /url: /series/inkstone-from-scratch
+        - text: ""
+    - paragraph: "In part 1 we laid out the spaces. Now the fun part: turning writing into pages. Inkstone keeps every text as Markdown, and its site API answers with the same text as HTML, once for each language."
+    - heading "Why not just print the HTML" [level=2]
+    - paragraph:
+      - text: Printing it as it comes is the quickest way to a working page, and it is a fine place to stop. But then a code block looks the way somebody else decided. Ask the API with
+      - code: "?draws=cards,film"
+      - text: "and it leaves its own styles out: a code block is"
+      - code: <pre><code class="language-ts">
+      - text: ", a callout is a"
+      - code: div
+      - text: with a name, and what they look like is up to you.
+    - paragraph: The payoff shows up the first time you redesign. The writing doesn't change; only the components that draw it do.
+    - heading "Drawing a block yourself" [level=2]
+    - paragraph: "The HTML is parsed once on the server and cut into pieces. Plain text goes out as it came, and the rest is given to a component. The code samples in this series are drawn by exactly this mechanism:"
+    - text: TypeScript
+    - code: "import { piecesOf } from \"../inkstone/html\"; // Whatever is only text stays one piece of HTML for (const piece of piecesOf(post.html)) { if (piece.kind === \"code\") { highlight(piece.code, piece.language); } }"
+    - button "Copy code to clipboard"
+    - complementary: Note Blocks without a component of their own still work. They are HTML like everything else, and a few lines of CSS give them the look of the page.
+    - heading "Classes are the other half" [level=3]
+    - paragraph:
+      - text: Paragraphs, headings and lists come without any class, so the typography of an article is plain CSS. Everything that began as a block has a class starting with
+      - code: kg-
+      - text: ", the names Ghost uses. It took me an embarrassing amount of reading to find that out."
+    - heading "The awkward bits" [level=2]
+    - paragraph: "Nested lists render fine but are fiddly to author in any editor, and three levels deep nobody remembers where they are. My rule: if a list needs three levels, it's not a list, it's an outline, and outlines belong in headings."
+    - paragraph: Tables are wider than phones. Let them scroll by themselves, not the page around them. Worth knowing before you promise one in a post.
+    - paragraph: "Part 3 covers deployment: where the writing lives, where the site lives, and why the JavaScript regex engine matters for syntax highlighting on Workers."
+    - link "Web Development":
+      - /url: /tag/webdev
+    - navigation "Series navigation":
+      - group: Part 2 of 3 in Inkstone from Scratch
+    - complementary:
+      - text: On this page
+      - navigation:
+        - button "Why not just print the HTML"
+        - button "Drawing a block yourself" [expanded]
+        - button "Classes are the other half"
+        - button "The awkward bits"
+    - navigation "More posts":
+      - 'link "Next Inkstone from Scratch, Part 3: Deploying to the Edge"':
+        - /url: /posts/inkstone-from-scratch-part-3
+      - 'link "Previous Inkstone from Scratch, Part 1: Content Models"':
+        - /url: /posts/inkstone-from-scratch-part-1

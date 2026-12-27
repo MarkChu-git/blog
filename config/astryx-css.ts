@@ -7,7 +7,7 @@ import type { Plugin } from "vite-plus";
 
 const LIBRARY = fileURLToPath(new URL("../node_modules/@astryxdesign/core/dist", import.meta.url));
 /** Where the site's own code imports components of the library. */
-const SITE = ["src", "plugins"];
+const SITE = "src";
 
 /** A class that StyleX made, such as `x1n2onr6`. Everything else in the stylesheet is kept. */
 const NOT_AN_ATOM = /^(?!x[0-9a-z]{4,}$)/u;
@@ -16,11 +16,9 @@ const read = (file: string) => readFileSync(file, "utf8");
 
 /** The parts of the library that the site's source names, e.g. "Button" or "theme". */
 function importedParts(): Set<string> {
-	const files = SITE.flatMap((dir) =>
-		readdirSync(dir, { recursive: true, encoding: "utf8" })
-			.filter((file) => /\.(?:astro|tsx?)$/u.test(file) && !file.includes("node_modules"))
-			.map((file) => path.join(dir, file)),
-	);
+	const files = readdirSync(SITE, { recursive: true, encoding: "utf8" })
+		.filter((file) => /\.(?:astro|tsx?)$/u.test(file))
+		.map((file) => path.join(SITE, file));
 	return new Set(
 		files.flatMap((file) =>
 			[...read(file).matchAll(/["']@astryxdesign\/core\/(?<part>[\w./-]+)["']/gu)].map(

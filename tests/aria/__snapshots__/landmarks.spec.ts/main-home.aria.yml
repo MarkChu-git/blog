@@ -12,50 +12,50 @@
     - /url: /posts
   - list:
     - listitem:
-      - 'heading "EmDash from Scratch, Part 3: Deploying to the Edge" [level=3]':
-        - 'link "EmDash from Scratch, Part 3: Deploying to the Edge"':
-          - /url: /posts/emdash-from-scratch-part-3
-      - time: /Jun \d+, \d+/
+      - 'heading "Inkstone from Scratch, Part 3: Deploying to the Edge" [level=3]':
+        - 'link "Inkstone from Scratch, Part 3: Deploying to the Edge"':
+          - /url: /posts/inkstone-from-scratch-part-3
+      - time: /Nov 2, \d+/
     - listitem:
-      - 'heading "EmDash from Scratch, Part 2: Rendering Portable Text" [level=3]':
-        - 'link "EmDash from Scratch, Part 2: Rendering Portable Text"':
-          - /url: /posts/emdash-from-scratch-part-2
-      - time: /Jun \d+, \d+/
+      - 'heading "Inkstone from Scratch, Part 2: Rendering What You Wrote" [level=3]':
+        - 'link "Inkstone from Scratch, Part 2: Rendering What You Wrote"':
+          - /url: /posts/inkstone-from-scratch-part-2
+      - time: /Oct 5, \d+/
     - listitem:
-      - 'heading "EmDash from Scratch, Part 1: Content Models" [level=3]':
-        - 'link "EmDash from Scratch, Part 1: Content Models"':
-          - /url: /posts/emdash-from-scratch-part-1
-      - time: /Jun \d+, \d+/
+      - 'heading "Inkstone from Scratch, Part 1: Content Models" [level=3]':
+        - 'link "Inkstone from Scratch, Part 1: Content Models"':
+          - /url: /posts/inkstone-from-scratch-part-1
+      - time: /Sep \d+, \d+/
     - listitem:
       - heading "Notes on Simplicity" [level=3]:
         - link "Notes on Simplicity":
           - /url: /posts/notes-on-simplicity
-      - time: /Jun \d+, \d+/
+      - time: /Jul \d+, \d+/
     - listitem:
       - heading "A Weekend with a Side Project" [level=3]:
         - link "A Weekend with a Side Project":
           - /url: /posts/a-weekend-with-a-side-project
-      - time: /Jun \d+, \d+/
+      - time: /Jun 8, \d+/
   - heading "Series" [level=2]
   - link "All series":
     - /url: /series
   - list:
     - listitem:
       - article:
-        - heading "EmDash from Scratch" [level=3]:
-          - link "EmDash from Scratch":
-            - /url: /series/emdash-from-scratch
-        - text: 3 posts Building a blog with EmDash and Astro, from the content model to the edge. Best read in order.
+        - heading "Inkstone from Scratch" [level=3]:
+          - link "Inkstone from Scratch":
+            - /url: /series/inkstone-from-scratch
+        - text: 3 posts Building a blog with Inkstone and Astro, from the content model to the edge. Best read in order.
         - list:
           - listitem:
             - link "Content Models":
-              - /url: /posts/emdash-from-scratch-part-1
+              - /url: /posts/inkstone-from-scratch-part-1
           - listitem:
-            - link "Rendering Portable Text":
-              - /url: /posts/emdash-from-scratch-part-2
+            - link "Rendering What You Wrote":
+              - /url: /posts/inkstone-from-scratch-part-2
           - listitem:
             - link "Deploying to the Edge":
-              - /url: /posts/emdash-from-scratch-part-3
+              - /url: /posts/inkstone-from-scratch-part-3
     - listitem:
       - article:
         - heading "Just Enough" [level=3]:

@@ -70,8 +70,6 @@ export interface HomePageProps {
 	locale?: Locale;
 	/** The person's name: the site title. */
 	name: string;
-	/** What the wall is laid from: the title in the default language, so it is one wall in both. */
-	seed?: string;
 	tagline: string;
 	hasAbout: boolean;
 	series: SeriesCardProps[];
@@ -84,7 +82,6 @@ export interface HomePageProps {
 export function HomePage({
 	locale = DEFAULT_LOCALE,
 	name,
-	seed = name,
 	tagline,
 	hasAbout,
 	series,
@@ -117,7 +114,7 @@ export function HomePage({
 				</div>
 			</div>
 			<div {...stylex.props(styles.wall)}>
-				<Wall keys={wall(seed)} />
+				<Wall keys={wall(name)} />
 			</div>
 
 			{posts.length > 0 ? (
@@ -138,11 +135,7 @@ export function HomePage({
 				</Section>
 			) : null}
 
-			{isEmpty ? (
-				<Text color="secondary">
-					{t.empty} <Link href="/_emdash/admin">{t.emptyLink}</Link>
-				</Text>
-			) : null}
+			{isEmpty ? <Text color="secondary">{t.empty}</Text> : null}
 		</Container>
 	);
 }

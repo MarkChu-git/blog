@@ -15,7 +15,7 @@ const CHROME = {
 		theme: String.raw`/Theme: (Auto|Light|Dark)\. Switch to (Auto|Light|Dark)\./`,
 		archive: "Archive",
 		shortcuts: "Shortcuts",
-		credit: "Built with EmDash (opens in new tab)",
+		credit: "Written in Inkstone (opens in new tab)",
 	},
 	zh: {
 		site: "Mark’s Blog",
@@ -26,7 +26,7 @@ const CHROME = {
 		theme: "/主题：(跟随系统|浅色|深色)。切换到(跟随系统|浅色|深色)。/",
 		archive: "归档",
 		shortcuts: "快捷键",
-		credit: "Built with EmDash （在新标签页打开）",
+		credit: "Written in Inkstone （在新标签页打开）",
 	},
 } as const;
 
@@ -95,7 +95,7 @@ for (const path of ROUTES) {
 				  - paragraph:
 				    - text: /© \\d{4} ${chrome.site}/
 				    - link "${chrome.credit}":
-				      - /url: https://emdashcms.com
+				      - /url: https://inkstone.tuuhub.com
 			`);
 		});
 

@@ -3,34 +3,12 @@ import { describe, expect, it } from "vite-plus/test";
 import {
 	HSTS,
 	SECURITY_HEADERS,
-	isEmDashPath,
+	framedBy,
 	withSecurityHeaders,
 } from "../../src/utils/security-headers";
 
 const page = (path = "/posts", base = "https://site.test") => new Request(`${base}${path}`);
 const html = () => new Response("<p>hi</p>", { headers: { "Content-Type": "text/html" } });
-
-describe("isEmDashPath", () => {
-	it.each(["/_emdash", "/_emdash/", "/_emdash/admin", "/_emdash/api/content"])(
-		"%s belongs to EmDash",
-		(path) => {
-			expect(isEmDashPath(path)).toBe(true);
-		},
-	);
-
-	it.each([
-		"/",
-		"/posts",
-		"/posts/_emdash-notes",
-		"/_emdashes",
-		"/search",
-		"/x/y/_emdash/z",
-		"/posts/_emdash",
-		"/blog/_emdash/admin",
-	])("%s is a public page", (path) => {
-		expect(isEmDashPath(path)).toBe(false);
-	});
-});
 
 describe("withSecurityHeaders", () => {
 	it("adds the CSP to a public page", () => {
@@ -44,12 +22,12 @@ describe("withSecurityHeaders", () => {
 	it("keeps the body, status and the headers the response already had", async () => {
 		const original = new Response("<p>hi</p>", {
 			status: 404,
-			headers: { "Content-Type": "text/html", "X-Frame-Options": "SAMEORIGIN" },
+			headers: { "Content-Type": "text/html", "X-Own": "yes" },
 		});
 		const out = withSecurityHeaders(page("/missing"), original);
 		expect(out.status).toBe(404);
 		expect(out.headers.get("Content-Type")).toBe("text/html");
-		expect(out.headers.get("X-Frame-Options")).toBe("SAMEORIGIN");
+		expect(out.headers.get("X-Own")).toBe("yes");
 		await expect(out.text()).resolves.toBe("<p>hi</p>");
 	});
 
@@ -72,19 +50,6 @@ describe("withSecurityHeaders", () => {
 		const out = withSecurityHeaders(page(), own);
 		expect(out.headers.get("Content-Security-Policy")).toBe("default-src 'none'");
 		expect(out.headers.get("Strict-Transport-Security")).toBe("max-age=1");
-	});
-
-	it("leaves EmDash's admin and API responses exactly as they are", () => {
-		for (const path of ["/_emdash/admin", "/_emdash/api/content/posts"]) {
-			const response = html();
-			expect(withSecurityHeaders(page(path), response)).toBe(response);
-		}
-	});
-
-	it("returns an upgrade response untouched", () => {
-		const response = new Response(null, { status: 200 });
-		Object.defineProperty(response, "webSocket", { value: {} });
-		expect(withSecurityHeaders(page(), response)).toBe(response);
 	});
 
 	it("works on a response with an immutable header list", () => {
@@ -118,5 +83,16 @@ describe("withSecurityHeaders", () => {
 				/unsafe-eval|\s\*(?:\s|;|$)/u,
 			);
 		});
+	});
+});
+
+describe("framedBy", () => {
+	it("lets one other site frame a page, and changes nothing else", () => {
+		const own = SECURITY_HEADERS["Content-Security-Policy"].split("; ");
+		const other = framedBy("https://ink.test").split("; ");
+		expect(other.filter((rule) => !own.includes(rule))).toStrictEqual([
+			"frame-ancestors https://ink.test",
+		]);
+		expect(other).toHaveLength(own.length);
 	});
 });

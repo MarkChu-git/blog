@@ -43,7 +43,7 @@ export function createFakeProject(budget: unknown = TINY_BUDGET): FakeProject {
 		"src/pages/index.astro",
 		'---\nimport Island from "../ui/Island";\n---\n<Island client:load />\n',
 	);
-	write("seed/seed.json", JSON.stringify({ content: { posts: [{ slug: "hello" }] } }));
+	write("demo/posts/hello.en.md", "Hello.\n");
 	const asset = (name: string, content: string): void => {
 		const full = path.join(astro, name);
 		mkdirSync(path.dirname(full), { recursive: true });

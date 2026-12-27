@@ -1,4 +1,4 @@
-/** Emdash FTS snippets: escaped text with the matches wrapped in `<mark>`. */
+/** Snippets of the search (`search.ts`): escaped text with the matches wrapped in `<mark>`. */
 const ENTITIES: Record<string, string> = {
 	"&amp;": "&",
 	"&lt;": "<",

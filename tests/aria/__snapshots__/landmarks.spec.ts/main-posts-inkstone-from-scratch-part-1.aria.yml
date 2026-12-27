@@ -1,0 +1,59 @@
+- main:
+  - article:
+    - 'heading "Inkstone from Scratch, Part 1: Content Models" [level=1]'
+    - paragraph: Everything on this site starts as a space in Inkstone. Here's how to lay out spaces, fields, and tags that won't fight you later.
+    - complementary "Post details":
+      - time: /September \d+, \d+/
+      - text: 3 min read
+      - 'link "Part 1 of 3: Inkstone from Scratch"':
+        - /url: /series/inkstone-from-scratch
+        - text: ""
+    - paragraph: This is the first part of a three-part series on building a site with Inkstone. We'll go from an empty space to a deployed site, and I'll try to be honest about the parts that took me longer than they should have.
+    - heading "Start with the spaces" [level=2]
+    - paragraph: "A space is a shelf of posts with addresses of its own: the blog, the notes, the docs. Each one can ask its posts for more than a title and a text, and every such field shows up beside the editor. Here's the blog's space, as the setup script of this very site asks for it:"
+    - text: JSON
+    - code: "{ \"space\": \"default\", \"name\": \"Blog\", \"sort\": \"date\", \"address\": \"https://example.com/posts/{slug}\", \"translation\": \"https://example.com/{lang}/posts/{slug}\", \"fields\": [ { \"key\": \"series\", \"label\": \"Series\", \"type\": \"text\" }, { \"key\": \"category\", \"label\": \"Category\", \"type\": \"text\" } ] }"
+    - button "Copy code to clipboard"
+    - paragraph:
+      - text: The
+      - code: translation
+      - text: address is easy to overlook and annoying to change your mind about later. Search engines remember where a translation was, and so do the people who linked to it. Decide early, even if you only write in one language today.
+    - heading "Tags are not fields" [level=2]
+    - paragraph: My first instinct was to model tags as one more text field on the post. That works until you want an archive page per tag, or a count of posts per tag, or to rename a tag without touching every post that uses it.
+    - paragraph: "Tags in Inkstone are first-class: they get their own slugs, their own names in every language, and their own pictures. A field stores a value; a tag expresses a relationship. If you'll ever want to rename \"everything filed under X\" in one go, X is a tag."
+    - complementary:
+      - text: Name fields carefully The key is what you read in code. If the space says
+      - code: series
+      - text: ", you read"
+      - code: post.fields.series
+      - text: ", not"
+      - code: fields.Series
+      - text: . Wrong key, empty result, no error.
+    - heading "The naming trap" [level=3]
+    - paragraph:
+      - text: That callout isn't hypothetical. I spent twenty minutes staring at an empty series page before realizing I'd set up
+      - code: category
+      - text: and read
+      - code: categories
+      - text: . The failure is silent because an unknown field is just
+      - code: undefined
+      - text: . Now I keep the names short, singular, and identical everywhere.
+    - heading "What I'd do differently" [level=2]
+    - paragraph: I'd lay out the spaces in one sitting instead of growing them field by field. Changing an empty space is free; changing one with a year of posts in it means opening a year of posts. Sketch every field you think you'll need, delete the ones that feel like resume padding, and only then start writing.
+    - paragraph: In part 2 we'll turn what's written into pages, including blocks like the callout above.
+    - link "Web Development":
+      - /url: /tag/webdev
+    - navigation "Series navigation":
+      - group: Part 1 of 3 in Inkstone from Scratch
+    - complementary:
+      - text: On this page
+      - navigation:
+        - button "Start with the spaces"
+        - button "Tags are not fields" [expanded]
+        - button "The naming trap"
+        - button "What I'd do differently"
+    - navigation "More posts":
+      - 'link "Next Inkstone from Scratch, Part 2: Rendering What You Wrote"':
+        - /url: /posts/inkstone-from-scratch-part-2
+      - link "Previous Notes on Simplicity":
+        - /url: /posts/notes-on-simplicity

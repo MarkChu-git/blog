@@ -1,31 +1,24 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import LinkCard from "../../plugins/blog-blocks/src/astro/LinkCard.astro";
-import type { LinkBlock, LinkData } from "../../plugins/blog-blocks/src/link/types";
+import LinkFace from "../../src/components/LinkFace.astro";
+import type { LinkData } from "../../src/link/types";
 import { renderDom } from "./support/render";
 
-const id = "https://www.example.com/a";
-const found: LinkData = {
-	from: id,
-	url: id,
-	kind: "page",
-	site: "Example",
-	title: "A <b>title</b>",
-};
+const url = "https://www.example.com/a";
+const found: LinkData = { url, kind: "page", site: "Example", title: "A <b>title</b>" };
 
-async function show(link: Partial<LinkData>, block: Partial<LinkBlock> = {}) {
-	const node: LinkBlock = { _type: "linkcard", id, link: { ...found, ...link }, ...block };
-	const { root } = await renderDom(LinkCard, { props: { node } });
+async function show(link: Partial<LinkData>) {
+	const { root } = await renderDom(LinkFace, { props: { link: { ...found, ...link } } });
 	return root;
 }
 const player = { src: "https://player.example.com/1?parent={host}", height: 175 };
 
-describe("linkCard", () => {
+describe("a link to another site", () => {
 	it("is one link for a page, with the title as text", async () => {
 		const root = await show({ text: "About it" });
 		const links = [...root.querySelectorAll("a")];
 		expect(links).toHaveLength(1);
-		expect(links[0]?.getAttribute("href")).toBe(id);
+		expect(links[0]?.getAttribute("href")).toBe(url);
 		expect(links[0]?.getAttribute("rel")).toContain("noopener");
 		expect(root.querySelector(".embed-title")?.textContent).toBe("A <b>title</b>");
 		expect(root.querySelector("iframe, details")).toBeNull();
@@ -52,10 +45,16 @@ describe("linkCard", () => {
 		} as const;
 		const plain = await show(video);
 		expect(plain.querySelector("figure")?.className).toContain("embed-row");
-		const cover = { src: "/media/a.jpg", width: 1280, height: 720 };
-		const stage = await show({ ...video, cover });
+		const stage = await show({ ...video, cover: "/media/a.jpg" });
 		expect(stage.querySelector("figure")?.className).toMatch(/embed-stage embed-tall/u);
 		expect(stage.querySelector("figcaption")?.textContent).toContain("A <b>title</b>");
+	});
+
+	it("shows a picture of Inkstone, and asks no other site for one", async () => {
+		const own = await show({ cover: "https://ink.test/media/a.jpg" });
+		expect(own.querySelector("img")?.getAttribute("src")).toMatch(/\S/u);
+		const other = await show({ cover: "https://elsewhere.test/a.jpg" });
+		expect(other.querySelector("img")).toBeNull();
 	});
 
 	it("is a card for a song that cannot be played here", async () => {
@@ -70,24 +69,10 @@ describe("linkCard", () => {
 		expect(root.querySelector("audio")?.getAttribute("preload")).toBe("none");
 	});
 
-	it("quotes a post, and says where and when", async () => {
-		const root = await show({
-			kind: "post",
-			author: "Somebody",
-			text: "Hello",
-			date: "2006-03-21T00:00:00.000Z",
-		});
+	it("quotes a post, and says who, and where it is from", async () => {
+		const root = await show({ kind: "post", author: "Somebody", text: "Hello" });
 		expect(root.querySelector("blockquote")?.textContent).toBe("Hello");
-		expect(root.querySelector("blockquote")?.getAttribute("cite")).toBe(id);
-		expect(root.querySelector("figcaption")?.textContent).toMatch(
-			/Somebody\s*.*Mar 21, 2006\s*on Example/u,
-		);
-	});
-
-	it("shows the address when nothing was found, and nothing for what is no address", async () => {
-		const root = await show({}, { link: undefined });
-		expect(root.querySelector(".embed-title")?.textContent).toBe("example.com/a");
-		const empty = await show({}, { id: "javascript:alert(1)", link: undefined });
-		expect(empty.querySelector("*")).toBeNull();
+		expect(root.querySelector("blockquote")?.getAttribute("cite")).toBe(url);
+		expect(root.querySelector("figcaption")?.textContent).toMatch(/Somebody\s*Example/u);
 	});
 });

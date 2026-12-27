@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
-
 import { expect, test, type Page } from "@playwright/test";
 
-import { seedIn } from "../support/seed-locale";
+import type { Locale } from "../../src/i18n/locale";
+import { published } from "../support/demo";
 import { attrValues, fetchPath } from "./http-util";
 import { open } from "./interact-support";
 import { CHINESE_ROUTES } from "./routes";
@@ -13,13 +12,11 @@ const UNTRANSLATED = "/posts/learning-in-public";
 
 const tray = (page: Page) => page.locator("[data-tray]");
 
-test("the seed still has a post without a translation", () => {
-	const seed = JSON.parse(readFileSync("seed/seed.json", "utf8")) as {
-		content: { posts: { slug: string }[] };
-	};
-	const slug = UNTRANSLATED.split("/").pop();
-	expect(seedIn(seed, "en").content.posts.map((p) => p.slug)).toContain(slug);
-	expect(seedIn(seed, "zh").content.posts.map((p) => p.slug)).not.toContain(slug);
+const slugs = (locale: Locale) => published("posts", locale).map((p) => `/posts/${p.slug}`);
+
+test("the demo texts still have a post without a translation", () => {
+	expect(slugs("en")).toContain(UNTRANSLATED);
+	expect(slugs("zh")).not.toContain(UNTRANSLATED);
 });
 
 for (const route of CHINESE_ROUTES) {
@@ -34,13 +31,13 @@ for (const route of CHINESE_ROUTES) {
 			await expect(english).toHaveCount(1);
 			await expect(english).toHaveAttribute(
 				"href",
-				// nosemgrep: detect-non-literal-regexp -- the routes come from the seed
+				// nosemgrep: detect-non-literal-regexp -- the routes come from demo/
 				new RegExp(`${route.replace(/^\/zh/u, "") || "/"}$`, "u"),
 			);
 		}
 		// Nothing but the names of things leads out of the language.
 		const leaks = await page
-			.locator('a[href^="/"]:not([href^="/zh"]):not([href^="/_emdash"]):not([hreflang])')
+			.locator('a[href^="/"]:not([href^="/zh"]):not([hreflang])')
 			.evaluateAll((links) => links.map((a) => a.getAttribute("href")));
 		expect(leaks).toEqual([]);
 	});
@@ -79,8 +76,8 @@ test("search finds a word inside a clause", async ({ page, request }) => {
 	await page.goto(`/zh/search?q=${encodeURIComponent("限制")}`);
 	await expect(page.locator('main a[href="/zh/posts/designing-with-constraints"]')).toBeVisible();
 	const response = await request.get(`/zh/search.json?q=${encodeURIComponent("限制")}`);
-	const body = (await response.json()) as { data: { items: { url: string }[] } };
-	expect(body.data.items.map((i) => i.url)).toContain("/zh/posts/designing-with-constraints");
+	const body = (await response.json()) as { items: { url: string }[] };
+	expect(body.items.map((i) => i.url)).toContain("/zh/posts/designing-with-constraints");
 });
 
 test("the palette speaks Chinese and finds Chinese posts", async ({ page }) => {

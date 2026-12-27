@@ -1,28 +1,17 @@
 ---
-/**
- * Code block override for <PortableText>.
- *
- * Replaces EmDash's default (unhighlighted) code renderer with a Shiki-highlighted version. Passed
- * explicitly via the `components` prop:
- *
- * <PortableText value={content} components={{ type: { code: CodeBlock } }} />
- */
+/** A block of code, coloured by Shiki, under its language or the name of its file. */
 import { getHighlighter, resolveLanguage } from "../utils/highlighter";
 import { describeLanguage } from "../utils/languages";
 
 export interface Props {
-	node: {
-		_type: "code";
-		_key: string;
-		code: string;
-		language?: string;
-		filename?: string;
-	};
+	code: string;
+	language?: string;
+	filename?: string;
 }
 
-const { node } = Astro.props;
+const { code, language: named, filename } = Astro.props;
 
-const language = node.language ? describeLanguage(node.language) : undefined;
+const language = named ? describeLanguage(named) : undefined;
 
 // A square gets the corners of a key. Any other mark may touch the edge of its box, where half a
 // pixel would be cut off.
@@ -32,11 +21,11 @@ const logoStyle =
 	`flex:none;inline-size:${logo.width / 16}rem;block-size:${logo.height / 16}rem;${logo.letters ? "border-radius:2px" : "overflow:visible"}`;
 
 // The folder is the lesser part of a path.
-const folder = node.filename?.slice(0, node.filename.lastIndexOf("/") + 1);
+const folder = filename?.slice(0, filename.lastIndexOf("/") + 1);
 
 const highlighter = await getHighlighter();
-const lang = resolveLanguage(highlighter, node.language);
-const html = highlighter.codeToHtml(node.code ?? "", {
+const lang = resolveLanguage(highlighter, named);
+const html = highlighter.codeToHtml(code, {
 	lang,
 	themes: { light: "cat-light", dark: "cat-dark" },
 	// Emit both palettes as CSS variables (--shiki-light / --shiki-dark).
@@ -47,7 +36,7 @@ const html = highlighter.codeToHtml(node.code ?? "", {
 ---
 
 <div class="code-block">
-	{(node.filename || language) && (
+	{(filename || language) && (
 		<div class="code-header">
 			{logo && (
 				<svg class="code-logo" viewBox={logo.viewBox} style={logoStyle} aria-hidden="true">
@@ -56,10 +45,10 @@ const html = highlighter.codeToHtml(node.code ?? "", {
 				</svg>
 			)}
 			{/* A file name already says what the language is. */}
-			{node.filename ? (
+			{filename ? (
 				<span class="code-filename">
 					{folder && <span class="code-folder">{folder}</span>}
-					{node.filename.slice(folder?.length)}
+					{filename.slice(folder?.length)}
 				</span>
 			) : (
 				<span class="code-lang">{language?.name}</span>

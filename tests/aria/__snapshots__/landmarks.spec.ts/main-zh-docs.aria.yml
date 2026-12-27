@@ -9,14 +9,14 @@
         - heading "安装" [level=3]
         - text: ""
     - listitem:
-      - link "配置 决定一切的三个文件：astro.config.mjs、seed.json 和 theme.css。":
+      - link "配置 决定一切的三个文件：astro.config.ts、site.config.ts 和 cat.ts。":
         - /url: /zh/docs/configuration
         - heading "配置" [level=3]
         - text: ""
   - heading "指南" [level=2]
   - list:
     - listitem:
-      - link "部署到 Cloudflare D1 做数据库，R2 存图片，一条命令完成部署。":
+      - link "部署到 Cloudflare 网站一个 Worker，Inkstone 一个 Worker，一条命令完成部署。":
         - /url: /zh/docs/deploying-to-cloudflare
         - heading "部署到 Cloudflare" [level=3]
         - text: ""

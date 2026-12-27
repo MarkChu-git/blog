@@ -10,6 +10,7 @@ import { useEffect, useEffectEvent, useMemo } from "react";
 import { DEFAULT_LOCALE, localePath, type Locale } from "../i18n/locale";
 import { shellStrings } from "../i18n/shell";
 import { isFollowableHref, isInternalPath } from "../utils/internal-path";
+import type { Hit } from "../utils/search";
 import { snippetLine } from "../utils/snippet";
 import type { NavItem } from "./Masthead";
 import type { ThemeMode } from "./theme-mode";
@@ -20,17 +21,6 @@ interface Aux {
 	mode?: ThemeMode;
 }
 type Item = SearchableItem<Aux>;
-
-interface ApiItem {
-	url: string;
-	collection: string;
-	/** A note can do without a slug; its place on the page is then its id. */
-	slug?: string | null;
-	id?: string;
-	/** Notes have none. */
-	title?: string | null;
-	snippet?: string | null;
-}
 
 /** The palette's own words, the few of Astryx's catalogue that it uses. */
 const ASTRYX_ZH = {
@@ -45,20 +35,8 @@ const ASTRYX_ZH = {
 
 const THEMES: ThemeMode[] = ["light", "dark", "system"];
 
-/** Notes share one page, so a note is a place on it. */
-const hitUrl = (r: ApiItem, locale: Locale) =>
-	r.collection === "notes"
-		? `${localePath(locale, "/notes")}#${encodeURIComponent(r.slug ?? r.id ?? "")}`
-		: r.url;
-
 /** Never empty: the palette filters by label and throws on a missing one. */
-const hitLabel = (r: ApiItem) => [r.title, snippetLine(r.snippet ?? "")].find(Boolean);
-
-/** EmDash's index does not cut Chinese into words, so Chinese has a search of its own. */
-const searchUrl = (query: string, locale: Locale) =>
-	locale === "zh"
-		? `/zh/search.json?q=${encodeURIComponent(query)}`
-		: `/_emdash/api/search?q=${encodeURIComponent(query)}&limit=8&locale=${locale}`;
+const hitLabel = (hit: Hit) => [hit.title, snippetLine(hit.snippet)].find(Boolean);
 
 export interface CommandMenuProps {
 	locale?: Locale;
@@ -97,8 +75,8 @@ function Input({
 }
 
 /**
- * Real in-place command palette (⌘K): jump to a page, switch theme, or search the site's content
- * through EmDash's search API. Loaded by src/scripts/shell.ts when it is first opened.
+ * Real in-place command palette (⌘K): jump to a page, switch theme, or search the site's content.
+ * Loaded by src/scripts/shell.ts when it is first opened.
  */
 export default function CommandMenu({
 	locale = DEFAULT_LOCALE,
@@ -150,21 +128,22 @@ export default function CommandMenu({
 				controller?.abort();
 				controller = new AbortController();
 				try {
-					const res = await fetch(searchUrl(query.trim(), locale), {
+					const address = localePath(locale, "/search.json");
+					const res = await fetch(`${address}?q=${encodeURIComponent(query.trim())}`, {
 						signal: controller.signal,
 					});
 					if (!res.ok) {
 						return matches;
 					}
-					const json = await res.json<{ data?: { items?: ApiItem[] } }>();
-					const found: Item[] = (json.data?.items ?? [])
-						.filter((r) => isInternalPath(r.url))
-						.map((r) => ({
-							id: `go:${hitUrl(r, locale)}`,
-							label: hitLabel(r) ?? t.untitled,
+					const { items = [] } = await res.json<{ items?: Hit[] }>();
+					const found: Item[] = items
+						.filter((hit) => isInternalPath(hit.url))
+						.map((hit) => ({
+							id: `go:${hit.url}`,
+							label: hitLabel(hit) ?? t.untitled,
 							auxiliaryData: {
-								group: t.collections[r.collection] ?? t.content,
-								href: hitUrl(r, locale),
+								group: t.collections[hit.collection] ?? t.content,
+								href: hit.url,
 							},
 						}));
 					// A result can point at a page the menu already lists: keep one option per id.

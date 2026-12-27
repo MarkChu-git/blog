@@ -1,0 +1,45 @@
+---
+/** The pieces of a text (src/inkstone/html.ts), one after the other. */
+import type { Piece } from "../inkstone/html";
+import ButtonLink from "./ButtonLink.astro";
+import Callout from "./Callout.astro";
+import CodeBlock from "./CodeBlock.astro";
+import LinkFace from "./LinkFace.astro";
+import Picture from "./Picture.astro";
+
+export interface Props {
+	pieces: Piece[];
+}
+
+const { pieces } = Astro.props;
+---
+
+{pieces.map((piece) => {
+	switch (piece.kind) {
+		case "element": {
+			const { name: Tag, attributes, pieces: inside } = piece;
+			return (
+				<Tag {...attributes}>
+					<Astro.self pieces={inside} />
+				</Tag>
+			);
+		}
+		case "code":
+			return <CodeBlock code={piece.code} language={piece.language} filename={piece.filename} />;
+		case "callout":
+			return (
+				<Callout tone={piece.tone} sign={piece.sign} title={piece.title}>
+					<Astro.self pieces={piece.pieces} />
+				</Callout>
+			);
+		case "button":
+			return <ButtonLink href={piece.href} label={piece.label} />;
+		case "image":
+			return <Picture attributes={piece.attributes} />;
+		case "link":
+			return <LinkFace link={piece.link} />;
+		default:
+			// nosemgrep: site.no-set-html-in-astro -- what the owner wrote, cleaned by Inkstone
+			return <Fragment set:html={piece.html} />;
+	}
+})}

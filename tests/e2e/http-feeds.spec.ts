@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
 import { splitLocale } from "../../src/i18n/locale";
-import { PATH } from "../support/seed-content";
+import { PATH } from "../support/picks";
 import {
 	SITE,
 	child,
@@ -11,7 +11,6 @@ import {
 	fetchPath,
 	published,
 	parseXml,
-	str,
 	bodyOf,
 	finalStatusOf,
 	statusOf,
@@ -81,7 +80,7 @@ test.describe("RSS /rss.xml", () => {
 		}
 	});
 
-	test("item set equals the published seed posts and excludes drafts", async ({ request }) => {
+	test("item set equals the published posts and excludes drafts", async ({ request }) => {
 		const { items } = await loadRss(request);
 		const slugs = items.map((i) => new URL(childText(i, "link")).pathname.replace("/posts/", ""));
 		expect(new Set(slugs).size).toBe(slugs.length);
@@ -91,7 +90,7 @@ test.describe("RSS /rss.xml", () => {
 		}
 	});
 
-	test("titles and descriptions round-trip the seed text and are escaped, never raw", async ({
+	test("titles and descriptions round-trip the text and are escaped, never raw", async ({
 		request,
 	}) => {
 		const { items, xml } = await loadRss(request);
@@ -99,15 +98,15 @@ test.describe("RSS /rss.xml", () => {
 		for (const item of items) {
 			const slug = new URL(childText(item, "link")).pathname.replace("/posts/", "");
 			const post = bySlug.get(slug);
-			expect.soft(childText(item, "title"), slug).toBe(str(post?.data.title));
-			expect.soft(childText(item, "description"), slug).toBe(str(post?.data.excerpt));
+			expect.soft(childText(item, "title"), slug).toBe(post?.title);
+			expect.soft(childText(item, "description"), slug).toBe(post?.excerpt);
 		}
 		const body = xml.slice(xml.indexOf("<item>"));
 		expect(body).not.toMatch(/&(?!(?:amp|lt|gt|quot|apos|#\d+);)/u);
 		for (const m of body.matchAll(/<(title|description)>([^<]*)<\/\1>/gu)) {
 			expect(m[2]).not.toMatch(/[<>]/u);
 		}
-		// The seed excerpts contain apostrophes, which the feed escapes as &apos;.
+		// The excerpts contain apostrophes, which the feed escapes as &apos;.
 		expect(body).toContain("&apos;");
 	});
 
@@ -165,84 +164,71 @@ const listed = (collection: string) =>
 	ROUTES.filter((r) => splitLocale(r).path.startsWith(`/${collection}/`)).toSorted();
 
 test.describe("sitemaps", () => {
-	test("sitemap.xml is a well-formed sitemapindex whose children all resolve", async ({
+	test("sitemap.xml is one well-formed list for both languages", async ({ request }) => {
+		const { root } = await urlsOf(request, "/sitemap.xml");
+		expect(root.name).toBe("urlset");
+		expect(root.attrs.xmlns).toBe("http://www.sitemaps.org/schemas/sitemap/0.9");
+		expect(await finalStatusOf(request, "/sitemap-nothing.xml")).toBe(404);
+	});
+
+	test("it lists exactly the published posts, docs and pages, and the lists", async ({
 		request,
 	}) => {
-		const { root, locs } = await urlsOf(request, "/sitemap.xml");
-		expect(root.name).toBe("sitemapindex");
-		expect(root.attrs.xmlns).toBe("http://www.sitemaps.org/schemas/sitemap/0.9");
-		expect(locs.length).toBeGreaterThan(0);
-		expect(await finalStatusOf(request, "/sitemap-nothing.xml")).toBe(404);
-		for (const loc of locs) {
-			const res = await request.get(new URL(loc).pathname);
-			expect.soft(res.status(), loc).toBe(200);
-			expect.soft(parseXml(await res.text()).name, loc).toBe("urlset");
+		const { locs } = await urlsOf(request, "/sitemap.xml");
+		const paths = locs.map((l) => new URL(l).pathname);
+		expect(new Set(paths).size).toBe(paths.length);
+		for (const collection of ["posts", "docs", "pages"]) {
+			const own = paths.filter((p) => splitLocale(p).path.startsWith(`/${collection}/`));
+			expect(own.toSorted(), collection).toEqual(listed(collection));
+		}
+		for (const path of ["/", "/posts", "/notes", "/series", "/docs", "/zh", "/zh/posts"]) {
+			expect.soft(paths).toContain(path);
 		}
 	});
 
-	test("sitemap-posts lists exactly the published posts, no drafts", async ({ request }) => {
-		const { locs } = await urlsOf(request, "/sitemap-posts.xml");
-		const paths = locs.map((l) => new URL(l).pathname).toSorted();
-		expect(paths).toEqual(listed("posts"));
-	});
-
-	test("sitemap-docs lists the published docs", async ({ request }) => {
-		const { locs } = await urlsOf(request, "/sitemap-docs.xml");
-		expect(locs.map((l) => new URL(l).pathname).toSorted()).toEqual(listed("docs"));
+	test("each language of a page names the other one", async ({ request }) => {
+		const { root } = await urlsOf(request, "/sitemap.xml");
+		const languages = (path: string) => {
+			const node = root.children.find((c) => new URL(childText(c, "loc")).pathname === path);
+			return children(node ?? root, "xhtml:link").map(({ attrs }) => [
+				attrs.hreflang,
+				new URL(attrs.href).pathname,
+			]);
+		};
+		const both = [
+			["en", PATH.post],
+			["zh", `/zh${PATH.post}`],
+			["x-default", PATH.post],
+		];
+		expect(languages(PATH.post)).toEqual(both);
+		expect(languages(`/zh${PATH.post}`)).toEqual(both);
+		expect(languages("/posts/learning-in-public")).toEqual([]);
 	});
 
 	test("every sitemap URL is same-origin, absolute, slash-free and returns 200", async ({
 		request,
 		baseURL,
 	}) => {
-		const index = await urlsOf(request, "/sitemap.xml");
-		const origin = new URL(baseURL ?? "").origin;
-		for (const sm of index.locs) {
-			const { locs, root } = await urlsOf(request, new URL(sm).pathname);
-			for (const urlNode of root.children) {
-				expect.soft(childText(urlNode, "lastmod"), sm).toMatch(/^\d{4}-\d{2}-\d{2}T/u);
-			}
-			for (const loc of locs) {
-				const url = new URL(loc);
-				expect.soft(url.origin, loc).toBe(origin);
-				expect.soft(url.pathname.endsWith("/"), loc).toBe(false);
-				expect.soft(await statusOf(request, url.pathname), loc).toBe(200);
-			}
-		}
-	});
-
-	test("gaps: static pages and the archive are not in any sitemap", async ({ request }) => {
-		const index = await urlsOf(request, "/sitemap.xml");
-		const all: string[] = [];
-		for (const sm of index.locs) {
-			const sub = await urlsOf(request, new URL(sm).pathname);
-			all.push(...sub.locs.map((l) => new URL(l).pathname));
-		}
-		for (const path of [PATH.page, "/posts", "/notes", "/series", "/docs"]) {
-			if (!all.includes(path)) {
-				test.info().annotations.push({
-					type: "finding",
-					description: `${path} is a public, indexable page but is not listed in any sitemap`,
-				});
-			}
-		}
-		// The sitemap must never list anything that is not a real public page.
-		for (const p of all) {
-			expect.soft(p).toMatch(/^(?:\/zh)?\/(?:posts|docs|pages)\/[a-z0-9-]+$/u);
+		const { root } = await urlsOf(request, "/sitemap.xml");
+		const { origin } = new URL(baseURL ?? "");
+		for (const node of root.children) {
+			const url = new URL(childText(node, "loc"));
+			expect.soft(childText(node, "lastmod"), url.href).toMatch(/^(?:\d{4}-\d{2}-\d{2}T.*)?$/u);
+			expect.soft(url.origin, url.href).toBe(origin);
+			expect.soft(url.pathname === "/" || !url.pathname.endsWith("/"), url.href).toBe(true);
+			expect.soft(await statusOf(request, url.pathname), url.href).toBe(200);
 		}
 	});
 });
 
 test.describe("robots.txt and discovery files", () => {
-	test("robots.txt is plain text allowing crawlers but not the admin or API", async ({
-		request,
-	}) => {
+	test("robots.txt is plain text allowing crawlers but not to drafts", async ({ request }) => {
 		const res = await request.get("/robots.txt");
 		expect(res.status()).toBe(200);
 		const text = await res.text();
 		expect(text).toMatch(/^User-agent: \*$/mu);
 		expect(text).toMatch(/^Allow: \/$/mu);
-		expect(text).toMatch(/^Disallow: \/_emdash\/$/mu);
+		expect(text).toMatch(/^Disallow: \/draft\/$/mu);
 		expect(text).not.toMatch(/^Disallow: \/\s*$/mu);
 	});
 

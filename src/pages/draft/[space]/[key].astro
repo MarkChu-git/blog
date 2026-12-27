@@ -1,0 +1,38 @@
+---
+/**
+ * What is being written, on the page it will have. Inkstone shows it in a frame beside the text and
+ * gives it an address nobody can guess, which stops working when the draft is closed.
+ */
+import { toLocale } from "../../../i18n/locale";
+import { notFound } from "../../../inkstone/addresses";
+import { read } from "../../../inkstone/entries";
+import { draftOf, INKSTONE, listOf, SPACES } from "../../../inkstone/source";
+import { pageIntro } from "../../../utils/page-intro";
+import { framedBy } from "../../../utils/security-headers";
+import Doc from "../../../views/Doc.astro";
+import Notes from "../../../views/Notes.astro";
+import Page from "../../../views/Page.astro";
+import Post from "../../../views/Post.astro";
+
+const locale = toLocale(Astro.currentLocale);
+const space = SPACES.find((name) => name === Astro.params.space);
+const post = space && (await draftOf(space, Astro.params.key ?? ""));
+const entry = post && read(post, locale);
+if (!entry) {
+	return notFound();
+}
+Astro.response.headers.set("Cache-Control", "private, no-store");
+Astro.response.headers.set("Content-Security-Policy", framedBy(new URL(INKSTONE).origin));
+// The address is a key: it must not be told to the sites a draft has links or pictures from.
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+---
+
+{space === "notes" ? (
+	<Notes notes={[entry]} intro={await pageIntro("notes", locale)} locale={locale} isDraft />
+) : space === "docs" ? (
+	<Doc entry={entry} docs={await listOf("docs")} locale={locale} isDraft />
+) : post.visibility === "page" ? (
+	<Page entry={entry} locale={locale} isDraft />
+) : (
+	<Post entry={entry} posts={await listOf("blog")} locale={locale} isDraft />
+)}

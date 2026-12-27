@@ -1,30 +1,18 @@
 ---
 import { Font } from "astro:assets";
-import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
-import { createPublicPageContext } from "emdash/page";
-import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
 
-import {
-	DEFAULT_LOCALE,
-	HTML_LANG,
-	localePath,
-	LOCALES,
-	otherLocale,
-	splitLocale,
-	toLocale,
-} from "../i18n/locale";
+import { HTML_LANG, localePath, otherLocale, splitLocale, toLocale } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
+import type { OtherVersion } from "../inkstone/addresses";
 import { siteConfig } from "../site.config";
-import { CARD } from "../ui/share/places";
 import SiteShell from "../ui/SiteShell";
+import { catTheme } from "../ui/theme/cat";
 
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 import "../ui/theme/cat.css";
 import "../styles/global.css";
-import { catTheme } from "../ui/theme/cat";
-import { documentTitle, resolveBlogSiteIdentity } from "../utils/site-identity";
-import type { OtherVersion } from "../utils/translations";
+import Head from "./Head.astro";
 
 import chineseFont from "@fontsource-variable/noto-sans-sc/wght.css?url";
 // Only the browser draws these two, when they are asked for (`src/scripts/shell.ts`). The page's
@@ -34,123 +22,65 @@ import "../ui/ShortcutSheet";
 
 interface Props {
 	title: string;
-	pageTitle?: string | null;
-	description?: string | null;
-	/** The picture chosen for sharing in the SEO panel. Without one, `card` is used. */
-	image?: string | null;
+	description?: string;
 	/** Address of the page's own share card; left out, it is the site's. */
 	card?: string;
-	canonical?: string | null;
-	robots?: string | null;
-	type?: "website" | "article";
-	publishedTime?: string | null;
-	modifiedTime?: string | null;
-	author?: string | null;
+	/** Where the page was first, if that is somewhere else. */
+	canonical?: string;
+	/** Not for search engines. */
+	noindex?: boolean;
+	/** Set for writing with a date of its own. */
+	article?: { publishedAt?: Date; updatedAt: Date };
 	/**
 	 * This page in the other language, or the nearest thing to it. Left out, the page exists in both
 	 * languages at the same address (the lists).
 	 */
 	other?: OtherVersion;
-	/** Pass content reference for plugin page contributions on content pages */
-	content?: { collection: string; id: string; slug?: string | null };
+	/** Which versions of what Inkstone published are on the page, for those it looks for here. */
+	releases?: string[];
+	/** The page is shown inside Inkstone, beside what is being written. */
+	isDraft?: boolean;
 }
 
 const {
 	title,
-	pageTitle,
 	description,
-	image,
 	card,
 	canonical,
-	robots,
-	type = "website",
-	publishedTime,
-	modifiedTime,
-	author,
-	content,
+	noindex = false,
+	article,
+	releases = [],
+	isDraft = false,
 	other: givenOther,
 } = Astro.props;
 const locale = toLocale(Astro.currentLocale);
 const t = pageStrings[locale];
+const siteTitle = siteConfig.title;
+const { origin } = Astro.url;
 const path = Astro.url.pathname.replace(/(?<=.)\/$/u, "");
 const other = givenOther ?? {
 	href: localePath(otherLocale(locale), splitLocale(path).path),
 	isTranslation: true,
 };
-const { data: settings, cacheHint: settingsHint } = await getSiteSettingsWithCacheHint();
-const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(settings, locale);
-const fullTitle = documentTitle(title, siteTitle);
 
-// Every indexable page names its own canonical URL (path only, no query string or trailing
-// slash) unless the page supplied one; pages that opt out of indexing carry none.
-const indexable = !/noindex/iu.test(robots ?? "");
-const canonicalUrl = canonical ?? (indexable ? new URL(path, Astro.url.origin).href : undefined);
-const metaDescription = description ?? siteTagline;
-const feedUrl = new URL(localePath(locale, "/rss.xml"), Astro.url.origin).href;
+/** The same in both languages, for search engines. */
+const alternates = other.isTranslation
+	? {
+			en: new URL(locale === "en" ? path : other.href, origin).href,
+			zh: new URL(locale === "zh" ? path : other.href, origin).href,
+		}
+	: undefined;
 
-// The menu in this language. Until there is one in the CMS, the default menu with its known pages
-// translated.
-const [{ data: ownMenu, cacheHint: menuHint }, { data: defaultMenu }] = await Promise.all([
-	getMenuWithCacheHint("primary", { locale }),
-	getMenuWithCacheHint("primary", { locale: DEFAULT_LOCALE }),
-]);
-if (Astro.cache?.enabled) {
-	Astro.cache.set(settingsHint);
-	Astro.cache.set(menuHint);
-}
-const menu =
-	(ownMenu ?? defaultMenu)?.items.map((item) => ({
-		label: (ownMenu ? undefined : t.menu[item.url]) ?? item.label,
-		url: localePath(locale, item.url),
-		target: item.target,
-	})) ?? [];
-
-// Search engines get the two addresses of a page. For an entry EmDash writes them itself.
-const alternates =
-	indexable && !content && other.isTranslation
-		? new Map([
-				[locale, path],
-				[otherLocale(locale), other.href],
-			])
-		: null;
-
-// What the page looks like where it is shared. A default picture chosen in the admin comes before
-// the site's own card; EmDash puts it in by itself.
-const ownCard =
-	image || (!card && settings.seo?.defaultOgImage?.url)
-		? undefined
-		: new URL(card ?? localePath(locale, "/og/site.jpg"), Astro.url.origin).href;
-
-/** The largest words on that card. */
-const ownCardAlt = card ? (pageTitle ?? title) : siteTitle;
-
-const year = new Date().getFullYear();
-
-// Build public page context for plugin contributions
-// SEO data is passed here and rendered securely by EmDashHead
-const pageCtx = createPublicPageContext({
-	Astro,
-	kind: content ? "content" : "custom",
-	pageType: type,
-	title: fullTitle,
-	pageTitle: pageTitle ?? title,
-	description: metaDescription,
-	canonical: canonicalUrl,
-	image: image ?? ownCard,
-	content,
-	seo: { ogImage: image ?? ownCard, robots },
-	articleMeta: { publishedTime, modifiedTime, author },
-	siteName: siteTitle,
-});
+const menu = siteConfig.menu.map((url) => ({
+	label: t.menu[url] ?? url,
+	url: localePath(locale, url),
+}));
 
 // The Chinese font is cut into about a hundred files by character, and a browser fetches those a page
 // needs. The rules that say which is which are long: only a page with Chinese on it asks for them, in
 // a file of their own that is fetched once.
 const body = await Astro.slots.render("default");
 const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${body}`);
-
-// Check if user is logged in (for showing admin link)
-const isLoggedIn = !!Astro.locals.user;
 ---
 
 <!doctype html>
@@ -164,36 +94,34 @@ const isLoggedIn = !!Astro.locals.user;
 		<Font cssVariable="--font-body" preload={[{ subset: "latin", style: "normal" }]} />
 		<Font cssVariable="--font-mono" />
 		{hasChinese && <link rel="stylesheet" href={chineseFont} />}
-		<title>{fullTitle}</title>
-		<EmDashHead page={pageCtx} />
-		{ownCard && (
-			<>
-				<meta property="og:image:type" content="image/jpeg" />
-				<meta property="og:image:width" content={String(CARD.width)} />
-				<meta property="og:image:height" content={String(CARD.height)} />
-				<meta property="og:image:alt" content={ownCardAlt} />
-				<meta name="twitter:image:alt" content={ownCardAlt} />
-			</>
-		)}
-		<link rel="alternate" type="application/rss+xml" title={t.feed(siteTitle)} href={feedUrl} />
-		{alternates &&
-			[...LOCALES, "x-default" as const].map((l) => (
-				<link
-					rel="alternate"
-					hreflang={l}
-					href={
-						new URL(alternates.get(l === "x-default" ? DEFAULT_LOCALE : l) ?? "/", Astro.url.origin)
-							.href
-					}
-				/>
-			))}
+		<title>{title === siteTitle ? title : `${title} | ${siteTitle}`}</title>
+		<Head
+			title={title}
+			siteTitle={siteTitle}
+			description={description || siteConfig.tagline[locale]}
+			card={{
+				src: new URL(card ?? localePath(locale, "/og/site.jpg"), origin).href,
+				alt: card ? title : siteTitle,
+			}}
+			isIndexable={!noindex}
+			canonical={noindex ? undefined : canonical || new URL(path, origin).href}
+			article={article}
+			alternates={noindex ? undefined : alternates}
+			releases={releases}
+		/>
+		<link
+			rel="alternate"
+			type="application/rss+xml"
+			title={t.feed(siteTitle)}
+			href={new URL(localePath(locale, "/rss.xml"), origin).href}
+		/>
 		{import.meta.env.DEV && <link rel="stylesheet" href="/virtual:stylex.css" />}
 		<script
 			type="speculationrules"
 			is:inline
 			set:html={JSON.stringify({
 				// Hovering or pressing a link starts loading its page, so navigation
-				// feels instant. Admin and the feed are left alone.
+				// feels instant. The feed is left alone.
 				prerender: [
 					{
 						where: {
@@ -201,13 +129,7 @@ const isLoggedIn = !!Astro.locals.user;
 								{ href_matches: "/*" },
 								{
 									not: {
-										href_matches: [
-											"/_emdash/*",
-											"/rss.xml",
-											"/search*",
-											"/zh/rss.xml",
-											"/zh/search*",
-										],
+										href_matches: ["/rss.xml", "/search*", "/zh/rss.xml", "/zh/search*"],
 									},
 								},
 							],
@@ -228,24 +150,41 @@ const isLoggedIn = !!Astro.locals.user;
 				}
 			}
 		</script>
+		{/* The page follows what is being written, and the theme of the window it is written in. */}
+		{isDraft && (
+			<script is:inline>
+				const wear = (look) => {
+					if (/^inkstone:(?:light|dark)$/u.test(look)) {
+						// The name of a window outlives its page: a reload has the theme at once.
+						window.name = look;
+						document.documentElement.dataset.theme = look.slice(9);
+					}
+				};
+				wear(window.name);
+				addEventListener("message", ({ data }) => {
+					if (data === "inkstone:changed") {
+						location.reload();
+					} else {
+						wear(String(data));
+					}
+				});
+				parent.postMessage("inkstone:ready", "*");
+			</script>
+		)}
 	</head>
 	<body>
-		<EmDashBodyStart page={pageCtx} />
 		<SiteShell
 			locale={locale}
 			otherHref={other.href}
 			siteTitle={siteTitle}
-			logo={siteLogo?.url ? { url: siteLogo.url, alt: siteLogo.alt || siteTitle } : null}
 			menu={menu}
 			pathname={Astro.url.pathname}
-			isLoggedIn={isLoggedIn}
-			year={year}
+			year={new Date().getFullYear()}
 			credit={siteConfig.credit}
 		>
 			{/* nosemgrep: site.no-set-html-in-astro -- the page's own slot, already rendered above */}
 			<Fragment set:html={body} />
 		</SiteShell>
-		<EmDashBodyEnd page={pageCtx} />
 
 		<script>
 			import "../scripts/shell";

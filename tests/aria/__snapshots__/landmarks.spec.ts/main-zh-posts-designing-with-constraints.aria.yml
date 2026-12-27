@@ -2,8 +2,10 @@
   - article:
     - heading "在限制中做设计" [level=1]
     - paragraph: 限制不是创造力的障碍，而是让创造力成立的结构。
+    - figure:
+      - img "Pencils and design tools on a desk"
     - complementary "文章信息":
-      - time: /\d+年6月\d+日/
+      - time: /\d+年5月4日/
       - text: 2 分钟读完
       - link "第 2 篇，共 3 篇：少一点，刚刚好":
         - /url: /zh/series/just-enough
@@ -24,7 +26,6 @@
       - /url: /zh/tag/creativity
     - navigation "专题导航":
       - group: 少一点，刚刚好，第 2 篇，共 3 篇
-    - group: 写评论
     - complementary:
       - text: 本页目录
       - navigation:

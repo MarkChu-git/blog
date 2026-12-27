@@ -58,7 +58,7 @@ const styles = stylex.create({
 export interface SearchHit {
 	href: string;
 	title: string;
-	/** Emdash FTS snippet: escaped text with matches wrapped in <mark>. */
+	/** From src/utils/search.ts: escaped text with matches wrapped in <mark>. */
 	snippet?: string | null;
 }
 
@@ -81,7 +81,7 @@ function Snippet({ html }: { html: string }) {
 	);
 }
 
-/** Server-rendered search: a plain GET form, results from the FTS index. */
+/** Server-rendered search: a plain GET form. */
 export function SearchPage({
 	locale = DEFAULT_LOCALE,
 	query,
