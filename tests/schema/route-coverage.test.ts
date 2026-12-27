@@ -39,6 +39,11 @@ const EXEMPT: Record<string, { reason: string; coveredBy: string; mention: RegEx
 		coveredBy: "tests/e2e/http-feeds.spec.ts",
 		mention: /\/robots\.txt/u,
 	},
+	"/api/health": {
+		reason: "asked by a service that watches the site, answers no reader",
+		coveredBy: "tests/e2e/http-errors.spec.ts",
+		mention: /\/api\/health/u,
+	},
 	"/api/inkstone": {
 		reason: "called by Inkstone, answers no reader",
 		coveredBy: "tests/e2e/http-errors.spec.ts",

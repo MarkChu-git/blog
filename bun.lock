@@ -14,7 +14,7 @@
         "@hugeicons/core-free-icons": "^4.5.1",
         "@hugeicons/react": "^1.1.10",
         "@stylexjs/stylex": "^0.19.2",
-        "@tuuhub/inkstone": "1.0.0-beta.10",
+        "@tuuhub/inkstone": "1.0.0-beta.11",
         "astro": "^7.5.3",
         "dom-serializer": "^3.2.0",
         "domhandler": "^6.0.1",
@@ -43,7 +43,7 @@
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
         "@testing-library/user-event": "^14.6.15",
-        "@tuuhub/inkstone-core": "1.0.0-beta.10",
+        "@tuuhub/inkstone-core": "1.0.0-beta.11",
         "@types/autocannon": "^7.12.7",
         "@types/bun": "^1.5.0",
         "@types/jsdom": "^30.0.0",
@@ -790,9 +790,9 @@
 
     "@tsrs/win32-x64": ["@tsrs/win32-x64@7.1.0-rc.5", "", { "os": "win32", "cpu": "x64" }, "sha512-IM86k72cyhEzFz4SrNS2CvAeh+Psn2DulOOUW9OCKgzjv4hXfXDGTRZO6XoWnrgOPyp192Bhouc+LAR7HCzD3w=="],
 
-    "@tuuhub/inkstone": ["@tuuhub/inkstone@1.0.0-beta.10", "", { "dependencies": { "@breezystack/lamejs": "^1.2.7", "@floating-ui/dom": "^1.8.1" }, "peerDependencies": { "@myriaddreamin/typst-ts-renderer": "0.7.0", "@myriaddreamin/typst-ts-web-compiler": "0.7.0", "@tiptap/core": "*", "@tiptap/extension-code-block": "*", "@tiptap/extension-hard-break": "*", "@tiptap/extension-heading": "*", "@tiptap/extension-list": "*", "@tiptap/extension-paragraph": "*", "@tiptap/extension-table": "*", "@tiptap/markdown": "*", "@tiptap/pm": "*", "@tiptap/starter-kit": "*", "@tiptap/static-renderer": "*", "@tiptap/y-tiptap": "*", "astro": "*", "react": "*", "react-dom": "*", "yjs": "*" }, "optionalPeers": ["@myriaddreamin/typst-ts-renderer", "@myriaddreamin/typst-ts-web-compiler", "@tiptap/core", "@tiptap/extension-code-block", "@tiptap/extension-hard-break", "@tiptap/extension-heading", "@tiptap/extension-list", "@tiptap/extension-paragraph", "@tiptap/extension-table", "@tiptap/markdown", "@tiptap/pm", "@tiptap/starter-kit", "@tiptap/static-renderer", "@tiptap/y-tiptap", "astro", "react", "react-dom", "yjs"], "bin": { "inkstone": "dist/typst/src/bin.js" } }, "sha512-gKcFfvEzP2vhrYRQ8I55qpxs40Ow2xJaxHqtzEtlQPyuaA6oChP58G+9pH8YPQeRNYrNithTGwTquxDXCR8/FQ=="],
+    "@tuuhub/inkstone": ["@tuuhub/inkstone@1.0.0-beta.11", "", { "dependencies": { "@breezystack/lamejs": "^1.2.7", "@floating-ui/dom": "^1.8.1" }, "peerDependencies": { "@myriaddreamin/typst-ts-renderer": "0.7.0", "@myriaddreamin/typst-ts-web-compiler": "0.7.0", "@tiptap/core": "*", "@tiptap/extension-code-block": "*", "@tiptap/extension-hard-break": "*", "@tiptap/extension-heading": "*", "@tiptap/extension-list": "*", "@tiptap/extension-paragraph": "*", "@tiptap/extension-table": "*", "@tiptap/markdown": "*", "@tiptap/pm": "*", "@tiptap/starter-kit": "*", "@tiptap/static-renderer": "*", "@tiptap/y-tiptap": "*", "astro": "*", "react": "*", "react-dom": "*", "yjs": "*" }, "optionalPeers": ["@myriaddreamin/typst-ts-renderer", "@myriaddreamin/typst-ts-web-compiler", "@tiptap/core", "@tiptap/extension-code-block", "@tiptap/extension-hard-break", "@tiptap/extension-heading", "@tiptap/extension-list", "@tiptap/extension-paragraph", "@tiptap/extension-table", "@tiptap/markdown", "@tiptap/pm", "@tiptap/starter-kit", "@tiptap/static-renderer", "@tiptap/y-tiptap", "astro", "react", "react-dom", "yjs"], "bin": { "inkstone": "dist/typst/src/bin.js" } }, "sha512-2VOQJSnXBxHk6zV8pIldi74LsQ95EhKmIL4fvDRkf7Vc2cfwdOl9F59YDiuZeYjxcjULRjAFo5oxzvAKbretRg=="],
 
-    "@tuuhub/inkstone-core": ["@tuuhub/inkstone-core@1.0.0-beta.10", "", {}, "sha512-0fhrMzsnRW7tchyIsMvn7DPhDTZdNgeYWD0F+Jlnu07/2u1O/5uV3WqaPxp3nWwj3lD1FftqnZKIHhENFk4N4g=="],
+    "@tuuhub/inkstone-core": ["@tuuhub/inkstone-core@1.0.0-beta.11", "", {}, "sha512-4wKBRMxbW4DvMzHxEwaH0YcKScD/ps7gbrZ6G84CWsWmgk0izcv/v9saAztvprG2SZ/mm1uk3tQo6J1z8CaWgg=="],
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.5", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA=="],
 
