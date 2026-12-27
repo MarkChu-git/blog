@@ -127,6 +127,25 @@ test.describe("sliding the key you are on", () => {
 		expect(errors).toEqual([]);
 	});
 
+	test("a key that was slid before the code for it is there is taken up where it is", async ({
+		page,
+	}) => {
+		const { promise: isSlid, resolve: slid } = Promise.withResolvers<null>();
+		await page.route(/\/slide\.[^/]+\.js$/u, async (route) => {
+			await isSlid;
+			await route.continue();
+		});
+		await open(page, "/series");
+		const from = await press(page, "Series");
+		const to = await middle(page, "Notes");
+		await page.mouse.move(to.x, from.y);
+		slid(null);
+		await expect(page.locator("[data-tray]")).toHaveAttribute("data-slide", "held");
+		await expect.poll(async () => Math.abs((await markAt(page)) - to.x)).toBeLessThan(1.5);
+		await page.mouse.up();
+		await expect(page).toHaveURL("/notes");
+	});
+
 	test("goes back where it was: on its own key, far from the tray, and with Escape", async ({
 		page,
 	}) => {

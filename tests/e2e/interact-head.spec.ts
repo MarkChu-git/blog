@@ -58,7 +58,8 @@ test.describe("document head", () => {
 		page,
 	}) => {
 		await page.goto("/");
-		const raw = await page.locator('script[type="speculationrules"]').textContent();
+		// The server's own; the menu's come from src/scripts/ahead.ts and are tested below.
+		const raw = await page.locator('script[type="speculationrules"]').first().textContent();
 		const rules = JSON.parse(raw ?? "{}") as {
 			prerender: { where: { and: unknown[] }; eagerness: string }[];
 		};
@@ -70,6 +71,33 @@ test.describe("document head", () => {
 		for (const excluded of ["/rss.xml", "/search*"]) {
 			expect(flat, excluded).toContain(excluded);
 		}
+	});
+
+	test("the pages of the menu are fetched before anybody presses one", async ({ page }) => {
+		const ahead: string[] = [];
+		page.on("request", (request) => {
+			if ((request.headers()["sec-purpose"] ?? "").startsWith("prefetch")) {
+				ahead.push(new URL(request.url()).pathname);
+			}
+		});
+		await page.goto("/posts");
+		await expect.poll(() => ahead.toSorted()).toEqual(["/", "/notes", "/pages/about", "/series"]);
+	});
+
+	test("a browser without speculation rules asks for the pages of the menu itself", async ({
+		page,
+	}) => {
+		await page.addInitScript(() => {
+			HTMLScriptElement.supports = () => false;
+		});
+		const ahead: string[] = [];
+		page.on("request", (request) => {
+			if (request.resourceType() === "fetch") {
+				ahead.push(new URL(request.url()).pathname);
+			}
+		});
+		await page.goto("/posts");
+		await expect.poll(() => ahead.toSorted()).toEqual(["/", "/notes", "/pages/about", "/series"]);
 	});
 
 	test("zooming is not disabled and the page declares its language and viewport", async ({
