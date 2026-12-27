@@ -251,6 +251,39 @@ const scripts = (
 		gap: var(--spacing-2);
 	}
 
+	/* A marked passage: the site's own colour, as a pen would do it, with the letters as they were. */
+	.prose :global(mark) {
+		padding: 0.1em 0.2em;
+		border-radius: var(--radius-inner);
+		background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+		color: inherit;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+
+	/* A formula in the middle of its line, and its number at the end of the same line. */
+	.prose :global(div.math) {
+		display: flex;
+		align-items: center;
+		column-gap: 1em;
+		margin: 2em 0;
+	}
+	.prose :global(.math-box) {
+		flex: 1;
+		min-width: 0;
+		overflow: auto hidden;
+	}
+	.prose :global(.math-number) {
+		color: var(--color-text-secondary);
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* A drawing the writer has put in as it is. */
+	.prose > :global(svg) {
+		display: block;
+		margin: 2em 0;
+	}
+
 	/* A table wider than the column moves by itself, not the page. */
 	.prose :global(table) {
 		display: block;
@@ -258,6 +291,11 @@ const scripts = (
 		overflow-x: auto;
 		border-spacing: 0;
 		font-size: 0.9375rem;
+	}
+	.prose :global(caption) {
+		margin-bottom: var(--spacing-2);
+		color: var(--color-text-secondary);
+		text-align: start;
 	}
 	.prose :global(:is(td, th)) {
 		padding: var(--spacing-2) var(--spacing-4) var(--spacing-2) 0;

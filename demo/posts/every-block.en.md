@@ -95,9 +95,11 @@ Something that not everybody has to read.
 
 > A quotation that stands for itself.
 
-$$
-e^{i\pi} + 1 = 0
-$$
+A <mark>marked passage</mark> in a line.
+
+$$e^{i\pi} + 1 = 0$$ {#eq:euler}
+
+As [@eq:euler] says.
 
 ---
 

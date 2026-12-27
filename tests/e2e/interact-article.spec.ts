@@ -471,6 +471,31 @@ test("every callout renders its icon, label and text under its own variant", asy
 	}
 });
 
+test.describe("words and formulas", () => {
+	test("a marked passage has the site's colour, not the yellow of a browser", async ({ page }) => {
+		await open(page, PATH.blocks);
+		const mark = page.locator(".prose mark");
+		await expect(mark).toHaveText("marked passage");
+		await expect(mark).not.toHaveCSS("background-color", "rgb(255, 255, 0)");
+		const around = await mark.evaluate((el) => getComputedStyle(el.parentElement ?? el).color);
+		await expect(mark).toHaveCSS("color", around);
+	});
+
+	test("the number of a formula stands beside it, at the end of the line", async ({ page }) => {
+		await open(page, PATH.blocks);
+		const line = await page.locator(".prose div.math").boundingBox();
+		const formula = await page.locator(".math-box").boundingBox();
+		const number = await page.locator(".math-number").boundingBox();
+		if (!line || !formula || !number) {
+			throw new Error("The demo post has no formula with a number");
+		}
+		expect(number.x).toBeGreaterThanOrEqual(formula.x + formula.width);
+		expect(number.x + number.width).toBeCloseTo(line.x + line.width, 0);
+		const [low, high] = [number, formula].map(({ y, height }) => y + height / 2);
+		expect(low).toBeCloseTo(high, 0);
+	});
+});
+
 test.describe("moving between posts", () => {
 	test("Next on every post leads to a page whose Previous leads straight back", async ({
 		page,
