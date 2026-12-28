@@ -124,7 +124,9 @@ const begun =
 		data-site={isPost && site}
 		data-post={comes}
 		data-post-title={comes && frame.title}
-		data-post-class={comes && x(inFrame, players.alone, players.post)}
+		data-post-class={
+			comes && x(inFrame, site === "X" && players.light, players.alone, players.post)
+		}
 	>
 		{isStage ? (
 			<details class={x(linkMark, stage.details, isTall && stage.tall)}>

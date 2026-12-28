@@ -173,7 +173,8 @@ export const player = stylex.create({
 	// One in the place of a card is a block already, and says nothing of it: in the lens it is not
 	// there at all until it is turned to (global.css, "Thoughts").
 	alone: { display: "block" },
-	// A frame with another scheme than its page is painted white behind.
+	// A frame with another scheme than its page is painted white behind. A post at X says nothing of
+	// a scheme, not even a dark one, and would have white corners.
 	light: { colorScheme: "light" },
 	// A map or a graph has no dark side of its own.
 	turned: {

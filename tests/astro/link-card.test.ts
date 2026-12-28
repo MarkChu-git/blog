@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import LinkFace from "../../src/components/LinkFace.astro";
+import { player as frames } from "../../src/components/looks/link";
+import { x } from "../../src/components/looks/x";
 import type { LinkData } from "../../src/link/types";
 import { renderDom } from "./support/render";
 
@@ -188,6 +190,15 @@ describe("a link to another site", () => {
 		expect(root.querySelector("blockquote")?.textContent).toBe("Hello");
 		expect(root.querySelector("blockquote")?.getAttribute("cite")).toBe(url);
 		expect(root.querySelector("blockquote ~ p")?.textContent).toMatch(/Somebody\s*Example/u);
+	});
+
+	it("has nothing white behind the corners of a post at X, which names no scheme", async () => {
+		const light = x(frames.light);
+		const post = { kind: "post", player: { src: "https://post.test/1", grows: true } } as const;
+		const atX = await show({ ...post, site: "X" });
+		expect(atX.querySelector("figure")?.dataset.postClass?.split(" ")).toContain(light);
+		const other = await show({ ...post, site: "Telegram" });
+		expect(other.querySelector("figure")?.dataset.postClass?.split(" ")).not.toContain(light);
 	});
 
 	it("quotes it until the real one has come, which a script asks for", async () => {
