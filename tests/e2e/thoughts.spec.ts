@@ -284,3 +284,19 @@ test.describe("the ring as a piece of metal", () => {
 		await expect(page.locator("[data-marks]")).toHaveCSS("opacity", "1");
 	});
 });
+
+test("a thought by itself has no ring to say that it is seen, and shows its player", async ({
+	page,
+}) => {
+	const shown = await page.evaluate(() =>
+		["[data-stage]", "main"].map((place) => {
+			const thought = document.createElement("div");
+			thought.dataset.thought = "";
+			thought.innerHTML = '<figure class="embed-own"><iframe></iframe></figure>';
+			document.querySelector(place)?.appendChild(thought);
+			const frame = thought.querySelector("iframe");
+			return frame && getComputedStyle(frame).display !== "none";
+		}),
+	);
+	expect(shown).toEqual([false, true]);
+});

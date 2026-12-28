@@ -172,6 +172,29 @@ describe("a link to another site", () => {
 		expect(other.querySelector("img")?.getAttribute("srcset")).not.toMatch(/(?:^|, )https?:/u);
 	});
 
+	it("finds a cover that lies at Inkstone also for a song and a post at Instagram", async () => {
+		vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(new Error("too slow")));
+		const cover = "/media/a.webp";
+		const covers = async (link: Partial<LinkData>) => {
+			const root = await show({ ...link, cover });
+			return [...root.querySelectorAll("img.embed-cover")].map((img) =>
+				new URL(img.getAttribute("src") ?? "", url).searchParams.get("src"),
+			);
+		};
+		const song = await covers({ kind: "sound", url: "https://some.bandcamp.com/album/a" });
+		const post = await covers({
+			kind: "post",
+			site: "Instagram",
+			url: "https://www.instagram.com/p/Cu-X/",
+			said: '1 likes, 29 comments - some.one on September 29, 2021: "Hello". ',
+			text: "Hello",
+			player: { src: "https://www.instagram.com/p/Cu-X/embed/captioned/", grows: true },
+		});
+		expect(song).not.toHaveLength(0);
+		expect(post).not.toHaveLength(0);
+		expect(new Set([...song, ...post])).toStrictEqual(new Set(["https://ink.test/media/a.webp"]));
+	});
+
 	it("is a card for a song that cannot be played here", async () => {
 		const root = await show({ kind: "sound", player: undefined, author: "Somebody" });
 		expect(root.querySelector("iframe, audio, details")).toBeNull();

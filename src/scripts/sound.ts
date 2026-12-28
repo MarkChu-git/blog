@@ -27,11 +27,14 @@ function work(panel: HTMLElement) {
 		panel.toggleAttribute("data-begun", length > 0);
 		key.setAttribute("aria-label", (audio.paused ? key.dataset.play : key.dataset.pause) ?? "");
 	};
+	let next = 0;
 	/** The events of a sound come four times a second, which is a line that jumps. */
 	const follow = () => {
+		// Stopped and begun again before the next frame, it would be followed twice.
+		cancelAnimationFrame(next);
 		show();
 		if (!audio.paused) {
-			requestAnimationFrame(follow);
+			next = requestAnimationFrame(follow);
 		}
 	};
 	key.addEventListener("click", () => {
@@ -50,19 +53,24 @@ function work(panel: HTMLElement) {
 	});
 	audio.addEventListener("play", follow);
 	// A song may be paid for, or not be for this country (Song.astro).
-	audio.addEventListener("error", () => {
+	const fail = () => {
 		panel.dataset.silent = "";
 		if (document.activeElement === key) {
 			panel.querySelector<HTMLElement>("[data-elsewhere]")?.focus();
 		}
 		key.disabled = true;
-	});
+	};
+	audio.addEventListener("error", fail);
 	for (const name of ["pause", "ended", "seeked", "loadedmetadata", "durationchange"]) {
 		audio.addEventListener(name, show);
 	}
 	audio.controls = false;
 	panel.dataset.ready = "";
 	show();
+	// It may have failed before this script was here to hear it.
+	if (audio.error) {
+		fail();
+	}
 }
 
 export function workSounds(): void {

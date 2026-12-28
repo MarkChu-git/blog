@@ -65,10 +65,17 @@ const PAGES: [RegExp, string][] = [
 	],
 ];
 
+const MIXCLOUD = "https://www.mixcloud.com";
+
 function pageOf(url: URL): URL {
+	if (url.hostname === "player-widget.mixcloud.com") {
+		// Whoever wrote the address may have put anything there, another site or no address at all.
+		const feed = url.searchParams.get("feed") ?? "";
+		const show = feed && URL.canParse(feed, MIXCLOUD) ? new URL(feed, MIXCLOUD) : undefined;
+		return show?.origin === MIXCLOUD ? show : url;
+	}
 	const [from, to] = PAGES.find(([address]) => address.test(url.href)) ?? ["", ""];
-	const show = url.hostname === "player-widget.mixcloud.com" && url.searchParams.get("feed");
-	return show ? new URL(show, "https://www.mixcloud.com") : new URL(url.href.replace(from, to));
+	return new URL(url.href.replace(from, to));
 }
 
 /** How large the frame is said to be: in pixels for a player of sound, else as a shape. */

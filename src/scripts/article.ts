@@ -105,7 +105,7 @@ document.addEventListener("click", ({ target }) => {
 	} else if (
 		target instanceof HTMLImageElement &&
 		target.matches(ZOOMABLE) &&
-		!target.closest("a, button")
+		!target.closest("a, button, summary")
 	) {
 		openZoom(target);
 	}

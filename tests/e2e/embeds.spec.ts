@@ -163,6 +163,8 @@ test.describe("links to other sites", () => {
 		await expect(player.contentFrame().getByText("player")).toBeVisible();
 		await expect(player).toHaveCSS("opacity", "1");
 		await expect(song).toHaveAttribute("data-playing");
+		// What was there until then is gone for the keyboard as well.
+		await expect(song.locator("[data-player] > a")).toBeHidden();
 		// It is the card, not a box in it: its edges are the edges of the card, which cuts its corners.
 		const isCard = await song.evaluate((card) => {
 			const frame = card.querySelector("iframe")?.getBoundingClientRect();

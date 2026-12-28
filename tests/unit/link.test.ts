@@ -35,7 +35,11 @@ describe("players that follow from the address", () => {
 		["https://www.threads.net/@a.b/post/Cu-X", "www.threads.com/@a.b/post/Cu-X/embed"],
 		["https://www.instagram.com/a/reel/Cu-X/", "instagram.com/reel/Cu-X/embed/captioned/"],
 		["https://t.me/telegram/83", "t.me/telegram/83?embed=1"],
-		["https://www.reddit.com/r/a/comments/z1c9z/b_c/", "embed.reddit.com/r/a/comments/z1c9z/b_c/"],
+		["https://www.reddit.com/r/a/comments/z1c9z/b_c/", "embed.reddit.com/r/a/comments/z1c9z/b_c/?"],
+		[
+			"https://www.reddit.com/r/a/comments/z1c9z/b_c/d3f/?context=3",
+			"embed.reddit.com/r/a/comments/z1c9z/b_c/d3f/?",
+		],
 		[
 			"https://sketchfab.com/3d-models/a-b-0123456789abcdef0123456789abcdef",
 			"0123456789abcdef/embed",
@@ -223,6 +227,14 @@ describe("a frame", () => {
 	])("of %s is what its page is about", (src, page) => {
 		expect(frame(`src="https://${src}"`)?.url).toBe(page);
 	});
+
+	it.each(["//", "https://", "javascript:alert(1)", "//elsewhere.test/a"])(
+		"of Mixcloud that names no page of its own (%s) is about itself",
+		(feed) => {
+			const src = `https://player-widget.mixcloud.com/widget/iframe/?feed=${encodeURIComponent(feed)}`;
+			expect(frame(`src="${src}"`)?.url).toBe(src);
+		},
+	);
 
 	it("of SoundCloud plays what it played", () => {
 		const track = encodeURIComponent("https://api.soundcloud.com/tracks/293");

@@ -182,7 +182,7 @@
 }
 
 @media (forced-colors: active) {
-	.prose :is(.kg-toggle-card, .task-list-item > input) {
+	.prose .kg-toggle-card {
 		border: 1px solid;
 	}
 }

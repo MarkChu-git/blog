@@ -223,9 +223,11 @@ export const song = stylex.create({
 		gridArea: "1 / 1",
 		justifySelf: "center",
 		display: "block",
+		// Nobody comes to it with the keyboard either.
+		visibility: { default: null, "[hidden]": "hidden" },
 		opacity: { default: null, "[hidden]": 0 },
 		pointerEvents: { default: null, "[hidden]": "none" },
-		transitionProperty: { default: null, "[hidden]": "opacity" },
+		transitionProperty: { default: null, "[hidden]": "opacity, visibility" },
 		transitionDuration: { default: null, "[hidden]": "200ms" },
 	},
 	wholeUntil: { position: "absolute", inset: "auto auto 0.75rem calc(var(--box) + 2.25rem)" },

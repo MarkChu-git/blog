@@ -42,10 +42,12 @@ const MAY_ASK = new Set([new URL(INKSTONE).host, "i.ytimg.com"]);
 /** The shape every site draws its picture for links in. */
 const OPEN_GRAPH = 1200 / 630;
 
-const { link } = Astro.props;
+const { link: given } = Astro.props;
+/** A picture that lies at Inkstone may be written without its host. */
+const link = { ...given, cover: given.cover && new URL(given.cover, INKSTONE).href };
 const words = Astro.currentLocale === "zh" ? WORDS.zh : WORDS.en;
 const { url, site, title, author, text, player } = link;
-const cover = link.cover ? { src: new URL(link.cover, INKSTONE).href, alt: "" } : undefined;
+const cover = link.cover ? { src: link.cover, alt: "" } : undefined;
 const src = player?.here
 	? await postAddress(url)
 	: player?.src.replace("{host}", Astro.url.hostname);

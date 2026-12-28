@@ -905,9 +905,9 @@ a:active:not(.astryx-button) {
 	margin-inline: auto;
 }
 /* The thoughts lie on top of each other, so a lazy frame in any of them would think it is seen. Only
-   the ring says when one is. */
+   the ring says when one is. A single thought has none. */
 @media (scripting: enabled) {
-	[data-thought]:not([data-seen]) .embed-own iframe {
+	[data-focus] [data-thought]:not([data-seen]) .embed-own iframe {
 		display: none;
 	}
 }

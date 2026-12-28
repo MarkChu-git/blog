@@ -14,6 +14,11 @@ const scripts = async (text: string) => {
 	return [...shown.querySelectorAll("script")].map((script) => script.getAttribute("src"));
 };
 
+const styles = async (text: string) => {
+	const shown = await show(text);
+	return shown.querySelectorAll('link[rel="stylesheet"]').length;
+};
+
 describe("a text of Inkstone", () => {
 	it("is in the .prose container, as it was written", async () => {
 		const text = '<p>Hello &lt;b&gt; <a href="/a">link</a></p><h2 id="x">X</h2>';
@@ -64,6 +69,11 @@ describe("a text of Inkstone", () => {
 		expect(picture?.getAttribute("alt")).toBe("A");
 		expect(picture?.getAttribute("loading")).toBe("lazy");
 		expect(picture?.getAttribute("width")).toBe("100");
+	});
+
+	it("brings the styles of blocks where there is one, and a film by itself is one", async () => {
+		await expect(styles("<p>A video</p>")).resolves.toBe(0);
+		await expect(styles('<video controls width="240" src="/a.mp4"></video>')).resolves.toBe(1);
 	});
 
 	it("brings the scripts of Inkstone's own blocks only where there is such a block", async () => {
