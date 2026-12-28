@@ -39,11 +39,37 @@ export function variablesIn(texts: string[]): Set<string> {
 	return used;
 }
 
-/** Leaves out the variables nobody asks for: the library has some for charts, chats and the like. */
+/**
+ * Leaves out the variables nobody asks for: the library has some for charts, chats and the like. A
+ * rule of a class that says nothing else stays, so that a class on an element always has one, and a
+ * class without a rule is known to be a mistake (tests/tooling/bundle.test.ts).
+ */
 export const withoutUnused = (css: string, used: Set<string>): string =>
-	css
-		.replaceAll(OTHER_THEME, "")
-		.replaceAll(DECLARED, (all: string, name: string) => (used.has(name) ? all : ""));
+	css.replaceAll(OTHER_THEME, "").replaceAll(/[^{}]*\{[^{}]*\}/gu, (rule) => {
+		const cut = rule.replaceAll(DECLARED, (all: string, name: string) =>
+			used.has(name) ? all : "",
+		);
+		return /\{\s*\}/u.test(cut) && !rule.includes(":root") ? rule : cut;
+	});
+
+/**
+ * Leaves out what the theme only says again: a variable that has the same value in the library, on
+ * the same element, for the theme is on `<html>` (Base.astro).
+ */
+export function withoutRepeats(theme: string, library: string): string {
+	const defaults = new Map<string, string>();
+	for (const [rule] of library.matchAll(/:root[^{}]*\{[^{}]*\}/gu)) {
+		for (const [, name = "", value = ""] of rule.matchAll(DECLARED)) {
+			defaults.set(name, value.trim());
+		}
+	}
+	const isOwn = new Set(
+		[...theme.matchAll(DECLARED)]
+			.filter(([, name = "", value = ""]) => defaults.get(name) !== value.trim())
+			.map(([, name]) => name),
+	);
+	return theme.replaceAll(DECLARED, (all: string, name: string) => (isOwn.has(name) ? all : ""));
+}
 
 /** What the site's source imports from the library, e.g. `import { Button } from "…/core/Button"`. */
 function importsOfSite(): string[] {
@@ -97,6 +123,7 @@ export async function purgeAstryx(css: string, code: string): Promise<string> {
 		css: [{ raw: css }],
 		defaultExtractor: (text) => text.match(/[\w-]+/gu) ?? [],
 		safelist: [NOT_AN_ATOM],
+		keyframes: true,
 	});
 	return result.css;
 }
@@ -148,7 +175,11 @@ export function astryxCss(): Plugin {
 			filter: { id: /@astryxdesign\/core\/dist\/astryx\.css$|\/theme\/cat\.css$/u },
 			handler: async (code, id) => {
 				const { css, used } = await cut();
-				return { code: id.endsWith("/astryx.css") ? css : withoutUnused(code, used), map: null };
+				const isLibrary = id.endsWith("/astryx.css");
+				return {
+					code: isLibrary ? css : withoutRepeats(withoutUnused(code, used), css),
+					map: null,
+				};
 			},
 		},
 	};

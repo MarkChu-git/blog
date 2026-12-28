@@ -7,6 +7,7 @@ import {
 	purgeAstryx,
 	usedCode,
 	variablesIn,
+	withoutRepeats,
 	withoutUnused,
 } from "../../config/astryx-css";
 
@@ -61,6 +62,30 @@ describe("the library's stylesheet, cut to what the site uses", () => {
 		const used = variablesIn([css]);
 		expect([...used].toSorted()).toStrictEqual(["--a", "--b"]);
 		expect(withoutUnused(css, used)).toBe(":root{--a:var(--b);--b:1px;}p{margin:var(--a)}");
+		// A class keeps its rule, whatever it says.
+		expect(withoutUnused(".x1{--d:2px}.x2{--d:2px;top:0}", used)).toBe(".x1{--d:2px}.x2{top:0}");
+		expect(withoutUnused(":root, .x1{--d:2px}", used)).toBe(":root, .x1{}");
+	});
+
+	it("leaves out what the theme only says again", () => {
+		const base = ":root, .x1{--a:1px;--b:2px;--c: 3px}";
+		expect(withoutRepeats(":scope{--a:1px;--b:4px;--c:3px;--d:5px}", base)).toBe(
+			":scope{--b:4px;--d:5px}",
+		);
+		// The second time it takes back what the first has changed.
+		const twice = ":scope{--a:9px}.y{--a:1px}";
+		expect(withoutRepeats(twice, base)).toBe(twice);
+	});
+
+	it("leaves out an animation nobody runs, and keeps every other", async () => {
+		const css = await purgeAstryx(library, code);
+		const names = [...css.matchAll(/@keyframes ([\w-]+)/gu)].map(([, name = ""]) => name);
+		expect(names).not.toHaveLength(0);
+		for (const name of names) {
+			expect(css.split(name).length, name).toBeGreaterThan(2);
+		}
+		const run = [...css.matchAll(/animation-name:\s*(x[\w-]+)/gu)].map(([, name = ""]) => name);
+		expect(names).toStrictEqual(expect.arrayContaining(run));
 	});
 
 	it("never touches a rule that is not an atom: tokens, resets and named classes", async () => {
