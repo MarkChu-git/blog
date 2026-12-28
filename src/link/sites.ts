@@ -73,6 +73,7 @@ function apple(host: string) {
 		return {
 			src: src.href,
 			height: one || /\/song\//u.test(url.pathname) ? 175 : 450,
+			keeps: true,
 		};
 	};
 }
@@ -81,40 +82,43 @@ function spotify(url: URL): Player | undefined {
 	const [what, id] = inPath(url, /\/(track|album|playlist|artist|episode|show)\/(\w+)/u);
 	return id
 		? {
-				src: `https://open.spotify.com/embed/${what}/${id}`,
-				height: what === "track" || what === "episode" ? 152 : 352,
+				// Grey instead of a colour of its own, for the card has the colours of the cover.
+				src: `https://open.spotify.com/embed/${what}/${id}?theme=0`,
+				height: what === "track" || what === "episode" ? 80 : 152,
 			}
 		: undefined;
 }
 
 function soundcloud(url: URL): Player | undefined {
-	const [user, , set] = inPath(url, /^\/([\w-]+)\/((sets\/)?[\w-]+)/u);
-	if (!user) {
+	// Its own frame says inside of the address what it plays.
+	const page = url.hostname.startsWith("w.")
+		? url.searchParams.get("url")
+		: /^\/[\w-]+\/[\w-]+/u.test(url.pathname) && `https://soundcloud.com${url.pathname}`;
+	if (!page) {
 		return undefined;
 	}
-	const page = encodeURIComponent(`https://soundcloud.com${url.pathname}`);
-	return {
-		src: `https://w.soundcloud.com/player/?url=${page}`,
-		height: set ? 450 : 166,
-		light: true,
-	};
+	const src = new URL("https://w.soundcloud.com/player/");
+	src.searchParams.set("url", page);
+	for (const part of ["show_artwork", "show_comments", "show_teaser", "buying", "download"]) {
+		src.searchParams.set(part, "false");
+	}
+	return { src: src.href, starts: "auto_play=true", height: 120, light: true };
 }
 
 function deezer(url: URL): Player | undefined {
 	const [what, id] = inPath(url, /\/(track|album|playlist|artist|show|episode)\/(\d+)/u);
 	return id
 		? {
-				src: `https://widget.deezer.com/widget/auto/${what}/${id}`,
-				height: what === "track" || what === "episode" ? 150 : 300,
+				src: `https://widget.deezer.com/widget/dark/${what}/${id}?tracklist=false`,
+				starts: "autoplay=true",
+				height: 152,
 			}
 		: undefined;
 }
 
 function tidal(url: URL): Player | undefined {
 	const [what, id] = inPath(url, /\/(track|album|playlist)\/([\w-]+)/u);
-	return id
-		? { src: `https://embed.tidal.com/${what}s/${id}`, height: what === "track" ? 120 : 400 }
-		: undefined;
+	return id ? { src: `https://embed.tidal.com/${what}s/${id}`, height: 120 } : undefined;
 }
 
 /** `{host}` is this site's own name, which Twitch wants to know. Filled in on the page. */
@@ -160,7 +164,7 @@ function maps(url: URL): Player | undefined {
 		search.set("ll", at);
 		search.set("z", zoom ?? "14");
 	}
-	return { src: `https://maps.google.com/maps?${search}`, ratio: 3 / 2 };
+	return { src: `https://maps.google.com/maps?${search}`, ratio: 3 / 2, turns: true };
 }
 
 /** A player whose address is the page's with an id put into another one. */
@@ -287,6 +291,7 @@ const SITES: Site[] = [
 	{
 		host: /^(?:i\.)?y\.qq\.com$/u,
 		kind: "sound",
+		name: "QQ音乐",
 		player: (url) => {
 			const [mid] = inPath(url, /\/songDetail\/(\w+)/u);
 			const song = mid ?? url.searchParams.get("songmid");
@@ -299,8 +304,8 @@ const SITES: Site[] = [
 				: undefined;
 		},
 	},
-	{ host: /(?:^|\.)deezer\.com$/u, kind: "sound", player: deezer },
-	{ host: /(?:^|\.)tidal\.com$/u, kind: "sound", player: tidal },
+	{ host: /(?:^|\.)deezer\.com$/u, kind: "sound", name: "Deezer", player: deezer },
+	{ host: /(?:^|\.)tidal\.com$/u, kind: "sound", name: "TIDAL", player: tidal },
 	{ host: /(?:^|\.)xiaoyuzhoufm\.com$/u, kind: "sound", name: "小宇宙" },
 	{
 		host: /(?:^|\.)mixcloud\.com$/u,
@@ -309,8 +314,8 @@ const SITES: Site[] = [
 		player: byId(
 			/^(\/[\w-]+\/(?!uploads|favorites|listens|playlists|stream)[^/]+)\/?$/u,
 			(show) =>
-				`https://player-widget.mixcloud.com/widget/iframe/?feed=${encodeURIComponent(`${show}/`)}`,
-			{ height: 120 },
+				`https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&feed=${encodeURIComponent(`${show}/`)}`,
+			{ height: 120, starts: "autoplay=1" },
 		),
 	},
 	{ host: /(?:^|\.)(?:bandcamp|castbox)\.(?:com|fm)$/u, kind: "sound" },
@@ -371,18 +376,13 @@ const SITES: Site[] = [
 		player: byId(
 			/^\/(calculator|geometry|3d)\/(\w+)/u,
 			(what, id) => `https://www.desmos.com/${what}/${id}?embed`,
-			3 / 2,
+			{ ratio: 3 / 2, turns: true },
 		),
 	},
 	{
 		host: /^store\.steampowered\.com$/u,
-		kind: "frame",
+		kind: "game",
 		name: "Steam",
-		player: byId(
-			/^\/(?:app|widget)\/(\d+)/u,
-			(id) => `https://store.steampowered.com/widget/${id}/`,
-			{ height: 190, light: true },
-		),
 	},
 	{ host: /^(?:maps|www)\.google\.[a-z.]+$/u, kind: "frame", player: maps },
 	{

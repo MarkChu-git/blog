@@ -1,3 +1,4 @@
+import { workDecks } from "./deck";
 // What films, sounds and links to other sites do. article.ts brings it to the pages that have one.
 import { bringPosts } from "./posts";
 import { workSounds } from "./sound";
@@ -30,4 +31,5 @@ function dropMissingCovers() {
 stillFilms();
 dropMissingCovers();
 workSounds();
+workDecks();
 bringPosts();

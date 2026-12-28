@@ -141,6 +141,18 @@
 .embed[data-light] .embed-player {
 	color-scheme: light;
 }
+/* A map or a graph has no dark side of its own: its lightness is turned round, not its colours. */
+.embed[data-turns] .embed-player {
+	color-scheme: light;
+}
+:root[data-theme="dark"] .embed[data-turns] iframe {
+	filter: invert(0.9) hue-rotate(180deg);
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .embed[data-turns] iframe {
+		filter: invert(0.9) hue-rotate(180deg);
+	}
+}
 /* The card made here and the one of the other site lie in one place. */
 .embed-own {
 	display: grid;
@@ -152,7 +164,7 @@
 .embed-own .embed-wait {
 	z-index: 2;
 	container-type: size;
-	block-size: calc(var(--height) - 2 * var(--around, 0px));
+	block-size: var(--height, auto);
 	aspect-ratio: var(--ratio, auto);
 	border-radius: 0.875rem;
 	background: var(--color-background-card);
@@ -176,21 +188,6 @@
 	block-size: 100%;
 	min-block-size: 0;
 	border-block-end: 0;
-}
-/* In the lowest of them is room for a name. */
-@container (max-height: 6rem) {
-	.embed-own .embed-wait .embed-words {
-		gap: 0;
-		padding-block: 0;
-	}
-	.prose .embed-wait .embed-cover,
-	.embed-wait .embed-by {
-		display: none;
-	}
-}
-.embed-own .embed-player {
-	inline-size: calc(100% + 2 * var(--around, 0px));
-	margin: calc(-1 * var(--around, 0px));
 }
 .embed details[open] .embed-key {
 	visibility: hidden;
@@ -280,6 +277,48 @@
 	max-block-size: 26rem;
 	margin-block-start: 1rem;
 	border-radius: 0.5rem;
+}
+/* Instagram is its pictures, and Threads its thread. */
+[data-site="Instagram"] .embed-quote {
+	display: grid;
+}
+.prose .embed[data-site="Instagram"] :is(.embed-from, .embed-cover) {
+	order: -1;
+	margin: 0 0 1rem;
+}
+.prose .embed[data-site="Instagram"] .embed-from {
+	order: -2;
+	align-items: center;
+}
+.prose .embed[data-site="Instagram"] .embed-cover {
+	inline-size: calc(100% + 2.5rem);
+	max-inline-size: none;
+	max-block-size: none;
+	margin-inline: -1.25rem;
+	border-radius: 0;
+}
+.embed[data-site="Instagram"] .embed-from svg {
+	box-sizing: content-box;
+	padding: 0.4em;
+	border-radius: 50%;
+	color: var(--color-on-dark);
+	background: linear-gradient(45deg, rgb(249 206 52), rgb(238 42 123), rgb(98 40 215));
+}
+[data-site="Threads"] .embed-quote {
+	position: relative;
+	padding-inline-start: 3.5rem;
+}
+[data-site="Threads"] .embed-quote::before {
+	content: "";
+	position: absolute;
+	inset: 1.5rem auto 3.25rem 1.625rem;
+	border-inline-start: 2px solid var(--color-border-emphasized);
+}
+.embed[data-site="Threads"] .embed-from svg {
+	position: absolute;
+	inset: auto auto 1.25rem 1rem;
+	font-size: 1.375rem;
+	color: var(--color-text-primary);
 }
 /* It is loaded where nobody sees it, since only then it says how tall it is. */
 .embed[data-post] iframe {

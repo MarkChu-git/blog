@@ -1,0 +1,654 @@
+/* Music, and games (Song.astro). Every card is dark in both themes, so that any cover can be behind
+   the words. What is on it is what its site is known by (SongCover.astro), and the colours here are
+   what those things are made of. Linked only from a page with such a card. */
+.song {
+	--side: 7.5rem;
+	/* How wide what stands there is, how far something comes out of it, and how far it is out. */
+	--box: var(--side);
+	--way: 0rem;
+	--slide: var(--way);
+	--slow: 900ms var(--ease-out);
+	--ink: var(--color-on-dark);
+	--vinyl: rgb(14 14 17);
+	--key: var(--ink);
+	--on-key: var(--vinyl);
+	--paper: rgb(27 27 32);
+}
+.prose .panel.panel.song {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	border-radius: 1.125rem;
+	background: var(--paper);
+	box-shadow: var(--shadow-low);
+	color: var(--ink);
+}
+.prose .panel.panel.song:not(details),
+.song > summary {
+	display: grid;
+	grid-template-columns: calc(var(--box) + var(--way)) minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0 1.25rem;
+	padding: 1rem 1.5rem 1rem 1rem;
+}
+.prose details.panel.panel.song {
+	display: block;
+	padding: 0;
+}
+/* Lit from above, like every edge here. */
+.song::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow:
+		inset 0 0 0 1px rgb(255 255 255 / 0.1),
+		inset 0 1px 0 rgb(255 255 255 / 0.14);
+	pointer-events: none;
+}
+.song-cover {
+	grid-area: 1 / 1;
+	display: grid;
+	grid-template: 100% / 100%;
+	inline-size: var(--box);
+	block-size: var(--side);
+}
+.song-cover > *,
+.song-planet .song-cover::before,
+.song-planet .song-cover::after,
+.song-label > * {
+	grid-area: 1 / 1;
+}
+.prose .song .embed-cover {
+	inline-size: 100%;
+	block-size: 100%;
+	max-block-size: none;
+	margin: 0;
+	border-radius: 0;
+	object-fit: cover;
+	cursor: inherit;
+}
+.prose .song .song-air {
+	position: absolute;
+	z-index: -1;
+	inset: -4rem;
+	inline-size: calc(100% + 8rem);
+	max-inline-size: none;
+	block-size: calc(100% + 8rem);
+	filter: blur(2rem) saturate(1.7) brightness(0.42);
+}
+.prose .song .song-sleeve {
+	z-index: 1;
+	border-radius: 0.5rem;
+	box-shadow:
+		0 0 0 1px rgb(255 255 255 / 0.08),
+		0.375rem 0 1rem rgb(0 0 0 / 0.45);
+}
+
+/* The words keep to the record: they give way as it comes out. */
+.song .panel-words {
+	grid-column: 2;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.125rem;
+	translate: calc(var(--slide) - var(--way)) 0;
+	transition: translate var(--slow);
+}
+.song .embed-hidden {
+	position: absolute;
+	clip-path: inset(50%);
+}
+.song :is(.panel-title, .panel-about, .song-site) {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.song .panel-title {
+	font-size: 1.25rem;
+	font-weight: 570;
+	line-height: 1.35;
+}
+/* Under some names is a line or a picture. The others have room for more. */
+.song:not(.sound, .song-code, .song-wave) .panel-title,
+.prose .song-game .panel-about {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	white-space: normal;
+}
+.song :is(.panel-about, .song-site) {
+	color: color-mix(in srgb, var(--ink) 88%, transparent);
+}
+.prose .song a {
+	color: inherit;
+	text-decoration: none;
+}
+.song-site {
+	display: flex;
+	align-items: center;
+	gap: 0.4em;
+	font-size: 0.75rem;
+	line-height: 1.5;
+}
+.song-site > svg {
+	flex: none;
+	inline-size: 1em;
+	block-size: 1em;
+	fill: currentColor;
+	stroke: none;
+}
+.song :is(.panel-key, .song-out) {
+	grid-area: 1 / 3;
+}
+.song .panel-key {
+	inline-size: 3rem;
+	block-size: 3rem;
+	border-radius: 50%;
+	background: var(--key);
+	color: var(--on-key);
+	box-shadow: 0 0.375rem 1.25rem rgb(0 0 0 / 0.35);
+}
+.song .panel-key:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+.song > .song-out {
+	color: var(--ink);
+}
+
+/* A song that is a file has the line of a sound (Sound.astro). */
+.song .sound-way {
+	--line: linear-gradient(to right, var(--ink) calc(var(--p, 0) * 100%), rgb(255 255 255 / 0.22) 0)
+		center / 100% 0.25rem no-repeat;
+}
+.song .sound-way::-webkit-slider-thumb {
+	background: var(--ink);
+}
+.song .sound-way::-moz-range-thumb {
+	background: var(--ink);
+}
+.song-silent,
+.song:is(:not([data-begun]), [data-silent]) .sound-bar {
+	display: none;
+}
+.song[data-silent] .song-silent {
+	display: block;
+	line-height: 1.5rem;
+}
+.song :is(.song-silent, .song-player > a) {
+	color: var(--ink);
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+}
+
+/* The player of its own site comes where the words were. */
+.song > summary {
+	list-style: none;
+	cursor: pointer;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+.song > summary::-webkit-details-marker {
+	display: none;
+}
+.song > summary:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: -4px;
+	border-radius: 1.125rem;
+}
+.song[open] > summary {
+	min-block-size: calc(var(--height) + 2rem);
+}
+.song-player {
+	position: absolute;
+	inset: 0 1rem 0 calc(var(--box) + var(--way) + 2.25rem);
+	display: grid;
+	align-items: center;
+}
+.song-player > * {
+	grid-area: 1 / 1;
+}
+.song-player > a {
+	justify-self: center;
+}
+.song-player > iframe {
+	position: relative;
+	inline-size: 100%;
+	block-size: var(--height);
+	border: 0;
+	border-radius: 0.75rem;
+	transition: opacity 400ms 200ms;
+	color-scheme: dark;
+}
+/* Until it is there, a way to the same song: some readers cannot reach that site. */
+.song-player > a[hidden] {
+	display: block;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 200ms;
+}
+.song-player > a:not([hidden]) + iframe {
+	opacity: 0;
+	pointer-events: none;
+}
+/* One that is always white: its lightness is turned round, and what is black then is clear. A frame
+   with another scheme than its page would be painted white behind. */
+.song[data-light] iframe {
+	color-scheme: light;
+	filter: invert(1) hue-rotate(180deg);
+	mix-blend-mode: screen;
+}
+
+/* What turns, while it plays. */
+.song-label,
+.song-cd .song-disc {
+	animation: song-turn 5s linear infinite paused;
+}
+.song[data-playing] :is(.song-label, .song-disc) {
+	animation-play-state: running;
+}
+@keyframes song-turn {
+	to {
+		rotate: 1turn;
+	}
+}
+
+/* A record: rings that catch a lamp from two sides. Only the label turns, so the light stands still. */
+:is(.song-record, .song-cd):has(.song-sleeve) {
+	--way: calc(var(--side) * 0.7);
+	--slide: calc(var(--side) * 0.3);
+}
+:is(.song-record, .song-cd):is([data-playing], [open]) {
+	--slide: var(--way);
+}
+.song-disc {
+	display: grid;
+	place-items: center;
+	margin: 2%;
+	border-radius: 50%;
+	background:
+		conic-gradient(
+			from 18deg,
+			transparent 0 8%,
+			rgb(255 255 255 / 0.26) 14%,
+			transparent 21% 55%,
+			rgb(255 255 255 / 0.18) 64%,
+			transparent 72%
+		),
+		repeating-radial-gradient(
+			circle,
+			var(--vinyl) 0 0.09375rem,
+			rgb(30 30 34) 0.125rem 0.15625rem,
+			var(--vinyl) 0.1875rem
+		);
+	box-shadow:
+		0 0 0 1px rgb(255 255 255 / 0.07),
+		0 0.375rem 1rem rgb(0 0 0 / 0.4);
+	translate: var(--slide) 0;
+	transition: translate var(--slow);
+}
+.song-label {
+	display: grid;
+	place-items: center;
+	inline-size: var(--label, 40%);
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--ink);
+	color: var(--vinyl);
+	box-shadow: 0 0 0 0.1875rem var(--vinyl);
+}
+.song .song-label > svg {
+	inline-size: 64%;
+	block-size: 64%;
+	fill: currentColor;
+	stroke: none;
+}
+.song-label::after {
+	content: "";
+	grid-area: 1 / 1;
+	inline-size: 14%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--vinyl);
+}
+
+/* NetEase: the turntable of its app, whose arm comes down to play. */
+.song-turntable {
+	--label: 64%;
+	--way: 2.25rem;
+	--key: rgb(212 60 51);
+	--on-key: var(--ink);
+}
+.song-turntable .song-disc {
+	translate: none;
+}
+.song-turntable .song-label::after {
+	content: none;
+}
+.song .song-arm {
+	place-self: start end;
+	margin: -0.5rem -1.5rem 0 0;
+	inline-size: 3rem;
+	block-size: auto;
+	stroke: rgb(236 236 240);
+	stroke-width: 3;
+	filter: drop-shadow(0 0.25rem 0.25rem rgb(0 0 0 / 0.5));
+	transform-origin: 79% 11%;
+	rotate: -30deg;
+	transition: rotate var(--slow);
+}
+.song-arm > circle {
+	fill: rgb(200 200 206);
+}
+.song-arm > .song-head {
+	stroke-width: 7;
+	stroke-linecap: butt;
+}
+.song[data-playing] .song-arm {
+	rotate: 0deg;
+}
+
+/* Spotify: its green, its near-black, and the code its app reads from a screen. */
+.song-code {
+	--paper: rgb(18 18 18);
+	--key: rgb(30 215 96);
+}
+.prose .song-code .song-air {
+	filter: blur(3rem) saturate(1.8) brightness(0.55);
+	mask: linear-gradient(rgb(0 0 0), rgb(0 0 0 / 0.25));
+}
+/* Nothing between the code and the card, or its black would stay black. */
+.song-code .panel-words {
+	translate: none;
+}
+.prose .song-code .song-sleeve {
+	border-radius: 0.25rem;
+}
+.prose .song .song-scan {
+	inline-size: 12rem;
+	max-inline-size: 100%;
+	block-size: auto;
+	aspect-ratio: 4;
+	margin: 0.125rem 0 0 -0.6rem;
+	background: none;
+	mix-blend-mode: screen;
+}
+
+/* SoundCloud: the song itself, from its beginning to its end. */
+.song-wave {
+	--key: rgb(255 85 0);
+	--on-key: var(--ink);
+}
+.song .song-line {
+	inline-size: 100%;
+	block-size: 2.75rem;
+	margin-block-start: 0.375rem;
+	fill: var(--key);
+	stroke: none;
+}
+
+/* QQ Music: a CD in its case. */
+.song-cd {
+	--label: 28%;
+	--key: rgb(49 194 124);
+	--on-key: var(--ink);
+}
+.song-cd .song-disc {
+	background: conic-gradient(
+		rgb(226 232 238),
+		rgb(172 240 214),
+		rgb(250 236 160),
+		rgb(248 178 208),
+		rgb(176 196 250),
+		rgb(172 240 214),
+		rgb(248 178 208),
+		rgb(226 232 238)
+	);
+}
+.song-cd .song-label {
+	background: rgb(255 255 255 / 0.55);
+	box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+.song-cd .song-label > svg {
+	display: none;
+}
+.song-cd .song-label::after {
+	inline-size: 46%;
+}
+.prose .song-cd .song-sleeve {
+	border: 1px solid rgb(255 255 255 / 0.35);
+	border-inline-start: 0.5rem solid rgb(255 255 255 / 0.22);
+	border-radius: 0.1875rem;
+	background-clip: padding-box;
+}
+
+/* Deezer: its heart. */
+.song-heart {
+	--paper:
+		radial-gradient(120% 160% at 90% 130%, rgb(162 56 255 / 0.75), transparent 60%), rgb(15 11 22);
+	--key: rgb(162 56 255);
+	--on-key: var(--ink);
+}
+.song-heart .panel-key {
+	inline-size: 3.5rem;
+	block-size: 3.5rem;
+	border-radius: 0;
+	clip-path: path("M28 52C12 40 3 31 3 19A13 13 0 0 1 28 13 13 13 0 0 1 53 19C53 31 44 40 28 52Z");
+}
+.prose .song-heart .song-sleeve {
+	border-radius: 1rem;
+}
+
+/* TIDAL: black, square, and set in capitals. */
+.prose .panel.panel.song-black {
+	--side: 9.5rem;
+	--paper: rgb(0 0 0);
+	border-radius: 0;
+}
+.prose .song-black.song-black > summary {
+	padding: 0 2rem 0 0;
+}
+.prose .song-black .song-sleeve {
+	border-radius: 0;
+}
+.song-black :is(.panel-title, .song-site) {
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.song-black .panel-title {
+	font-size: 1.0625rem;
+}
+.song-black .panel-key {
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	border-radius: 0;
+	rotate: 45deg;
+}
+.song-black .panel-key > svg {
+	rotate: -45deg;
+}
+
+/* Mixcloud: a mixtape. */
+.song-tape {
+	--box: calc(var(--side) * 1.55);
+	--on-key: rgb(80 0 255);
+}
+.song-cassette {
+	position: relative;
+	display: grid;
+	grid-template: 100% / 100%;
+	padding: 6% 5% 16%;
+	border-radius: 0.5rem;
+	background: linear-gradient(rgb(255 255 255 / 0.16), transparent 30%), rgb(38 38 46);
+	box-shadow:
+		inset 0 0 0 1px rgb(255 255 255 / 0.14),
+		0 0.375rem 1rem rgb(0 0 0 / 0.45);
+}
+/* The thick part, where the tape runs past the head. */
+.song-cassette::after {
+	content: "";
+	position: absolute;
+	inset: auto 20% 0;
+	block-size: 13%;
+	background: rgb(255 255 255 / 0.16);
+	clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+}
+.prose .song .song-cassette > img {
+	border-radius: 0.25rem;
+}
+.song-window {
+	position: absolute;
+	inset: 38% 22% 30%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 6%;
+	border-radius: 1rem;
+	background: rgb(18 18 22 / 0.92);
+	box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+.song-window > .song-label {
+	inline-size: 24%;
+	background: repeating-conic-gradient(var(--ink) 0 20deg, rgb(140 140 150) 0 60deg);
+}
+.song-window > .song-label::after {
+	inline-size: 56%;
+}
+
+/* 小宇宙, a small universe: the cover is a planet in it. */
+.song-planet {
+	--box: calc(var(--side) * 1.3);
+	--paper:
+		radial-gradient(1px 1px at 38% 24%, white, transparent),
+		radial-gradient(1.5px 1.5px at 74% 20%, white, transparent),
+		radial-gradient(1px 1px at 88% 66%, white, transparent), rgb(14 17 30);
+}
+.prose .song-planet .song-air {
+	opacity: 0.45;
+}
+.prose .song-planet .song-sleeve {
+	place-self: center;
+	inline-size: auto;
+	block-size: 86%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	box-shadow:
+		inset 0 0 0 1px rgb(255 255 255 / 0.1),
+		0 0 2rem rgb(120 190 255 / 0.35);
+}
+.song-planet .song-cover::before,
+.song-planet .song-cover::after {
+	content: "";
+	align-self: center;
+	block-size: 32%;
+	border: 2px solid rgb(170 215 255 / 0.75);
+	border-radius: 50%;
+	rotate: -18deg;
+}
+/* Its ring goes behind it, and in front. */
+.song-planet .song-cover::after {
+	z-index: 2;
+	clip-path: inset(50% -1rem -1rem);
+}
+
+/* Steam: a box in its library, which turns to whoever points at it. */
+.song-game {
+	--box: calc(var(--side) * 460 / 215);
+	--paper: linear-gradient(100deg, rgb(23 29 37), rgb(42 71 94) 70%, rgb(47 110 150));
+}
+.prose .song-game .song-sleeve {
+	border-radius: 0.25rem;
+	transition: transform var(--slow);
+}
+.song-game :is(.song-site, .song-out) {
+	color: rgb(120 205 250);
+}
+
+@media (hover: hover) {
+	:is(.song-record, .song-cd):has(.song-sleeve):not([data-playing], [open]):hover {
+		--slide: calc(var(--side) * 0.4);
+	}
+	.prose .song-game:hover .song-sleeve {
+		transform: perspective(40rem) rotateX(5deg) rotateY(-11deg) scale(1.03);
+	}
+	.prose .song a.panel-title:hover {
+		text-decoration: underline;
+	}
+}
+@media (min-width: 521px) {
+	.song[open] :is(.panel-words, .panel-key) {
+		visibility: hidden;
+	}
+}
+/* No room beside the words: the key is on the cover, and the player under it. */
+@media (max-width: 520px) {
+	.song {
+		--side: 6.5rem;
+	}
+	:is(.song-record, .song-cd):has(.song-sleeve) {
+		--way: calc(var(--side) * 0.5);
+	}
+	.prose .song.sound.sound,
+	.song > summary {
+		grid-template-columns: calc(var(--box) + var(--way)) minmax(0, 1fr);
+	}
+	.song > summary,
+	.prose .panel.panel.song:not(details) {
+		gap: 0 1rem;
+		padding: 0.875rem;
+	}
+	.song .panel-key {
+		z-index: 2;
+		grid-area: 1 / 1;
+		justify-self: start;
+		margin-inline-start: calc(var(--box) / 2 - 1.5rem);
+	}
+	.song[open] :is(.panel-key, .song-scan, .song-line) {
+		display: none;
+	}
+	.song[open] > summary {
+		min-block-size: 0;
+	}
+	.song-player {
+		position: static;
+		padding: 0 0.875rem 0.875rem;
+	}
+	.song .panel-title {
+		font-size: 1.125rem;
+	}
+	.prose .panel.panel.song.song-game {
+		--box: 100%;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.75rem 1rem;
+	}
+	.song-game .song-cover {
+		grid-column: 1 / -1;
+		block-size: auto;
+		aspect-ratio: 460 / 215;
+	}
+	.song-game :is(.panel-words, .song-out) {
+		grid-area: 2 / auto;
+	}
+	.prose .panel.panel.song-black {
+		--side: 7.5rem;
+	}
+	.song-tape {
+		--box: calc(var(--side) * 1.4);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.song :is(.song-disc, .panel-words, .song-arm, .song-sleeve) {
+		transition: none;
+	}
+	.song :is(.song-label, .song-disc) {
+		animation: none;
+	}
+}
+@media (forced-colors: active) {
+	.prose .panel.panel.song {
+		border: 1px solid;
+	}
+	.song-air {
+		display: none;
+	}
+}

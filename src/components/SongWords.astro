@@ -7,15 +7,19 @@ export interface Props {
 	site: string;
 	title: string;
 	by?: string;
+	/** The code of Spotify, which has its mark in it. */
+	code?: string;
+	/** How loud the song is, from its beginning to its end. */
+	wave?: string;
 	/** The name is a link, on a card that is none itself. */
 	isLinked?: boolean;
 }
 
-const { url, site, title, by, isLinked } = Astro.props;
+const { url, site, title, by, code, wave, isLinked } = Astro.props;
 const mark = markOf(url, false);
 ---
 
-{title !== site && (
+{title !== site && !code && (
 	<span class="song-site">
 		{mark && (
 			<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -33,3 +37,10 @@ const mark = markOf(url, false);
 	<span class="panel-title">{title}</span>
 )}
 {by && <span class="panel-about">{by}</span>}
+{code && <img src={code} alt="" class="embed-cover song-scan" loading="lazy" />}
+{wave && (
+	<svg viewBox="0 0 382 140" preserveAspectRatio="none" class="song-line" aria-hidden="true">
+		<path d={wave} />
+		<path d={wave} transform="matrix(1 0 0 -.38 0 141)" opacity="0.45" />
+	</svg>
+)}

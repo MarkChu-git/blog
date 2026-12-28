@@ -11,7 +11,7 @@ async function show(link: Partial<LinkData>) {
 	const { root } = await renderDom(LinkFace, { props: { link: { ...found, ...link } } });
 	return root;
 }
-const player = { src: "https://player.example.com/1?parent={host}", height: 175 };
+const player = { src: "https://player.example.com/1?parent={host}", height: 175, keeps: true };
 
 describe("a link to another site", () => {
 	it("is one link for a page, with the title as text", async () => {
@@ -47,9 +47,57 @@ describe("a link to another site", () => {
 		expect(frame?.getAttribute("onload")).toBe("this.previousElementSibling.hidden = true");
 	});
 
+	it("keeps the player of a song for when it is asked for, and says where else it is", async () => {
+		const root = await show({
+			kind: "sound",
+			url: "https://www.deezer.com/track/1",
+			site: "Deezer",
+			author: "Somebody",
+			player: { src: "https://player.example.com/1?a", starts: "autoplay=true", height: 152 },
+		});
+		const card = root.querySelector("details");
+		expect(card?.className).toMatch(/\bsong-heart\b/u);
+		expect(card?.hasAttribute("open")).toBe(false);
+		expect(card?.querySelector("summary")?.textContent).toMatch(/Play\s*Deezer\s*A <b>title<\/b>/u);
+		const frame = card?.querySelector("iframe");
+		expect(frame?.getAttribute("loading")).toBe("lazy");
+		expect(frame?.getAttribute("src")).toBe("https://player.example.com/1?a&autoplay=true");
+		expect(frame?.previousElementSibling?.getAttribute("href")).toBe(
+			"https://www.deezer.com/track/1",
+		);
+	});
+
+	it("shows music and games as what their site is known by", async () => {
+		const cover = "https://elsewhere.test/a.jpg";
+		const looks: [string, string][] = [
+			["https://music.163.com/album?id=1", ".song-arm"],
+			["https://open.spotify.com/track/1", ".song-scan"],
+			["https://y.qq.com/n/ryqq/songDetail/1", ".song-cd .song-disc"],
+			["https://www.mixcloud.com/a/b/", ".song-cassette .song-window"],
+			["https://www.xiaoyuzhoufm.com/episode/1", ".song-planet .song-sleeve"],
+			["https://some.bandcamp.com/album/a", ".song-record .song-disc"],
+		];
+		for (const [address, part] of looks) {
+			// oxlint-disable-next-line no-await-in-loop -- one after the other, to say which it was
+			const root = await show({ kind: "sound", url: address, cover, author: "Somebody" });
+			expect(root.querySelector(part), address).not.toBeNull();
+		}
+		const game = await show({
+			kind: "game",
+			url: "https://store.steampowered.com/app/1/",
+			title: "Game on Steam",
+			text: "What it is about",
+			cover,
+		});
+		expect(game.querySelector(".song-disc")).toBeNull();
+		expect(game.querySelector(".panel-title")?.textContent).toBe("Game");
+		expect(game.querySelector(".panel-about")?.textContent).toBe("What it is about");
+	});
+
 	it("has a card of its own for a song at NetEase, which fetches nothing until it is played", async () => {
 		const song = { kind: "sound", site: "网易云音乐", author: "Somebody" } as const;
-		const root = await show({ ...song, url: "https://music.163.com/song?id=1" });
+		const file = { src: "https://music.163.com/1.mp3", file: true };
+		const root = await show({ ...song, url: "https://music.163.com/song?id=1", player: file });
 		expect(root.querySelector("iframe")).toBeNull();
 		expect(root.querySelector("audio")?.getAttribute("preload")).toBe("none");
 		expect(root.querySelector("a.panel-title")?.textContent).toContain("A <b>title</b>");
@@ -86,8 +134,9 @@ describe("a link to another site", () => {
 	});
 
 	it("is a card for a song that cannot be played here", async () => {
-		const root = await show({ kind: "sound", player: undefined });
-		expect(root.querySelector("figure")?.className).toBe("embed embed-page");
+		const root = await show({ kind: "sound", player: undefined, author: "Somebody" });
+		expect(root.querySelector("iframe, audio, details")).toBeNull();
+		expect(root.querySelector("a.song")?.getAttribute("href")).toBe(url);
 	});
 
 	it("plays a file with the browser's own player", async () => {
@@ -109,11 +158,16 @@ describe("a link to another site", () => {
 		const root = await show({
 			kind: "post",
 			text: "Hello",
-			player: { src, grows: true, light: true },
+			player: { src, grows: true },
 		});
 		expect(root.querySelector("blockquote")?.textContent).toBe("Hello");
 		expect(root.querySelector("iframe")).toBeNull();
 		expect(root.querySelector("figure")?.dataset.post).toBe(src);
-		expect(root.querySelector("figure")?.dataset.light).toBeDefined();
+		// One that is white on a dark page too stays a quotation, unless it has no words.
+		const light = { kind: "post", player: { src, grows: true, light: true } } as const;
+		const quoted = await show({ ...light, text: "Hello" });
+		expect(quoted.querySelector("figure")?.dataset.post).toBeUndefined();
+		const wordless = await show(light);
+		expect(wordless.querySelector("figure")?.dataset.post).toBe(src);
 	});
 });

@@ -1,5 +1,5 @@
-/** What a link leads to: something to hear, to watch, to use, a post, or a page. */
-export type LinkKind = "sound" | "video" | "frame" | "post" | "page";
+/** What a link leads to: something to hear, to watch, to use, to play, a post, or a page. */
+export type LinkKind = "sound" | "video" | "frame" | "game" | "post" | "page";
 
 /** What another site has for being shown on this one. `{host}` and `{theme}` are filled in later. */
 export interface Player {
@@ -16,10 +16,19 @@ export interface Player {
 	here?: boolean;
 	/** It is light whatever the page is, and shows the page around itself. */
 	light?: boolean;
-	/** The empty edge it has around itself, in pixels. */
-	edge?: number;
+	/** The same, but it is a drawing: turned round, it is as good on a dark page. */
+	turns?: boolean;
+	/** Music that keeps the card of its own site, in the place of the record (Song.astro). */
+	keeps?: boolean;
 	/** The address of a file: the browser's own player takes it. */
 	file?: boolean;
+}
+
+/** What is on the card of a song or a game. */
+export interface Said {
+	title: string;
+	by?: string;
+	cover?: string;
 }
 
 /** What is known of a link: all of it is in the text, so that a page never waits for another site. */

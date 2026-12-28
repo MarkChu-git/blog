@@ -71,13 +71,6 @@ test.describe("links to other sites", () => {
 		await card.scrollIntoViewIfNeeded();
 		await expect(card).toBeVisible();
 		await expect(card).toHaveAttribute("href", /^https:\/\/music\.apple\.com\//u);
-		// The lowest player there is (NetEase): what it is called is still whole.
-		const inside = await card.evaluate((element) => {
-			element.style.blockSize = "66px";
-			const title = element.querySelector(".embed-title")?.getBoundingClientRect();
-			return !!title && title.bottom <= element.getBoundingClientRect().bottom - 4;
-		});
-		expect(inside).toBe(true);
 	});
 
 	test("a song is fetched when its key is pressed, and played on the card", async ({ page }) => {
@@ -101,7 +94,7 @@ test.describe("links to other sites", () => {
 			return route.fulfill({ contentType: "audio/wav", body: wave });
 		});
 		await page.goto(PATH.blocks);
-		const song = page.locator(".song");
+		const song = page.locator(".song-turntable");
 		await expect(song).toContainText("周杰伦 · 叶惠美");
 		await expect(song.getByRole("slider")).toBeHidden();
 		const height = await song.evaluate((element) => element.clientHeight);
@@ -119,12 +112,58 @@ test.describe("links to other sites", () => {
 		expect(isClear).toBe(true);
 	});
 
+	test("a record is played by the player of its own site, and stops when it is put back", async ({
+		page,
+	}) => {
+		const asked = await answer(
+			page,
+			`<p>player</p><script>parent.postMessage({ action: "play" }, "*")</script>`,
+		);
+		await page.goto(PATH.blocks);
+		const song = page.locator(".song-heart");
+		await song.scrollIntoViewIfNeeded();
+		expect(asked.filter((host) => host.includes("deezer"))).toEqual([]);
+		await song.locator("summary").press("Enter");
+		const player = song.locator("iframe");
+		await expect(player.contentFrame().getByText("player")).toBeVisible();
+		await expect(player).toHaveCSS("opacity", "1");
+		await expect(song).toHaveAttribute("data-playing");
+		// It is on the card, whole.
+		const isInside = await song.evaluate((card) => {
+			const frame = card.querySelector("iframe")?.getBoundingClientRect();
+			const { top, bottom, right } = card.getBoundingClientRect();
+			return !!frame && frame.top >= top && frame.bottom <= bottom && frame.right <= right;
+		});
+		expect(isInside).toBe(true);
+		const { length } = asked;
+		await song.locator("summary").press("Enter");
+		await expect(song).not.toHaveAttribute("data-playing");
+		// The frame that played is gone, and the new one asks for nothing.
+		expect(await player.evaluate((frame: HTMLIFrameElement) => frame.contentDocument?.URL)).toBe(
+			"about:blank",
+		);
+		expect(asked).toHaveLength(length);
+	});
+
+	test("a song whose site does not answer has a way there", async ({ page }) => {
+		await page.route("https://widget.deezer.com/**", () => {
+			// Neither an answer nor an error.
+		});
+		await page.goto(PATH.blocks);
+		const song = page.locator(".song-heart");
+		await song.locator("summary").click();
+		const way = song.getByRole("link", { name: "Listen at Deezer" });
+		await expect(way).toBeVisible();
+		await expect(way).toHaveAttribute("href", "https://www.deezer.com/track/3135556");
+		await way.click({ trial: true });
+	});
+
 	test("a song that is not for everybody says where it can be heard", async ({ page }) => {
 		await page.route("**/song/media/outer/url?*", (route) =>
 			route.fulfill({ status: 404, contentType: "text/html", body: "gone" }),
 		);
 		await page.goto(PATH.blocks);
-		const song = page.locator(".song");
+		const song = page.locator(".song-turntable");
 		await song.getByRole("button", { name: "Play" }).press("Enter");
 		const way = song.getByRole("link", { name: "Only at NetEase" });
 		await expect(way).toBeFocused();

@@ -25,6 +25,8 @@ describe("players that follow from the address", () => {
 		["https://vimeo.com/76979871", "player.vimeo.com/video/76979871"],
 		["https://music.apple.com/us/album/a/1?i=2", "embed.music.apple.com/us/album/a/1?i=2"],
 		["https://open.spotify.com/intl-de/track/11dFgh", "open.spotify.com/embed/track/11dFgh"],
+		["https://soundcloud.com/a/b-c?si=1", "url=https%3A%2F%2Fsoundcloud.com%2Fa%2Fb-c&"],
+		["https://www.deezer.com/en/album/12", "widget.deezer.com/widget/dark/album/12"],
 		["https://music.163.com/#/song?id=186016", "id=186016"],
 		["https://www.figma.com/design/abc/Name", "figma.com"],
 		["https://www.google.com/maps/place/West+Lake/@30.24,120.13,14z", "ll=30.24%2C120.13&z=14"],
@@ -34,7 +36,6 @@ describe("players that follow from the address", () => {
 		["https://www.instagram.com/a/reel/Cu-X/", "instagram.com/reel/Cu-X/embed/captioned/"],
 		["https://t.me/telegram/83", "t.me/telegram/83?embed=1"],
 		["https://www.reddit.com/r/a/comments/z1c9z/b_c/", "embed.reddit.com/r/a/comments/z1c9z/b_c/"],
-		["https://store.steampowered.com/app/730/Name/", "steampowered.com/widget/730/"],
 		[
 			"https://sketchfab.com/3d-models/a-b-0123456789abcdef0123456789abcdef",
 			"0123456789abcdef/embed",
@@ -85,6 +86,7 @@ describe("players that follow from the address", () => {
 			"https://mastodon.example/@somebody",
 			"https://www.mixcloud.com/somebody/uploads/",
 			"https://store.steampowered.com/",
+			"https://soundcloud.com/somebody",
 		]) {
 			expect(playerOf(address), address).toBeUndefined();
 		}
@@ -144,6 +146,24 @@ describe("a card of Inkstone", () => {
 		expect(card("https://youtu.be/dQw4w9WgXcQ", { title: "Film" })?.kind).toBe("video");
 	});
 
+	it("of a game is a game, which nobody plays on a page", () => {
+		expect(card("https://store.steampowered.com/app/730/")).toMatchObject({
+			kind: "game",
+			site: "Steam",
+			player: undefined,
+		});
+	});
+
+	it("says whose a post is, and what they wrote without what was counted", () => {
+		const post = "https://www.instagram.com/p/Cu-X/";
+		const description =
+			'6,764 likes, 29 comments - someone on September 29, 2021: "One: "two"\nand three". ';
+		expect(card(post, { title: 'Some One on Instagram: "One', description })).toMatchObject({
+			author: "Some One",
+			text: 'One: "two"\nand three',
+		});
+	});
+
 	it("quotes a post only when it knows what it says", () => {
 		const post = "https://bsky.app/profile/a.test/post/1";
 		expect(card(post, { description: "Hello" })?.kind).toBe("post");
@@ -189,6 +209,24 @@ describe("a frame", () => {
 			kind: "sound",
 			site: "Apple Music",
 		});
+	});
+
+	it.each([
+		["open.spotify.com/embed/album/1a?si=2", "https://open.spotify.com/album/1a?si=2"],
+		["widget.deezer.com/widget/auto/track/12?a=b", "https://www.deezer.com/track/12"],
+		["embed.tidal.com/tracks/12", "https://tidal.com/track/12"],
+		["store.steampowered.com/widget/730/12/", "https://store.steampowered.com/app/730/"],
+		["player-widget.mixcloud.com/widget/iframe/?feed=%2Fa%2Fb%2F", "https://www.mixcloud.com/a/b/"],
+	])("of %s is what its page is about", (src, page) => {
+		expect(frame(`src="https://${src}"`)?.url).toBe(page);
+	});
+
+	it("of SoundCloud plays what it played", () => {
+		const track = encodeURIComponent("https://api.soundcloud.com/tracks/293");
+		const link = frame(`src="https://w.soundcloud.com/player/?url=${track}&visual=true"`);
+		expect(link).toMatchObject({ kind: "sound", site: "SoundCloud" });
+		expect(link?.player?.src).toContain(`url=${track}&`);
+		expect(link?.player?.src).not.toContain("visual");
 	});
 
 	it("of any other site is as large as it says, and named by its caption", () => {

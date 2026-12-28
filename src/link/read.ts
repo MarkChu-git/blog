@@ -21,14 +21,17 @@ export function fromCard(card: Element): LinkData | undefined {
 	const words = (part: string) => wordsIn(within(card, `kg-bookmark-${part}`));
 	const picture = within(card, "kg-bookmark-thumbnail");
 	const cover = picture && DomUtils.findOne(({ name: tag }) => tag === "img", picture.children);
-	const text = words("description");
+	const title = words("title") ?? placeOf(url) ?? hostName(url);
+	const said = words("description");
+	// Instagram counts the likes before it says what somebody wrote.
+	const text = /^[\d.,KM]+ likes?, .+?: "(.+)"\.?$/su.exec(said ?? "")?.[1] ?? said;
 	return {
 		url: url.href,
 		// A post without its words is nothing to quote.
 		kind: kind === undefined || (kind === "post" && !text) ? "page" : kind,
 		site: name ?? words("author") ?? hostName(url),
-		title: words("title") ?? placeOf(url) ?? hostName(url),
-		author: words("publisher"),
+		title,
+		author: words("publisher") ?? /^(.+?) on (?:Instagram|Threads)\b/u.exec(title)?.[1],
 		text,
 		cover: cover?.attribs.src,
 		player,
@@ -38,7 +41,7 @@ export function fromCard(card: Element): LinkData | undefined {
 /** The hosts that only play something, and what that is. */
 const PLAYERS: [RegExp, LinkKind][] = [
 	[/^embed\.(?:music|podcasts)\.apple\.com$|spotify\.com$|soundcloud\.com$/u, "sound"],
-	[/deezer\.com$|tidal\.com$|music\.163\.com$|y\.qq\.com$/u, "sound"],
+	[/deezer\.com$|tidal\.com$|mixcloud\.com$|music\.163\.com$|y\.qq\.com$/u, "sound"],
 	[/vimeo\.com$|bilibili\.com$|twitch\.tv$|v\.qq\.com$|youku\.com$/u, "video"],
 	[/tiktok\.com$|douyin\.com$|dailymotion\.com$/u, "video"],
 ];
@@ -48,6 +51,24 @@ const filmOf = (url: URL) =>
 	/youtube(?:-nocookie)?\.com$/u.test(url.hostname)
 		? /^\/embed\/([\w-]{6,})/u.exec(url.pathname)?.[1]
 		: undefined;
+
+/** The page of what a player plays, for those whose address has it inside. */
+const PAGES: [RegExp, string][] = [
+	[/^(https:\/\/)embed\.(?=(?:music|podcasts)\.apple\.com\/)/u, "$1"],
+	[/^(https:\/\/open\.spotify\.com)\/embed(?=\/)/u, "$1"],
+	[/^https:\/\/widget\.deezer\.com\/widget\/\w+\/(\w+\/\d+).*$/u, "https://www.deezer.com/$1"],
+	[/^https:\/\/embed\.tidal\.com\/(\w+)s\//u, "https://tidal.com/$1/"],
+	[
+		/^https:\/\/store\.steampowered\.com\/widget\/(\d+).*$/u,
+		"https://store.steampowered.com/app/$1/",
+	],
+];
+
+function pageOf(url: URL): URL {
+	const [from, to] = PAGES.find(([address]) => address.test(url.href)) ?? ["", ""];
+	const show = url.hostname === "player-widget.mixcloud.com" && url.searchParams.get("feed");
+	return show ? new URL(show, "https://www.mixcloud.com") : new URL(url.href.replace(from, to));
+}
 
 /** How large the frame is said to be: in pixels for a player of sound, else as a shape. */
 function sizeOf({ attribs: { style = "", height = "" } }: Element) {
@@ -68,14 +89,8 @@ export function fromFrame(card: Element): LinkData | undefined {
 		return undefined;
 	}
 	const film = filmOf(url);
-	// Apple's players are the page itself on another host.
 	const page =
-		neteasePage(url) ??
-		new URL(
-			film
-				? `https://www.youtube.com/watch?v=${film}`
-				: url.href.replace(/^(https:\/\/)embed\.(?=(?:music|podcasts)\.apple\.com\/)/u, "$1"),
-		);
+		neteasePage(url) ?? (film ? new URL(`https://www.youtube.com/watch?v=${film}`) : pageOf(url));
 	const known = knownSite(page);
 	const { ratio, height } = sizeOf(frame);
 	const caption = DomUtils.findOne(({ name }) => name === "figcaption", card.children);

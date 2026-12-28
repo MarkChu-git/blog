@@ -1,46 +1,96 @@
 ---
 /**
- * Music at NetEase, on a card made here: its own player is out of place on any page. A song is
- * played by the same key and line as a sound of the writer's (Sound.astro), and is only fetched
- * when that is pressed; an album or a list is a link. What NetEase does not give to this reader, it
- * says so.
+ * Music on a card, as what its site is known by (SongCover.astro): a record on NetEase's turntable,
+ * the code of Spotify, a cassette of Mixcloud. A game is the box it comes in. A song at NetEase is
+ * a file, and is played by the same key and line as a sound of the writer's (Sound.astro). Any
+ * other song is played by its own site's player, which takes the place of the words: until then it
+ * is in a closed `<details>`, so nothing asks for it (src/scripts/deck.ts makes it begin, and turns
+ * what turns while it plays). What cannot be played here is a link.
  */
-import { netease, songOf } from "../link/netease";
+import { lookOf, spotifyCode } from "../link/look";
 import { linkPicture } from "../link/picture";
+import { saidOf, waveOf } from "../link/song";
 import type { LinkData } from "../link/types";
 import SongCover from "./SongCover.astro";
 import SongWords from "./SongWords.astro";
 import Sound from "./Sound.astro";
 
 import blocks from "./blocks.css?url";
+import styles from "./song.css?url";
 
 export interface Props {
 	link: LinkData;
+	/** What a frame of another site may do (LinkFace.astro). */
+	frame: astroHTML.JSX.IframeHTMLAttributes;
 }
 
-const { link } = Astro.props;
-const { url, site } = link;
-const { title, by, cover } = await songOf(link);
-const file = netease(new URL(url))?.src;
-const words = { url, site, title, by };
+const { link, frame } = Astro.props;
+const { url, site, player } = link;
+const place = new URL(url);
+const look = lookOf(place);
+const codeAt = look === "code" ? spotifyCode(place) : undefined;
+const [{ title, by, cover }, code, wave] = await Promise.all([
+	saidOf(link),
+	codeAt ? linkPicture(codeAt) : undefined,
+	look === "wave" ? waveOf(place) : undefined,
+]);
+const words = { url, site, title, by, code: code?.src, wave };
 // NetEase makes its covers smaller itself. This is what a sharp screen needs.
-const picture = cover ? await linkPicture(`${cover.split("?")[0]}?param=400y400`) : undefined;
+const picture = cover
+	? await linkPicture(cover.replace(/(music\.126\.net\/[^?]+).*$/u, "$1?param=400y400"))
+	: undefined;
+const face = { url, picture: picture?.src, look };
+const kind = `song-${look}`;
 const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
-const silent = Astro.currentLocale === "zh" ? "这里放不了，去网易云听" : "Only at NetEase";
+const said =
+	Astro.currentLocale === "zh"
+		? { play: "播放", silent: "这里放不了，去网易云听", away: `去 ${site} 听` }
+		: { play: "Play", silent: "Only at NetEase", away: `Listen at ${site}` };
 ---
 
 <link rel="stylesheet" href={blocks} />
-{file ? (
-	<Sound src={file} title={title} class="song" isAway>
-		<SongCover slot="cover" url={url} picture={picture?.src} />
+<link rel="stylesheet" href={styles} />
+{player?.file ? (
+	<Sound src={player.src} title={title} class={`song ${kind}`} isAway>
+		<SongCover slot="cover" {...face} />
 		<SongWords slot="words" {...words} isLinked />
 		<a {...out} slot="silent" class="panel-about song-silent">
-			{silent}
+			{said.silent}
 		</a>
 	</Sound>
+) : player ? (
+	<details
+		class:list={["panel", "song", kind]}
+		name="song"
+		style={`--height: ${String(player.height ?? 152)}px`}
+		data-light={player.light}
+	>
+		<summary>
+			<SongCover {...face} />
+			<span class="panel-words">
+				<span class="embed-hidden">{said.play}</span>
+				<SongWords {...words} />
+			</span>
+			<span class="panel-key" aria-hidden="true">
+				<svg viewBox="0 0 24 24" class="solid">
+					<path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z" />
+				</svg>
+			</span>
+		</summary>
+		<div class="song-player">
+			<a {...out} class="panel-about">
+				{said.away}
+			</a>
+			<iframe
+				{...frame}
+				title={`${title} (${site})`}
+				onload="this.previousElementSibling.hidden = true"
+			/>
+		</div>
+	</details>
 ) : (
-	<a {...out} class="panel song">
-		<SongCover url={url} picture={picture?.src} />
+	<a {...out} class:list={["panel", "song", kind]}>
+		<SongCover {...face} />
 		<span class="panel-words">
 			<SongWords {...words} />
 		</span>

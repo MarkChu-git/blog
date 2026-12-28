@@ -1,28 +1,60 @@
 ---
 /**
- * The cover of some music, as the sleeve of a record (Song.astro). The record comes out of it to be
- * played; what turns is its label, and the light on the grooves stays where the lamp is. Without a
- * cover the record lies there by itself. The colour of the card is the cover too, out of focus.
+ * The cover of some music, as what its site is known by (src/link/look.ts, song.css): in the sleeve
+ * of a record or the case of a CD, on a turntable, on the label of a cassette, as a planet. What
+ * can turn turns while it plays, and the light on it stays where the lamp is. The colour of most
+ * cards is the cover too, out of focus.
  */
 import { markOf } from "../link/icons";
+import type { Look } from "../link/look";
 
 export interface Props {
 	url: string;
+	look: Look;
 	picture?: string;
 }
 
-const { url, picture } = Astro.props;
+/** For a site without a mark. */
+const NOTE = "M20 3v13.5a3.5 3.5 0 1 1-2-3.16V7.4L10 9v9.5a3.5 3.5 0 1 1-2-3.16V5.4L20 3Z";
+
+const { url, look, picture } = Astro.props;
+const hasDisc = ["record", "turntable", "cd"].includes(look) || (!picture && look !== "tape");
+const hasSleeve = look !== "turntable" && look !== "tape";
 ---
 
 <span class="song-cover" aria-hidden="true">
-	{picture && <img src={picture} alt="" class="embed-cover song-air" loading="lazy" />}
-	<span class="song-disc">
-		<span class="song-label">
-			<svg viewBox="0 0 24 24">
-				<path d={markOf(url, false)} />
-			</svg>
-			{picture && <img src={picture} alt="" class="embed-cover" loading="lazy" />}
+	{picture && !["heart", "black", "game"].includes(look) && (
+		<img src={picture} alt="" loading="lazy" class="embed-cover song-air" />
+	)}
+	{hasDisc && (
+		<span class="song-disc">
+			<span class="song-label">
+				<svg viewBox="0 0 24 24">
+					<path d={markOf(url, false) ?? NOTE} />
+				</svg>
+				{picture && look !== "cd" && (
+					<img src={picture} alt="" loading="lazy" class="embed-cover" />
+				)}
+			</span>
 		</span>
-	</span>
-	{picture && <img src={picture} alt="" class="embed-cover song-sleeve" loading="lazy" />}
+	)}
+	{look === "turntable" && (
+		<svg viewBox="0 0 48 88" class="song-arm">
+			<path d="M38 10v38L17 70" />
+			<path d="m20 64-9 10" class="song-head" />
+			<circle cx="38" cy="10" r="7" />
+		</svg>
+	)}
+	{look === "tape" && (
+		<span class="song-cassette">
+			{picture && <img src={picture} alt="" loading="lazy" class="embed-cover" />}
+			<span class="song-window">
+				<span class="song-label" />
+				<span class="song-label" />
+			</span>
+		</span>
+	)}
+	{picture && hasSleeve && (
+		<img src={picture} alt="" loading="lazy" class="embed-cover song-sleeve" />
+	)}
 </span>

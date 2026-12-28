@@ -102,6 +102,9 @@ A sign of the writer's own.
 :::bookmark {url="https://music.163.com/#/song?id=186016" title="晴天" description="歌曲名《晴天》，由 周杰伦 演唱，收录于《叶惠美》专辑中" site="网易云音乐"}
 :::
 
+:::bookmark {url="https://www.deezer.com/track/3135556" title="Harder, Better, Faster, Stronger" description="Daft Punk - song - 2001" site="Deezer"}
+:::
+
 :::bookmark {url="https://social.example/@somebody/1" title="Somebody" description="Hello, everybody." site="Mastodon"}
 :::
 

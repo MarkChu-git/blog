@@ -1,14 +1,14 @@
-import type { LinkData, Player } from "./types";
+import type { Player, Said } from "./types";
 
 /**
  * NetEase Cloud Music (网易云音乐). Its own player is a white bar in every theme and takes seconds to
- * come, so this is the one site whose music has a card made here (src/components/Song.astro).
+ * come. A song there is a file, so it is played here without one (src/components/Song.astro).
  */
 const API = "https://music.163.com/api";
 /** The kinds of its player, by number. */
 const KINDS = ["playlist", "album", "song", "program", "djradio"];
 
-export const isNetease = (url: URL): boolean => /^(?:y\.)?music\.163\.com$/u.test(url.hostname);
+const isNetease = (url: URL): boolean => /^(?:y\.)?music\.163\.com$/u.test(url.hostname);
 
 function placeIn(url: URL): { what: string; id: string } | undefined {
 	const found = /\/(playlist|album|song|program|djradio)\b\/?(\d+)?/u.exec(url.pathname);
@@ -36,17 +36,10 @@ export function netease(url: URL): Player | undefined {
 		: undefined;
 }
 
-/** What is said of something there, beside its name. */
-export interface Song {
-	title: string;
-	by?: string;
-	cover?: string;
-}
-
 interface Named {
 	name: string;
 }
-interface Answer {
+export interface NeteaseAnswer {
 	songs?: {
 		name: string;
 		artists: Named[];
@@ -62,7 +55,7 @@ const QUESTIONS: Record<string, (id: string) => string> = {
 	playlist: (id) => `/v6/playlist/detail?id=${id}&n=0`,
 };
 
-function readAnswer({ songs, album, playlist }: Answer): Song | undefined {
+export function readNetease({ songs, album, playlist }: NeteaseAnswer): Said | undefined {
 	// An album comes with its songs, so those are looked at last.
 	if (album) {
 		return { title: album.name, by: album.artist.name, cover: album.picUrl };
@@ -81,44 +74,9 @@ function readAnswer({ songs, album, playlist }: Answer): Song | undefined {
 	);
 }
 
-/** Cloudflare keeps the answer, also when the page is cleared. */
-const KEPT = { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 604_800 } } };
-
-async function ask(url: URL): Promise<Song | undefined> {
+/** Where NetEase says what something is called. */
+export function askNetease(url: URL): string | undefined {
 	const place = placeIn(url);
 	const question = place && QUESTIONS[place.what]?.(place.id);
-	if (!question) {
-		return undefined;
-	}
-	try {
-		const response = await fetch(`${API}${question}`, {
-			...KEPT,
-			signal: AbortSignal.timeout(2500),
-		});
-		if (!response.ok) {
-			return undefined;
-		}
-		return readAnswer(await response.json<Answer>());
-	} catch {
-		// The card has a name and a way there without it.
-		return undefined;
-	}
-}
-
-/**
- * What to put on the card. A link card of Inkstone has it already. A frame says nothing but a
- * number, so NetEase is asked, for no longer than a moment.
- */
-export async function songOf(link: LinkData): Promise<Song> {
-	const { url, site, title, text = "", author, cover } = link;
-	const [, singer, , album] = /由\s*(.+?)\s*演唱(，收录于《(.+?)》)?/u.exec(text) ?? [];
-	const by = singer ? [singer, album].filter(Boolean).join(" · ") : author;
-	const said = { title, by, cover };
-	if (by || cover) {
-		return said;
-	}
-	const place = new URL(url);
-	const asked = await ask(place);
-	// A name the writer gave it is the better one, and a host is no name.
-	return { ...said, ...asked, title: title === place.hostname ? (asked?.title ?? site) : title };
+	return question && `${API}${question}`;
 }

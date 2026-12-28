@@ -10,7 +10,6 @@
  */
 import { INKSTONE } from "../inkstone/source";
 import { markOf } from "../link/icons";
-import { isNetease } from "../link/netease";
 import { linkPicture } from "../link/picture";
 import { postAddress } from "../link/post";
 import type { LinkData } from "../link/types";
@@ -52,6 +51,14 @@ const isPost = link.kind === "post";
 /** A film or a tool with a shape and a picture. What has only a height is a card by itself. */
 const isStage = !!cover && !!player?.ratio && link.kind !== "sound";
 const isFrame = !isStage && !!player && !player.file && !player.grows;
+/** Music is a record here (Song.astro), unless its site has a better card. */
+const isRecord =
+	link.kind === "game" ||
+	(link.kind === "sound" &&
+		!player?.keeps &&
+		(!player?.file || new URL(url).hostname.endsWith("music.163.com")));
+/** A real post that is white on a dark page is no better than its words in our letters. */
+const comes = player?.grows && !(player.light && text) ? src : undefined;
 /** What has no name on it gets one under it. */
 const isNamed = isStage || (isFrame && !player.height && link.kind !== "sound");
 const mark = markOf(url, isPost);
@@ -81,8 +88,8 @@ const begun =
 	src && player?.starts ? `${src}${src.includes("?") ? "&" : "?"}${player.starts}` : src;
 ---
 
-{isNetease(new URL(url)) ? (
-	<Song link={link} />
+{isRecord ? (
+	<Song link={link} frame={{ ...frame, src: begun }} />
 ) : player?.file && link.kind === "sound" ? (
 	<Sound src={player.src} title={title} />
 ) : (
@@ -100,12 +107,14 @@ const begun =
 		]}
 		style={
 			player?.height
-				? `--height: ${String(player.height)}px; --around: ${String(player.edge ?? 0)}px`
+				? `--height: ${String(player.height)}px`
 				: `--ratio: ${String(Number(ratio.toFixed(4)))}`
 		}
-		data-post={player?.grows && src}
-		data-post-title={player?.grows && frame.title}
+		data-site={isPost && site}
+		data-post={comes}
+		data-post-title={comes && frame.title}
 		data-light={player?.light}
+		data-turns={player?.turns}
 	>
 		<link rel="stylesheet" href={styles} />
 		{isStage ? (
