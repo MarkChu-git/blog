@@ -100,9 +100,9 @@ describe("framedBy", () => {
 
 describe("strangerPolicy", () => {
 	it("gives what another site has sent an origin of its own, and one script", () => {
-		const rules = strangerPolicy("https://ink.test", "abc=").split("; ");
+		const rules = strangerPolicy("https://ink.test", "abc").split("; ");
 		expect(rules).toContain("default-src 'none'");
-		expect(rules).toContain("script-src 'sha256-abc='");
+		expect(rules).toContain("script-src 'nonce-abc'");
 		expect(rules).toContain("frame-ancestors 'self' https://ink.test");
 		const sandbox = rules.find((rule) => rule.startsWith("sandbox"));
 		expect(sandbox).toContain("allow-scripts");

@@ -1,6 +1,4 @@
 ---
-import { Buffer } from "node:buffer";
-
 /**
  * One post of another site, drawn here without a script of theirs, by packages made for that. It is
  * a page of its own in a frame (src/scripts/posts.ts), so that no article has to wait for it or
@@ -14,20 +12,16 @@ import { INKSTONE } from "../../inkstone/source";
 import { readPost } from "../../link/post";
 import { strangerPolicy } from "../../utils/security-headers";
 
-/** Says how tall it is, to the page it is on. */
-const SCRIPT = `new ResizeObserver(() => {
-	parent.postMessage({ height: document.body.offsetHeight }, location.origin);
-}).observe(document.body);`;
-
 const url = await readPost(Astro.url.searchParams);
 const theme = Astro.url.searchParams.get("theme") === "dark" ? "dark" : "light";
 if (!url) {
 	return notFound();
 }
-const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(SCRIPT));
+/** Nobody who wrote what is shown here could know it, so only the script below may run. */
+const nonce = crypto.randomUUID();
 Astro.response.headers.set(
 	"Content-Security-Policy",
-	strangerPolicy(new URL(INKSTONE).origin, Buffer.from(hash).toString("base64")),
+	strangerPolicy(new URL(INKSTONE).origin, nonce),
 );
 ---
 
@@ -54,6 +48,11 @@ Astro.response.headers.set(
 	</head>
 	<body>
 		{url.hostname === "bsky.app" ? <BlueskyPost post={url.href} /> : <MastodonPost id={url.href} />}
-		<script is:inline set:html={SCRIPT} />
+		<script is:inline nonce={nonce}>
+			// It says how tall it is, to the page it is on.
+			new ResizeObserver(() => {
+				parent.postMessage({ height: document.body.offsetHeight }, location.origin);
+			}).observe(document.body);
+		</script>
 	</body>
 </html>

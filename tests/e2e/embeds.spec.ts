@@ -106,6 +106,12 @@ test.describe("links to other sites", () => {
 	});
 
 	test("what another site has sent is no part of this one", async ({ page }) => {
+		const refused: string[] = [];
+		page.on("console", (said) => {
+			if (said.text().includes("Content Security Policy")) {
+				refused.push(said.text());
+			}
+		});
 		await page.goto(PATH.blocks);
 		const written = await page.locator("[data-post]").getAttribute("data-post");
 		const response = await page.goto((written ?? "").replace("{theme}", "dark"));
@@ -113,6 +119,15 @@ test.describe("links to other sites", () => {
 		await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 		// An origin of its own, so nothing in it can read or change what is here.
 		expect(await page.evaluate(() => globalThis.origin)).toBe("null");
+		// The one script of this site may run, and another one may not.
+		expect(refused).toStrictEqual([]);
+		await page.evaluate(() => {
+			const script = document.createElement("script");
+			script.textContent = "document.title = 'taken over'";
+			document.body.appendChild(script);
+		});
+		expect(refused).toHaveLength(1);
+		await expect(page).not.toHaveTitle("taken over");
 	});
 
 	test("a post is shown for this site's own pages only", async ({ request }) => {
