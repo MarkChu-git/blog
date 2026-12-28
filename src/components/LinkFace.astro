@@ -1,14 +1,18 @@
 ---
 /**
- * Any link, as what it is: a record to put on, a film or a tool behind its picture, a post as a
- * quotation, a page as a card. Everything here is this site's own, the picture too: another site is
- * only asked when somebody presses play. A closed `<details>` does not load a lazy frame, so that
- * takes no script. The styles are a file of their own, for the few pages with a link like this.
+ * Any link, as what it is. What another site has for this, a player or a post, is shown as that
+ * site made it. A film with a picture waits behind it: a closed `<details>` does not load a lazy
+ * frame, so that takes no script. A post is a quotation in this site's letters until the real one
+ * has come (src/scripts/posts.ts), which for some readers it never does. Everything else is a card
+ * made here, whose picture comes through this site. The styles are a file of their own, for the few
+ * pages with a link like this.
  */
 import { INKSTONE } from "../inkstone/source";
 import { markOf } from "../link/icons";
+import { linkPicture } from "../link/picture";
 import type { LinkData } from "../link/types";
-import { coverImage, LANDSCAPE } from "../utils/cover-image";
+import { coverImage } from "../utils/cover-image";
+import Sound from "./Sound.astro";
 
 import styles from "./link-card.css?url";
 
@@ -21,57 +25,88 @@ const WORDS = {
 	zh: { play: "播放", open: "在这里打开", at: "打开" },
 };
 
+/** What a player may do. */
+const ALLOW = "autoplay *; encrypted-media *; fullscreen *; clipboard-write; picture-in-picture";
+const SANDBOX =
+	"allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-presentation allow-storage-access-by-user-activation";
+
 /** Whose pictures the image service may fetch (astro.config.ts). */
 const MAY_ASK = new Set([new URL(INKSTONE).host, "i.ytimg.com"]);
+/** The shape every site draws its picture for links in. */
+const OPEN_GRAPH = 1200 / 630;
 
 const { link } = Astro.props;
-const zh = Astro.currentLocale === "zh";
-const words = zh ? WORDS.zh : WORDS.en;
+const words = Astro.currentLocale === "zh" ? WORDS.zh : WORDS.en;
 const { url, site, title, author, text, player } = link;
-// A song or a film that cannot be played here is a page like any other.
-const kind = player || link.kind === "post" ? link.kind : "page";
-const mark = markOf(url, kind === "post");
-// Pictures come through this site: whoever only reads is not seen by another one.
-const cover =
-	link.cover && MAY_ASK.has(new URL(link.cover, INKSTONE).host)
-		? { src: new URL(link.cover, INKSTONE).href, alt: "" }
-		: undefined;
-// Without a picture there is no stage to set: it is one line until it is opened.
-const isStage = !!cover && (kind === "video" || kind === "frame");
-const by = author ?? site;
+const cover = link.cover ? { src: new URL(link.cover, INKSTONE).href, alt: "" } : undefined;
 const src = player?.src.replace("{host}", Astro.url.hostname);
 const ratio = player?.ratio ?? 16 / 9;
-const size =
-	kind !== "sound" || !player?.height
-		? `--ratio: ${String(Number(ratio.toFixed(4)))}`
-		: `--height: ${String(player.height)}px`;
-const picture = isStage
-	? await coverImage(cover, ratio, [680, 1360])
-	: player
-		? await coverImage(cover, 1, [72, 144])
-		: await coverImage(cover, LANDSCAPE, kind === "post" ? [680, 1360] : [200, 400]);
+const isPost = link.kind === "post";
+/** A film or a tool with a shape and a picture. What has only a height is a card by itself. */
+const isStage = !!cover && !!player?.ratio && link.kind !== "sound";
+const isFrame = !isStage && !!player && !player.file && !player.grows;
+/** What has no name on it gets one under it. */
+const isNamed = isStage || (isFrame && !player.height && link.kind !== "sound");
+const mark = markOf(url, isPost);
+const by = author ?? site;
+const isTall = isNamed && ratio < 1;
+
+function pictureOf(at: { src: string; alt: string }) {
+	if (!MAY_ASK.has(new URL(at.src).host)) {
+		return linkPicture(at.src);
+	}
+	return isStage
+		? coverImage(at, ratio, [680, 1360])
+		: coverImage(at, OPEN_GRAPH, [400, 800, 1360]);
+}
+const picture = cover && !isFrame ? await pictureOf(cover) : undefined;
 const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
+const frame = {
+	class: "embed-player",
+	title: `${title} (${site})`,
+	loading: "lazy",
+	allow: ALLOW,
+	sandbox: SANDBOX,
+	referrerpolicy: "strict-origin-when-cross-origin",
+} as const;
+/** The same address, for one that is to begin when somebody has pressed the key. */
+const begun =
+	src && player?.starts ? `${src}${src.includes("?") ? "&" : "?"}${player.starts}` : src;
 ---
 
-<figure
-	class:list={[
-		"embed",
-		`embed-${kind}`,
-		player && (isStage ? "embed-stage" : "embed-row"),
-		kind !== "sound" && ratio < 1 && "embed-tall",
-	]}
-	style={size}
->
-	<link rel="stylesheet" href={styles} />
-	{player && src ? (
-		<>
+{player?.file && link.kind === "sound" ? (
+	<Sound src={player.src} title={title} />
+) : (
+	<figure
+		class:list={[
+			"embed",
+			isStage
+				? "embed-stage"
+				: isFrame
+					? "embed-own"
+					: isPost && text
+						? "embed-post"
+						: !player?.file && "embed-page",
+			isTall && "embed-tall",
+		]}
+		style={
+			player?.height
+				? `--height: ${String(player.height)}px; --around: ${String(player.edge ?? 0)}px`
+				: `--ratio: ${String(Number(ratio.toFixed(4)))}`
+		}
+		data-post={player?.grows && src}
+		data-post-title={player?.grows && frame.title}
+		data-light={player?.light}
+	>
+		<link rel="stylesheet" href={styles} />
+		{isStage ? (
 			<details>
 				<summary>
 					{picture && (
 						<img
 							src={picture.src}
 							srcset={picture.srcSet}
-							sizes={isStage ? "680px" : "72px"}
+							sizes="(max-width: 720px) 100vw, 680px"
 							alt=""
 							class="embed-cover"
 							loading="lazy"
@@ -79,7 +114,7 @@ const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
 					)}
 					<span class="embed-key" aria-hidden="true">
 						<svg viewBox="0 0 24 24">
-							{kind === "frame" ? (
+							{link.kind === "frame" ? (
 								<path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6" />
 							) : (
 								<path
@@ -89,61 +124,74 @@ const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
 							)}
 						</svg>
 					</span>
-					<span class="embed-hidden">{kind === "frame" ? words.open : words.play} </span>
-					<span class="embed-words">
-						<span class="embed-title">{title}</span>
-						{!isStage && <span class="embed-by">{by}</span>}
+					<span class="embed-hidden">
+						{link.kind === "frame" ? words.open : words.play} {title}
 					</span>
 				</summary>
-				{player.file ? (
-					kind === "video" ? (
-						<video class="embed-player" src={src} controls preload="none" />
-					) : (
-						<audio class="embed-player" src={src} controls preload="none" />
-					)
-				) : (
-					<iframe
-						class="embed-player"
-						src={src}
-						title={`${title} (${site})`}
+				<iframe {...frame} src={begun} />
+			</details>
+		) : isFrame ? (
+			<iframe {...frame} src={src} />
+		) : player?.file ? (
+			<video class="embed-player" src={src} controls preload="metadata" />
+		) : isPost && text ? (
+			<div class="embed-quote">
+				<blockquote cite={url}>{text}</blockquote>
+				{picture && (
+					<img
+						src={picture.src}
+						srcset={picture.srcSet}
+						sizes="(max-width: 720px) 100vw, 640px"
+						alt=""
+						class="embed-cover"
 						loading="lazy"
-						allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write; picture-in-picture"
-						sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-presentation allow-storage-access-by-user-activation"
-						referrerpolicy="strict-origin-when-cross-origin"
 					/>
 				)}
-			</details>
-			<a {...out} class="embed-out" aria-label={`${words.at} ${site}`}>
-				{(mark ?? !isStage) && (
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path class:list={[!mark && "embed-line"]} d={mark ?? "M7 17 17 7M9 7h8v8"} />
-					</svg>
+				<p class="embed-from">
+					<span>{author}</span>
+					<a {...out}>
+						{mark && (
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d={mark} />
+							</svg>
+						)}
+						{site}
+					</a>
+				</p>
+			</div>
+		) : (
+			<a {...out} class="embed-card">
+				<span class="embed-words">
+					<span class="embed-site">
+						{mark && (
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d={mark} />
+							</svg>
+						)}
+						{site}
+					</span>
+					<span class="embed-title">{title}</span>
+					{(text || author) && <span class="embed-by">{text || author}</span>}
+				</span>
+				{picture && (
+					<img
+						src={picture.src}
+						srcset={picture.srcSet}
+						sizes="(max-width: 520px) 100vw, 260px"
+						alt=""
+						class="embed-cover"
+						loading="lazy"
+					/>
 				)}
-				<span class="embed-site">{site}</span>
 			</a>
-			{isStage && (
-				<figcaption>
-					{title}
-					{by !== site && !title.includes(by) && <span class="embed-by">{by}</span>}
-				</figcaption>
-			)}
-		</>
-	) : kind === "post" ? (
-		<>
-			<blockquote cite={url}>{text}</blockquote>
-			{picture && (
-				<img
-					src={picture.src}
-					srcset={picture.srcSet}
-					sizes="680px"
-					alt=""
-					class="embed-cover"
-					loading="lazy"
-				/>
-			)}
+		)}
+		{isNamed && (
 			<figcaption>
-				<span class="embed-title">{author}</span>
-				<a {...out}>
+				<span>
+					{title}
+					{by !== site && !title.includes(by) && <span class="embed-by"> {by}</span>}
+				</span>
+				<a {...out} class="embed-out" aria-label={`${words.at} ${site}`}>
 					{mark && (
 						<svg viewBox="0 0 24 24" aria-hidden="true">
 							<path d={mark} />
@@ -152,31 +200,6 @@ const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
 					{site}
 				</a>
 			</figcaption>
-		</>
-	) : (
-		<a {...out} class="embed-card">
-			<span class="embed-words">
-				<span class="embed-site">
-					{mark && (
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d={mark} />
-						</svg>
-					)}
-					{site}
-				</span>
-				<span class="embed-title">{title}</span>
-				{(text || author) && <span class="embed-by">{text || author}</span>}
-			</span>
-			{picture && (
-				<img
-					src={picture.src}
-					srcset={picture.srcSet}
-					sizes="200px"
-					alt=""
-					class="embed-cover"
-					loading="lazy"
-				/>
-			)}
-		</a>
-	)}
-</figure>
+		)}
+	</figure>
+)}

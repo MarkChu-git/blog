@@ -82,7 +82,7 @@
   transition: color 200ms ease;
 }
 
-.branched-menu__section[data-open] .branched-menu__head,
+/* LOCAL PATCH: only the current one is dark. An open section beside it looked current as well. */
 .branched-menu__head[data-active] {
   color: var(--bm-ink);
 }

@@ -900,9 +900,20 @@ a:active:not(.astryx-button) {
 [data-look="link"] .prose {
 	inline-size: min(35rem, 100%);
 }
-[data-thought][data-look="link"] :is(.embed-video, .embed-frame) {
-	max-inline-size: min(30rem, calc(45svh * var(--ratio)));
+[data-thought][data-look="link"] :is(.embed-stage, .embed-own) {
+	max-inline-size: min(30rem, calc(45svh * var(--ratio, 4)));
 	margin-inline: auto;
+}
+/* The thoughts lie on top of each other, so a lazy frame in any of them would think it is seen. Only
+   the ring says when one is. */
+@media (scripting: enabled) {
+	[data-thought]:not([data-seen]) .embed-own {
+		block-size: var(--height, auto);
+		aspect-ratio: var(--ratio, auto);
+	}
+	[data-thought]:not([data-seen]) .embed-own iframe {
+		display: none;
+	}
 }
 [data-thought] .prose.prose img:not(.embed-cover) {
 	max-block-size: min(20rem, 45svh);

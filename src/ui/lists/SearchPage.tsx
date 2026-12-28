@@ -9,7 +9,7 @@ import { Fragment } from "react";
 import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
 import { decodeSnippet, MARK_TAG } from "../../utils/snippet";
-import { Container, PageHeader, Split } from "../Container";
+import { Column, Container, PageHeader } from "../Container";
 
 const styles = stylex.create({
 	form: {
@@ -95,7 +95,7 @@ export function SearchPage({
 	return (
 		<Container>
 			<PageHeader title={t.title} />
-			<Split>
+			<Column>
 				<form
 					method="get"
 					action={localePath(locale, "/search")}
@@ -140,7 +140,7 @@ export function SearchPage({
 						))}
 					</ol>
 				) : null}
-			</Split>
+			</Column>
 		</Container>
 	);
 }

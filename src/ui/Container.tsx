@@ -34,11 +34,13 @@ const styles = stylex.create({
 	},
 	margin: { minWidth: 0 },
 	body: { minWidth: 0, gridColumn: { default: "auto", [WIDE]: 2 } },
+	column: { maxWidth: "680px" },
 	header: {
 		display: "grid",
 		gridTemplateColumns: {
 			default: "minmax(0, 1fr)",
-			[MEDIUM]: "minmax(0, 1fr) minmax(0, 21rem)",
+			// As wide as the pictures beside a list (PostIndex), which stand under it.
+			[MEDIUM]: "minmax(0, 1fr) minmax(0, 22rem)",
 		},
 		columnGap: spacingVars["--spacing-10"],
 		rowGap: spacingVars["--spacing-4"],
@@ -80,6 +82,11 @@ export function Split({ margin, children }: { margin?: ReactNode; children?: Rea
 			<div {...stylex.props(styles.body)}>{children}</div>
 		</div>
 	);
+}
+
+/** A column as wide as running text that starts where the title does. */
+export function Column({ children }: { children?: ReactNode }) {
+	return <div {...stylex.props(styles.column)}>{children}</div>;
 }
 
 /** The words at the top of a list (src/utils/page-intro.ts). */

@@ -19,7 +19,21 @@ import { fromCard, fromFrame } from "../link/read";
 import type { LinkData } from "../link/types";
 import { hasClass, isNamed, within } from "./nodes";
 
-export type Tone = "note" | "tip" | "warning" | "danger";
+/** What a callout is for. Each has a shape of its own (src/components/Callout.astro). */
+export const TONES = [
+	"note",
+	"info",
+	"summary",
+	"todo",
+	"tip",
+	"success",
+	"important",
+	"example",
+	"question",
+	"warning",
+	"danger",
+] as const;
+export type Tone = (typeof TONES)[number];
 
 export type Piece =
 	| { kind: "html"; html: string }
@@ -29,10 +43,40 @@ export type Piece =
 	| { kind: "callout"; tone: Tone; sign?: string; title?: string; pieces: Piece[] }
 	| { kind: "button"; href: string; label: string }
 	| { kind: "image"; attributes: Record<string, string> }
-	| { kind: "link"; link: LinkData };
+	| { kind: "link"; link: LinkData }
+	/** A sound of the writer's own, with its title. */
+	| { kind: "sound"; src: string; title: string }
+	/** A file to take away: its title, and what it is ("CSV · 1.4 KB"). */
+	| { kind: "file"; href: string; name?: string; title: string; about: string }
+	/** The works a text names, as a list. */
+	| { kind: "references"; html: string };
 
-/** Inkstone's callouts have a colour and a sign of the writer's choice; those here have a meaning. */
-const TONES: Record<string, Tone> = { green: "tip", yellow: "warning", red: "danger" };
+/**
+ * Inkstone's callouts have a sign and a colour; those here have a meaning. These are the pairs that
+ * `> [!tip]` and its like are kept as.
+ */
+const MEANINGS: Partial<Record<string, Tone>> = {
+	"📝 blue": "note",
+	"ℹ️ blue": "info",
+	"📋 blue": "summary",
+	"☑️ blue": "todo",
+	"💡 green": "tip",
+	"✅ green": "success",
+	"❗ purple": "important",
+	"🔎 purple": "example",
+	"❓ yellow": "question",
+	"⚠️ yellow": "warning",
+	"🛑 red": "danger",
+	"❌ red": "danger",
+	"🐛 red": "danger",
+};
+/** What is left when somebody chose the two apart. */
+const BY_COLOR: Partial<Record<string, Tone>> = {
+	green: "tip",
+	yellow: "warning",
+	red: "danger",
+	purple: "important",
+};
 /** What stands on a callout anyway, and says no more than its colour. */
 const USUAL_SIGNS = new Set(["💡", "ℹ️", "📝", "⚠️", "🛑", "✅"]);
 
@@ -49,22 +93,73 @@ function calloutOf(card: Element): Piece {
 	const color = /kg-callout-card-(\w+)/u.exec(card.attribs.class)?.[1] ?? "";
 	const emoji = within(card, "kg-callout-emoji");
 	const sign = emoji ? DomUtils.textContent(emoji).trim() : "";
+	const meaning = MEANINGS[`${sign} ${color}`];
 	const text = within(card, "kg-callout-text")?.children ?? [];
 	// `> [!warning] Mind` becomes a first line in bold.
 	const [first, second] = [text.at(0), text.at(1)];
 	const isTitled = isNamed(first, "strong") && isNamed(second, "br");
 	return {
 		kind: "callout",
-		tone: TONES[color] ?? "note",
-		sign: sign && !USUAL_SIGNS.has(sign) ? sign : undefined,
+		tone: meaning ?? BY_COLOR[color] ?? "note",
+		sign: sign && !meaning && !USUAL_SIGNS.has(sign) ? sign : undefined,
 		title: isTitled ? DomUtils.textContent(first) : undefined,
 		pieces: cut(isTitled ? text.slice(2) : text),
 	};
 }
 
+const textOf = (card: Element, name: string) => {
+	const part = within(card, name);
+	return part ? DomUtils.textContent(part).trim() : "";
+};
+
+function soundOf(card: Element): Piece | undefined {
+	const audio = DomUtils.getElementsByTagName("audio", card).at(0);
+	return audio && { kind: "sound", src: audio.attribs.src, title: textOf(card, "kg-audio-title") };
+}
+
+function fileOf(card: Element): Piece | undefined {
+	const link = childNamed(card, "a");
+	return (
+		link && {
+			kind: "file",
+			href: link.attribs.href,
+			name: link.attribs.download,
+			title: textOf(card, "kg-file-card-title") || link.attribs.download,
+			about: textOf(card, "kg-file-card-metadata"),
+		}
+	);
+}
+
+/** A table in a frame of its own: one that is wider than the column moves in it, not the page. */
+const tableOf = (table: Element): Piece => ({
+	kind: "element",
+	name: "div",
+	// Whoever has no mouse has to reach it to move it.
+	attributes: { class: "table-frame", tabindex: "0" },
+	pieces: [
+		{ kind: "element", name: "table", attributes: table.attribs, pieces: cut(table.children) },
+	],
+});
+
+const isInBlock = (element: Element): boolean =>
+	hasClass(element, "ink-block") ||
+	(element.parent !== null && isTag(element.parent) && isInBlock(element.parent));
+
 /** What has a component of its own here, or nothing. */
 function ownPiece(element: Element): Piece | undefined {
 	const { name, attribs: attributes } = element;
+	if (name === "table" && !isInBlock(element)) {
+		return tableOf(element);
+	}
+	if (hasClass(element, "references")) {
+		return { kind: "references", html: htmlOf(element.children) };
+	}
+	if (hasClass(element, "kg-audio-card")) {
+		return soundOf(element);
+	}
+	if (hasClass(element, "kg-file-card")) {
+		return fileOf(element);
+	}
 	if (name === "pre") {
 		return codeOf(element);
 	}
@@ -186,7 +281,13 @@ function withFootnotes(root: ParentNode, name: string): void {
 				`<li id="${name}note-${i + 1}">${notes.get(label) ?? ""} <a href="#${name}ref-${i + 1}" aria-label="↑">↑</a></li>`,
 		);
 		const [list] = parseDocument(`<ol class="footnotes">${items.join("")}</ol>`).children;
-		DomUtils.appendChild(root, list);
+		// The remarks belong to the text, so they come before the works it names.
+		const works = root.children.find((child) => isTag(child) && hasClass(child, "references"));
+		if (works) {
+			DomUtils.prepend(works, list);
+		} else {
+			DomUtils.appendChild(root, list);
+		}
 	}
 }
 

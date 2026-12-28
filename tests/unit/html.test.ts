@@ -65,8 +65,26 @@ describe("callouts", () => {
 		["yellow", "warning"],
 		["red", "danger"],
 		["pink", "note"],
+		["purple", "important"],
 	])("in %s are a %s", (color, tone) => {
 		expect(callout(color, "", "x")).toMatchObject({ kind: "callout", tone });
+	});
+
+	it.each([
+		["📝", "blue", "note"],
+		["ℹ️", "blue", "info"],
+		["📋", "blue", "summary"],
+		["☑️", "blue", "todo"],
+		["💡", "green", "tip"],
+		["✅", "green", "success"],
+		["❗", "purple", "important"],
+		["🔎", "purple", "example"],
+		["❓", "yellow", "question"],
+		["⚠️", "yellow", "warning"],
+		["🛑", "red", "danger"],
+		["🐛", "red", "danger"],
+	])("with %s in %s are a %s, without the sign", (sign, color, tone) => {
+		expect(callout(color, sign, "x")).toMatchObject({ tone, sign: undefined });
 	});
 
 	it("take a first line in bold for their title", () => {
@@ -83,6 +101,7 @@ describe("callouts", () => {
 	it("keep a sign only when it says more than the colour", () => {
 		expect(callout("blue", "📝", "x")).toMatchObject({ sign: undefined });
 		expect(callout("blue", "🐈", "x")).toMatchObject({ sign: "🐈" });
+		expect(callout("green", "❓", "x")).toMatchObject({ tone: "tip", sign: "❓" });
 	});
 });
 
@@ -151,5 +170,49 @@ describe("plainText", () => {
 			),
 		);
 		expect(words).toBe("One two three 4");
+	});
+});
+
+describe("blocks that take the width of the column", () => {
+	it("frames a table, so that it moves and not the page", () => {
+		expect(only('<table class="a"><tbody><tr><td>1</td></tr></tbody></table>')).toMatchObject({
+			kind: "element",
+			name: "div",
+			attributes: { class: "table-frame", tabindex: "0" },
+			pieces: [{ kind: "element", name: "table", attributes: { class: "a" } }],
+		});
+	});
+
+	it("leaves the table of a block of Inkstone's alone", () => {
+		const block = '<div class="ink-block"><table><tbody><tr><td>1</td></tr></tbody></table></div>';
+		expect(only(block)).toStrictEqual({ kind: "html", html: block });
+	});
+
+	it("knows a sound and a file", () => {
+		expect(
+			only(
+				'<div class="kg-card kg-audio-card"><audio src="/media/a.mp3"></audio><div class="kg-audio-title">Key</div></div>',
+			),
+		).toStrictEqual({ kind: "sound", src: "/media/a.mp3", title: "Key" });
+		expect(
+			only(
+				'<div class="kg-card kg-file-card"><a href="/media/a.csv" download="a.csv"><div class="kg-file-card-metadata">CSV</div></a></div>',
+			),
+		).toStrictEqual({
+			kind: "file",
+			href: "/media/a.csv",
+			name: "a.csv",
+			title: "a.csv",
+			about: "CSV",
+		});
+	});
+
+	it("puts the notes of a text before the works it names", () => {
+		const pieces = piecesOf(
+			'<p>Said[^1]</p><p>[^1]: So</p><ol class="references"><li>A book</li></ol>',
+		);
+		expect(pieces.map(({ kind }) => kind)).toStrictEqual(["html", "references"]);
+		expect(pieces[0]).toMatchObject({ html: expect.stringContaining("footnotes") as string });
+		expect(pieces[1]).toStrictEqual({ kind: "references", html: "<li>A book</li>" });
 	});
 });

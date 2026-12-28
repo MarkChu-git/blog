@@ -23,6 +23,7 @@ const PAGES: Record<string, string[]> = {
 	"/search.json": ["blog", "notes", "docs"],
 	"/rss.xml": ["blog"],
 	"/og/site.jpg": ["blog"],
+	"/og/link.webp": ["blog", "notes", "docs"],
 	"/og/[collection]/[slug].jpg": ["blog", "docs"],
 };
 /** One for both languages. */

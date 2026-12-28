@@ -23,7 +23,8 @@ const styles = stylex.create({
 		display: "grid",
 		gridTemplateColumns: {
 			default: "minmax(0, 1fr)",
-			[MEDIUM]: "minmax(0, 1fr) minmax(0, 24rem)",
+			// As wide as the pictures beside the writing (PostIndex), further down.
+			[MEDIUM]: "minmax(0, 1fr) minmax(0, 22rem)",
 		},
 		columnGap: "4rem",
 		rowGap: spacingVars["--spacing-6"],

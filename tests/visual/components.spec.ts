@@ -1,51 +1,21 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
+import { TONES } from "../../src/inkstone/html";
 import { ARTICLE } from "../e2e/helpers";
 import { PATH, TITLE } from "../support/picks";
 import { openPalette, openStable, THEMES, type Theme } from "../support/stabilize";
 
 const WIDE_ARTICLE = 1100;
 
-const VARIANTS = {
-	note: { glyph: "i", label: "Note" },
-	tip: { glyph: "✓", label: "Tip" },
-	warning: { glyph: "!", label: "Warning" },
-	danger: { glyph: "!", label: "Danger" },
-} as const;
-
-/**
- * The page has one callout. The other tones are cloned from it with the class, glyph and label the
- * real Callout.astro would emit, so the component's own scoped styles are what get captured.
- */
-async function showCallout(page: Page, variant: keyof typeof VARIANTS) {
-	const { glyph, label } = VARIANTS[variant];
-	await page.evaluate(
-		({ variant: v, glyph: g, label: l }) => {
-			const source = document.querySelector<HTMLElement>("aside.callout");
-			const icon = source?.querySelector(".callout-icon");
-			const text = source?.querySelector(".callout-label");
-			if (!source || !icon || !text) {
-				throw new Error("no callout in the article");
-			}
-			source.className = `callout callout--${v}`;
-			icon.textContent = g;
-			text.textContent = l;
-			source.dataset.visualTarget = "";
-		},
-		{ variant, glyph, label },
-	);
-	return page.locator("[data-visual-target]");
-}
-
 for (const theme of THEMES) {
 	test.describe(`components (${theme})`, () => {
 		test.describe("callouts", () => {
-			for (const variant of Object.keys(VARIANTS) as (keyof typeof VARIANTS)[]) {
-				test(`the ${variant} callout`, async ({ page }) => {
-					await openStable(page, ARTICLE, theme);
-					const callout = await showCallout(page, variant);
+			for (const tone of TONES) {
+				test(`the ${tone} callout`, async ({ page }) => {
+					await openStable(page, PATH.blocks, theme);
+					const callout = page.locator(`aside.callout--${tone}:not(.callout--signed)`);
 					await callout.scrollIntoViewIfNeeded();
-					await expect(callout).toHaveScreenshot(`callout-${variant}-${theme}.webp`);
+					await expect(callout).toHaveScreenshot(`callout-${tone}-${theme}.webp`);
 				});
 			}
 		});

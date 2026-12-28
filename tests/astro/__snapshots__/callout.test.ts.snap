@@ -1,9 +1,23 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`callout > markup of danger 1`] = `"<aside class="callout callout--danger"><span class="callout-icon" aria-hidden="true">!</span><span class="callout-label">Title</span><div class="callout-body"><p>Body</p></div></aside>"`;
+exports[`callout > markup of danger 1`] = `"<aside class="callout callout--danger"><div class="callout-head"><span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 3.700h7l4.8 4.800v7l-4.8 4.800h-7l-4.8-4.800v-7zM12 8v4.800M12 16v.1"></path></svg></span><span class="callout-label">Title</span></div><div class="callout-body"><p>Body</p></div></aside>"`;
 
-exports[`callout > markup of note 1`] = `"<aside class="callout callout--note"><span class="callout-icon" aria-hidden="true">i</span><span class="callout-label">Title</span><div class="callout-body"><p>Body</p></div></aside>"`;
+exports[`callout > markup of example 1`] = `"<aside class="callout callout--example"><div class="callout-head"><span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.7 4.500a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.400M15.3 15.300l4.5 4.5"></path></svg></span><span class="callout-label">Title</span></div><div class="callout-body"><p>Body</p></div></aside>"`;
 
-exports[`callout > markup of tip 1`] = `"<aside class="callout callout--tip"><span class="callout-icon" aria-hidden="true">✓</span><span class="callout-label">Title</span><div class="callout-body"><p>Body</p></div></aside>"`;
+exports[`callout > markup of important 1`] = `"<aside class="callout callout--important"><div class="callout-head"><span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M5.1 8l13.8 8M18.9 8L5.1 16"></path></svg></span><span class="callout-label">Title</span></div><div class="callout-body"><p>Body</p></div></aside>"`;
 
-exports[`callout > markup of warning 1`] = `"<aside class="callout callout--warning"><span class="callout-icon" aria-hidden="true">!</span><span class="callout-label">Title</span><div class="callout-body"><p>Body</p></div></aside>"`;
+exports[`callout > markup of info 1`] = `"<aside class="callout callout--info"><div class="callout-head"><span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.500a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M12 11v5.500M12 7.700v.1"></path></svg></span><span class="callout-label">Title</span></div><div class="callout-body"><p>Body</p></div></aside>"`;
+
+exports[`callout > markup of note 1`] = `"<aside class="callout callout--note"><div class="callout-head"><span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 19.5l1-4L16 5a2.1 2.1 0 0 1 3 3L8.5 18.500zM14 7l3 3"></path></svg></span><span class="callout-label">Title</span></div><div class="callout-body"><p>Body</p></div></aside>"`;
+
+exports[`callout > markup of question 1`] = `"<aside class="callout callout--question"><div class="callout-head"><span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M9.7 9.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.2.9-1.2 1.7M12 16.4v.1"></path></svg></span><span class="callout-label">Title</span></div><div class="callout-body"><p>Body</p></div></aside>"`;
+
+exports[`callout > markup of success 1`] = `"<aside class="callout callout--success"><div class="callout-head"><span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.700l4.7 4.700L19 7.5"></path></svg></span><span class="callout-label">Title</span></div><div class="callout-body"><p>Body</p></div></aside>"`;
+
+exports[`callout > markup of summary 1`] = `"<aside class="callout callout--summary"><div class="callout-head"><span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6.500h14M5 12h14M5 17.500h8"></path></svg></span><span class="callout-label">Title</span></div><div class="callout-body"><p>Body</p></div></aside>"`;
+
+exports[`callout > markup of tip 1`] = `"<aside class="callout callout--tip"><div class="callout-head"><span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 17c0-2-3.5-3.3-3.5-7.200a6 6 0 0 1 12 0c0 3.9-3.5 5.2-3.5 7.200zM10 20.500h4"></path></svg></span><span class="callout-label">Title</span></div><div class="callout-body"><p>Body</p></div></aside>"`;
+
+exports[`callout > markup of todo 1`] = `"<aside class="callout callout--todo"><div class="callout-head"><span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 4.500h7a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-7a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4"></path></svg></span><span class="callout-label">Title</span></div><div class="callout-body"><p>Body</p></div></aside>"`;
+
+exports[`callout > markup of warning 1`] = `"<aside class="callout callout--warning"><div class="callout-head"><span class="callout-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4.500l8.5 15h-17zM12 10.300v4M12 16.900v.1"></path></svg></span><span class="callout-label">Title</span></div><div class="callout-body"><p>Body</p></div></aside>"`;

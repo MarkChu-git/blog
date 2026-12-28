@@ -39,7 +39,7 @@ const PLAYERS: [RegExp, LinkKind][] = [
 	[/^embed\.(?:music|podcasts)\.apple\.com$|spotify\.com$|soundcloud\.com$/u, "sound"],
 	[/deezer\.com$|tidal\.com$|music\.163\.com$|y\.qq\.com$/u, "sound"],
 	[/vimeo\.com$|bilibili\.com$|twitch\.tv$|v\.qq\.com$|youku\.com$/u, "video"],
-	[/tiktok\.com$|douyin\.com$|loom\.com$/u, "video"],
+	[/tiktok\.com$|douyin\.com$|dailymotion\.com$/u, "video"],
 ];
 
 /** The film behind a player of YouTube, whose picture and page have the same name. */
@@ -58,7 +58,7 @@ function sizeOf({ attribs: { style = "", height = "" } }: Element) {
 	};
 }
 
-/** Something of another site in a frame. It is shown as a key to press, and opens in its place. */
+/** Something of another site in a frame. */
 export function fromFrame(card: Element): LinkData | undefined {
 	const frame = DomUtils.findOne(({ name }) => name === "iframe", card.children);
 	const url = readUrl(frame?.attribs.src ?? "");

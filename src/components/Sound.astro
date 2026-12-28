@@ -1,0 +1,54 @@
+---
+/**
+ * A sound of the writer's, on a panel with a key. `src/scripts/sound.ts` works it; without scripts
+ * it is the browser's own player.
+ */
+import { INKSTONE } from "../inkstone/source";
+
+export interface Props {
+	src: string;
+	title: string;
+}
+
+const zh = Astro.currentLocale === "zh";
+const words = zh
+	? { play: "播放", pause: "暂停", place: "播放位置", sound: "声音" }
+	: { play: "Play", pause: "Pause", place: "Place in the sound", sound: "Sound" };
+const { src } = Astro.props;
+const title = Astro.props.title || words.sound;
+---
+
+<div class="panel sound" role="group" aria-label={title}>
+	<button
+		type="button"
+		class="panel-key"
+		aria-label={words.play}
+		data-play={words.play}
+		data-pause={words.pause}
+	>
+		<svg viewBox="0 0 24 24" aria-hidden="true" class="solid">
+			<path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z" />
+		</svg>
+		<svg viewBox="0 0 24 24" aria-hidden="true" class="solid">
+			<path d="M8 6h2v12H8zM14 6h2v12h-2z" />
+		</svg>
+	</button>
+	<div class="panel-words">
+		<span class="panel-title">{title}</span>
+		<div class="sound-bar">
+			<input
+				type="range"
+				class="sound-way"
+				aria-label={words.place}
+				min="0"
+				max="1"
+				step="0.001"
+				value="0"
+			/>
+			<span class="panel-about" data-time>
+				0:00
+			</span>
+		</div>
+		<audio src={new URL(src, INKSTONE).href} controls preload="metadata"></audio>
+	</div>
+</div>

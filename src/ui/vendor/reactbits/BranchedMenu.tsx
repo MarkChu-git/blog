@@ -189,7 +189,8 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
         const kids = item.children;
         const isOpen = kids ? open.has(i) : false;
         const leafValue = item.value ?? item.label;
-        const leafActive = !kids && leafValue === active;
+        /* LOCAL PATCH: the head of a section can be the current one too, not only a plain row. */
+        const leafActive = leafValue === active;
         const bodyH = kids ? PAD * 2 + kids.length * rowHeight : 0;
         return (
           <div key={item.value ?? item.label} className="branched-menu__section" data-open={isOpen ? '' : undefined}>

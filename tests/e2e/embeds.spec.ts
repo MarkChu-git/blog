@@ -1,46 +1,92 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-/** The seed has a song in a thought: on the page of the thoughts, and in the ring on the home page. */
+import { PATH } from "../support/picks";
+
 const isElsewhere = (url: string) =>
 	!url.startsWith("data:") && new URL(url).hostname !== "localhost";
 
-test.describe("a song in a thought", () => {
-	test.beforeEach(async ({ page }) => {
-		// What another site answers with is not what is tested, only when it is asked.
-		await page.route(
-			(url) => isElsewhere(url.href),
-			async (route) => {
-				await route.fulfill({ contentType: "text/html", body: "<p>player</p>" });
-			},
-		);
+/** What another site answers with is not what is tested, only when it is asked. */
+async function answer(page: Page, body: string) {
+	const asked: string[] = [];
+	await page.route(
+		(url) => isElsewhere(url.href),
+		async (route) => {
+			asked.push(new URL(route.request().url()).hostname);
+			await route.fulfill({ contentType: "text/html", body });
+		},
+	);
+	return asked;
+}
+
+test.describe("links to other sites", () => {
+	test("a song in a thought is the card its own site has for it", async ({ page }) => {
+		await answer(page, "<p>player</p>");
+		await page.goto("/zh/notes");
+		const song = page.locator('.embed-own iframe[title^="Clair de Lune"]');
+		await song.scrollIntoViewIfNeeded();
+		await expect(song).toHaveAttribute("src", /^https:\/\/embed\.music\.apple\.com\//u);
+		await expect(song.contentFrame().getByText("player")).toBeVisible();
 	});
 
-	test("asks another site only when it is played", async ({ page }) => {
-		const asked: string[] = [];
-		page.on("request", (request) => {
-			if (isElsewhere(request.url())) {
-				asked.push(new URL(request.url()).hostname);
-			}
-		});
-		await page.goto("/notes");
-		const song = page.locator(".embed", { hasText: "Clair de Lune" });
-		await song.scrollIntoViewIfNeeded();
+	test("the home page asks nobody for it until the ring is turned there", async ({ page }) => {
+		const asked = await answer(page, "<p>player</p>");
+		await page.goto("/");
+		const ring = page.locator("[data-focus]");
+		await ring.scrollIntoViewIfNeeded();
 		await page.waitForLoadState("networkidle");
 		expect(asked).toEqual([]);
-		await song.locator("summary").click();
-		await expect(song.frameLocator("iframe").getByText("player")).toBeVisible();
-		expect(asked).toEqual(["embed.music.apple.com"]);
+		const { index, last } = await ring.evaluate((view) => {
+			const all = [...view.querySelectorAll("[data-thought]")];
+			return { index: all.findIndex((one) => one.querySelector("iframe")), last: all.length - 1 };
+		});
+		await ring.evaluate((view, at) => {
+			view.scrollTo({ left: (view.scrollWidth - view.clientWidth) * at });
+		}, index / last);
+		await expect(ring.locator("iframe").contentFrame().getByText("player")).toBeVisible();
 	});
 
-	test("opens with the keyboard too, and links to where it is from", async ({ page }) => {
-		await page.goto("/zh/notes");
-		const song = page.locator(".embed", { hasText: "Clair de Lune" });
-		await expect(song.getByRole("link", { name: "Apple Music" })).toHaveAttribute(
-			"href",
-			/^https:\/\/music\.apple\.com\//u,
-		);
-		await song.locator("summary").focus();
+	test("a film asks another site only when it is played, with a key too", async ({ page }) => {
+		const asked = await answer(page, "<p>player</p>");
+		await page.goto(PATH.blocks);
+		const film = page.locator(".embed-stage", { hasText: "Big Buck Bunny" });
+		await film.scrollIntoViewIfNeeded();
+		await expect(film.locator("img")).toBeVisible();
+		expect(asked.filter((host) => host.includes("youtube"))).toEqual([]);
+		await film.locator("summary").focus();
 		await page.keyboard.press("Enter");
-		await expect(song.locator("iframe")).toBeVisible();
+		await expect(film.locator("iframe").contentFrame().getByText("player")).toBeVisible();
+	});
+
+	test("a post is quoted, and then it is the real one, as tall as it says", async ({ page }) => {
+		await answer(
+			page,
+			`<p>the real one</p><script>parent.postMessage({ height: 333 }, "*")</script>`,
+		);
+		await page.goto(PATH.blocks);
+		const post = page.locator("[data-post]");
+		await post.scrollIntoViewIfNeeded();
+		const frame = post.locator("iframe");
+		await expect(frame.contentFrame().getByText("the real one")).toBeVisible();
+		await expect(frame).toHaveCSS("height", "333px");
+		await expect(post.locator("blockquote")).toBeHidden();
+	});
+
+	test("a post that does not come stays quoted", async ({ page }) => {
+		await page.route(
+			(url) => isElsewhere(url.href),
+			(route) => route.abort(),
+		);
+		await page.goto(PATH.blocks);
+		const post = page.locator("[data-post]");
+		await post.scrollIntoViewIfNeeded();
+		await expect(post.locator("iframe")).toHaveCount(1);
+		await expect(post.locator("blockquote")).toBeVisible();
+	});
+
+	test("a picture is fetched for this site's own cards only", async ({ request }) => {
+		const response = await request.get(
+			`/og/link.webp?src=https%3A%2F%2Fexample.com%2Fa.jpg&w=800&sign=${"0".repeat(64)}`,
+		);
+		expect(response.status()).toBe(404);
 	});
 });

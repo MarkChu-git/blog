@@ -24,37 +24,42 @@ describe("a link to another site", () => {
 		expect(root.querySelector("iframe, details")).toBeNull();
 	});
 
-	it("keeps a player closed, lazy and in a sandbox until it is asked for", async () => {
+	it("shows a player as its site made it, lazy and in a sandbox", async () => {
 		const root = await show({ kind: "sound", author: "Somebody", player });
-		expect(root.querySelector("details")?.hasAttribute("open")).toBe(false);
-		const frame = root.querySelector("details > iframe");
+		expect(root.querySelector("figure")?.className).toBe("embed embed-own");
+		const frame = root.querySelector("figure > iframe");
 		expect(frame?.getAttribute("loading")).toBe("lazy");
 		expect(frame?.getAttribute("sandbox")).not.toContain("allow-top-navigation");
-		expect(frame?.getAttribute("title")).toContain("Example");
+		expect(frame?.getAttribute("title")).toBe("A <b>title</b> (Example)");
 		expect(frame?.getAttribute("src")).not.toContain("{host}");
-		expect(root.querySelector("summary")?.textContent).toMatch(
-			/Play\s+A <b>title<\/b>\s*Somebody/u,
-		);
-		expect(root.querySelector(".embed-out")?.getAttribute("aria-label")).toBe("Open in Example");
+		// It has its cover and its names on it already.
+		expect(root.querySelector("figcaption, img")).toBeNull();
 	});
 
-	it("is a stage with a picture and one line without", async () => {
+	it("keeps a film behind its picture, and begins when that is pressed", async () => {
 		const video = {
 			kind: "video",
-			player: { src: "https://player.example.com/1", ratio: 0.5625 },
+			player: { src: "https://player.example.com/1", starts: "autoplay=1", ratio: 0.5625 },
 		} as const;
-		const plain = await show(video);
-		expect(plain.querySelector("figure")?.className).toContain("embed-row");
 		const stage = await show({ ...video, cover: "/media/a.jpg" });
 		expect(stage.querySelector("figure")?.className).toMatch(/embed-stage embed-tall/u);
+		expect(stage.querySelector("details")?.hasAttribute("open")).toBe(false);
+		expect(stage.querySelector("details > iframe")?.getAttribute("src")).toBe(
+			"https://player.example.com/1?autoplay=1",
+		);
+		expect(stage.querySelector("summary")?.textContent).toMatch(/Play\s+A <b>title<\/b>/u);
 		expect(stage.querySelector("figcaption")?.textContent).toContain("A <b>title</b>");
+		expect(stage.querySelector(".embed-out")?.getAttribute("aria-label")).toBe("Open in Example");
+		const plain = await show(video);
+		expect(plain.querySelector("figure > iframe")?.getAttribute("src")).toBe(video.player.src);
 	});
 
-	it("shows a picture of Inkstone, and asks no other site for one", async () => {
+	it("shows the picture of another site through this one", async () => {
 		const own = await show({ cover: "https://ink.test/media/a.jpg" });
 		expect(own.querySelector("img")?.getAttribute("src")).toMatch(/\S/u);
 		const other = await show({ cover: "https://elsewhere.test/a.jpg" });
-		expect(other.querySelector("img")).toBeNull();
+		expect(other.querySelector("img")?.getAttribute("src")).toMatch(/^\/og\/link\.webp\?/u);
+		expect(other.querySelector("img")?.getAttribute("srcset")).not.toMatch(/(?:^|, )https?:/u);
 	});
 
 	it("is a card for a song that cannot be played here", async () => {
@@ -66,13 +71,26 @@ describe("a link to another site", () => {
 		const file = { src: "https://example.com/a.mp3", file: true };
 		const root = await show({ kind: "sound", player: file });
 		expect(root.querySelector("iframe")).toBeNull();
-		expect(root.querySelector("audio")?.getAttribute("preload")).toBe("none");
+		expect(root.querySelector("audio")?.getAttribute("src")).toBe(file.src);
 	});
 
 	it("quotes a post, and says who, and where it is from", async () => {
 		const root = await show({ kind: "post", author: "Somebody", text: "Hello" });
 		expect(root.querySelector("blockquote")?.textContent).toBe("Hello");
 		expect(root.querySelector("blockquote")?.getAttribute("cite")).toBe(url);
-		expect(root.querySelector("figcaption")?.textContent).toMatch(/Somebody\s*Example/u);
+		expect(root.querySelector(".embed-from")?.textContent).toMatch(/Somebody\s*Example/u);
+	});
+
+	it("quotes it until the real one has come, which a script asks for", async () => {
+		const src = "https://post.example.com/1/embed";
+		const root = await show({
+			kind: "post",
+			text: "Hello",
+			player: { src, grows: true, light: true },
+		});
+		expect(root.querySelector("blockquote")?.textContent).toBe("Hello");
+		expect(root.querySelector("iframe")).toBeNull();
+		expect(root.querySelector("figure")?.dataset.post).toBe(src);
+		expect(root.querySelector("figure")?.dataset.light).toBeDefined();
 	});
 });

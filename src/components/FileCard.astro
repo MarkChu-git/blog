@@ -1,0 +1,27 @@
+---
+/** A file of the writer's, to take away (blocks.css, "panel"). */
+export interface Props {
+	href: string;
+	/** What it is called once it is taken. */
+	name?: string;
+	title: string;
+	about: string;
+}
+
+const { href, name, title, about } = Astro.props;
+---
+
+<a class="panel file" href={href} download={name}>
+	<span class="panel-key" aria-hidden="true">
+		<svg viewBox="0 0 24 24">
+			<path d="M13.5 3.5h-6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-10Zm0 0v5h5" />
+		</svg>
+	</span>
+	<span class="panel-words">
+		<span class="panel-title">{title}</span>
+		<span class="panel-about">{about}</span>
+	</span>
+	<svg viewBox="0 0 24 24" aria-hidden="true">
+		<path d="M12 4.5v11m-4.5-4.5 4.5 4.5 4.5-4.5M5 19.5h14" />
+	</svg>
+</a>

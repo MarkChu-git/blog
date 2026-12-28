@@ -28,10 +28,54 @@ describe("players that follow from the address", () => {
 		["https://music.163.com/#/song?id=186016", "id=186016"],
 		["https://www.figma.com/design/abc/Name", "figma.com"],
 		["https://www.google.com/maps/place/West+Lake/@30.24,120.13,14z", "ll=30.24%2C120.13&z=14"],
+		["https://x.com/jack/status/20", "platform.twitter.com/embed/Tweet.html?id=20"],
+		["https://twitter.com/jack/status/20?s=1", "platform.twitter.com/embed/Tweet.html?id=20"],
+		["https://www.threads.net/@a.b/post/Cu-X", "www.threads.com/@a.b/post/Cu-X/embed"],
+		["https://www.instagram.com/a/reel/Cu-X/", "instagram.com/reel/Cu-X/embed/captioned/"],
+		["https://t.me/telegram/83", "t.me/telegram/83?embed=1"],
+		["https://www.reddit.com/r/a/comments/z1c9z/b_c/", "embed.reddit.com/r/a/comments/z1c9z/b_c/"],
+		["https://social.example/@a@b.example/12", "social.example/@a@b.example/12/embed"],
+		["https://store.steampowered.com/app/730/Name/", "steampowered.com/widget/730/"],
+		[
+			"https://sketchfab.com/3d-models/a-b-0123456789abcdef0123456789abcdef",
+			"0123456789abcdef/embed",
+		],
+		["https://www.desmos.com/calculator/pxdn", "desmos.com/calculator/pxdn?embed"],
+		["https://www.loom.com/share/e5b8", "loom.com/embed/e5b8"],
+		["https://www.ted.com/talks/some_body", "embed.ted.com/talks/some_body"],
+		["https://streamable.com/moo", "streamable.com/e/moo"],
+		["https://www.nicovideo.jp/watch/sm9", "embed.nicovideo.jp/watch/sm9"],
+		["https://www.mixcloud.com/a/b-c/", "feed=%2Fa%2Fb-c%2F"],
 	])("%s", (address, part) => {
 		const src = playerOf(address);
 		expect(src).toContain(part);
 		expect(src).toMatch(/^https:\/\//u);
+	});
+
+	it("begins only where a key of ours has been pressed", () => {
+		for (const address of [
+			"https://youtu.be/dQw4w9WgXcQ",
+			"https://www.bilibili.com/video/BV1GJ411x7h7",
+			"https://vimeo.com/76979871",
+			"https://soundcloud.com/forss/flickermood",
+			"https://music.163.com/#/song?id=186016",
+			"https://www.twitch.tv/videos/12",
+		]) {
+			expect(playerOf(address), address).not.toMatch(/auto_?play=(?:1|true)|auto=1/u);
+		}
+	});
+
+	it("has none for the front page of a site, or somebody's profile", () => {
+		for (const address of [
+			"https://x.com/jack",
+			"https://t.me/telegram",
+			"https://www.instagram.com/somebody/",
+			"https://mastodon.example/@somebody",
+			"https://www.mixcloud.com/somebody/uploads/",
+			"https://store.steampowered.com/",
+		]) {
+			expect(playerOf(address), address).toBeUndefined();
+		}
 	});
 
 	it("has none for a page, and none for what is not a web address", () => {

@@ -177,11 +177,9 @@ test.describe("table of contents", () => {
 				await page.waitForTimeout(1100);
 				if (isSection) {
 					await expect(button, heading.label).toHaveAttribute("aria-expanded", "true");
-					await expect(toc(page).locator("[aria-current='true']"), heading.label).toHaveCount(0);
-				} else {
-					await expect(button, heading.label).toHaveAttribute("aria-current", "true");
-					await expect(toc(page).locator("[aria-current='true']"), heading.label).toHaveCount(1);
 				}
+				await expect(button, heading.label).toHaveAttribute("aria-current", "true");
+				await expect(toc(page).locator("[aria-current='true']"), heading.label).toHaveCount(1);
 			}
 			expect(await page.evaluate(() => history.length), "no history entries were added").toBe(
 				historyBefore,
@@ -218,7 +216,6 @@ test.describe("table of contents", () => {
 				const button = toc(page).getByRole("button", { name: heading.label, exact: true });
 				if (heading.level === 2 && hasKids.has(heading.label)) {
 					await expect(button, label).toHaveAttribute("aria-expanded", "true");
-					await expect(toc(page).locator("[aria-current='true']"), label).toHaveCount(0);
 					// The marker rides next to the active section header.
 					await expect
 						.poll(
@@ -232,10 +229,9 @@ test.describe("table of contents", () => {
 							{ message: `marker beside ${label}` },
 						)
 						.toBeLessThan(3);
-				} else {
-					await expect(button, label).toHaveAttribute("aria-current", "true");
-					await expect(toc(page).locator("[aria-current='true']"), label).toHaveCount(1);
 				}
+				await expect(button, label).toHaveAttribute("aria-current", "true");
+				await expect(toc(page).locator("[aria-current='true']"), label).toHaveCount(1);
 			}
 			expect(checked, `${post.slug}: most headings can be scrolled to`).toBeGreaterThanOrEqual(
 				Math.ceil(post.headings.length / 2),
