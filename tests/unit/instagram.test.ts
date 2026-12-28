@@ -80,7 +80,7 @@ describe("a post at Instagram", () => {
 				},
 			},
 		});
-		answer(frame(`<script>f({"contextJSON":${JSON.stringify(context)},"a":1})</script>`));
+		answer(frame(`f({"contextJSON":${JSON.stringify(context)},"a":1})`));
 		const post = await instagramPost(link());
 		expect(post?.photos).toStrictEqual([
 			{ src: "https://elsewhere.test/one.jpg", isFilm: false, ratio: 0.8 },
