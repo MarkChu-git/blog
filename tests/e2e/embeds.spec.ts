@@ -80,6 +80,57 @@ test.describe("links to other sites", () => {
 		expect(inside).toBe(true);
 	});
 
+	test("a song is fetched when its key is pressed, and played on the card", async ({ page }) => {
+		// Twenty seconds of silence, as a file any browser can play.
+		const wave = Buffer.alloc(44 + 8000 * 20, 128);
+		wave.write("RIFF", 0);
+		wave.writeUInt32LE(wave.length - 8, 4);
+		wave.write("WAVEfmt ", 8);
+		wave.writeUInt32LE(16, 16);
+		wave.writeUInt16LE(1, 20);
+		wave.writeUInt16LE(1, 22);
+		wave.writeUInt32LE(8000, 24);
+		wave.writeUInt32LE(8000, 28);
+		wave.writeUInt16LE(1, 32);
+		wave.writeUInt16LE(8, 34);
+		wave.write("data", 36);
+		wave.writeUInt32LE(wave.length - 44, 40);
+		let asked = 0;
+		await page.route("**/song/media/outer/url?*", (route) => {
+			asked += 1;
+			return route.fulfill({ contentType: "audio/wav", body: wave });
+		});
+		await page.goto(PATH.blocks);
+		const song = page.locator(".song");
+		await expect(song).toContainText("周杰伦 · 叶惠美");
+		await expect(song.getByRole("slider")).toBeHidden();
+		const height = await song.evaluate((element) => element.clientHeight);
+		expect(asked).toBe(0);
+		await song.getByRole("button", { name: "Play" }).click();
+		await expect(song.getByRole("button", { name: "Pause" })).toBeVisible();
+		await expect(song.getByRole("slider")).toBeVisible();
+		expect(await song.evaluate((element) => element.clientHeight)).toBe(height);
+		// Beside the key on a wide page, and beside the sleeve with the key on it on a phone.
+		const isClear = await song.evaluate((element) => {
+			const key = element.querySelector("button")?.getBoundingClientRect();
+			const bar = element.querySelector(".sound-bar")?.getBoundingClientRect();
+			return !!key && !!bar && (bar.right <= key.left || bar.left >= key.right);
+		});
+		expect(isClear).toBe(true);
+	});
+
+	test("a song that is not for everybody says where it can be heard", async ({ page }) => {
+		await page.route("**/song/media/outer/url?*", (route) =>
+			route.fulfill({ status: 404, contentType: "text/html", body: "gone" }),
+		);
+		await page.goto(PATH.blocks);
+		const song = page.locator(".song");
+		await song.getByRole("button", { name: "Play" }).press("Enter");
+		const way = song.getByRole("link", { name: "Only at NetEase" });
+		await expect(way).toBeFocused();
+		await expect(way).toHaveAttribute("href", "https://music.163.com/song?id=186016");
+	});
+
 	test("a post is quoted, and then it is the real one, as tall as it says", async ({ page }) => {
 		await page.route("**/embed/post?*", (route) =>
 			route.fulfill({

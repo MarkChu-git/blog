@@ -1,0 +1,28 @@
+---
+/**
+ * The cover of some music, as the sleeve of a record (Song.astro). The record comes out of it to be
+ * played; what turns is its label, and the light on the grooves stays where the lamp is. Without a
+ * cover the record lies there by itself. The colour of the card is the cover too, out of focus.
+ */
+import { markOf } from "../link/icons";
+
+export interface Props {
+	url: string;
+	picture?: string;
+}
+
+const { url, picture } = Astro.props;
+---
+
+<span class="song-cover" aria-hidden="true">
+	{picture && <img src={picture} alt="" class="embed-cover song-air" loading="lazy" />}
+	<span class="song-disc">
+		<span class="song-label">
+			<svg viewBox="0 0 24 24">
+				<path d={markOf(url, false)} />
+			</svg>
+			{picture && <img src={picture} alt="" class="embed-cover" loading="lazy" />}
+		</span>
+	</span>
+	{picture && <img src={picture} alt="" class="embed-cover song-sleeve" loading="lazy" />}
+</span>

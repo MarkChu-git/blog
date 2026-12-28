@@ -1,24 +1,29 @@
 ---
 /**
  * A sound of the writer's, on a panel with a key. `src/scripts/sound.ts` works it; without scripts
- * it is the browser's own player.
+ * it is the browser's own player. A song of another site brings its cover and its words
+ * (Song.astro).
  */
 import { INKSTONE } from "../inkstone/source";
 
 export interface Props {
 	src: string;
 	title: string;
+	class?: string;
+	/** Nothing of it is fetched before somebody wants to hear it. */
+	isAway?: boolean;
 }
 
 const zh = Astro.currentLocale === "zh";
 const words = zh
 	? { play: "播放", pause: "暂停", place: "播放位置", sound: "声音" }
 	: { play: "Play", pause: "Pause", place: "Place in the sound", sound: "Sound" };
-const { src } = Astro.props;
+const { src, isAway } = Astro.props;
 const title = Astro.props.title || words.sound;
 ---
 
-<div class="panel sound" role="group" aria-label={title}>
+<div class:list={["panel", "sound", Astro.props.class]} role="group" aria-label={title}>
+	<slot name="cover" />
 	<button
 		type="button"
 		class="panel-key"
@@ -34,7 +39,9 @@ const title = Astro.props.title || words.sound;
 		</svg>
 	</button>
 	<div class="panel-words">
-		<span class="panel-title">{title}</span>
+		<slot name="words">
+			<span class="panel-title">{title}</span>
+		</slot>
 		<div class="sound-bar">
 			<input
 				type="range"
@@ -49,6 +56,11 @@ const title = Astro.props.title || words.sound;
 				0:00
 			</span>
 		</div>
-		<audio src={new URL(src, INKSTONE).href} controls preload="metadata"></audio>
+		<slot name="silent" />
+		<audio
+			src={new URL(src, INKSTONE).href}
+			controls
+			preload={isAway ? "none" : "metadata"}
+		></audio>
 	</div>
 </div>

@@ -1,3 +1,4 @@
+import { netease } from "./netease";
 import type { LinkKind, Player } from "./types";
 
 /**
@@ -96,30 +97,6 @@ function soundcloud(url: URL): Player | undefined {
 		src: `https://w.soundcloud.com/player/?url=${page}`,
 		height: set ? 450 : 166,
 		light: true,
-	};
-}
-
-const NETEASE = new Map([
-	["playlist", 0],
-	["album", 1],
-	["song", 2],
-	["program", 3],
-	["djradio", 4],
-]);
-
-function netease(url: URL): Player | undefined {
-	const [what = "", inside] = inPath(url, /\/(playlist|album|song|program|djradio)\/?(\d+)?/u);
-	const id = url.searchParams.get("id") ?? inside;
-	const type = NETEASE.get(what);
-	if (type === undefined || !id || !/^\d+$/u.test(id)) {
-		return undefined;
-	}
-	const height = what === "song" || what === "program" ? 66 : 430;
-	return {
-		src: `https://music.163.com/outchain/player?type=${type}&id=${id}&auto=0&height=${height}`,
-		height: height + 20,
-		light: true,
-		edge: 10,
 	};
 }
 
@@ -301,7 +278,12 @@ const SITES: Site[] = [
 	},
 	{ host: /^open\.spotify\.com$/u, kind: "sound", name: "Spotify", player: spotify },
 	{ host: /(?:^|\.)soundcloud\.com$/u, kind: "sound", name: "SoundCloud", player: soundcloud },
-	{ host: /^(?:y\.)?music\.163\.com$/u, kind: "sound", player: netease },
+	{
+		host: /^(?:y\.)?music\.163\.com$/u,
+		kind: "sound",
+		name: "网易云音乐",
+		player: netease,
+	},
 	{
 		host: /^(?:i\.)?y\.qq\.com$/u,
 		kind: "sound",

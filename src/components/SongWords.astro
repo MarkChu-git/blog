@@ -1,0 +1,35 @@
+---
+/** What the card of some music says: where it is, its name, and whose it is (Song.astro). */
+import { markOf } from "../link/icons";
+
+export interface Props {
+	url: string;
+	site: string;
+	title: string;
+	by?: string;
+	/** The name is a link, on a card that is none itself. */
+	isLinked?: boolean;
+}
+
+const { url, site, title, by, isLinked } = Astro.props;
+const mark = markOf(url, false);
+---
+
+{title !== site && (
+	<span class="song-site">
+		{mark && (
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path d={mark} />
+			</svg>
+		)}
+		{site}
+	</span>
+)}
+{isLinked ? (
+	<a href={url} target="_blank" rel="noopener noreferrer" class="panel-title">
+		{title}
+	</a>
+) : (
+	<span class="panel-title">{title}</span>
+)}
+{by && <span class="panel-about">{by}</span>}

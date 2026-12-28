@@ -124,6 +124,6 @@ document.addEventListener("keydown", (event) => {
 });
 
 enhanceCode();
-if (document.querySelector(".prose :is(video, .sound, .embed)")) {
+if (document.querySelector(".prose :is(video, .sound, .song, .embed)")) {
 	void import("./blocks");
 }

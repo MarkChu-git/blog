@@ -47,6 +47,18 @@ describe("a link to another site", () => {
 		expect(frame?.getAttribute("onload")).toBe("this.previousElementSibling.hidden = true");
 	});
 
+	it("has a card of its own for a song at NetEase, which fetches nothing until it is played", async () => {
+		const song = { kind: "sound", site: "网易云音乐", author: "Somebody" } as const;
+		const root = await show({ ...song, url: "https://music.163.com/song?id=1" });
+		expect(root.querySelector("iframe")).toBeNull();
+		expect(root.querySelector("audio")?.getAttribute("preload")).toBe("none");
+		expect(root.querySelector("a.panel-title")?.textContent).toContain("A <b>title</b>");
+		// A list is nothing to play: the card is one link.
+		const list = await show({ ...song, url: "https://music.163.com/playlist?id=1" });
+		expect(list.querySelector("audio, iframe, button")).toBeNull();
+		expect(list.querySelectorAll("a")).toHaveLength(1);
+	});
+
 	it("keeps a film behind its picture, and begins when that is pressed", async () => {
 		const video = {
 			kind: "video",

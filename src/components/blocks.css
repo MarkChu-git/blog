@@ -482,6 +482,272 @@
 	background: var(--color-text-primary);
 }
 
+/* Music at NetEase (Song.astro): a record and its sleeve (SongCover.astro), in the light of the
+   cover. The card is dark in both themes, so that any cover can be behind the words. Black,
+   white and grey here are what a record is made of. */
+.song {
+	--side: 7.5rem;
+	/* How far the record can come out of the sleeve, and how far it looks out by itself. */
+	--way: calc(var(--side) * 0.7);
+	--slide: calc(var(--side) * 0.3);
+	--slow: 900ms var(--ease-out);
+	--ink: var(--color-on-dark);
+	--vinyl: rgb(14 14 17);
+}
+/* A record without a sleeve is all there already. */
+.song:not(:has(.song-sleeve)) {
+	--way: 0rem;
+	--slide: 0rem;
+}
+.song:has(.song-sleeve)[data-playing] {
+	--slide: var(--way);
+}
+.prose .panel.panel.song {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	grid-template-columns: calc(var(--side) + var(--way)) minmax(0, 1fr) auto;
+	gap: 0 1.25rem;
+	padding: 1rem 1.5rem 1rem 1rem;
+	border-radius: 1.125rem;
+	background: rgb(27 27 32);
+	box-shadow: var(--shadow-low);
+	color: var(--ink);
+}
+/* Lit from above, like every edge here. */
+.song::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow:
+		inset 0 0 0 1px rgb(255 255 255 / 0.1),
+		inset 0 1px 0 rgb(255 255 255 / 0.14);
+	pointer-events: none;
+}
+.song-cover {
+	grid-area: 1 / 1;
+	display: grid;
+	inline-size: var(--side);
+	block-size: var(--side);
+}
+.song-cover > * {
+	grid-area: 1 / 1;
+}
+.prose .song .embed-cover {
+	inline-size: 100%;
+	block-size: 100%;
+	max-block-size: none;
+	margin: 0;
+	border-radius: 0;
+	object-fit: cover;
+	cursor: inherit;
+}
+.prose .song .song-air {
+	position: absolute;
+	z-index: -1;
+	inset: -4rem;
+	inline-size: calc(100% + 8rem);
+	max-inline-size: none;
+	block-size: calc(100% + 8rem);
+	filter: blur(2rem) saturate(1.7) brightness(0.46);
+}
+.prose .song .song-sleeve {
+	z-index: 1;
+	border-radius: 0.5rem;
+	box-shadow:
+		0 0 0 1px rgb(255 255 255 / 0.08),
+		0.375rem 0 1rem rgb(0 0 0 / 0.45);
+}
+/* Vinyl: rings that catch a lamp from two sides. Only the label turns, so the light stands still. */
+.song-disc {
+	display: grid;
+	place-items: center;
+	margin: 2%;
+	border-radius: 50%;
+	background:
+		conic-gradient(
+			from 18deg,
+			transparent 0 8%,
+			rgb(255 255 255 / 0.26) 14%,
+			transparent 21% 55%,
+			rgb(255 255 255 / 0.18) 64%,
+			transparent 72%
+		),
+		repeating-radial-gradient(
+			circle,
+			var(--vinyl) 0 0.09375rem,
+			rgb(30 30 34) 0.125rem 0.15625rem,
+			var(--vinyl) 0.1875rem
+		);
+	box-shadow:
+		0 0 0 1px rgb(255 255 255 / 0.07),
+		0 0.375rem 1rem rgb(0 0 0 / 0.4);
+	translate: var(--slide) 0;
+	transition: translate var(--slow);
+}
+.song-label {
+	display: grid;
+	place-items: center;
+	inline-size: 40%;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--ink);
+	color: var(--vinyl);
+	box-shadow: 0 0 0 0.1875rem var(--vinyl);
+	animation: song-turn 5s linear infinite paused;
+}
+.song[data-playing] .song-label {
+	animation-play-state: running;
+}
+.song-label > * {
+	grid-area: 1 / 1;
+}
+.song .song-label > svg {
+	inline-size: 64%;
+	block-size: 64%;
+	fill: currentColor;
+	stroke: none;
+}
+.song-label::after {
+	content: "";
+	grid-area: 1 / 1;
+	inline-size: 14%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--vinyl);
+}
+@keyframes song-turn {
+	to {
+		rotate: 1turn;
+	}
+}
+/* The words keep to the record: they give way as it comes out. */
+.song > .panel-words {
+	grid-column: 2;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.125rem;
+	translate: calc(var(--slide) - var(--way)) 0;
+	transition: translate var(--slow);
+}
+.song > :is(.panel-key, .song-out) {
+	grid-area: 1 / 3;
+}
+.song > .panel-key {
+	inline-size: 3rem;
+	block-size: 3rem;
+	border-radius: 50%;
+	background: var(--ink);
+	color: var(--vinyl);
+	box-shadow: 0 0.375rem 1.25rem rgb(0 0 0 / 0.35);
+}
+.song > .panel-key:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+.song > .song-out {
+	color: var(--ink);
+}
+.song :is(.panel-title, .panel-about, .song-site) {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.song .panel-title {
+	font-size: 1.25rem;
+	font-weight: 570;
+}
+.song :is(.panel-about, .song-site) {
+	color: color-mix(in srgb, var(--ink) 88%, transparent);
+}
+.prose .song a {
+	color: inherit;
+	text-decoration: none;
+}
+.song-site {
+	display: flex;
+	align-items: center;
+	gap: 0.4em;
+	font-size: 0.75rem;
+	line-height: 1.5;
+}
+.song-site > svg {
+	flex: none;
+	inline-size: 1em;
+	block-size: 1em;
+	fill: currentColor;
+	stroke: none;
+}
+.song .sound-way {
+	--line: linear-gradient(to right, var(--ink) calc(var(--p, 0) * 100%), rgb(255 255 255 / 0.22) 0)
+		center / 100% 0.25rem no-repeat;
+}
+.song .sound-way::-webkit-slider-thumb {
+	background: var(--ink);
+}
+.song .sound-way::-moz-range-thumb {
+	background: var(--ink);
+}
+.song-silent,
+.song:is(:not([data-begun]), [data-silent]) .sound-bar {
+	display: none;
+}
+.song[data-silent] .song-silent {
+	display: block;
+	color: var(--ink);
+	line-height: 1.5rem;
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+}
+@media (hover: hover) {
+	.song:has(.song-sleeve):not([data-playing]):hover {
+		--slide: calc(var(--side) * 0.4);
+	}
+	.prose .song a.panel-title:hover {
+		text-decoration: underline;
+	}
+}
+/* No room beside the words: the key is on the sleeve. */
+@media (max-width: 520px) {
+	.song {
+		--side: 6.5rem;
+		--way: calc(var(--side) * 0.5);
+	}
+	.prose .panel.panel.song {
+		gap: 0 1rem;
+		padding: 0.875rem;
+	}
+	.prose .song.sound.sound {
+		grid-template-columns: calc(var(--side) + var(--way)) minmax(0, 1fr);
+	}
+	.song > .panel-key {
+		z-index: 2;
+		grid-area: 1 / 1;
+		margin-inline-start: calc(var(--side) / 2 - 1.5rem);
+	}
+	.song .panel-title {
+		font-size: 1.125rem;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.song-disc,
+	.song > .panel-words {
+		transition: none;
+	}
+	.song-label {
+		animation: none;
+	}
+}
+@media (forced-colors: active) {
+	.prose .panel.panel.song {
+		border: 1px solid;
+	}
+	.song-air {
+		display: none;
+	}
+}
+
 /* The works a text names. */
 .prose .references {
 	margin-block-start: 3.5em;

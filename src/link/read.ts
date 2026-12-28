@@ -2,6 +2,7 @@ import type { Element } from "domhandler";
 import { DomUtils } from "htmlparser2";
 
 import { within } from "../inkstone/nodes";
+import { neteasePage } from "./netease";
 import { hostName, knownSite, placeOf, readUrl } from "./sites";
 import type { LinkData, LinkKind } from "./types";
 
@@ -68,11 +69,13 @@ export function fromFrame(card: Element): LinkData | undefined {
 	}
 	const film = filmOf(url);
 	// Apple's players are the page itself on another host.
-	const page = new URL(
-		film
-			? `https://www.youtube.com/watch?v=${film}`
-			: url.href.replace(/^(https:\/\/)embed\.(?=(?:music|podcasts)\.apple\.com\/)/u, "$1"),
-	);
+	const page =
+		neteasePage(url) ??
+		new URL(
+			film
+				? `https://www.youtube.com/watch?v=${film}`
+				: url.href.replace(/^(https:\/\/)embed\.(?=(?:music|podcasts)\.apple\.com\/)/u, "$1"),
+		);
 	const known = knownSite(page);
 	const { ratio, height } = sizeOf(frame);
 	const caption = DomUtils.findOne(({ name }) => name === "figcaption", card.children);

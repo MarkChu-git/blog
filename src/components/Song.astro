@@ -1,0 +1,51 @@
+---
+/**
+ * Music at NetEase, on a card made here: its own player is out of place on any page. A song is
+ * played by the same key and line as a sound of the writer's (Sound.astro), and is only fetched
+ * when that is pressed; an album or a list is a link. What NetEase does not give to this reader, it
+ * says so.
+ */
+import { netease, songOf } from "../link/netease";
+import { linkPicture } from "../link/picture";
+import type { LinkData } from "../link/types";
+import SongCover from "./SongCover.astro";
+import SongWords from "./SongWords.astro";
+import Sound from "./Sound.astro";
+
+import blocks from "./blocks.css?url";
+
+export interface Props {
+	link: LinkData;
+}
+
+const { link } = Astro.props;
+const { url, site } = link;
+const { title, by, cover } = await songOf(link);
+const file = netease(new URL(url))?.src;
+const words = { url, site, title, by };
+// NetEase makes its covers smaller itself. This is what a sharp screen needs.
+const picture = cover ? await linkPicture(`${cover.split("?")[0]}?param=400y400`) : undefined;
+const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
+const silent = Astro.currentLocale === "zh" ? "这里放不了，去网易云听" : "Only at NetEase";
+---
+
+<link rel="stylesheet" href={blocks} />
+{file ? (
+	<Sound src={file} title={title} class="song" isAway>
+		<SongCover slot="cover" url={url} picture={picture?.src} />
+		<SongWords slot="words" {...words} isLinked />
+		<a {...out} slot="silent" class="panel-about song-silent">
+			{silent}
+		</a>
+	</Sound>
+) : (
+	<a {...out} class="panel song">
+		<SongCover url={url} picture={picture?.src} />
+		<span class="panel-words">
+			<SongWords {...words} />
+		</span>
+		<svg viewBox="0 0 24 24" aria-hidden="true" class="song-out">
+			<path d="M8 16 16 8m-6.5 0H16v6.5" />
+		</svg>
+	</a>
+)}

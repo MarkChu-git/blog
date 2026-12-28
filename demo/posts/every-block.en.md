@@ -99,6 +99,9 @@ A sign of the writer's own.
 :::bookmark {url="https://en.wikipedia.org/wiki/Inkstone" title="Inkstone" description="A stone mortar for the grinding and containment of ink." site="Wikipedia"}
 :::
 
+:::bookmark {url="https://music.163.com/#/song?id=186016" title="晴天" description="歌曲名《晴天》，由 周杰伦 演唱，收录于《叶惠美》专辑中" site="网易云音乐"}
+:::
+
 :::bookmark {url="https://social.example/@somebody/1" title="Somebody" description="Hello, everybody." site="Mastodon"}
 :::
 

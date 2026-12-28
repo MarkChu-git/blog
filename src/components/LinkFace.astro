@@ -10,11 +10,13 @@
  */
 import { INKSTONE } from "../inkstone/source";
 import { markOf } from "../link/icons";
+import { isNetease } from "../link/netease";
 import { linkPicture } from "../link/picture";
 import { postAddress } from "../link/post";
 import type { LinkData } from "../link/types";
 import { coverImage } from "../utils/cover-image";
 import LinkCard from "./LinkCard.astro";
+import Song from "./Song.astro";
 import Sound from "./Sound.astro";
 
 import styles from "./link-card.css?url";
@@ -79,7 +81,9 @@ const begun =
 	src && player?.starts ? `${src}${src.includes("?") ? "&" : "?"}${player.starts}` : src;
 ---
 
-{player?.file && link.kind === "sound" ? (
+{isNetease(new URL(url)) ? (
+	<Song link={link} />
+) : player?.file && link.kind === "sound" ? (
 	<Sound src={player.src} title={title} />
 ) : (
 	<figure

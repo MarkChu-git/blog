@@ -24,6 +24,7 @@ function work(panel: HTMLElement) {
 		way.setAttribute("aria-valuetext", `${clock(audio.currentTime)} / ${clock(length)}`);
 		time.textContent = clock(audio.currentTime > 0 ? audio.currentTime : length);
 		panel.toggleAttribute("data-playing", !audio.paused);
+		panel.toggleAttribute("data-begun", length > 0);
 		key.setAttribute("aria-label", (audio.paused ? key.dataset.play : key.dataset.pause) ?? "");
 	};
 	/** The events of a sound come four times a second, which is a line that jumps. */
@@ -48,6 +49,14 @@ function work(panel: HTMLElement) {
 		}
 	});
 	audio.addEventListener("play", follow);
+	// A song may be paid for, or not be for this country (Song.astro).
+	audio.addEventListener("error", () => {
+		panel.dataset.silent = "";
+		if (document.activeElement === key) {
+			panel.querySelector<HTMLElement>(".song-silent")?.focus();
+		}
+		key.disabled = true;
+	});
 	for (const name of ["pause", "ended", "seeked", "loadedmetadata", "durationchange"]) {
 		audio.addEventListener(name, show);
 	}
