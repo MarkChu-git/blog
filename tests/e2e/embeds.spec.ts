@@ -128,13 +128,19 @@ test.describe("links to other sites", () => {
 		await expect(player.contentFrame().getByText("player")).toBeVisible();
 		await expect(player).toHaveCSS("opacity", "1");
 		await expect(song).toHaveAttribute("data-playing");
-		// It is on the card, whole.
-		const isInside = await song.evaluate((card) => {
+		// It is the card, not a box in it: its edges are the edges of the card, which cuts its corners.
+		const isCard = await song.evaluate((card) => {
 			const frame = card.querySelector("iframe")?.getBoundingClientRect();
-			const { top, bottom, right } = card.getBoundingClientRect();
-			return !!frame && frame.top >= top && frame.bottom <= bottom && frame.right <= right;
+			const { x, y, width, height } = card.getBoundingClientRect();
+			const { overflow, borderRadius } = getComputedStyle(card);
+			return (
+				[frame?.x, frame?.y, frame?.width, frame?.height].join(",") ===
+					[x, y, width, height].join(",") &&
+				overflow === "hidden" &&
+				borderRadius !== "0px"
+			);
 		});
-		expect(isInside).toBe(true);
+		expect(isCard).toBe(true);
 		const { length } = asked;
 		await song.locator("summary").press("Enter");
 		await expect(song).not.toHaveAttribute("data-playing");

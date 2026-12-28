@@ -1,5 +1,5 @@
-import { workDecks } from "./deck";
 // What films, sounds and links to other sites do. article.ts brings it to the pages that have one.
+import { workDecks } from "./deck";
 import { bringPosts } from "./posts";
 import { workSounds } from "./sound";
 

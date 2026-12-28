@@ -11,6 +11,40 @@ const ENTRY = "the-parts-in-use";
 /** A class that StyleX made, such as `x1n2onr6`. Everything else in the stylesheet is kept. */
 const NOT_AN_ATOM = /^(?!x[0-9a-z]{4,}$)/u;
 
+/** The other theme for a piece of a page (`MediaTheme`), which no page here has. */
+const OTHER_THEME = /[^{}]*\[data-astryx-media[^{}]*\{[^{}]*\}/gu;
+const DECLARED = /(?<=[{;\s])(?<name>--[\w-]+)\s*:(?<value>[^;{}]*)(?:;|(?=\}))/gu;
+
+const usesIn = (css: string) =>
+	[...css.matchAll(/var\(\s*(--[\w-]+)/gu)].map(([, name = ""]) => name);
+
+/** The variables somebody asks for in these stylesheets and scripts, and those they are made of. */
+export function variablesIn(texts: string[]): Set<string> {
+	const madeOf = new Map<string, string[]>();
+	const wanted = texts.flatMap((text) =>
+		usesIn(
+			text.replaceAll(DECLARED, (_, name: string, value: string) => {
+				madeOf.set(name, [...(madeOf.get(name) ?? []), ...usesIn(value)]);
+				return "";
+			}),
+		),
+	);
+	const used = new Set<string>();
+	for (let name = wanted.pop(); name !== undefined; name = wanted.pop()) {
+		if (!used.has(name)) {
+			used.add(name);
+			wanted.push(...(madeOf.get(name) ?? []));
+		}
+	}
+	return used;
+}
+
+/** Leaves out the variables nobody asks for: the library has some for charts, chats and the like. */
+export const withoutUnused = (css: string, used: Set<string>): string =>
+	css
+		.replaceAll(OTHER_THEME, "")
+		.replaceAll(DECLARED, (all: string, name: string) => (used.has(name) ? all : ""));
+
 /** What the site's source imports from the library, e.g. `import { Button } from "…/core/Button"`. */
 function importsOfSite(): string[] {
 	return readdirSync(SITE, { recursive: true, encoding: "utf8" })
@@ -67,19 +101,55 @@ export async function purgeAstryx(css: string, code: string): Promise<string> {
 	return result.css;
 }
 
+function lazily<T>(make: () => Promise<T>): () => Promise<T> {
+	let made: Promise<T> | undefined;
+	return () => (made ??= make());
+}
+
+const LIBRARY = "node_modules/@astryxdesign/core/dist/astryx.css";
+const THEME = "src/ui/theme/cat.css";
+
+/** The library's stylesheet as this site needs it, and which variables that is. */
+export async function cutAstryx(): Promise<{ css: string; used: Set<string> }> {
+	const code = await usedCode();
+	const purged = await purgeAstryx(readFileSync(LIBRARY, "utf8"), code);
+	const css = purged.replaceAll(OTHER_THEME, "");
+	const theme = readFileSync(THEME, "utf8").replaceAll(OTHER_THEME, "");
+	const reset = readFileSync("node_modules/@astryxdesign/core/src/reset.css", "utf8");
+	const site = readdirSync(SITE, { recursive: true, encoding: "utf8" })
+		.filter(
+			(file) => /\.(?:astro|css|tsx?)$/u.test(file) && !path.join(SITE, file).startsWith(THEME),
+		)
+		.map((file) => readFileSync(path.join(SITE, file), "utf8"));
+	const used = variablesIn([css, theme, reset, code, ...site]);
+	// The site's own code may also name one without `var()`: to set it, or in StyleX.
+	for (const [name] of site.join("\n").matchAll(/--[\w-]+/gu)) {
+		used.add(name);
+	}
+	// How long things take is read by the library's scripts, from names they put together.
+	for (const [name] of css.matchAll(/--(?:duration|ease|_astryx-motion)-[\w-]+/gu)) {
+		used.add(name);
+	}
+	return { css: withoutUnused(css, used), used };
+}
+
 /**
  * Astryx ships one stylesheet for all of its components, and the browser waits for it before it
  * shows anything. In a build, only the rules of the components this site imports (and of what those
- * import) stay in it.
+ * import) stay in it, and in the theme only what those rules ask for.
  */
 export function astryxCss(): Plugin {
+	const cut = lazily(cutAstryx);
 	return {
 		name: "astryx-css",
 		apply: "build",
 		enforce: "pre",
 		transform: {
-			filter: { id: /@astryxdesign\/core\/dist\/astryx\.css$/u },
-			handler: async (code) => ({ code: await purgeAstryx(code, await usedCode()), map: null }),
+			filter: { id: /@astryxdesign\/core\/dist\/astryx\.css$|\/theme\/cat\.css$/u },
+			handler: async (code, id) => {
+				const { css, used } = await cut();
+				return { code: id.endsWith("/astryx.css") ? css : withoutUnused(code, used), map: null };
+			},
 		},
 	};
 }

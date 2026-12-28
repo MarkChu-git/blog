@@ -278,32 +278,7 @@
 	margin-block-start: 1rem;
 	border-radius: 0.5rem;
 }
-/* Instagram is its pictures, and Threads its thread. */
-[data-site="Instagram"] .embed-quote {
-	display: grid;
-}
-.prose .embed[data-site="Instagram"] :is(.embed-from, .embed-cover) {
-	order: -1;
-	margin: 0 0 1rem;
-}
-.prose .embed[data-site="Instagram"] .embed-from {
-	order: -2;
-	align-items: center;
-}
-.prose .embed[data-site="Instagram"] .embed-cover {
-	inline-size: calc(100% + 2.5rem);
-	max-inline-size: none;
-	max-block-size: none;
-	margin-inline: -1.25rem;
-	border-radius: 0;
-}
-.embed[data-site="Instagram"] .embed-from svg {
-	box-sizing: content-box;
-	padding: 0.4em;
-	border-radius: 50%;
-	color: var(--color-on-dark);
-	background: linear-gradient(45deg, rgb(249 206 52), rgb(238 42 123), rgb(98 40 215));
-}
+/* Threads is its thread. */
 [data-site="Threads"] .embed-quote {
 	position: relative;
 	padding-inline-start: 3.5rem;

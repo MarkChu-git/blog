@@ -10,10 +10,12 @@
  */
 import { INKSTONE } from "../inkstone/source";
 import { markOf } from "../link/icons";
+import { instagramPost } from "../link/instagram";
 import { linkPicture } from "../link/picture";
 import { postAddress } from "../link/post";
 import type { LinkData } from "../link/types";
 import { coverImage } from "../utils/cover-image";
+import Instagram from "./Instagram.astro";
 import LinkCard from "./LinkCard.astro";
 import Song from "./Song.astro";
 import Sound from "./Sound.astro";
@@ -47,6 +49,8 @@ const src = player?.here
 	? await postAddress(url)
 	: player?.src.replace("{host}", Astro.url.hostname);
 const ratio = player?.ratio ?? 16 / 9;
+/** Its frame is an old one, and white on every page (Instagram.astro). */
+const instagram = site === "Instagram" && player ? await instagramPost(link) : undefined;
 const isPost = link.kind === "post";
 /** A film or a tool with a shape and a picture. What has only a height is a card by itself. */
 const isStage = !!cover && !!player?.ratio && link.kind !== "sound";
@@ -88,7 +92,9 @@ const begun =
 	src && player?.starts ? `${src}${src.includes("?") ? "&" : "?"}${player.starts}` : src;
 ---
 
-{isRecord ? (
+{instagram ? (
+	<Instagram url={url} post={instagram} />
+) : isRecord ? (
 	<Song link={link} frame={{ ...frame, src: begun }} />
 ) : player?.file && link.kind === "sound" ? (
 	<Sound src={player.src} title={title} />

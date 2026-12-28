@@ -20,6 +20,11 @@ export interface Player {
 	turns?: boolean;
 	/** Music that keeps the card of its own site, in the place of the record (Song.astro). */
 	keeps?: boolean;
+	/**
+	 * Music whose player has the cover on it: it takes the whole card, not only the place of the
+	 * words.
+	 */
+	whole?: boolean;
 	/** The address of a file: the browser's own player takes it. */
 	file?: boolean;
 }
@@ -39,6 +44,8 @@ export interface LinkData {
 	title: string;
 	author?: string;
 	text?: string;
+	/** The same before anything was taken out of it. */
+	said?: string;
 	/** Address of a picture. */
 	cover?: string;
 	player?: Player;

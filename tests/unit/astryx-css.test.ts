@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vite-plus/test";
 
-import { purgeAstryx, usedCode } from "../../config/astryx-css";
+import {
+	cutAstryx,
+	purgeAstryx,
+	usedCode,
+	variablesIn,
+	withoutUnused,
+} from "../../config/astryx-css";
 
 const code = await usedCode();
 const library = readFileSync("node_modules/@astryxdesign/core/dist/astryx.css", "utf8");
@@ -32,6 +38,29 @@ describe("the library's stylesheet, cut to what the site uses", () => {
 		const css = await purgeAstryx(`.${used}{color:red}.x0unused0{color:red}`, code);
 		expect(css).toContain(used);
 		expect(css).not.toContain("x0unused0");
+	});
+
+	it("leaves out variables nobody asks for, and the other theme for a piece of a page", async () => {
+		const { css, used } = await cutAstryx();
+		const theme = readFileSync("src/ui/theme/cat.css", "utf8");
+		const cut = withoutUnused(theme, used);
+		for (const text of [css, cut]) {
+			expect(text).not.toMatch(/--color-data-|data-astryx-media/u);
+			expect(text.match(/\{/gu)).toHaveLength(text.match(/\}/gu)?.length ?? 0);
+		}
+		expect(library).toContain("--color-data-");
+		expect(theme).toContain("data-astryx-media");
+		// Every rule that is not of that is as it was.
+		expect(cut).toContain('.astryx-heading[data-weight="bold"]');
+		// Nobody has the part it is for.
+		expect(code).not.toContain("function MediaTheme");
+	});
+
+	it("keeps a variable that is asked for, and what it is made of", () => {
+		const css = ":root{--a:var(--b);--b:1px;--c:var(--d);--d:2px}p{margin:var(--a)}";
+		const used = variablesIn([css]);
+		expect([...used].toSorted()).toStrictEqual(["--a", "--b"]);
+		expect(withoutUnused(css, used)).toBe(":root{--a:var(--b);--b:1px;}p{margin:var(--a)}");
 	});
 
 	it("never touches a rule that is not an atom: tokens, resets and named classes", async () => {

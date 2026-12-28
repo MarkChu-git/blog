@@ -7,7 +7,7 @@
  * is in a closed `<details>`, so nothing asks for it (src/scripts/deck.ts makes it begin, and turns
  * what turns while it plays). What cannot be played here is a link.
  */
-import { lookOf, spotifyCode } from "../link/look";
+import { isThing, lookOf, spotifyCode } from "../link/look";
 import { linkPicture } from "../link/picture";
 import { saidOf, waveOf } from "../link/song";
 import type { LinkData } from "../link/types";
@@ -40,7 +40,7 @@ const picture = cover
 	? await linkPicture(cover.replace(/(music\.126\.net\/[^?]+).*$/u, "$1?param=400y400"))
 	: undefined;
 const face = { url, picture: picture?.src, look };
-const kind = `song-${look}`;
+const kind = `song-${look}${isThing(look) ? " song-thing" : ""}`;
 const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
 const said =
 	Astro.currentLocale === "zh"
@@ -60,7 +60,7 @@ const said =
 	</Sound>
 ) : player ? (
 	<details
-		class:list={["panel", "song", kind]}
+		class:list={["panel", "song", kind, player.whole && "song-whole"]}
 		name="song"
 		style={`--height: ${String(player.height ?? 152)}px`}
 		data-light={player.light}

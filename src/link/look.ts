@@ -26,6 +26,10 @@ const LOOKS: [RegExp, Look][] = [
 	[/^store\.steampowered\.com$/u, "game"],
 ];
 
+/** What has a shape of its own lies on the page as it is, and the others are cards. */
+export const isThing = (look: Look): boolean =>
+	["record", "turntable", "cd", "tape", "planet"].includes(look);
+
 /** A record in its sleeve is for everybody else, and for Bandcamp, which sells them. */
 export const lookOf = (url: URL): Look =>
 	LOOKS.find(([host]) => host.test(url.hostname))?.[1] ?? "record";

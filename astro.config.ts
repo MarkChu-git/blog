@@ -57,7 +57,8 @@ export default defineConfig({
 			{ protocol: "https", hostname: "i.ytimg.com" },
 		],
 		layout: "constrained",
-		responsiveStyles: true,
+		// Every picture is shown by a component with styles of its own, and these would be on all pages.
+		responsiveStyles: false,
 	},
 	integrations: [chinesePages, react()],
 	// The font files come from npm packages, so a build never has to fetch them.

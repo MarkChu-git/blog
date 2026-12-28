@@ -1,6 +1,7 @@
-/* Music, and games (Song.astro). Every card is dark in both themes, so that any cover can be behind
-   the words. What is on it is what its site is known by (SongCover.astro), and the colours here are
-   what those things are made of. Linked only from a page with such a card. */
+/* Music, and games (Song.astro), as what each site is known by (SongCover.astro). What has a shape
+   of its own lies on the page. The others are cards, dark in both themes, so that any cover can be
+   behind the words. The colours here are what those things are made of. Linked only from a page
+   with one of them. */
 .song {
 	--side: 7.5rem;
 	/* How wide what stands there is, how far something comes out of it, and how far it is out. */
@@ -9,6 +10,7 @@
 	--slide: var(--way);
 	--slow: 900ms var(--ease-out);
 	--ink: var(--color-on-dark);
+	--text: var(--ink);
 	--vinyl: rgb(14 14 17);
 	--key: var(--ink);
 	--on-key: var(--vinyl);
@@ -18,10 +20,19 @@
 	position: relative;
 	isolation: isolate;
 	overflow: hidden;
-	border-radius: 1.125rem;
+	border-radius: 0.875rem;
 	background: var(--paper);
 	box-shadow: var(--shadow-low);
-	color: var(--ink);
+	color: var(--text);
+}
+.prose .panel.panel.song-thing {
+	--text: var(--color-text-primary);
+	isolation: auto;
+	background: none;
+	box-shadow: none;
+}
+.prose .panel.panel.song-thing:not(.song-whole[open]) {
+	overflow: visible;
 }
 .prose .panel.panel.song:not(details),
 .song > summary {
@@ -35,8 +46,12 @@
 	display: block;
 	padding: 0;
 }
+.prose .panel.panel.song-thing:not(details),
+.song-thing > summary {
+	padding: 0.25rem 0.5rem 0.25rem 0;
+}
 /* Lit from above, like every edge here. */
-.song::after {
+.song:not(.song-thing)::after {
 	content: "";
 	position: absolute;
 	inset: 0;
@@ -116,7 +131,7 @@
 	white-space: normal;
 }
 .song :is(.panel-about, .song-site) {
-	color: color-mix(in srgb, var(--ink) 88%, transparent);
+	color: color-mix(in srgb, var(--text) 80%, transparent);
 }
 .prose .song a {
 	color: inherit;
@@ -152,19 +167,23 @@
 	cursor: default;
 }
 .song > .song-out {
-	color: var(--ink);
+	color: var(--text);
 }
 
 /* A song that is a file has the line of a sound (Sound.astro). */
 .song .sound-way {
-	--line: linear-gradient(to right, var(--ink) calc(var(--p, 0) * 100%), rgb(255 255 255 / 0.22) 0)
+	--line: linear-gradient(
+			to right,
+			var(--text) calc(var(--p, 0) * 100%),
+			color-mix(in srgb, var(--text) 22%, transparent) 0
+		)
 		center / 100% 0.25rem no-repeat;
 }
 .song .sound-way::-webkit-slider-thumb {
-	background: var(--ink);
+	background: var(--text);
 }
 .song .sound-way::-moz-range-thumb {
-	background: var(--ink);
+	background: var(--text);
 }
 .song-silent,
 .song:is(:not([data-begun]), [data-silent]) .sound-bar {
@@ -175,7 +194,7 @@
 	line-height: 1.5rem;
 }
 .song :is(.song-silent, .song-player > a) {
-	color: var(--ink);
+	color: var(--text);
 	text-decoration: underline;
 	text-underline-offset: 0.25em;
 }
@@ -191,9 +210,9 @@
 	display: none;
 }
 .song > summary:focus-visible {
-	outline: 2px solid var(--ink);
+	outline: 2px solid var(--text);
 	outline-offset: -4px;
-	border-radius: 1.125rem;
+	border-radius: 0.875rem;
 }
 .song[open] > summary {
 	min-block-size: calc(var(--height) + 2rem);
@@ -230,20 +249,47 @@
 	opacity: 0;
 	pointer-events: none;
 }
-/* One that is always white: its lightness is turned round, and what is black then is clear. A frame
-   with another scheme than its page would be painted white behind. */
+/* One with the cover on it is the card itself, in the place of all there was. */
+.song.song-whole[open] > summary {
+	align-content: start;
+	min-block-size: 0;
+	block-size: var(--height);
+}
+.song-whole:has(.song-player > a[hidden]) > summary > * {
+	visibility: hidden;
+}
+.song-whole > .song-player {
+	display: contents;
+}
+.song-whole > .song-player > a {
+	position: absolute;
+	inset: auto auto 0.75rem calc(var(--box) + 2.25rem);
+}
+.song-whole > .song-player > iframe {
+	position: absolute;
+	inset: 0;
+	block-size: 100%;
+	border-radius: 0;
+}
+.song-whole[open]:has(summary:focus-visible) {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+/* One that is always white: its lightness is turned round, and what is black then is clear, so that
+   it lies on the card without a box. Some are nearly white and have an edge, which go as well. A
+   frame with another scheme than its page would be painted white behind. */
 .song[data-light] iframe {
 	color-scheme: light;
-	filter: invert(1) hue-rotate(180deg);
+	border-radius: 0;
+	clip-path: inset(1px);
+	filter: brightness(1.1) invert(1) hue-rotate(180deg);
 	mix-blend-mode: screen;
 }
-
 /* What turns, while it plays. */
-.song-label,
-.song-cd .song-disc {
+.song-label {
 	animation: song-turn 5s linear infinite paused;
 }
-.song[data-playing] :is(.song-label, .song-disc) {
+.song[data-playing] .song-label {
 	animation-play-state: running;
 }
 @keyframes song-turn {
@@ -281,7 +327,7 @@
 			var(--vinyl) 0.1875rem
 		);
 	box-shadow:
-		0 0 0 1px rgb(255 255 255 / 0.07),
+		0 0 0 1px rgb(255 255 255 / 0.18),
 		0 0.375rem 1rem rgb(0 0 0 / 0.4);
 	translate: var(--slide) 0;
 	transition: translate var(--slow);
@@ -330,15 +376,15 @@
 	margin: -0.5rem -1.5rem 0 0;
 	inline-size: 3rem;
 	block-size: auto;
-	stroke: rgb(236 236 240);
+	stroke: light-dark(rgb(166 168 178), rgb(236 236 240));
 	stroke-width: 3;
-	filter: drop-shadow(0 0.25rem 0.25rem rgb(0 0 0 / 0.5));
+	filter: drop-shadow(0 0.25rem 0.25rem rgb(0 0 0 / 0.35));
 	transform-origin: 79% 11%;
 	rotate: -30deg;
 	transition: rotate var(--slow);
 }
 .song-arm > circle {
-	fill: rgb(200 200 206);
+	fill: light-dark(rgb(206 208 216), rgb(200 200 206));
 }
 .song-arm > .song-head {
 	stroke-width: 7;
@@ -390,8 +436,6 @@
 /* QQ Music: a CD in its case. */
 .song-cd {
 	--label: 28%;
-	--key: rgb(49 194 124);
-	--on-key: var(--ink);
 }
 .song-cd .song-disc {
 	background: conic-gradient(
@@ -416,8 +460,8 @@
 	inline-size: 46%;
 }
 .prose .song-cd .song-sleeve {
-	border: 1px solid rgb(255 255 255 / 0.35);
-	border-inline-start: 0.5rem solid rgb(255 255 255 / 0.22);
+	border: 1px solid rgb(150 155 170 / 0.5);
+	border-inline-start: 0.5rem solid rgb(150 155 170 / 0.35);
 	border-radius: 0.1875rem;
 	background-clip: padding-box;
 }
@@ -439,11 +483,10 @@
 	border-radius: 1rem;
 }
 
-/* TIDAL: black, square, and set in capitals. */
+/* TIDAL: black, and set in capitals. */
 .prose .panel.panel.song-black {
 	--side: 9.5rem;
 	--paper: rgb(0 0 0);
-	border-radius: 0;
 }
 .prose .song-black.song-black > summary {
 	padding: 0 2rem 0 0;
@@ -471,7 +514,8 @@
 /* Mixcloud: a mixtape. */
 .song-tape {
 	--box: calc(var(--side) * 1.55);
-	--on-key: rgb(80 0 255);
+	--key: rgb(80 0 255);
+	--on-key: var(--ink);
 }
 .song-cassette {
 	position: relative;
@@ -518,13 +562,6 @@
 /* 小宇宙, a small universe: the cover is a planet in it. */
 .song-planet {
 	--box: calc(var(--side) * 1.3);
-	--paper:
-		radial-gradient(1px 1px at 38% 24%, white, transparent),
-		radial-gradient(1.5px 1.5px at 74% 20%, white, transparent),
-		radial-gradient(1px 1px at 88% 66%, white, transparent), rgb(14 17 30);
-}
-.prose .song-planet .song-air {
-	opacity: 0.45;
 }
 .prose .song-planet .song-sleeve {
 	place-self: center;
@@ -541,7 +578,7 @@
 	content: "";
 	align-self: center;
 	block-size: 32%;
-	border: 2px solid rgb(170 215 255 / 0.75);
+	border: 2px solid light-dark(rgb(74 140 226 / 0.8), rgb(170 215 255 / 0.75));
 	border-radius: 50%;
 	rotate: -18deg;
 }
@@ -576,7 +613,8 @@
 	}
 }
 @media (min-width: 521px) {
-	.song[open] :is(.panel-words, .panel-key) {
+	.song[open]:not(.song-whole) .panel-words,
+	.song[open] :is(.panel-key, .song-scan) {
 		visibility: hidden;
 	}
 }
@@ -595,6 +633,9 @@
 	.song > summary,
 	.prose .panel.panel.song:not(details) {
 		gap: 0 1rem;
+	}
+	.song:not(.song-thing) > summary,
+	.prose .panel.panel.song:not(details, .song-thing) {
 		padding: 0.875rem;
 	}
 	.song .panel-key {

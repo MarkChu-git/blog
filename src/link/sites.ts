@@ -82,9 +82,10 @@ function spotify(url: URL): Player | undefined {
 	const [what, id] = inPath(url, /\/(track|album|playlist|artist|episode|show)\/(\w+)/u);
 	return id
 		? {
-				// Grey instead of a colour of its own, for the card has the colours of the cover.
-				src: `https://open.spotify.com/embed/${what}/${id}?theme=0`,
-				height: what === "track" || what === "episode" ? 80 : 152,
+				src: `https://open.spotify.com/embed/${what}/${id}`,
+				// Lower than this, the list of its songs is cut.
+				height: what === "track" || what === "episode" ? 152 : 352,
+				whole: true,
 			}
 		: undefined;
 }
@@ -110,6 +111,7 @@ function deezer(url: URL): Player | undefined {
 	return id
 		? {
 				src: `https://widget.deezer.com/widget/dark/${what}/${id}?tracklist=false`,
+				whole: true,
 				starts: "autoplay=true",
 				height: 152,
 			}
@@ -118,7 +120,9 @@ function deezer(url: URL): Player | undefined {
 
 function tidal(url: URL): Player | undefined {
 	const [what, id] = inPath(url, /\/(track|album|playlist)\/([\w-]+)/u);
-	return id ? { src: `https://embed.tidal.com/${what}s/${id}`, height: 120 } : undefined;
+	return id
+		? { src: `https://embed.tidal.com/${what}s/${id}`, height: 120, whole: true }
+		: undefined;
 }
 
 /** `{host}` is this site's own name, which Twitch wants to know. Filled in on the page. */
@@ -288,22 +292,9 @@ const SITES: Site[] = [
 		name: "网易云音乐",
 		player: netease,
 	},
-	{
-		host: /^(?:i\.)?y\.qq\.com$/u,
-		kind: "sound",
-		name: "QQ音乐",
-		player: (url) => {
-			const [mid] = inPath(url, /\/songDetail\/(\w+)/u);
-			const song = mid ?? url.searchParams.get("songmid");
-			return song
-				? {
-						src: `https://i.y.qq.com/n2/m/outchain/player/index.html?songmid=${encodeURIComponent(song)}&songtype=0`,
-						height: 66,
-						light: true,
-					}
-				: undefined;
-		},
-	},
+	// Its player for other sites is an old one that played nothing when it was tried from outside of
+	// China, and said so only when it was pressed. So a song there is a CD that leads to it.
+	{ host: /^(?:i\.)?y\.qq\.com$/u, kind: "sound", name: "QQ音乐" },
 	{ host: /(?:^|\.)deezer\.com$/u, kind: "sound", name: "Deezer", player: deezer },
 	{ host: /(?:^|\.)tidal\.com$/u, kind: "sound", name: "TIDAL", player: tidal },
 	{ host: /(?:^|\.)xiaoyuzhoufm\.com$/u, kind: "sound", name: "小宇宙" },
@@ -315,7 +306,7 @@ const SITES: Site[] = [
 			/^(\/[\w-]+\/(?!uploads|favorites|listens|playlists|stream)[^/]+)\/?$/u,
 			(show) =>
 				`https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&feed=${encodeURIComponent(`${show}/`)}`,
-			{ height: 120, starts: "autoplay=1" },
+			{ height: 120, starts: "autoplay=1", whole: true },
 		),
 	},
 	{ host: /(?:^|\.)(?:bandcamp|castbox)\.(?:com|fm)$/u, kind: "sound" },

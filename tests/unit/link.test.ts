@@ -78,7 +78,7 @@ describe("players that follow from the address", () => {
 		}
 	});
 
-	it("has none for the front page of a site, or somebody's profile", () => {
+	it("has none for the front page of a site, somebody's profile, or QQ Music", () => {
 		for (const address of [
 			"https://x.com/jack",
 			"https://t.me/telegram",
@@ -87,6 +87,8 @@ describe("players that follow from the address", () => {
 			"https://www.mixcloud.com/somebody/uploads/",
 			"https://store.steampowered.com/",
 			"https://soundcloud.com/somebody",
+			// The one it has is empty, and would play nothing.
+			"https://y.qq.com/n/ryqq/songDetail/0039MnYb0qxYhV",
 		]) {
 			expect(playerOf(address), address).toBeUndefined();
 		}
@@ -131,6 +133,7 @@ describe("a card of Inkstone", () => {
 			site: "Example",
 			title: "A & B",
 			text: "About",
+			said: "About",
 			author: "Ann",
 			cover: "/media/a.webp",
 			player: undefined,

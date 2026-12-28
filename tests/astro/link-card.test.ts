@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import LinkFace from "../../src/components/LinkFace.astro";
 import type { LinkData } from "../../src/link/types";
@@ -13,7 +13,42 @@ async function show(link: Partial<LinkData>) {
 }
 const player = { src: "https://player.example.com/1?parent={host}", height: 175, keeps: true };
 
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
+
 describe("a link to another site", () => {
+	it("shows a post at Instagram as it is there, from what is known of it", async () => {
+		vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(new Error("too slow")));
+		const post: Partial<LinkData> = {
+			kind: "post",
+			site: "Instagram",
+			url: "https://www.instagram.com/reel/Cu-X/",
+			said: '1 likes, 29 comments - some.one on September 29, 2021: "Hello @other". ',
+			text: "Hello @other",
+			cover: "https://elsewhere.test/a.jpg",
+			player: { src: "https://www.instagram.com/reel/Cu-X/embed/captioned/", grows: true },
+		};
+		const root = await show(post);
+		expect(root.querySelector("iframe, [data-post]")).toBeNull();
+		const words = [...root.querySelectorAll(".insta-words > :not(a)")].map((part) =>
+			part.textContent.replaceAll(/\s+/gu, " ").trim(),
+		);
+		expect(words).toStrictEqual([
+			"1 like",
+			"some.one Hello @other",
+			"View all 29 comments",
+			"September 29, 2021",
+		]);
+		expect(root.querySelector(".insta-film")?.getAttribute("href")).toBe(post.url);
+		// One picture has nothing to be turned.
+		expect(root.querySelector("button")).toBeNull();
+		// With too little to show it, there is what Instagram has for this.
+		const bare = await show({ ...post, said: undefined });
+		expect(bare.querySelector(".insta")).toBeNull();
+		expect(bare.querySelector("[data-post], blockquote")).not.toBeNull();
+	});
+
 	it("is one link for a page, with the title as text", async () => {
 		const root = await show({ text: "About it" });
 		const links = [...root.querySelectorAll("a")];
@@ -76,6 +111,9 @@ describe("a link to another site", () => {
 			["https://www.mixcloud.com/a/b/", ".song-cassette .song-window"],
 			["https://www.xiaoyuzhoufm.com/episode/1", ".song-planet .song-sleeve"],
 			["https://some.bandcamp.com/album/a", ".song-record .song-disc"],
+			// What has a shape of its own is on no card.
+			["https://some.bandcamp.com/album/a", ".song-thing"],
+			["https://open.spotify.com/track/1", ".song:not(.song-thing)"],
 		];
 		for (const [address, part] of looks) {
 			// oxlint-disable-next-line no-await-in-loop -- one after the other, to say which it was

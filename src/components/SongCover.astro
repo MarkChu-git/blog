@@ -2,8 +2,8 @@
 /**
  * The cover of some music, as what its site is known by (src/link/look.ts, song.css): in the sleeve
  * of a record or the case of a CD, on a turntable, on the label of a cassette, as a planet. What
- * can turn turns while it plays, and the light on it stays where the lamp is. The colour of most
- * cards is the cover too, out of focus.
+ * can turn turns while it plays, and the light on it stays where the lamp is. Some cards have the
+ * colours of the cover too, out of focus.
  */
 import { markOf } from "../link/icons";
 import type { Look } from "../link/look";
@@ -23,7 +23,7 @@ const hasSleeve = look !== "turntable" && look !== "tape";
 ---
 
 <span class="song-cover" aria-hidden="true">
-	{picture && !["heart", "black", "game"].includes(look) && (
+	{picture && ["code", "wave"].includes(look) && (
 		<img src={picture} alt="" loading="lazy" class="embed-cover song-air" />
 	)}
 	{hasDisc && (

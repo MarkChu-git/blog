@@ -24,7 +24,7 @@ export function fromCard(card: Element): LinkData | undefined {
 	const title = words("title") ?? placeOf(url) ?? hostName(url);
 	const said = words("description");
 	// Instagram counts the likes before it says what somebody wrote.
-	const text = /^[\d.,KM]+ likes?, .+?: "(.+)"\.?$/su.exec(said ?? "")?.[1] ?? said;
+	const text = /^[\d.,KMB]+ likes?, .+?: "(.+)"\.?$/su.exec(said ?? "")?.[1] ?? said;
 	return {
 		url: url.href,
 		// A post without its words is nothing to quote.
@@ -33,6 +33,7 @@ export function fromCard(card: Element): LinkData | undefined {
 		title,
 		author: words("publisher") ?? /^(.+?) on (?:Instagram|Threads)\b/u.exec(title)?.[1],
 		text,
+		said,
 		cover: cover?.attribs.src,
 		player,
 	};
