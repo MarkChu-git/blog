@@ -1,7 +1,9 @@
 ---
-/** A link as a card made here: where it leads, what it is called, and its picture (link-card.css). */
+/** A link as a card made here: where it leads, what it is called, and its picture (looks/link.ts). */
 import { markOf } from "../link/icons";
 import type { LinkData } from "../link/types";
+import { card, link as styles, post } from "./looks/link";
+import { x } from "./looks/x";
 
 export interface Props {
 	link: LinkData;
@@ -19,19 +21,23 @@ const mark = markOf(url, link.kind === "post");
 	href={url}
 	target="_blank"
 	rel="noopener noreferrer"
-	class:list={["embed-card", isWaiting && "embed-wait"]}
+	class:list={[
+		"embed-card",
+		isWaiting && "embed-wait",
+		x(styles.way, card.root, isWaiting ? card.waiting : post.cardUntil),
+	]}
 >
-	<span class="embed-words">
-		<span class="embed-site">
+	<span class={x(card.words)}>
+		<span class={x(styles.site, card.site)}>
 			{mark && (
-				<svg viewBox="0 0 24 24" aria-hidden="true">
+				<svg viewBox="0 0 24 24" class={x(styles.icon)} aria-hidden="true">
 					<path d={mark} />
 				</svg>
 			)}
 			{site}
 		</span>
-		<span class="embed-title">{title}</span>
-		{(text || author) && <span class="embed-by">{text || author}</span>}
+		<span class={x(styles.title, card.line)}>{title}</span>
+		{(text || author) && <span class={x(styles.by, card.line)}>{text || author}</span>}
 	</span>
 	{picture && (
 		<img
@@ -39,7 +45,7 @@ const mark = markOf(url, link.kind === "post");
 			srcset={picture.srcSet}
 			sizes="(max-width: 520px) 100vw, 260px"
 			alt=""
-			class="embed-cover"
+			class:list={["embed-cover", x(styles.cover, card.cover, isWaiting && card.waitingCover)]}
 			loading="lazy"
 		/>
 	)}

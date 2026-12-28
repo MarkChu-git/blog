@@ -105,6 +105,9 @@ A sign of the writer's own.
 :::bookmark {url="https://www.deezer.com/track/3135556" title="Harder, Better, Faster, Stronger" description="Daft Punk - song - 2001" site="Deezer"}
 :::
 
+:::bookmark {url="https://the-label-with-the-longest-name.bandcamp.com/album/a-record" title="A record" description="by Somebody" site="the-label-with-the-longest-name.bandcamp.com"}
+:::
+
 :::bookmark {url="https://social.example/@somebody/1" title="Somebody" description="Hello, everybody." site="Mastodon"}
 :::
 

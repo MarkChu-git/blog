@@ -25,7 +25,7 @@ describe("callout", () => {
 	it.each(TONES)("%s: class, default label and icon", async (tone) => {
 		const { root } = await show({ tone });
 		expect(root.children).toHaveLength(1);
-		expect(root.querySelector("aside")?.className).toBe(`callout callout--${tone}`);
+		expect([...(root.querySelector("aside")?.classList ?? [])]).toContain(`callout--${tone}`);
 		expect(root.querySelector(".callout-label")?.textContent).toBe(LABELS[tone]);
 		const icon = root.querySelector(".callout-icon");
 		expect(icon?.querySelector("path")?.getAttribute("d")).toMatch(/^M[\d.]/u);
@@ -40,6 +40,17 @@ describe("callout", () => {
 			}),
 		);
 		expect(new Set(icons).size).toBe(TONES.length);
+	});
+
+	it("has a shape of its own for every tone, too", async () => {
+		const looks = await Promise.all(
+			TONES.map(async (tone) => {
+				const { root } = await show({ tone });
+				const { className = "" } = root.querySelector("aside") ?? {};
+				return className.replace(`callout--${tone}`, "");
+			}),
+		);
+		expect(new Set(looks).size).toBe(TONES.length);
 	});
 
 	it("has the writer's title and sign in place of its own", async () => {

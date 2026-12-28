@@ -42,10 +42,12 @@ export async function renderDom(component: Component, options?: RenderOptions) {
 
 /**
  * Makes markup comparable across checkouts and runs: scoped-style ids (`data-astro-cid-*`) are
- * derived from file paths, and indentation inside multi-line attributes is incidental.
+ * derived from file paths, a class of StyleX from what it says, and indentation inside multi-line
+ * attributes is incidental.
  */
 export function normalise(html: string): string {
 	return html
+		.replaceAll(/(?<=class="[^"]*)\bx[a-z0-9]{4,}(?=[ "])/gu, "")
 		.replaceAll(/ data-astro-cid-[a-z0-9]+(?:="")?/gu, "")
 		.replaceAll(/\s+/gu, " ")
 		.replaceAll("> <", "><")

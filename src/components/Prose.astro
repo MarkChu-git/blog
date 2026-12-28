@@ -21,7 +21,7 @@ const pieces = piecesOf(text);
 /** What only some texts have brings its styles along. */
 const html = typeof text === "string" ? text : htmlOf(text);
 const hasBlocks =
-	/class="[^"]*(?:kg-(?!card|bookmark|embed|code|button|btn)|ink-|math|references)|<(?:svg|figure(?! class="kg-card))/u.test(
+	/class="[^"]*(?:kg-(?!card|bookmark|embed|audio|file|code|button|btn)|ink-|math|references)|<(?:svg|figure(?! class="kg-card))/u.test(
 		html,
 	);
 /** Scripts that make more of such a block than it is by itself, only where there is one. */
@@ -53,6 +53,11 @@ const scripts = (
 	/* The first line stands level with what is beside the text. */
 	.prose > :global(:nth-child(1 of :not(style, link, script))) {
 		margin-block-start: 0;
+	}
+
+	/* What has a look of its own here (Pieces.astro). The rest of it is StyleX, in looks/. */
+	.prose :global(.piece) {
+		margin-block: 2em;
 	}
 
 	.prose :global(p),

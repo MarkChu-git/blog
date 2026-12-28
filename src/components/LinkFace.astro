@@ -5,8 +5,7 @@
  * and a card made here is in its place from the start. A film with a picture waits behind it: a
  * closed `<details>` does not load a lazy frame, so that takes no script. A post is a quotation in
  * this site's letters until the real one has come (src/scripts/posts.ts), which for some readers it
- * never does. Everything else is a card. The styles are a file of their own, for the few pages with
- * a link like this.
+ * never does. Everything else is a card.
  */
 import { INKSTONE } from "../inkstone/source";
 import { markOf } from "../link/icons";
@@ -17,10 +16,12 @@ import type { LinkData } from "../link/types";
 import { coverImage } from "../utils/cover-image";
 import Instagram from "./Instagram.astro";
 import LinkCard from "./LinkCard.astro";
+import { link as styles, player as players, post, stage } from "./looks/link";
+import { linkMark } from "./looks/marks.stylex";
+import { panel } from "./looks/panel";
+import { x } from "./looks/x";
 import Song from "./Song.astro";
 import Sound from "./Sound.astro";
-
-import styles from "./link-card.css?url";
 
 export interface Props {
 	link: LinkData;
@@ -80,13 +81,15 @@ function pictureOf(at: { src: string; alt: string }) {
 const picture = cover ? await pictureOf(cover) : undefined;
 const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
 const frame = {
-	class: "embed-player",
 	title: `${title} (${site})`,
 	loading: "lazy",
 	allow: ALLOW,
 	sandbox: SANDBOX,
 	referrerpolicy: "strict-origin-when-cross-origin",
 } as const;
+const isWords = isPost && !!text && !isStage && !isFrame;
+const isPage = !isStage && !isFrame && !player?.file;
+const inFrame = [players.root, player?.light && players.light, player?.turns && players.turned];
 /** The same address, for one that is to begin when somebody has pressed the key. */
 const begun =
 	src && player?.starts ? `${src}${src.includes("?") ? "&" : "?"}${player.starts}` : src;
@@ -101,15 +104,17 @@ const begun =
 ) : (
 	<figure
 		class:list={[
+			"piece",
 			"embed",
-			isStage
-				? "embed-stage"
-				: isFrame
-					? "embed-own"
-					: isPost && text
-						? "embed-post"
-						: !player?.file && "embed-page",
-			isTall && "embed-tall",
+			isStage && "embed-stage",
+			isFrame && "embed-own",
+			x(
+				linkMark,
+				styles.root,
+				isFrame && players.place,
+				isPage && post.ground,
+				(isWords || !!comes) && post.narrow,
+			),
 		]}
 		style={
 			player?.height
@@ -119,71 +124,73 @@ const begun =
 		data-site={isPost && site}
 		data-post={comes}
 		data-post-title={comes && frame.title}
-		data-light={player?.light}
-		data-turns={player?.turns}
+		data-post-class={comes && x(inFrame, players.alone, players.post)}
 	>
-		<link rel="stylesheet" href={styles} />
 		{isStage ? (
-			<details>
-				<summary>
+			<details class={x(linkMark, stage.details, isTall && stage.tall)}>
+				<summary class={x(styles.way, stage.summary)}>
 					{picture && (
 						<img
 							src={picture.src}
 							srcset={picture.srcSet}
 							sizes="(max-width: 720px) 100vw, 680px"
 							alt=""
-							class="embed-cover"
+							class:list={["embed-cover", x(styles.cover, stage.cover)]}
 							loading="lazy"
 						/>
 					)}
-					<span class="embed-key" aria-hidden="true">
-						<svg viewBox="0 0 24 24">
+					<span class={x(stage.key)} aria-hidden="true">
+						<svg viewBox="0 0 24 24" class={x(styles.icon)}>
 							{link.kind === "frame" ? (
-								<path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6" />
+								<path class={x(stage.line)} d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6" />
 							) : (
-								<path
-									class="embed-solid"
-									d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z"
-								/>
+								<path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z" />
 							)}
 						</svg>
 					</span>
-					<span class="embed-hidden">
+					<span class={x(panel.hidden)}>
 						{link.kind === "frame" ? words.open : words.play} {title}
 					</span>
 				</summary>
-				<iframe {...frame} src={begun} />
+				<iframe {...frame} class={x(inFrame, players.alone, isTall && stage.tall)} src={begun} />
 			</details>
 		) : isFrame ? (
 			<>
 				<LinkCard link={link} picture={picture} isWaiting />
 				<iframe
 					{...frame}
+					class={x(inFrame, players.inPlace, isTall && stage.tall)}
 					src={src}
 					fetchpriority="low"
 					onload="this.previousElementSibling.hidden = true"
 				/>
 			</>
 		) : player?.file ? (
-			<video class="embed-player" src={src} controls preload="metadata" />
+			<video class={x(inFrame, players.alone)} src={src} controls preload="metadata" />
 		) : isPost && text ? (
-			<div class="embed-quote">
-				<blockquote cite={url}>{text}</blockquote>
+			<div class={x(post.quote, site === "Threads" && post.threaded, post.until)}>
+				<blockquote cite={url} class={x(post.words)}>
+					{text}
+				</blockquote>
 				{picture && (
 					<img
 						src={picture.src}
 						srcset={picture.srcSet}
 						sizes="(max-width: 720px) 100vw, 640px"
 						alt=""
-						class="embed-cover"
+						class:list={["embed-cover", x(styles.cover, post.cover)]}
 						loading="lazy"
 					/>
 				)}
-				<p class="embed-from">
+				<p class={x(styles.under)}>
 					<span>{author}</span>
-					<a {...out}>
+					<a {...out} class={x(styles.way, styles.site, styles.out)}>
 						{mark && (
-							<svg viewBox="0 0 24 24" aria-hidden="true">
+							<svg
+								viewBox="0 0 24 24"
+								class={x(styles.icon, site === "Threads" && post.threadedIcon)}
+								aria-hidden="true"
+							>
 								<path d={mark} />
 							</svg>
 						)}
@@ -195,14 +202,18 @@ const begun =
 			<LinkCard link={link} picture={picture} />
 		)}
 		{isNamed && (
-			<figcaption>
+			<figcaption class={x(styles.under)}>
 				<span>
 					{title}
-					{by !== site && !title.includes(by) && <span class="embed-by"> {by}</span>}
+					{by !== site && !title.includes(by) && <span class={x(styles.by)}> {by}</span>}
 				</span>
-				<a {...out} class="embed-out" aria-label={`${words.at} ${site}`}>
+				<a
+					{...out}
+					class={x(styles.way, styles.site, styles.out)}
+					aria-label={`${words.at} ${site}`}
+				>
 					{mark && (
-						<svg viewBox="0 0 24 24" aria-hidden="true">
+						<svg viewBox="0 0 24 24" class={x(styles.icon)} aria-hidden="true">
 							<path d={mark} />
 						</svg>
 					)}

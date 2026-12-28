@@ -2,6 +2,8 @@
 /** A block of code, coloured by Shiki, under its language or the name of its file. */
 import { getHighlighter, resolveLanguage } from "../utils/highlighter";
 import { describeLanguage } from "../utils/languages";
+import { code as styles } from "./looks/code";
+import { x } from "./looks/x";
 
 export interface Props {
 	code: string;
@@ -35,9 +37,9 @@ const html = highlighter.codeToHtml(code, {
 });
 ---
 
-<div class="code-block">
+<div class:list={["piece", "code-block", x(styles.root)]}>
 	{(filename || language) && (
-		<div class="code-header">
+		<div class:list={["code-header", x(styles.header)]}>
 			{logo && (
 				<svg class="code-logo" viewBox={logo.viewBox} style={logoStyle} aria-hidden="true">
 					{logo.letters && <path fill={logo.letters} d="M2 2h20v20H2z" />}
@@ -46,12 +48,12 @@ const html = highlighter.codeToHtml(code, {
 			)}
 			{/* A file name already says what the language is. */}
 			{filename ? (
-				<span class="code-filename">
-					{folder && <span class="code-folder">{folder}</span>}
+				<span class:list={["code-filename", x(styles.name, styles.file)]}>
+					{folder && <span class={x(styles.folder)}>{folder}</span>}
 					{filename.slice(folder?.length)}
 				</span>
 			) : (
-				<span class="code-lang">{language?.name}</span>
+				<span class:list={["code-lang", x(styles.name)]}>{language?.name}</span>
 			)}
 		</div>
 	)}
@@ -60,46 +62,8 @@ const html = highlighter.codeToHtml(code, {
 </div>
 
 <style>
-	/* One panel, like the cards. The logo, the first column of the code and the end of the copy
-	   button's margin share one inset, and there is as much air over the capitals of the first
-	   line and under the last baseline as beside them. */
-	.code-block {
-		--inset: clamp(1rem, 3vw, 1.25rem);
-		position: relative;
-		margin: 2em 0;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-container);
-		overflow: hidden;
-		background: var(--color-background-card);
-		box-shadow: var(--shadow-low);
-	}
-
-	.code-header {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-2);
-		min-height: 2.5rem;
-		/* The copy button floats over the end. */
-		padding: 0 3rem 0 var(--inset);
-		background: light-dark(var(--color-background-surface), transparent);
-		border-bottom: 1px solid var(--color-border);
-		font-size: 0.8125rem;
-		font-weight: var(--font-weight-medium);
-		color: var(--color-text-primary);
-	}
-
-	/* Trimmed to the capitals, the box of a name is what the eye centres. */
-	.code-header > span {
-		text-box: trim-both cap alphabetic;
-	}
-	.code-filename {
-		margin-block: 0.75rem;
-		overflow-wrap: anywhere;
-	}
-	.code-folder {
-		color: var(--color-text-disabled);
-	}
-
+	/* What Shiki has made, and the button of src/scripts/article.ts. The panel around them is
+	   StyleX (looks/code.ts). */
 	.code-block :global(pre.shiki) {
 		margin: 0;
 		/* Half of what a line has over its letters is over the first one already. */
@@ -114,11 +78,6 @@ const html = highlighter.codeToHtml(code, {
 		background-color: inherit;
 		outline: none;
 	}
-	.code-block:has(:global(pre:focus-visible)) {
-		outline: 2px solid var(--focus-outline-color);
-		outline-offset: 2px;
-	}
-
 	/* Where a line goes on beyond the edge it fades. The scroll position drives it, so a block that
 	   fits has no fade, and the end of a long line has none either. */
 	@property --before {

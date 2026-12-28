@@ -2,10 +2,12 @@
 /**
  * A callout. What it is for shows in its shape and not only in its colour: a note is a slip of
  * paper, a summary is set between two lines, a warning has tape on it, danger has a plate, and what
- * is important is printed in ink. One with a sign of the writer's has it on a key. The styles are
- * in blocks.css, which only texts with such a block load.
+ * is important is printed in ink. One with a sign of the writer's has it on a key. How each looks
+ * is in looks/callout.ts; what is inside comes from Inkstone, and is set in blocks.css.
  */
 import type { Tone } from "../inkstone/html";
+import { calloutLook } from "./looks/callout";
+import { x } from "./looks/x";
 
 export interface Props {
 	tone: Tone;
@@ -64,20 +66,23 @@ const ICONS: Record<Tone, string> = {
 const { tone, sign, title } = Astro.props;
 const labels = Astro.currentLocale === "zh" ? LABELS.zh : LABELS.en;
 const label = title ?? (sign ? undefined : labels[tone]);
+const look = calloutLook(tone, { isSigned: !!sign, isNamed: !!label });
 ---
 
-<aside class:list={["callout", `callout--${tone}`, sign && "callout--signed"]}>
-	<div class="callout-head">
-		<span class="callout-icon" aria-hidden="true">
+<aside
+	class:list={["piece", "callout", `callout--${tone}`, sign && "callout--signed", x(look.root)]}
+>
+	<div class={x(look.head)}>
+		<span class:list={["callout-icon", x(look.icon)]} aria-hidden="true">
 			{sign ?? (
-				<svg viewBox="0 0 24 24">
+				<svg viewBox="0 0 24 24" class={x(look.drawing)}>
 					<path d={ICONS[tone]} />
 				</svg>
 			)}
 		</span>
 		{label && <span class="callout-label">{label}</span>}
 	</div>
-	<div class="callout-body">
+	<div class:list={["callout-body", x(look.body)]}>
 		<slot />
 	</div>
 </aside>

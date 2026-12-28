@@ -1,4 +1,5 @@
-/* Blocks that only some texts have (Prose.astro links this from those). Everything starts and ends at
+/* What comes from Inkstone as HTML, and that only some texts have (Prose.astro links this from those).
+   Our own pieces are StyleX, in looks/. Everything starts and ends at
    the edges of the column, and a caption starts where its picture does. */
 .prose :is(.kg-card, figure:not([class])) {
 	margin: 2em 0;
@@ -32,208 +33,19 @@
 	object-fit: cover;
 }
 
-/* Callouts (Callout.astro): what they have in common, and then the shape of each. */
-.callout {
-	/* A note is no warning: it has no colour, or it would look like danger. */
-	--tone: var(--color-text-secondary);
-	/* Mixed toward the text colour, so that small labels are easy to read. */
-	--tone-text: color-mix(in srgb, var(--tone) 75%, var(--color-text-primary));
-	position: relative;
-	margin: 2em 0;
-	padding: 1rem 1.25rem;
-	border-radius: 0.875rem;
-	font-size: 0.95em;
-	line-height: 1.7;
-}
-.callout-head {
-	display: flex;
-	align-items: center;
-	gap: 0.625rem;
-	color: var(--tone-text);
-	font-weight: 600;
-	line-height: 1.5;
-}
-.callout-icon {
-	flex: none;
-	display: grid;
-	place-items: center;
-}
-.callout-icon svg {
-	inline-size: 1.25rem;
-	block-size: 1.25rem;
-	fill: none;
-	stroke: currentColor;
-	stroke-width: 1.75;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-.prose .callout-body {
-	margin-block-start: 0.25rem;
-}
+/* What is in a callout (looks/callout.ts). */
 .prose .callout-body > * {
 	margin-block: var(--spacing-3) 0;
 }
 .prose .callout-body > :first-child {
 	margin-block-start: 0;
 }
-.callout--tip,
-.callout--success {
-	--tone: var(--color-text-success);
-}
-.callout--question,
-.callout--warning {
-	--tone: var(--color-text-warning);
-}
-.callout--danger {
-	--tone: var(--color-text-error);
-}
-
-/* Something beside the point: a slip of paper. */
-.callout--note {
-	background: var(--color-background-card);
-	box-shadow:
-		inset 0 0 0 1px var(--color-border),
-		var(--shadow-low);
-}
-/* A fact, printed on the page itself. */
-.callout--info {
-	background: color-mix(in srgb, var(--tone) 6%, transparent);
-}
-
-/* The whole in a few words, or one case of it: set between two lines, as in a journal. */
-:is(.callout--summary, .callout--example).callout {
-	padding-inline: 0;
-	border-block: 1px solid var(--color-border-emphasized);
-	border-radius: 0;
-}
-.callout.callout--example {
-	border-block-style: dashed;
-}
-
-/* A hand: washed in its colour, the icon on a key. */
-.callout--tip {
-	background: color-mix(in srgb, var(--tone) 9%, transparent);
-}
-.callout--tip .callout-icon {
-	inline-size: 2rem;
-	block-size: 2rem;
-	border-radius: 0.625rem;
-	background: color-mix(in srgb, var(--tone) 14%, var(--color-background-card));
-}
-/* Over and done with: a line, not a box. */
-.callout--success {
-	padding: 0;
-}
-.callout--success .callout-icon {
-	inline-size: 1.375rem;
-	block-size: 1.375rem;
-	border-radius: 50%;
-	background: var(--tone);
-	color: var(--color-background-body);
-}
-.callout--success .callout-icon svg {
-	inline-size: 0.875rem;
-	block-size: 0.875rem;
-	stroke-width: 3;
-}
-.callout--success .callout-body {
-	padding-inline-start: 2rem;
-}
-
-/* Open: a question, or something still to be done. */
-.callout:is(.callout--question, .callout--todo) {
-	border: 1.5px dashed color-mix(in srgb, var(--tone) 45%, transparent);
-}
-
-/* What is not to be missed is printed in ink, as the button is. */
-.callout--important {
-	--tone: var(--color-background-body);
-	--tone-text: var(--color-background-body);
-	--color-accent-muted: color-mix(in srgb, var(--color-background-body) 16%, transparent);
-	background: var(--color-text-primary);
-	color: var(--color-background-body);
-}
-.prose .callout--important :is(strong, code, a) {
+.prose .callout--important:not(.callout--signed) :is(strong, code, a) {
 	color: inherit;
 }
-.prose .callout--important code {
+.prose .callout--important:not(.callout--signed) code {
 	background: var(--color-accent-muted);
 	box-shadow: none;
-}
-
-/* Tape along the top. */
-.callout--warning {
-	overflow: hidden;
-	padding-block-start: 1.5rem;
-	background: color-mix(in srgb, var(--tone) 9%, transparent);
-}
-.callout--warning::before {
-	content: "";
-	position: absolute;
-	inset: 0 0 auto;
-	block-size: 0.5rem;
-	background: repeating-linear-gradient(
-		-45deg,
-		var(--tone) 0 0.625rem,
-		color-mix(in srgb, var(--tone) 25%, transparent) 0 1.25rem
-	);
-}
-
-/* A plate with its name on it. */
-.callout--danger {
-	overflow: hidden;
-	padding: 0;
-	box-shadow: inset 0 0 0 1.5px var(--tone);
-}
-.callout--danger:not(.callout--signed) .callout-head {
-	padding: 0.5rem 1.25rem;
-	background: var(--tone);
-	color: var(--color-background-body);
-}
-.prose .callout--danger:not(.callout--signed) .callout-body {
-	margin: 0;
-	padding: 0.875rem 1.25rem 1rem;
-}
-
-/* A sign of the writer's, on a key, and what it has to say beside it. */
-.callout.callout--signed {
-	--tone-text: var(--color-text-primary);
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	align-items: center;
-	column-gap: 1rem;
-	padding: 0;
-	border: 0;
-	border-radius: 0;
-	background: none;
-	box-shadow: none;
-	color: inherit;
-}
-.callout--signed::before {
-	content: none;
-}
-.callout--signed .callout-head {
-	display: contents;
-}
-.callout--signed .callout-icon {
-	grid-row: 1 / span 2;
-	align-self: start;
-	inline-size: 2.75rem;
-	block-size: 2.75rem;
-	border-radius: 0.75rem;
-	background: var(--color-background-card);
-	box-shadow:
-		inset 0 0 0 1px var(--color-border),
-		var(--shadow-low);
-	font-size: 1.25rem;
-	line-height: 1;
-}
-.callout--signed .callout-body {
-	grid-column: 2;
-	margin: 0;
-}
-.callout--signed:not(:has(.callout-label)) .callout-body {
-	grid-row: 1 / span 2;
 }
 
 /* What is behind a line. */
@@ -344,144 +156,6 @@
 	font-weight: var(--font-weight-medium);
 }
 
-/* A panel with a line in it: a sound, a file. */
-.prose .panel.panel {
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto;
-	align-items: center;
-	gap: 0.125rem 1rem;
-	margin: 2em 0;
-	padding: 0.875rem 1.25rem 0.875rem 0.875rem;
-	border-radius: 0.875rem;
-	background: var(--color-background-card);
-	box-shadow:
-		inset 0 0 0 1px var(--color-border),
-		var(--shadow-low);
-	color: inherit;
-	text-decoration: none;
-}
-.panel svg {
-	inline-size: 1.25rem;
-	block-size: 1.25rem;
-	fill: none;
-	stroke: currentColor;
-	stroke-width: 1.5;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-/* A key like those of the masthead, on its own. */
-.panel-key {
-	display: grid;
-	place-items: center;
-	inline-size: 2.75rem;
-	block-size: 2.75rem;
-	padding: 0;
-	border: 0;
-	border-radius: 0.75rem;
-	background: var(--color-background-card);
-	box-shadow:
-		inset 0 0 0 1px var(--color-border),
-		var(--shadow-low);
-	color: var(--color-text-primary);
-}
-.panel-title {
-	font-size: 1rem;
-	font-weight: var(--font-weight-medium);
-	line-height: 1.4;
-	text-wrap: pretty;
-	overflow-wrap: anywhere;
-}
-.panel-about {
-	color: var(--color-text-secondary);
-	font-size: 0.875rem;
-	font-variant-numeric: tabular-nums;
-	line-height: 1.5;
-}
-.panel-words {
-	display: grid;
-	gap: 0.125rem;
-	min-inline-size: 0;
-}
-.panel > svg {
-	color: var(--color-text-disabled);
-}
-@media (hover: hover) {
-	.prose a.panel.panel:hover {
-		background: var(--color-background-card);
-		box-shadow:
-			inset 0 0 0 1px var(--color-border-emphasized),
-			var(--shadow-low);
-	}
-	a.panel:hover > svg {
-		color: var(--color-text-primary);
-	}
-}
-
-/* A sound: the browser's own player, until src/scripts/sound.ts can work this one. */
-.sound:not([data-ready]) :is(.panel-key, .sound-bar) {
-	display: none;
-}
-.prose .panel.sound:not([data-ready]) {
-	padding-inline: 1.25rem;
-	grid-template-columns: minmax(0, 1fr);
-}
-.sound:not([data-ready]) audio {
-	inline-size: 100%;
-	block-size: 2.25rem;
-}
-.sound .panel-words {
-	grid-column: auto / span 2;
-}
-.sound .panel-key {
-	cursor: pointer;
-}
-.panel .panel-key > .solid {
-	fill: currentColor;
-}
-.sound .panel-key > svg:nth-of-type(2),
-.sound[data-playing] .panel-key > svg:nth-of-type(1) {
-	display: none;
-}
-.sound[data-playing] .panel-key > svg:nth-of-type(2) {
-	display: block;
-}
-.sound-bar {
-	display: flex;
-	align-items: center;
-	gap: 0.875rem;
-	block-size: 1.5rem;
-}
-.sound-way {
-	--line: linear-gradient(
-			to right,
-			var(--color-accent) calc(var(--p, 0) * 100%),
-			var(--color-border-emphasized) 0
-		)
-		center / 100% 0.25rem no-repeat;
-	flex: 1;
-	min-inline-size: 0;
-	block-size: 1.5rem;
-	margin: 0;
-	appearance: none;
-	border-radius: 0.25rem;
-	background: var(--line);
-	cursor: pointer;
-}
-.sound-way::-webkit-slider-thumb {
-	appearance: none;
-	inline-size: 0.75rem;
-	block-size: 0.75rem;
-	border-radius: 50%;
-	background: var(--color-text-primary);
-}
-.sound-way::-moz-range-thumb {
-	inline-size: 0.75rem;
-	block-size: 0.75rem;
-	border: 0;
-	border-radius: 50%;
-	background: var(--color-text-primary);
-}
-
 /* The works a text names. */
 .prose .references {
 	margin-block-start: 3.5em;
@@ -508,7 +182,7 @@
 }
 
 @media (forced-colors: active) {
-	.prose :is(.callout, .panel, .panel-key, .kg-toggle-card, .task-list-item > input) {
+	.prose :is(.kg-toggle-card, .task-list-item > input) {
 		border: 1px solid;
 	}
 }

@@ -11,12 +11,13 @@ import { isThing, lookOf, spotifyCode } from "../link/look";
 import { linkPicture } from "../link/picture";
 import { saidOf, waveOf } from "../link/song";
 import type { LinkData } from "../link/types";
+import { awayMark, panelMark } from "./looks/marks.stylex";
+import { panel } from "./looks/panel";
+import { song, songLook } from "./looks/song";
+import { x } from "./looks/x";
 import SongCover from "./SongCover.astro";
 import SongWords from "./SongWords.astro";
 import Sound from "./Sound.astro";
-
-import blocks from "./blocks.css?url";
-import styles from "./song.css?url";
 
 export interface Props {
 	link: LinkData;
@@ -34,13 +35,21 @@ const [{ title, by, cover }, code, wave] = await Promise.all([
 	codeAt ? linkPicture(codeAt) : undefined,
 	look === "wave" ? waveOf(place) : undefined,
 ]);
-const words = { url, site, title, by, code: code?.src, wave };
+/** Under some names is a line or a picture. The others have room for more. */
+const isTall = !player?.file && look !== "code" && look !== "wave";
+const words = { url, site, title, by, code: code?.src, wave, look, isTall };
 // NetEase makes its covers smaller itself. This is what a sharp screen needs.
 const picture = cover
 	? await linkPicture(cover.replace(/(music\.126\.net\/[^?]+).*$/u, "$1?param=400y400"))
 	: undefined;
 const face = { url, picture: picture?.src, look };
-const kind = `song-${look}${isThing(look) ? " song-thing" : ""}`;
+const wears = songLook(look, { isSleeved: !!picture });
+const isBare = isThing(look);
+/** What scripts and tests know it by. */
+const names = ["song", `song-${look}`, isBare && "song-thing"];
+const root = [song.root, isBare ? song.thing : song.card];
+const row = [song.row, isBare && song.bareRow];
+const key = [song.key, wears.key];
 const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
 const said =
 	Astro.currentLocale === "zh"
@@ -48,53 +57,98 @@ const said =
 		: { play: "Play", silent: "Only at NetEase", away: `Listen at ${site}` };
 ---
 
-<link rel="stylesheet" href={blocks} />
-<link rel="stylesheet" href={styles} />
 {player?.file ? (
-	<Sound src={player.src} title={title} class={`song ${kind}`} isAway>
+	<Sound
+		src={player.src}
+		title={title}
+		class={names.filter(Boolean).join(" ")}
+		isAway
+		looks={{
+			root: [root, row, song.keyedRow, wears.root],
+			key,
+			sign: wears.sign,
+			words: [song.words, wears.words],
+			bar: song.bar,
+			time: song.soft,
+		}}
+	>
 		<SongCover slot="cover" {...face} />
 		<SongWords slot="words" {...words} isLinked />
-		<a {...out} slot="silent" class="panel-about song-silent">
+		<a
+			{...out}
+			slot="silent"
+			class={x(panel.about, song.line, song.link, song.away, song.silent)}
+			data-elsewhere
+		>
 			{said.silent}
 		</a>
 	</Sound>
 ) : player ? (
 	<details
-		class:list={["panel", "song", kind, player.whole && "song-whole"]}
+		class:list={[
+			"piece",
+			names,
+			x(
+				panelMark,
+				panel.root,
+				root,
+				song.box,
+				player.whole && song.whole,
+				player.whole && isBare && song.wholeThing,
+				wears.root,
+			),
+		]}
 		name="song"
 		style={`--height: ${String(player.height ?? 152)}px`}
-		data-light={player.light}
 	>
-		<summary>
-			<SongCover {...face} />
-			<span class="panel-words">
-				<span class="embed-hidden">{said.play}</span>
+		<summary
+			class={x(row, song.keyedRow, wears.row, song.summary, player.whole && song.wholeSummary)}
+		>
+			<SongCover {...face} isUnder={player.whole} />
+			<span
+				class={x(panel.words, song.words, wears.words, player.whole ? song.under : song.givesWay)}
+			>
+				<span class={x(panel.hidden)}>{said.play}</span>
 				<SongWords {...words} />
 			</span>
-			<span class="panel-key" aria-hidden="true">
-				<svg viewBox="0 0 24 24" class="solid">
+			<span
+				class={x(panel.key, key, player.whole ? song.wholeKey : song.givesWay, song.keyGoes)}
+				aria-hidden="true"
+			>
+				<svg viewBox="0 0 24 24" class={x(panel.icon, panel.solid, wears.sign)}>
 					<path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z" />
 				</svg>
 			</span>
 		</summary>
-		<div class="song-player">
-			<a {...out} class="panel-about">
+		<div class={x(song.player, player.whole && song.wholePlayer)} data-player>
+			<a
+				{...out}
+				class={x(
+					awayMark,
+					panel.about,
+					song.link,
+					song.away,
+					song.until,
+					player.whole && song.wholeUntil,
+				)}
+			>
 				{said.away}
 			</a>
 			<iframe
 				{...frame}
+				class={x(song.frame, player.light && song.light, player.whole && song.wholeFrame)}
 				title={`${title} (${site})`}
 				onload="this.previousElementSibling.hidden = true"
 			/>
 		</div>
 	</details>
 ) : (
-	<a {...out} class:list={["panel", "song", kind]}>
+	<a {...out} class:list={["piece", names, x(panelMark, panel.root, root, row, wears.root)]}>
 		<SongCover {...face} />
-		<span class="panel-words">
+		<span class={x(panel.words, song.words, wears.words)}>
 			<SongWords {...words} />
 		</span>
-		<svg viewBox="0 0 24 24" aria-hidden="true" class="song-out">
+		<svg viewBox="0 0 24 24" aria-hidden="true" class={x(panel.icon, song.out, wears.out)}>
 			<path d="M8 16 16 8m-6.5 0H16v6.5" />
 		</svg>
 	</a>

@@ -7,8 +7,8 @@
  */
 import { piecesOf, type InstagramPost } from "../link/instagram";
 import { linkPicture } from "../link/picture";
-
-import styles from "./instagram.css?url";
+import { instagram as styles } from "./looks/instagram";
+import { x } from "./looks/x";
 
 export interface Props {
 	url: string;
@@ -54,49 +54,64 @@ const ratio = first ? Math.min(1.91, Math.max(0.75, first)) : undefined;
 const isSeveral = photos.length > 1;
 ---
 
-<figure class="insta" style={ratio && `--ratio: ${String(Number(ratio.toFixed(4)))}`}>
-	<link rel="stylesheet" href={styles} />
-	<div class="insta-who">
-		<a {...profile} class="insta-face" tabindex="-1" aria-hidden="true">
-			{face ? <img src={face.src} alt="" loading="lazy" class="embed-cover" /> : user.slice(0, 1)}
+<figure
+	class:list={["piece", "insta", x(styles.root)]}
+	style={ratio && `--ratio: ${String(Number(ratio.toFixed(4)))}`}
+>
+	<div class={x(styles.who)}>
+		<a {...profile} class={x(styles.way, styles.face)} tabindex="-1" aria-hidden="true">
+			{face ? (
+				<img src={face.src} alt="" loading="lazy" class:list={["embed-cover", x(styles.picture)]} />
+			) : (
+				user.slice(0, 1)
+			)}
 		</a>
 		<div>
-			<a {...profile} class="insta-name">
+			<a {...profile} class={x(styles.way, styles.name)}>
 				{user}
 			</a>
 			{post.isVerified && (
-				<svg viewBox="0 0 40 40" class="insta-verified" role="img" aria-label={words.verified}>
+				<svg
+					viewBox="0 0 40 40"
+					class={x(styles.icon, styles.full, styles.verified)}
+					role="img"
+					aria-label={words.verified}
+				>
 					<path d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Zm7.415 11.225 2.254 2.287-11.43 11.5-6.835-6.93 2.244-2.258 4.587 4.581 9.18-9.18Z" />
 				</svg>
 			)}
-			{place && <span class="insta-place">{place}</span>}
+			{place && <span class={x(styles.place)}>{place}</span>}
 		</div>
-		<a {...out} href={url} class="insta-more" aria-label={words.at}>
-			<svg viewBox="0 0 24 24" aria-hidden="true">
+		<a {...out} href={url} class={x(styles.way)} aria-label={words.at}>
+			<svg viewBox="0 0 24 24" class={x(styles.icon, styles.full)} aria-hidden="true">
 				<path d="M4.5 12a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0m6 0a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0m6 0a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0" />
 			</svg>
 		</a>
 	</div>
-	<div class="insta-photos">
+	<div class:list={["insta-photos", x(styles.photos)]}>
 		<div
-			class="insta-track"
+			class:list={["insta-track", x(styles.track)]}
 			tabindex={isSeveral ? 0 : undefined}
 			role={isSeveral ? "group" : undefined}
 			aria-label={isSeveral ? words.photos : undefined}
 		>
 			{photos.map(({ isFilm }, place) => (
-				<div>
+				<div class={x(styles.photo)}>
 					<img
 						src={pictures[place]?.src}
 						srcset={pictures[place]?.srcSet}
 						sizes="(max-width: 510px) 100vw, 470px"
 						alt=""
 						loading="lazy"
-						class="embed-cover"
+						class:list={["embed-cover", x(styles.picture)]}
 					/>
 					{isFilm && (
-						<a {...out} href={url} class="insta-film" aria-label={words.play}>
-							<svg viewBox="0 0 24 24" aria-hidden="true">
+						<a {...out} href={url} class={x(styles.way, styles.film)} aria-label={words.play}>
+							<svg
+								viewBox="0 0 24 24"
+								class={x(styles.icon, styles.full, styles.filmSign)}
+								aria-hidden="true"
+							>
 								<path d="M5.9 22.5a1.4 1.4 0 0 1-1.4-1.4V2.9a1.4 1.4 0 0 1 2.1-1.2l16.2 9.1a1.4 1.4 0 0 1 0 2.4L6.6 22.3a1.4 1.4 0 0 1-.7.2" />
 							</svg>
 						</a>
@@ -106,51 +121,51 @@ const isSeveral = photos.length > 1;
 		</div>
 		{isSeveral && (
 			<>
-				<button type="button" class="insta-turn" aria-label={words.back} hidden>
-					<svg viewBox="0 0 24 24" aria-hidden="true">
+				<button type="button" class={x(styles.turn)} aria-label={words.back} hidden>
+					<svg viewBox="0 0 24 24" class={x(styles.icon, styles.turnSign)} aria-hidden="true">
 						<path d="m14.5 6-6 6 6 6" />
 					</svg>
 				</button>
-				<button type="button" class="insta-turn" aria-label={words.next} hidden>
-					<svg viewBox="0 0 24 24" aria-hidden="true">
+				<button type="button" class={x(styles.turn, styles.next)} aria-label={words.next} hidden>
+					<svg viewBox="0 0 24 24" class={x(styles.icon, styles.turnSign)} aria-hidden="true">
 						<path d="m9.5 6 6 6-6 6" />
 					</svg>
 				</button>
-				<div class="insta-dots" hidden>
+				<div class:list={["insta-dots", x(styles.dots)]} hidden>
 					{photos.map(() => (
-						<i />
+						<i class={x(styles.dot)} />
 					))}
 				</div>
 			</>
 		)}
 	</div>
-	<div class="insta-words">
-		<a {...out} href={url} class="insta-signs" tabindex="-1" aria-hidden="true">
-			<svg viewBox="0 0 24 24">
+	<div class:list={["insta-words", x(styles.words)]}>
+		<a {...out} href={url} class={x(styles.way, styles.signs)} tabindex="-1" aria-hidden="true">
+			<svg viewBox="0 0 24 24" class={x(styles.icon)}>
 				<path
-					class="insta-full"
+					class={x(styles.full)}
 					d="M16.792 3.904A4.989 4.989 0 0 1 21.5 9.122c0 3.072-2.652 4.959-5.197 7.222-2.512 2.243-3.865 3.469-4.303 3.752-.477-.309-2.143-1.823-4.303-3.752C5.141 14.072 2.5 12.167 2.5 9.122a4.989 4.989 0 0 1 4.708-5.218 4.21 4.21 0 0 1 3.675 1.941c.84 1.175.98 1.763 1.12 1.763s.278-.588 1.11-1.766a4.17 4.17 0 0 1 3.679-1.938m0-2a6.04 6.04 0 0 0-4.797 2.127 6.052 6.052 0 0 0-4.787-2.127A6.985 6.985 0 0 0 .5 9.122c0 3.61 2.55 5.827 5.015 7.97.283.246.569.494.853.747l1.027.918a44.998 44.998 0 0 0 3.518 3.018 2 2 0 0 0 2.174 0 45.263 45.263 0 0 0 3.626-3.115l.922-.824c.293-.26.59-.519.885-.774 2.334-2.025 4.98-4.32 4.98-7.94a6.985 6.985 0 0 0-6.708-7.218Z"
 				/>
 			</svg>
-			<svg viewBox="0 0 24 24">
+			<svg viewBox="0 0 24 24" class={x(styles.icon)}>
 				<path d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z" />
 			</svg>
-			<svg viewBox="0 0 24 24">
+			<svg viewBox="0 0 24 24" class={x(styles.icon)}>
 				<path d="M13.973 20.046 21.77 6.928C22.8 5.195 21.55 3 19.535 3H4.466C2.138 3 .984 5.825 2.646 7.456l4.842 4.752 1.723 7.121c.548 2.266 3.571 2.721 4.762.717ZM7.488 12.208l8.027-4.567" />
 			</svg>
-			<svg viewBox="0 0 24 24">
+			<svg viewBox="0 0 24 24" class={x(styles.icon, styles.last)}>
 				<path d="m20 21-8-7.56L4 21V3h16Z" />
 			</svg>
 		</a>
-		{likes !== undefined && <p class="insta-name">{words.likes(likes)}</p>}
+		{likes !== undefined && <p class={x(styles.text, styles.name)}>{words.likes(likes)}</p>}
 		{post.text && (
-			<blockquote cite={url}>
-				<a {...profile} class="insta-name">
+			<blockquote cite={url} class={x(styles.text)}>
+				<a {...profile} class={x(styles.way, styles.name)}>
 					{user}
 				</a>{" "}
 				{piecesOf(post.text).map(({ text, href }) =>
 					href ? (
-						<a {...out} href={href} class="insta-link">
+						<a {...out} href={href} class={x(styles.way, styles.link)}>
 							{text}
 						</a>
 					) : (
@@ -160,14 +175,14 @@ const isSeveral = photos.length > 1;
 			</blockquote>
 		)}
 		{!!comments && (
-			<p>
-				<a {...out} href={url} class="insta-quiet">
+			<p class={x(styles.text)}>
+				<a {...out} href={url} class={x(styles.way, styles.quiet)}>
 					{words.comments(comments)}
 				</a>
 			</p>
 		)}
 		{day && (
-			<p class="insta-quiet insta-day">
+			<p class={x(styles.text, styles.quiet, styles.day)}>
 				<time datetime={day.toISOString().slice(0, 10)}>
 					{day.toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" })}
 				</time>

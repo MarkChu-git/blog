@@ -44,9 +44,9 @@ const dressed = (address: string) =>
 	address.replace("{theme}", isDark() ? "dark" : "light").replace("{dark}", isDark() ? "1" : "0");
 
 function bring(figure: HTMLElement) {
-	const { post = "", postTitle = "" } = figure.dataset;
+	const { post = "", postTitle = "", postClass = "" } = figure.dataset;
 	const frame = document.createElement("iframe");
-	frame.className = "embed-player";
+	frame.className = postClass;
 	frame.title = postTitle;
 	// The browser waits until somebody is near, and lets the page itself go first.
 	frame.loading = "lazy";

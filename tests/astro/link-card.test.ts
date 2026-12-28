@@ -40,7 +40,7 @@ describe("a link to another site", () => {
 			"View all 29 comments",
 			"September 29, 2021",
 		]);
-		expect(root.querySelector(".insta-film")?.getAttribute("href")).toBe(post.url);
+		expect(root.querySelector("[aria-label^='Play']")?.getAttribute("href")).toBe(post.url);
 		// One picture has nothing to be turned.
 		expect(root.querySelector("button")).toBeNull();
 		// With too little to show it, there is what Instagram has for this.
@@ -55,13 +55,13 @@ describe("a link to another site", () => {
 		expect(links).toHaveLength(1);
 		expect(links[0]?.getAttribute("href")).toBe(url);
 		expect(links[0]?.getAttribute("rel")).toContain("noopener");
-		expect(root.querySelector(".embed-title")?.textContent).toBe("A <b>title</b>");
+		expect(links[0]?.textContent).toMatch(/Example\s*A <b>title<\/b>\s*About it/u);
 		expect(root.querySelector("iframe, details")).toBeNull();
 	});
 
 	it("shows a player as its site made it, lazy and in a sandbox", async () => {
 		const root = await show({ kind: "sound", author: "Somebody", player });
-		expect(root.querySelector("figure")?.className).toBe("embed embed-own");
+		expect(root.querySelector("figure")?.className).toMatch(/\bembed embed-own\b/u);
 		const frame = root.querySelector("figure > iframe");
 		expect(frame?.getAttribute("loading")).toBe("lazy");
 		expect(frame?.getAttribute("sandbox")).not.toContain("allow-top-navigation");
@@ -74,7 +74,7 @@ describe("a link to another site", () => {
 		const root = await show({ kind: "sound", player, cover: "https://elsewhere.test/a.jpg" });
 		const card = root.querySelector<HTMLElement>(".embed-wait");
 		expect(card?.getAttribute("href")).toBe(url);
-		expect(card?.querySelector(".embed-title")?.textContent).toBe("A <b>title</b>");
+		expect(card?.textContent).toMatch(/Example\s*A <b>title<\/b>/u);
 		expect(card?.querySelector("img")?.getAttribute("src")).toMatch(/^\/og\/link\.webp/u);
 		const frame = card?.nextElementSibling;
 		expect(frame?.tagName).toBe("IFRAME");
@@ -105,12 +105,12 @@ describe("a link to another site", () => {
 	it("shows music and games as what their site is known by", async () => {
 		const cover = "https://elsewhere.test/a.jpg";
 		const looks: [string, string][] = [
-			["https://music.163.com/album?id=1", ".song-arm"],
-			["https://open.spotify.com/track/1", ".song-scan"],
-			["https://y.qq.com/n/ryqq/songDetail/1", ".song-cd .song-disc"],
-			["https://www.mixcloud.com/a/b/", ".song-cassette .song-window"],
-			["https://www.xiaoyuzhoufm.com/episode/1", ".song-planet .song-sleeve"],
-			["https://some.bandcamp.com/album/a", ".song-record .song-disc"],
+			["https://music.163.com/album?id=1", "[data-part=arm]"],
+			["https://open.spotify.com/track/1", "[data-part=scan]"],
+			["https://y.qq.com/n/ryqq/songDetail/1", ".song-cd [data-part=disc]"],
+			["https://www.mixcloud.com/a/b/", ".song-tape [data-part=window]"],
+			["https://www.xiaoyuzhoufm.com/episode/1", ".song-planet [data-part=sleeve]"],
+			["https://some.bandcamp.com/album/a", ".song-record [data-part=disc]"],
 			// What has a shape of its own is on no card.
 			["https://some.bandcamp.com/album/a", ".song-thing"],
 			["https://open.spotify.com/track/1", ".song:not(.song-thing)"],
@@ -127,9 +127,8 @@ describe("a link to another site", () => {
 			text: "What it is about",
 			cover,
 		});
-		expect(game.querySelector(".song-disc")).toBeNull();
-		expect(game.querySelector(".panel-title")?.textContent).toBe("Game");
-		expect(game.querySelector(".panel-about")?.textContent).toBe("What it is about");
+		expect(game.querySelector("[data-part=disc]")).toBeNull();
+		expect(game.querySelector("a")?.textContent).toMatch(/Example\s*Game\s*What it is about/u);
 	});
 
 	it("has a card of its own for a song at NetEase, which fetches nothing until it is played", async () => {
@@ -138,7 +137,7 @@ describe("a link to another site", () => {
 		const root = await show({ ...song, url: "https://music.163.com/song?id=1", player: file });
 		expect(root.querySelector("iframe")).toBeNull();
 		expect(root.querySelector("audio")?.getAttribute("preload")).toBe("none");
-		expect(root.querySelector("a.panel-title")?.textContent).toContain("A <b>title</b>");
+		expect(root.querySelector("a:not([data-elsewhere])")?.textContent).toContain("A <b>title</b>");
 		// A list is nothing to play: the card is one link.
 		const list = await show({ ...song, url: "https://music.163.com/playlist?id=1" });
 		expect(list.querySelector("audio, iframe, button")).toBeNull();
@@ -151,14 +150,14 @@ describe("a link to another site", () => {
 			player: { src: "https://player.example.com/1", starts: "autoplay=1", ratio: 0.5625 },
 		} as const;
 		const stage = await show({ ...video, cover: "/media/a.jpg" });
-		expect(stage.querySelector("figure")?.className).toMatch(/embed-stage embed-tall/u);
+		expect(stage.querySelector("figure")?.className).toMatch(/\bembed-stage\b/u);
 		expect(stage.querySelector("details")?.hasAttribute("open")).toBe(false);
 		expect(stage.querySelector("details > iframe")?.getAttribute("src")).toBe(
 			"https://player.example.com/1?autoplay=1",
 		);
 		expect(stage.querySelector("summary")?.textContent).toMatch(/Play\s+A <b>title<\/b>/u);
 		expect(stage.querySelector("figcaption")?.textContent).toContain("A <b>title</b>");
-		expect(stage.querySelector(".embed-out")?.getAttribute("aria-label")).toBe("Open in Example");
+		expect(stage.querySelector("figcaption a")?.getAttribute("aria-label")).toBe("Open in Example");
 		const plain = await show(video);
 		expect(plain.querySelector("figure > iframe")?.getAttribute("src")).toBe(video.player.src);
 	});
@@ -188,7 +187,7 @@ describe("a link to another site", () => {
 		const root = await show({ kind: "post", author: "Somebody", text: "Hello" });
 		expect(root.querySelector("blockquote")?.textContent).toBe("Hello");
 		expect(root.querySelector("blockquote")?.getAttribute("cite")).toBe(url);
-		expect(root.querySelector(".embed-from")?.textContent).toMatch(/Somebody\s*Example/u);
+		expect(root.querySelector("blockquote ~ p")?.textContent).toMatch(/Somebody\s*Example/u);
 	});
 
 	it("quotes it until the real one has come, which a script asks for", async () => {

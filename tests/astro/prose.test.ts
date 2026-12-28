@@ -58,9 +58,7 @@ describe("a text of Inkstone", () => {
 				'<figure class="kg-card kg-embed-card"><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe></figure>' +
 				'<ul><li>In a list: <img src="/media/a.png" alt="A" width="100" height="50"></li></ul>',
 		);
-		expect(root.querySelector("p.button-block a")?.getAttribute("href")).toBe(
-			"https://example.com",
-		);
+		expect(root.querySelector("p > a")?.getAttribute("href")).toBe("https://example.com");
 		expect(root.querySelector("iframe")?.getAttribute("src")).toContain("youtube-nocookie.com");
 		const picture = root.querySelector("ul > li > img");
 		expect(picture?.getAttribute("alt")).toBe("A");

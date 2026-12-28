@@ -53,7 +53,7 @@ function work(panel: HTMLElement) {
 	audio.addEventListener("error", () => {
 		panel.dataset.silent = "";
 		if (document.activeElement === key) {
-			panel.querySelector<HTMLElement>(".song-silent")?.focus();
+			panel.querySelector<HTMLElement>("[data-elsewhere]")?.focus();
 		}
 		key.disabled = true;
 	});

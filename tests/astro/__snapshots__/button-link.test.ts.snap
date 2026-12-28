@@ -1,5 +1,5 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`buttonLink > markup of /posts 1`] = `"<p class="button-block"><a href="/posts" class="button-link">Read</a></p>"`;
+exports[`buttonLink > markup of /posts 1`] = `"<p class="piece"><a href="/posts" class=" ">Read</a></p>"`;
 
-exports[`buttonLink > markup of https://example.com 1`] = `"<p class="button-block"><a href="https://example.com" class="button-link" target="_blank" rel="noopener noreferrer">Read</a></p>"`;
+exports[`buttonLink > markup of https://example.com 1`] = `"<p class="piece"><a href="https://example.com" class=" " target="_blank" rel="noopener noreferrer">Read</a></p>"`;

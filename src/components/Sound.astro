@@ -5,11 +5,16 @@
  * (Song.astro).
  */
 import { INKSTONE } from "../inkstone/source";
+import { panelMark } from "./looks/marks.stylex";
+import { panel, sound } from "./looks/panel";
+import { type Wear, x } from "./looks/x";
 
 export interface Props {
 	src: string;
 	title: string;
 	class?: string;
+	/** What a song wears over it (Song.astro). */
+	looks?: Partial<Record<"root" | "key" | "sign" | "words" | "bar" | "time", Wear>>;
 	/** Nothing of it is fetched before somebody wants to hear it. */
 	isAway?: boolean;
 }
@@ -18,47 +23,65 @@ const zh = Astro.currentLocale === "zh";
 const words = zh
 	? { play: "播放", pause: "暂停", place: "播放位置", sound: "声音" }
 	: { play: "Play", pause: "Pause", place: "Place in the sound", sound: "Sound" };
-const { src, isAway } = Astro.props;
+const { src, isAway, looks = {} } = Astro.props;
 const title = Astro.props.title || words.sound;
 ---
 
-<div class:list={["panel", "sound", Astro.props.class]} role="group" aria-label={title}>
+<div
+	class:list={[
+		"piece",
+		"sound",
+		Astro.props.class,
+		x(panelMark, panel.root, sound.root, looks.root),
+	]}
+	role="group"
+	aria-label={title}
+>
 	<slot name="cover" />
 	<button
 		type="button"
-		class="panel-key"
+		class={x(panel.key, sound.key, looks.key)}
 		aria-label={words.play}
 		data-play={words.play}
 		data-pause={words.pause}
 	>
-		<svg viewBox="0 0 24 24" aria-hidden="true" class="solid">
+		<svg
+			viewBox="0 0 24 24"
+			aria-hidden="true"
+			class={x(panel.icon, panel.solid, sound.play, looks.sign)}
+		>
 			<path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z" />
 		</svg>
-		<svg viewBox="0 0 24 24" aria-hidden="true" class="solid">
+		<svg
+			viewBox="0 0 24 24"
+			aria-hidden="true"
+			class={x(panel.icon, panel.solid, sound.pause, looks.sign)}
+		>
 			<path d="M8 6h2v12H8zM14 6h2v12h-2z" />
 		</svg>
 	</button>
-	<div class="panel-words">
+	<div class={x(panel.words, sound.words, looks.words)}>
 		<slot name="words">
-			<span class="panel-title">{title}</span>
+			<span class={x(panel.title)}>{title}</span>
 		</slot>
-		<div class="sound-bar">
+		<div class={x(sound.bar, looks.bar)}>
 			<input
 				type="range"
-				class="sound-way"
+				class={x(sound.way)}
 				aria-label={words.place}
 				min="0"
 				max="1"
 				step="0.001"
 				value="0"
 			/>
-			<span class="panel-about" data-time>
+			<span class={x(panel.about, looks.time)} data-time>
 				0:00
 			</span>
 		</div>
 		<slot name="silent" />
 		<audio
 			src={new URL(src, INKSTONE).href}
+			class={x(sound.own)}
 			controls
 			preload={isAway ? "none" : "metadata"}
 		></audio>

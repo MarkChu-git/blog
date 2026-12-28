@@ -57,6 +57,41 @@ test.describe("links to other sites", () => {
 		await expect(film.locator("iframe").contentFrame().getByText("player")).toBeVisible();
 	});
 
+	test("the picture of a film fills its stage, whatever its shape is", async ({ page }) => {
+		// A square one, on a stage that is wide.
+		await page.route("**/_image?*ytimg*", (route) =>
+			route.fulfill({
+				contentType: "image/svg+xml",
+				body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"/>',
+			}),
+		);
+		await page.goto(PATH.blocks);
+		const film = page.locator(".embed-stage", { hasText: "Big Buck Bunny" });
+		await film.scrollIntoViewIfNeeded();
+		await expect(film.locator("img")).toBeVisible();
+		const [stage, picture] = await Promise.all([
+			film.locator("summary").boundingBox(),
+			film.locator("img").boundingBox(),
+		]);
+		expect(picture).toEqual(stage);
+	});
+
+	test("a record on the page gets no box when it is pointed at", async ({ page }) => {
+		await page.goto(PATH.blocks);
+		const record = page.locator("a.song-record");
+		await record.hover();
+		await expect(record).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+		await expect(record).toHaveCSS("box-shadow", "none");
+	});
+
+	test("a name of a site that is too long ends in dots", async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(PATH.blocks);
+		const name = page.getByText("the-label-with-the-longest-name.bandcamp.com", { exact: true });
+		await expect(name).toHaveCSS("text-overflow", "ellipsis");
+		expect(await name.evaluate((text) => text.scrollWidth > text.clientWidth)).toBe(true);
+	});
+
 	test("a card is in the place of a player that does not come", async ({ page }) => {
 		// Neither an answer nor an error, for as long as the test lasts.
 		const held: Route[] = [];
@@ -106,7 +141,7 @@ test.describe("links to other sites", () => {
 		// Beside the key on a wide page, and beside the sleeve with the key on it on a phone.
 		const isClear = await song.evaluate((element) => {
 			const key = element.querySelector("button")?.getBoundingClientRect();
-			const bar = element.querySelector(".sound-bar")?.getBoundingClientRect();
+			const bar = element.querySelector("input")?.getBoundingClientRect();
 			return !!key && !!bar && (bar.right <= key.left || bar.left >= key.right);
 		});
 		expect(isClear).toBe(true);
