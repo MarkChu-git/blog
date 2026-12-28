@@ -1,0 +1,59 @@
+---
+import { Buffer } from "node:buffer";
+
+/**
+ * One post of another site, drawn here without a script of theirs, by packages made for that. It is
+ * a page of its own in a frame (src/scripts/posts.ts), so that no article has to wait for it or
+ * carry its styles.
+ */
+import { BlueskyPost } from "@astro-community/astro-embed-bluesky";
+import { MastodonPost } from "@astro-community/astro-embed-mastodon";
+
+import { notFound } from "../../inkstone/addresses";
+import { INKSTONE } from "../../inkstone/source";
+import { readPost } from "../../link/post";
+import { strangerPolicy } from "../../utils/security-headers";
+
+/** Says how tall it is, to the page it is on. */
+const SCRIPT = `new ResizeObserver(() => {
+	parent.postMessage({ height: document.body.offsetHeight }, location.origin);
+}).observe(document.body);`;
+
+const url = await readPost(Astro.url.searchParams);
+const theme = Astro.url.searchParams.get("theme") === "dark" ? "dark" : "light";
+if (!url) {
+	return notFound();
+}
+const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(SCRIPT));
+Astro.response.headers.set(
+	"Content-Security-Policy",
+	strangerPolicy(new URL(INKSTONE).origin, Buffer.from(hash).toString("base64")),
+);
+---
+
+<!doctype html>
+<html lang="en" data-theme={theme}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="robots" content="noindex" />
+		<title>{url.hostname}</title>
+		<base target="_blank" />
+		<style is:global>
+			html {
+				color-scheme: light;
+			}
+			html[data-theme="dark"] {
+				color-scheme: dark;
+			}
+			body {
+				margin: 0;
+				display: flow-root;
+			}
+		</style>
+	</head>
+	<body>
+		{url.hostname === "bsky.app" ? <BlueskyPost post={url.href} /> : <MastodonPost id={url.href} />}
+		<script is:inline set:html={SCRIPT} />
+	</body>
+</html>

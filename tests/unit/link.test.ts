@@ -34,7 +34,6 @@ describe("players that follow from the address", () => {
 		["https://www.instagram.com/a/reel/Cu-X/", "instagram.com/reel/Cu-X/embed/captioned/"],
 		["https://t.me/telegram/83", "t.me/telegram/83?embed=1"],
 		["https://www.reddit.com/r/a/comments/z1c9z/b_c/", "embed.reddit.com/r/a/comments/z1c9z/b_c/"],
-		["https://social.example/@a@b.example/12", "social.example/@a@b.example/12/embed"],
 		["https://store.steampowered.com/app/730/Name/", "steampowered.com/widget/730/"],
 		[
 			"https://sketchfab.com/3d-models/a-b-0123456789abcdef0123456789abcdef",
@@ -50,6 +49,19 @@ describe("players that follow from the address", () => {
 		const src = playerOf(address);
 		expect(src).toContain(part);
 		expect(src).toMatch(/^https:\/\//u);
+	});
+
+	it("draws a post itself where a package can", () => {
+		for (const address of [
+			"https://social.example/@a@b.example/12",
+			"https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l",
+		]) {
+			const url = readUrl(address);
+			expect(url && knownSite(url), address).toMatchObject({
+				kind: "post",
+				player: { here: true, grows: true },
+			});
+		}
 	});
 
 	it("begins only where a key of ours has been pressed", () => {

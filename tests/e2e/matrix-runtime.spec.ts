@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+import { quietNeighbours } from "../support/neighbours";
 import { watchErrors } from "./helpers";
 import { ROUTES } from "./routes";
+
+test.beforeEach(async ({ page }) => {
+	await quietNeighbours(page);
+});
 
 for (const path of ROUTES) {
 	test.describe(path, () => {
@@ -25,7 +30,9 @@ for (const path of ROUTES) {
 			const origin = new URL(baseURL ?? "http://localhost:4321").origin;
 			page.on("request", (r) => {
 				const url = r.url();
+				// A player of another site is a page of its own in a frame, and that asks its own site.
 				if (
+					r.frame() === page.mainFrame() &&
 					!url.startsWith("data:") &&
 					!url.startsWith("blob:") &&
 					new URL(url).origin !== origin

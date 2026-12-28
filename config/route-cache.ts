@@ -26,10 +26,16 @@ const PAGES: Record<string, string[]> = {
 	"/og/link.webp": ["blog", "notes", "docs"],
 	"/og/[collection]/[slug].jpg": ["blog", "docs"],
 };
+/** A post of another site: that says nothing when it changes, or was only not to be reached. */
+const POST = "/embed/post";
 /** One for both languages. */
-const SITEMAP = { "/sitemap.xml": ["blog", "docs"] };
+const FOR_BOTH = {
+	[POST]: ["blog", "notes", "docs"],
+	"/sitemap.xml": ["blog", "docs"],
+};
 
-const DAY = 86_400;
+const HOUR = 3600;
+const DAY = 24 * HOUR;
 
 /**
  * How long Cloudflare may answer for a page without running the Worker. Inkstone clears a page as
@@ -38,9 +44,14 @@ const DAY = 86_400;
  */
 export const routeRules = Object.fromEntries(
 	LOCALES.flatMap((locale) =>
-		Object.entries({ ...PAGES, ...(locale === DEFAULT_LOCALE && SITEMAP) }).map(([route, tags]) => {
-			const path = locale === DEFAULT_LOCALE ? route : `/${locale}${route}`.replace(/\/$/u, "");
-			return [path, { maxAge: DAY, swr: 7 * DAY, tags: [...tags, "all"] }];
-		}),
+		Object.entries({ ...PAGES, ...(locale === DEFAULT_LOCALE && FOR_BOTH) }).map(
+			([route, tags]) => {
+				const path = locale === DEFAULT_LOCALE ? route : `/${locale}${route}`.replace(/\/$/u, "");
+				return [
+					path,
+					{ maxAge: route === POST ? HOUR : DAY, swr: 7 * DAY, tags: [...tags, "all"] },
+				];
+			},
+		),
 	),
 );

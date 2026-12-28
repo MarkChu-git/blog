@@ -204,8 +204,11 @@ const byId =
 const film = (ratio: number, starts = "autoplay=1") => ({ ratio, starts });
 
 /** A post says how tall it is once it is there (src/scripts/posts.ts). */
-const post = (pattern: RegExp, src: (id: string, rest: string) => string, light = false) =>
-	byId(pattern, src, { grows: true, light });
+const post = (
+	pattern: RegExp,
+	src: (id: string, rest: string) => string,
+	more: Pick<Player, "here" | "light"> = {},
+) => byId(pattern, src, { grows: true, ...more });
 
 const SITES: Site[] = [
 	{
@@ -409,8 +412,12 @@ const SITES: Site[] = [
 			(id) => `https://platform.twitter.com/embed/Tweet.html?id=${id}&dnt=true&theme={theme}`,
 		),
 	},
-	// Its cards go by a number that is not in the address, so these are quoted.
-	{ host: /^bsky\.app$/u, kind: "post", name: "Bluesky" },
+	{
+		host: /^bsky\.app$/u,
+		kind: "post",
+		name: "Bluesky",
+		player: post(/^\/profile\/([^/]+)\/post\/(\w+)$/u, () => "", { here: true }),
+	},
 	{
 		host: /(?:^|\.)threads\.(?:com|net)$/u,
 		kind: "post",
@@ -418,7 +425,7 @@ const SITES: Site[] = [
 		player: post(
 			/^\/(@[\w.]+)\/post\/([\w-]+)/u,
 			(who, id) => `https://www.threads.com/${who}/post/${id}/embed`,
-			true,
+			{ light: true },
 		),
 	},
 	{
@@ -428,7 +435,7 @@ const SITES: Site[] = [
 		player: post(
 			/\/(p|reel|tv)\/([\w-]+)/u,
 			(what, id) => `https://www.instagram.com/${what}/${id}/embed/captioned/`,
-			true,
+			{ light: true },
 		),
 	},
 	{
@@ -453,11 +460,7 @@ const SITES: Site[] = [
 ];
 
 /** Mastodon is on many hosts, and its posts have the same address on all of them. */
-const mastodon = post(
-	/^\/(@[\w.]+(?:@[\w.-]+)?)\/(\d{1,20})$/u,
-	(who, id) => `{origin}/${who}/${id}/embed`,
-	true,
-);
+const mastodon = post(/^\/(@[\w.]+(?:@[\w.-]+)?)\/(\d{1,20})$/u, () => "", { here: true });
 
 const SOUND_FILE = /\.(?:mp3|m4a|aac|ogg|oga|opus|wav|flac)$/iu;
 const VIDEO_FILE = /\.(?:mp4|m4v|webm|mov)$/iu;
@@ -477,9 +480,7 @@ export function knownSite(url: URL): { kind?: LinkKind; player?: Player; name?: 
 	const site = SITES.find(({ host }) => host.test(url.hostname));
 	if (!site) {
 		const toot = mastodon(url);
-		return toot
-			? { kind: "post", player: { ...toot, src: toot.src.replace("{origin}", url.origin) } }
-			: (fileOf(url) ?? {});
+		return toot ? { kind: "post", player: toot } : (fileOf(url) ?? {});
 	}
 	const player = site.player?.(url);
 	// A film or a tool that cannot be opened here is a page like any other.

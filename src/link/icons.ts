@@ -14,7 +14,9 @@ import {
 	siLoom,
 	siMastodon,
 	siMedium,
+	siMixcloud,
 	siNeteasecloudmusic,
+	siNiconico,
 	siNotion,
 	siNpm,
 	siQq,
@@ -23,7 +25,10 @@ import {
 	siSoundcloud,
 	siSpotify,
 	siStackblitz,
+	siSketchfab,
 	siSteam,
+	siTed,
+	siTelegram,
 	siThreads,
 	siTidal,
 	siTiktok,
@@ -74,6 +79,11 @@ const MARKS: [RegExp, SimpleIcon][] = [
 	[/notion\.(?:so|site|com)$/u, siNotion],
 	[/npmjs\.com$/u, siNpm],
 	[/steampowered\.com$/u, siSteam],
+	[/sketchfab\.com$/u, siSketchfab],
+	[/mixcloud\.com$/u, siMixcloud],
+	[/nicovideo\.jp$/u, siNiconico],
+	[/ted\.com$/u, siTed],
+	[/^(?:t|telegram)\.me$/u, siTelegram],
 ];
 
 /** Mastodon is on a thousand hosts: a post from none of the others is from there. */

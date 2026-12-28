@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 
 import { PATH } from "../support/picks";
 
@@ -57,10 +57,35 @@ test.describe("links to other sites", () => {
 		await expect(film.locator("iframe").contentFrame().getByText("player")).toBeVisible();
 	});
 
+	test("a card is in the place of a player that does not come", async ({ page }) => {
+		// Neither an answer nor an error, for as long as the test lasts.
+		const held: Route[] = [];
+		await page.route(
+			(url) => isElsewhere(url.href),
+			(route) => {
+				held.push(route);
+			},
+		);
+		await page.goto("/notes", { waitUntil: "domcontentloaded" });
+		const card = page.locator(".embed-wait", { hasText: "Clair de Lune" });
+		await card.scrollIntoViewIfNeeded();
+		await expect(card).toBeVisible();
+		await expect(card).toHaveAttribute("href", /^https:\/\/music\.apple\.com\//u);
+		// The lowest player there is (NetEase): what it is called is still whole.
+		const inside = await card.evaluate((element) => {
+			element.style.blockSize = "66px";
+			const title = element.querySelector(".embed-title")?.getBoundingClientRect();
+			return !!title && title.bottom <= element.getBoundingClientRect().bottom - 4;
+		});
+		expect(inside).toBe(true);
+	});
+
 	test("a post is quoted, and then it is the real one, as tall as it says", async ({ page }) => {
-		await answer(
-			page,
-			`<p>the real one</p><script>parent.postMessage({ height: 333 }, "*")</script>`,
+		await page.route("**/embed/post?*", (route) =>
+			route.fulfill({
+				contentType: "text/html",
+				body: `<p>the real one</p><script>parent.postMessage({ height: 333 }, "*")</script>`,
+			}),
 		);
 		await page.goto(PATH.blocks);
 		const post = page.locator("[data-post]");
@@ -71,16 +96,30 @@ test.describe("links to other sites", () => {
 		await expect(post.locator("blockquote")).toBeHidden();
 	});
 
-	test("a post that does not come stays quoted", async ({ page }) => {
-		await page.route(
-			(url) => isElsewhere(url.href),
-			(route) => route.abort(),
-		);
+	test("a post that is not there stays quoted", async ({ page }) => {
 		await page.goto(PATH.blocks);
 		const post = page.locator("[data-post]");
 		await post.scrollIntoViewIfNeeded();
-		await expect(post.locator("iframe")).toHaveCount(1);
+		await expect(post.locator("iframe")).toHaveAttribute("src", /^\/embed\/post\?.*theme=light$/u);
+		await page.waitForLoadState("networkidle");
 		await expect(post.locator("blockquote")).toBeVisible();
+	});
+
+	test("what another site has sent is no part of this one", async ({ page }) => {
+		await page.goto(PATH.blocks);
+		const written = await page.locator("[data-post]").getAttribute("data-post");
+		const response = await page.goto((written ?? "").replace("{theme}", "dark"));
+		expect(response?.status()).toBe(200);
+		await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+		// An origin of its own, so nothing in it can read or change what is here.
+		expect(await page.evaluate(() => globalThis.origin)).toBe("null");
+	});
+
+	test("a post is shown for this site's own pages only", async ({ request }) => {
+		const response = await request.get(
+			`/embed/post?url=https%3A%2F%2Fsocial.example%2F%40a%2F1&sign=${"0".repeat(64)}`,
+		);
+		expect(response.status()).toBe(404);
 	});
 
 	test("a picture is fetched for this site's own cards only", async ({ request }) => {

@@ -30,6 +30,24 @@ export const framedBy = (origin: string): string =>
 	);
 
 /**
+ * The policy of a page made of what another site has sent (src/pages/embed/post.astro). It is no
+ * part of this site, whatever is in it: no script but the one named here, by its hash, and an
+ * origin of its own. The editor may frame it, because it shows a draft with such a post.
+ */
+export const strangerPolicy = (editor: string, scriptHash: string): string =>
+	[
+		"default-src 'none'",
+		"img-src https: data:",
+		"media-src https:",
+		"style-src 'self' 'unsafe-inline'",
+		`script-src 'sha256-${scriptHash}'`,
+		"base-uri 'self'",
+		"form-action 'none'",
+		`frame-ancestors 'self' ${editor}`,
+		"sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox",
+	].join("; ");
+
+/**
  * Returns the response with the site's security headers added. A header the response already has is
  * kept, so a route can set a policy of its own.
  */

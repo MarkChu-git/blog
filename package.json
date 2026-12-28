@@ -41,6 +41,8 @@
 		"check:renovate": "bunx --package renovate renovate-config-validator .github/renovate.json"
 	},
 	"dependencies": {
+		"@astro-community/astro-embed-bluesky": "^0.2.4",
+		"@astro-community/astro-embed-mastodon": "^0.1.1",
 		"@astrojs/cloudflare": "^15.0.0",
 		"@astrojs/react": "^7.1.11",
 		"@astryxdesign/core": "^0.7.32",

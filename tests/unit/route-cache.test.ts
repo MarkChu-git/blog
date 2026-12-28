@@ -14,6 +14,9 @@ const UNCACHED = new Set([
 	"/robots.txt",
 ]);
 
+/** The same for a reader of either language. */
+const ONE_FOR_BOTH = new Set(["/sitemap.xml", "/embed/post"]);
+
 const pages = readdirSync("src/pages", { recursive: true, encoding: "utf8" })
 	.filter((file) => /\.(?:astro|ts)$/u.test(file))
 	.map((file) =>
@@ -27,10 +30,14 @@ const pages = readdirSync("src/pages", { recursive: true, encoding: "utf8" })
 	.filter((route) => !UNCACHED.has(route));
 
 describe("the page cache", () => {
+	it("asks for a post of another site again within the hour: that site tells nobody of a change", () => {
+		expect(routeRules["/embed/post"].maxAge).toBeLessThanOrEqual(3600);
+	});
+
 	it("has a rule for every page, in both languages", () => {
 		for (const page of pages) {
 			expect(routeRules, page).toHaveProperty([page]);
-			if (page !== "/sitemap.xml") {
+			if (!ONE_FOR_BOTH.has(page)) {
 				expect(routeRules).toHaveProperty([page === "/" ? "/zh" : `/zh${page}`]);
 			}
 		}

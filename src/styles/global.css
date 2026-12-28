@@ -907,10 +907,6 @@ a:active:not(.astryx-button) {
 /* The thoughts lie on top of each other, so a lazy frame in any of them would think it is seen. Only
    the ring says when one is. */
 @media (scripting: enabled) {
-	[data-thought]:not([data-seen]) .embed-own {
-		block-size: var(--height, auto);
-		aspect-ratio: var(--ratio, auto);
-	}
 	[data-thought]:not([data-seen]) .embed-own iframe {
 		display: none;
 	}

@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 
+import { quietNeighbours } from "./neighbours";
+
 export type Theme = "light" | "dark";
 export const THEMES: readonly Theme[] = ["light", "dark"];
 
@@ -77,6 +79,7 @@ export async function openStable(
 	expectedStatus = 200,
 ): Promise<void> {
 	await applyTheme(page, theme);
+	await quietNeighbours(page);
 	const res = await page.goto(path);
 	if (res?.status() !== expectedStatus) {
 		throw new Error(`${path} answered ${res?.status() ?? "nothing"}, expected ${expectedStatus}`);

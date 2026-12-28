@@ -74,6 +74,11 @@ const EXEMPT: Record<string, { reason: string; coveredBy: string; mention: RegEx
 		coveredBy: "tests/e2e/share-card.spec.ts",
 		mention: /\/og\/posts\/[\w-]+\.jpg/u,
 	},
+	"/embed/post": {
+		reason: "a post of another site, shown in a frame of a page that is covered",
+		coveredBy: "tests/e2e/embeds.spec.ts",
+		mention: /\/embed\/post/u,
+	},
 	"/og/link.webp": {
 		reason: "a picture, not an HTML page",
 		coveredBy: "tests/e2e/embeds.spec.ts",

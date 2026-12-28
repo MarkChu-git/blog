@@ -17,7 +17,7 @@ import { siteConfig } from "./src/site.config";
 const inkstone = new URL(process.env.INKSTONE_URL ?? siteConfig.inkstone);
 
 /** What is there once for the whole site. */
-const IN_NO_LANGUAGE = /^(?:api\/|en\/|robots\.txt|sitemap\.xml)/u;
+const IN_NO_LANGUAGE = /^(?:api\/|embed\/|en\/|robots\.txt|sitemap\.xml)/u;
 
 /**
  * Serves every page of the site again under `/zh`, from the same files; `Astro.currentLocale` tells

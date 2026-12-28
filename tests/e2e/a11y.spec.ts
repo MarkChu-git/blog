@@ -1,7 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { quietNeighbours } from "../support/neighbours";
 import { ARTICLE } from "./helpers";
+
+test.beforeEach(async ({ page }) => {
+	await quietNeighbours(page);
+});
 
 // Only serious and critical issues fail the build; minor ones are reported.
 for (const scheme of ["light", "dark"] as const) {

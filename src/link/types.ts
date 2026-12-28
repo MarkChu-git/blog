@@ -12,6 +12,8 @@ export interface Player {
 	starts?: string;
 	/** A post, which says how tall it is when it is there. */
 	grows?: boolean;
+	/** This site draws it itself (src/pages/embed/post.astro), and `src` is empty. */
+	here?: boolean;
 	/** It is light whatever the page is, and shows the page around itself. */
 	light?: boolean;
 	/** The empty edge it has around itself, in pixels. */

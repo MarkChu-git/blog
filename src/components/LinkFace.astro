@@ -1,17 +1,20 @@
 ---
 /**
  * Any link, as what it is. What another site has for this, a player or a post, is shown as that
- * site made it. A film with a picture waits behind it: a closed `<details>` does not load a lazy
- * frame, so that takes no script. A post is a quotation in this site's letters until the real one
- * has come (src/scripts/posts.ts), which for some readers it never does. Everything else is a card
- * made here, whose picture comes through this site. The styles are a file of their own, for the few
- * pages with a link like this.
+ * site made it. A player is loaded by the browser when somebody comes near, after everything else,
+ * and a card made here is in its place from the start. A film with a picture waits behind it: a
+ * closed `<details>` does not load a lazy frame, so that takes no script. A post is a quotation in
+ * this site's letters until the real one has come (src/scripts/posts.ts), which for some readers it
+ * never does. Everything else is a card. The styles are a file of their own, for the few pages with
+ * a link like this.
  */
 import { INKSTONE } from "../inkstone/source";
 import { markOf } from "../link/icons";
 import { linkPicture } from "../link/picture";
+import { postAddress } from "../link/post";
 import type { LinkData } from "../link/types";
 import { coverImage } from "../utils/cover-image";
+import LinkCard from "./LinkCard.astro";
 import Sound from "./Sound.astro";
 
 import styles from "./link-card.css?url";
@@ -39,7 +42,9 @@ const { link } = Astro.props;
 const words = Astro.currentLocale === "zh" ? WORDS.zh : WORDS.en;
 const { url, site, title, author, text, player } = link;
 const cover = link.cover ? { src: new URL(link.cover, INKSTONE).href, alt: "" } : undefined;
-const src = player?.src.replace("{host}", Astro.url.hostname);
+const src = player?.here
+	? await postAddress(url)
+	: player?.src.replace("{host}", Astro.url.hostname);
 const ratio = player?.ratio ?? 16 / 9;
 const isPost = link.kind === "post";
 /** A film or a tool with a shape and a picture. What has only a height is a card by itself. */
@@ -59,7 +64,7 @@ function pictureOf(at: { src: string; alt: string }) {
 		? coverImage(at, ratio, [680, 1360])
 		: coverImage(at, OPEN_GRAPH, [400, 800, 1360]);
 }
-const picture = cover && !isFrame ? await pictureOf(cover) : undefined;
+const picture = cover ? await pictureOf(cover) : undefined;
 const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
 const frame = {
 	class: "embed-player",
@@ -131,7 +136,15 @@ const begun =
 				<iframe {...frame} src={begun} />
 			</details>
 		) : isFrame ? (
-			<iframe {...frame} src={src} />
+			<>
+				<LinkCard link={link} picture={picture} isWaiting />
+				<iframe
+					{...frame}
+					src={src}
+					fetchpriority="low"
+					onload="this.previousElementSibling.hidden = true"
+				/>
+			</>
 		) : player?.file ? (
 			<video class="embed-player" src={src} controls preload="metadata" />
 		) : isPost && text ? (
@@ -160,30 +173,7 @@ const begun =
 				</p>
 			</div>
 		) : (
-			<a {...out} class="embed-card">
-				<span class="embed-words">
-					<span class="embed-site">
-						{mark && (
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<path d={mark} />
-							</svg>
-						)}
-						{site}
-					</span>
-					<span class="embed-title">{title}</span>
-					{(text || author) && <span class="embed-by">{text || author}</span>}
-				</span>
-				{picture && (
-					<img
-						src={picture.src}
-						srcset={picture.srcSet}
-						sizes="(max-width: 520px) 100vw, 260px"
-						alt=""
-						class="embed-cover"
-						loading="lazy"
-					/>
-				)}
-			</a>
+			<LinkCard link={link} picture={picture} />
 		)}
 		{isNamed && (
 			<figcaption>

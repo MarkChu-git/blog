@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+import { quietNeighbours } from "../support/neighbours";
 import { PAGES, watchErrors } from "./helpers";
+
+test.beforeEach(async ({ page }) => {
+	await quietNeighbours(page);
+});
 
 for (const path of PAGES) {
 	test(`${path} renders without errors`, async ({ page }) => {

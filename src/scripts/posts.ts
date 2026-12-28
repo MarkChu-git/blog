@@ -1,6 +1,6 @@
-// A post on another site, as that site shows it to others (src/components/LinkFace.astro). It is
-// fetched when somebody comes near, and takes the place of the quotation once it is there: it says so
-// by telling how tall it is. blocks.ts brings this to the pages that have one.
+// A post on another site, as that site shows it to others (src/components/LinkFace.astro). It takes
+// the place of the quotation once it is there: it says so by telling how tall it is. blocks.ts brings
+// this to the pages that have one.
 
 type Said = Record<string, unknown>;
 
@@ -22,7 +22,7 @@ export function heightIn(message: unknown): number | undefined {
 	const height = [
 		// Threads
 		said,
-		// Mastodon and Telegram
+		// Telegram, and the posts drawn here
 		inside(said, "height"),
 		// Instagram
 		inside(inside(said, "details"), "height"),
@@ -48,6 +48,9 @@ function bring(figure: HTMLElement) {
 	const frame = document.createElement("iframe");
 	frame.className = "embed-player";
 	frame.title = postTitle;
+	// The browser waits until somebody is near, and lets the page itself go first.
+	frame.loading = "lazy";
+	frame.setAttribute("fetchpriority", "low");
 	frame.setAttribute(
 		"sandbox",
 		"allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts",
@@ -57,10 +60,6 @@ function bring(figure: HTMLElement) {
 	frame.style.height = "80px";
 	frame.setAttribute("scrolling", "no");
 	frame.src = dressed(post);
-	frame.addEventListener("load", () => {
-		// Mastodon says it only when it is asked.
-		frame.contentWindow?.postMessage({ type: "setHeight", id: 1 }, "*");
-	});
 	addEventListener("message", ({ source, data }) => {
 		const height = source === frame.contentWindow ? heightIn(data) : undefined;
 		if (height !== undefined) {
@@ -70,8 +69,9 @@ function bring(figure: HTMLElement) {
 	});
 	if (dressed(post) !== post) {
 		const wear = () => {
-			if (frame.src !== dressed(post)) {
-				frame.src = dressed(post);
+			const src = dressed(post);
+			if (frame.getAttribute("src") !== src) {
+				frame.src = src;
 			}
 		};
 		new MutationObserver(wear).observe(document.documentElement, {
@@ -83,21 +83,10 @@ function bring(figure: HTMLElement) {
 }
 
 export function bringPosts(): void {
-	const near = new IntersectionObserver(
-		(entries) => {
-			for (const { isIntersecting, target } of entries) {
-				if (isIntersecting) {
-					near.unobserve(target);
-					bring(target as HTMLElement);
-				}
-			}
-		},
-		{ rootMargin: "800px" },
-	);
-	// In the ring of the home page all thoughts lie in one place, so they would all be near.
 	for (const figure of document.querySelectorAll<HTMLElement>("[data-post]")) {
+		// In the ring of the home page all thoughts lie in one place, so they would all be near.
 		if (!figure.closest("[data-focus]")) {
-			near.observe(figure);
+			bring(figure);
 		}
 	}
 }

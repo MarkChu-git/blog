@@ -32,8 +32,19 @@ describe("a link to another site", () => {
 		expect(frame?.getAttribute("sandbox")).not.toContain("allow-top-navigation");
 		expect(frame?.getAttribute("title")).toBe("A <b>title</b> (Example)");
 		expect(frame?.getAttribute("src")).not.toContain("{host}");
-		// It has its cover and its names on it already.
-		expect(root.querySelector("figcaption, img")).toBeNull();
+		expect(root.querySelector("figcaption")).toBeNull();
+	});
+
+	it("has a card in the place of a player from the start, which goes when that is there", async () => {
+		const root = await show({ kind: "sound", player, cover: "https://elsewhere.test/a.jpg" });
+		const card = root.querySelector<HTMLElement>(".embed-wait");
+		expect(card?.getAttribute("href")).toBe(url);
+		expect(card?.querySelector(".embed-title")?.textContent).toBe("A <b>title</b>");
+		expect(card?.querySelector("img")?.getAttribute("src")).toMatch(/^\/og\/link\.webp/u);
+		const frame = card?.nextElementSibling;
+		expect(frame?.tagName).toBe("IFRAME");
+		expect(frame?.getAttribute("fetchpriority")).toBe("low");
+		expect(frame?.getAttribute("onload")).toBe("this.previousElementSibling.hidden = true");
 	});
 
 	it("keeps a film behind its picture, and begins when that is pressed", async () => {
