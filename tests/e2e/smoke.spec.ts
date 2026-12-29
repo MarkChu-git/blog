@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 
 import { PAGES, watchErrors } from "./helpers";
 
+// On a phone here, and in other browsers with BROWSERS=all: on a desktop the matrix specs do the same.
 for (const path of PAGES) {
-	test(`${path} renders without errors`, async ({ page }) => {
+	test(`${path} renders without errors and fits the screen`, async ({ page }) => {
 		const errors = watchErrors(page);
 		const res = await page.goto(path);
 		expect(res?.status(), `status of ${path}`).toBe(200);
@@ -12,6 +13,10 @@ for (const path of PAGES) {
 		// Let islands hydrate and lazy chunks settle.
 		await page.waitForLoadState("networkidle");
 		expect(errors).toEqual([]);
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+		);
+		expect(overflow, "sideways overflow").toBeLessThanOrEqual(1);
 	});
 }
 
