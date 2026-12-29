@@ -109,12 +109,14 @@ test.describe("forced colors (Windows High Contrast)", () => {
 		await load(page, PATH.post);
 		await expect(page.locator('link[href*="blocks"]')).toHaveCount(0);
 		const width = await page.locator(".prose").evaluate((prose) => {
-			prose.insertAdjacentHTML(
-				"beforeend",
-				'<ul class="contains-task-list"><li class="task-list-item"><input type="checkbox" disabled></li></ul>',
-			);
-			const box = prose.querySelector(".task-list-item > input");
-			return box && getComputedStyle(box).borderTopWidth;
+			const task = document.createElement("li");
+			task.className = "task-list-item";
+			const box = document.createElement("input");
+			box.type = "checkbox";
+			box.disabled = true;
+			task.appendChild(box);
+			prose.appendChild(task);
+			return getComputedStyle(box).borderTopWidth;
 		});
 		expect(width).toBe("1px");
 	});

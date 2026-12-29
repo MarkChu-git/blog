@@ -292,10 +292,13 @@ test("a thought by itself has no ring to say that it is seen, and shows its play
 		["[data-stage]", "main"].map((place) => {
 			const thought = document.createElement("div");
 			thought.dataset.thought = "";
-			thought.innerHTML = '<figure class="embed-own"><iframe></iframe></figure>';
+			const player = document.createElement("figure");
+			player.className = "embed-own";
+			const frame = document.createElement("iframe");
+			player.appendChild(frame);
+			thought.appendChild(player);
 			document.querySelector(place)?.appendChild(thought);
-			const frame = thought.querySelector("iframe");
-			return frame && getComputedStyle(frame).display !== "none";
+			return getComputedStyle(frame).display !== "none";
 		}),
 	);
 	expect(shown).toEqual([false, true]);
