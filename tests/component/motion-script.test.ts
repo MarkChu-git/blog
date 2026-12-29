@@ -1,5 +1,5 @@
 import { fireEvent } from "@testing-library/react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { must, stubMatchMedia } from "./helpers";
 
@@ -192,6 +192,15 @@ const read = (el: HTMLElement) => [
 ];
 
 describe("the border glow", () => {
+	it("is fetched when the pointer first moves, and knows of that move", async () => {
+		const card = must(document.querySelector<HTMLElement>("#card"));
+		card.getBoundingClientRect = () => rect(0, 100);
+		move("#inside", { pointerType: "mouse", clientX: 100, clientY: 50 });
+		await vi.waitFor(() => {
+			expect(read(card)).toStrictEqual(["100.000", "90.000deg"]);
+		});
+	});
+
 	it("tells a panel the angle to the pointer and how near an edge it is", () => {
 		const card = must(document.querySelector<HTMLElement>("#card"));
 		card.getBoundingClientRect = () => rect(0, 100);

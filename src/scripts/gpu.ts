@@ -3,8 +3,6 @@
  * without it (global.css, "Keys", "The ring" and "Keycap"); where there is a graphics card, a
  * rendered one with real lights fades in over them. The renderer is only loaded there and then.
  */
-import { passing, soon } from "./arrival";
-
 const forced = globalThis.matchMedia("(forced-colors: active)");
 const still = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -21,12 +19,18 @@ function onceArrived(run: () => void): void {
 		document.addEventListener("prerenderingchange", again, { once: true });
 		return;
 	}
-	// The transition begins with the first picture of the page, and is over a frame after the last
-	// of its animations.
-	soon(() => {
-		void Promise.allSettled(passing().map(({ finished }) => finished)).then(() => {
-			soon(run);
-		});
+	/** Another one, of the theme say, can take the place of the first. */
+	const wait = () => {
+		const change = document.activeViewTransition;
+		if (change) {
+			void Promise.allSettled([change.finished]).then(wait);
+		} else {
+			run();
+		}
+	};
+	// The transition begins with the first picture of the page.
+	requestAnimationFrame(() => {
+		requestAnimationFrame(wait);
 	});
 }
 

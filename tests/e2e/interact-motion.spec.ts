@@ -683,14 +683,27 @@ test.describe("page transitions", () => {
 			window.addEventListener("pagereveal", (e) => {
 				const { viewTransition } = e as Event & { viewTransition: ViewTransition | null };
 				void viewTransition?.ready.then(() => {
+					// So slow that it is still going when the press comes, on any machine.
+					for (const animation of document.getAnimations()) {
+						animation.playbackRate = 0.05;
+					}
 					document.documentElement.dataset.changing = "";
 				});
 			});
+			document.addEventListener(
+				"pointerdown",
+				(e) => {
+					sessionStorage.setItem("pressed", (e.target as Element).tagName);
+				},
+				{ capture: true },
+			);
 		});
 		await tray.getByRole("link", { name: "Writing" }).click();
 		await page.locator("html[data-changing]").waitFor({ state: "attached" });
 		await page.mouse.click((notes?.x ?? 0) + 20, (notes?.y ?? 0) + 18);
 		await expect(page).toHaveURL("/notes");
+		// The browser had given it to the root.
+		expect(await page.evaluate(() => sessionStorage.getItem("pressed"))).toBe("HTML");
 	});
 
 	test("no renderer starts while the page is still changing", async ({ page }) => {
