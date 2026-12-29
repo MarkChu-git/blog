@@ -1,43 +1,37 @@
 import { expect, test } from "@playwright/test";
 
-import { ROUTES } from "./routes";
+import { CHECKED_ROUTES } from "./routes";
 
-// Every public route carries the metadata search engines and link previews need.
-for (const path of ROUTES) {
-	test.describe(path, () => {
-		test("has a title, description, canonical URL and language", async ({ page }) => {
-			const res = await page.goto(path);
-			expect(res?.status()).toBe(200);
-			const title = await page.title();
-			expect(title.trim().length).toBeGreaterThan(3);
-			await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.{10,}/u);
-			await expect(page.locator("html")).toHaveAttribute("lang", /^[a-z]{2}/u);
-			await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
-				"content",
-				/width=device-width/u,
-			);
-			const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-			expect(canonical).toMatch(/^https?:\/\//u);
-		});
+// Every kind of page carries the metadata search engines and link previews need.
+for (const path of CHECKED_ROUTES) {
+	test(`${path} says what it is to search engines and link previews`, async ({ page }) => {
+		const res = await page.goto(path);
+		expect(res?.status()).toBe(200);
+		const meta = (name: string) => page.locator(`meta[name="${name}"], meta[property="${name}"]`);
 
-		test("has Open Graph and Twitter card tags", async ({ page }) => {
-			await page.goto(path);
-			await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /.+/u);
-			await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", /.+/u);
-			await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /^https?:/u);
-			await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", /.+/u);
-		});
+		const title = await page.title();
+		expect.soft(title.trim().length, "length of the title").toBeGreaterThan(3);
+		await expect.soft(page.locator("html")).toHaveAttribute("lang", /^[a-z]{2}/u);
+		await expect
+			.soft(page.locator('link[rel="canonical"]'))
+			.toHaveAttribute("href", /^https?:\/\//u);
+		for (const [name, content] of [
+			["description", /.{10,}/u],
+			["viewport", /width=device-width/u],
+			["og:title", /.+/u],
+			["og:type", /.+/u],
+			["og:url", /^https?:/u],
+			["twitter:card", /.+/u],
+		] as const) {
+			await expect.soft(meta(name), name).toHaveAttribute("content", content);
+		}
 
-		test("is indexable and has a single h1", async ({ page }) => {
-			await page.goto(path);
-			// A page without a robots meta is indexable; `getAttribute` would wait for the element.
-			const robots = await page.evaluate(
-				() => document.querySelector('meta[name="robots"]')?.getAttribute("content") ?? "",
-			);
-			expect(robots).not.toMatch(/noindex/u);
-			await expect(page.locator("h1")).toHaveCount(1);
-			const h1 = (await page.locator("h1").textContent()) ?? "";
-			expect(h1.trim().length).toBeGreaterThan(0);
-		});
+		// A page without a robots meta is indexable; `getAttribute` would wait for the element.
+		const robots = await page.evaluate(
+			() => document.querySelector('meta[name="robots"]')?.getAttribute("content") ?? "",
+		);
+		expect.soft(robots).not.toMatch(/noindex/u);
+		await expect.soft(page.locator("h1")).toHaveCount(1);
+		await expect.soft(page.locator("h1").first()).toHaveText(/\S/u);
 	});
 }

@@ -1,7 +1,7 @@
 import { devices, expect, test, type Browser, type Page } from "@playwright/test";
 
 import { ARTICLE } from "../e2e/helpers";
-import { ROUTES } from "../e2e/routes";
+import { CHECKED_ROUTES } from "../e2e/routes";
 import { readDates, tapTargets } from "../support/audit";
 import { horizontalOverflow, openPalette, watchUncaught } from "../support/stabilize";
 
@@ -12,7 +12,7 @@ async function phone(browser: Browser, baseURL: string | undefined) {
 }
 
 test.describe("touch targets on a phone (WCAG 2.5.8)", () => {
-	for (const path of ROUTES) {
+	for (const path of CHECKED_ROUTES) {
 		test(`${path} has no undersized, crowded tap targets`, async ({ browser, baseURL }) => {
 			const { context, page } = await phone(browser, baseURL);
 			await page.goto(path);

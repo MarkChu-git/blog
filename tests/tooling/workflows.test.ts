@@ -246,8 +246,13 @@ describe("triggers", () => {
 		}
 	});
 
-	it("runs ci.yml on pushes to main, pull requests and manual dispatch only", () => {
-		expect(triggers(CI).toSorted()).toStrictEqual(["pull_request", "push", "workflow_dispatch"]);
+	it("runs ci.yml on pushes to main, pull requests, once a day and by hand only", () => {
+		expect(triggers(CI).toSorted()).toStrictEqual([
+			"pull_request",
+			"push",
+			"schedule",
+			"workflow_dispatch",
+		]);
 		expect((CI.on as { push: { branches: string[] } }).push.branches).toStrictEqual(["main"]);
 	});
 
@@ -305,6 +310,8 @@ describe("job hygiene", () => {
 
 	it("sets ci.yml concurrency so superseded runs are cancelled per ref", () => {
 		expect(CI.concurrency?.group).toContain("github.ref");
+		// Or the daily run would take the place of a push that waits to be deployed.
+		expect(CI.concurrency?.group).toContain("github.event_name");
 		expect(CI.concurrency?.["cancel-in-progress"]).toBe("${{ github.ref != 'refs/heads/main' }}");
 	});
 
@@ -425,6 +432,20 @@ describe("ci.yml: the sharded Playwright jobs", () => {
 		},
 	);
 
+	it("goes through every page once a day and by hand, and through one of every kind for a change", () => {
+		expect(CI.env?.EVERY_PAGE).toBe(
+			"${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '1' || '' }}",
+		);
+	});
+
+	it("installs the browser without packages from a mirror, and does not wait for ever", () => {
+		for (const id of PLAYWRIGHT_JOBS) {
+			const install = CI.jobs[id].steps?.find((s) => s.name === "Install Chromium");
+			expect(install?.run, id).toBe("bunx playwright install chromium");
+			expect(install?.["timeout-minutes"], id).toBeLessThanOrEqual(5);
+		}
+	});
+
 	it("merges the reports of every Playwright job", () => {
 		expect(needsOf(CI.jobs["e2e-report"]).toSorted()).toStrictEqual(
 			["plan", ...PLAYWRIGHT_JOBS].toSorted(),
@@ -434,6 +455,10 @@ describe("ci.yml: the sharded Playwright jobs", () => {
 
 describe("ci.yml: the visual regression job", () => {
 	const shard = (CI.jobs.visual.steps ?? []).find((s) => s.name === "Run this shard");
+
+	it("only runs when it is started by hand, as long as there is nothing to compare with", () => {
+		expect(CI.jobs.visual.if).toBe("github.event_name == 'workflow_dispatch'");
+	});
 
 	it("compares when baselines are committed and records them, passing, when there are none", () => {
 		const script = shard?.run ?? "";
@@ -496,6 +521,7 @@ describe("ci.yml: the required-check aggregator", () => {
 	const COVERED_ELSEWHERE: Record<string, string> = {
 		deploy: "runs after ci-ok, on main only",
 		"e2e-report": "merges the shard reports; the verdict is the shards' own",
+		visual: "started by hand, because there are no baselines to compare with",
 		"visual-merge": "only repackages the visual shards' recordings; the verdict is theirs",
 	};
 
@@ -511,7 +537,7 @@ describe("ci.yml: the required-check aggregator", () => {
 		expect(needsOf(aggregator)).toContain("plan");
 		for (const id of PLAYWRIGHT_JOBS) {
 			expect(needsOf(CI.jobs[id]), id).toContain("plan");
-			expect(needsOf(aggregator), id).toContain(id);
+			expect(needsOf(aggregator).includes(id), id).toBe(!(id in COVERED_ELSEWHERE));
 		}
 	});
 

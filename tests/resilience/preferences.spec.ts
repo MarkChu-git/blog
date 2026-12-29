@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { ARTICLE } from "../e2e/helpers";
-import { ROUTES } from "../e2e/routes";
+import { CHECKED_ROUTES } from "../e2e/routes";
 import { clippedText, spyOnViewTransitions, viewTransitions } from "../support/audit";
 import { brightness, contrastIssues } from "../support/contrast";
 import { PATH } from "../support/picks";
@@ -222,7 +222,7 @@ test.describe("print", () => {
 });
 
 test.describe("reflow at 400% zoom (a 320 CSS px wide window, WCAG 1.4.10)", () => {
-	for (const path of ROUTES) {
+	for (const path of CHECKED_ROUTES) {
 		test(`${path} needs no horizontal scrolling`, async ({ page }) => {
 			await page.setViewportSize({ width: 320, height: 256 });
 			await load(page, path);
@@ -276,7 +276,7 @@ test.describe("text spacing overrides (WCAG 1.4.12)", () => {
 		p { margin-bottom: 2em !important; }
 	`;
 
-	for (const path of ROUTES) {
+	for (const path of CHECKED_ROUTES) {
 		test(`${path} shows all its text on a phone-width screen`, async ({ page }) => {
 			await page.setViewportSize({ width: 390, height: 844 });
 			await load(page, path);
