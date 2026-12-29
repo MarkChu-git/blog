@@ -1,5 +1,5 @@
 import { fireEvent } from "@testing-library/react";
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { must, stubMatchMedia } from "./helpers";
 
@@ -23,8 +23,9 @@ let pill: HTMLElement;
 
 beforeAll(async () => {
 	stubMatchMedia();
-	// happy-dom runs no transitions and does not know the method.
+	// happy-dom runs no transitions and does not know the methods.
 	Element.prototype.getAnimations = () => [];
+	document.getAnimations = () => [];
 	document.body.innerHTML = `<div data-index><div data-glide id="g">
 		<div data-glide-item id="i0"><a href="#" id="l0">zero</a></div>
 		<div data-glide-item id="i1"><a href="#" id="l1">one</a></div>
@@ -191,6 +192,15 @@ const read = (el: HTMLElement) => [
 ];
 
 describe("the border glow", () => {
+	it("is fetched when the pointer first moves, and knows of that move", async () => {
+		const card = must(document.querySelector<HTMLElement>("#card"));
+		card.getBoundingClientRect = () => rect(0, 100);
+		move("#inside", { pointerType: "mouse", clientX: 100, clientY: 50 });
+		await vi.waitFor(() => {
+			expect(read(card)).toStrictEqual(["100.000", "90.000deg"]);
+		});
+	});
+
 	it("tells a panel the angle to the pointer and how near an edge it is", () => {
 		const card = must(document.querySelector<HTMLElement>("#card"));
 		card.getBoundingClientRect = () => rect(0, 100);

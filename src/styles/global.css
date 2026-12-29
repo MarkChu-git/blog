@@ -494,6 +494,8 @@ a:active:not(.astryx-button) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+	/* It sets off slowly: with --ease-out a quarter of the way lies in the first frame, and that
+	   looks as if it stuck. */
 	[data-flight="go"]
 		:is(
 			.border-glow-card,
@@ -506,12 +508,12 @@ a:active:not(.astryx-button) {
 			[data-fold] > div
 		) {
 		transition:
-			translate 420ms var(--ease-out),
-			scale 420ms var(--ease-out);
+			translate 360ms var(--ease-in-out),
+			scale 360ms var(--ease-in-out);
 	}
 	[data-flight="go"] [data-slides][data-fold] {
 		transition:
-			translate 420ms var(--ease-out),
+			translate 360ms var(--ease-in-out),
 			opacity 200ms var(--ease-out);
 	}
 	/* Short enough to stay under the finger, long enough to hide that a pointer moves in jumps. */
@@ -570,7 +572,8 @@ a:active:not(.astryx-button) {
 	}
 	/* The mark under the current nav item slides to the next one. */
 	::view-transition-group(nav-mark) {
-		animation-duration: 420ms;
+		animation-duration: 360ms;
+		animation-timing-function: var(--ease-in-out);
 	}
 	@keyframes vt-out {
 		to {

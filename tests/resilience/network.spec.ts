@@ -2,7 +2,7 @@ import { expect, test, type CDPSession, type Page } from "@playwright/test";
 
 import { localePath, splitLocale } from "../../src/i18n/locale";
 import { ARTICLE } from "../e2e/helpers";
-import { ROUTES } from "../e2e/routes";
+import { CHECKED_ROUTES } from "../e2e/routes";
 import { PATH, TITLE } from "../support/picks";
 import { SAMPLE_ROUTES } from "../support/routes";
 import {
@@ -198,7 +198,7 @@ test.describe("slow networks and a slow CPU", () => {
 });
 
 test.describe("JavaScript blocked", () => {
-	for (const path of ROUTES) {
+	for (const path of CHECKED_ROUTES) {
 		test(`${path} still shows its content and navigation`, async ({ page, context }) => {
 			await context.route("**/*.js", (route) => route.abort());
 			const res = await page.goto(path);

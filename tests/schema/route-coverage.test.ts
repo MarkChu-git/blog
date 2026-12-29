@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { splitLocale } from "../../src/i18n/locale";
-import { ARTICLES, CHINESE_ROUTES, ROUTES } from "../e2e/routes";
+import { ARTICLES, CHINESE_ROUTES, ROUTE_KINDS, ROUTES } from "../e2e/routes";
 import { ownPages, published, termsOf } from "../support/demo";
 import {
 	matchesPattern,
@@ -127,6 +127,16 @@ describe("every page in src/pages is in the e2e route matrix", () => {
 	it("covers every page in Chinese too", () => {
 		const chinese = CHINESE_ROUTES.map((route) => splitLocale(route).path);
 		expect(uncovered(pages, chinese)).toStrictEqual([]);
+	});
+
+	it("looks at one of every page for a change, in both languages, and at a post with a cover", () => {
+		const kinds = ROUTE_KINDS.map((route) => splitLocale(route));
+		for (const locale of ["en", "zh"]) {
+			const paths = kinds.filter((kind) => kind.locale === locale).map((kind) => kind.path);
+			expect(uncovered(pages, paths), locale).toStrictEqual([]);
+		}
+		const withCover = published("posts").filter((post) => post.cover);
+		expect(withCover.some((post) => ROUTE_KINDS.includes(`/posts/${post.slug}`))).toBe(true);
 	});
 
 	it("fails when a new page is added without tests (mutation)", () => {

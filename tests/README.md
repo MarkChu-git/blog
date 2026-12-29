@@ -1,6 +1,6 @@
 # Tests
 
-Everything runs through `bun run test` (Vitest projects: unit, component, property, schema, astro, worker, tooling, bench) and Playwright (`bun run test:e2e`, `test:aria`, `test:visual`, `test:resilience`). CI runs them all, sharded.
+Everything runs through `bun run test` (Vitest projects: unit, component, property, schema, astro, worker, tooling, bench) and Playwright (`bun run test:e2e`, `test:aria`, `test:visual`, `test:resilience`). CI runs them sharded, on a page of every kind for a change and on every page once a day (`EVERY_PAGE=1`; `tests/e2e/routes.ts`). The visual ones only run when CI is started by hand.
 
 Playwright needs the site with the demo texts: `bun run build:demo`, then `./scripts/preview-demo.sh`, which starts a local Inkstone and the built site in front of it.
 

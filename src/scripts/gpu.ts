@@ -6,6 +6,34 @@
 const forced = globalThis.matchMedia("(forced-colors: active)");
 const still = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 
+/**
+ * When the page is there and has stopped moving. Starting a renderer keeps the graphics card busy,
+ * and what moves would stand still: the change of pages, or the page somebody is still on while
+ * this one is made ready behind it.
+ */
+function onceArrived(run: () => void): void {
+	if ("prerendering" in document && document.prerendering) {
+		const again = () => {
+			onceArrived(run);
+		};
+		document.addEventListener("prerenderingchange", again, { once: true });
+		return;
+	}
+	/** Another one, of the theme say, can take the place of the first. */
+	const wait = () => {
+		const change = document.activeViewTransition;
+		if (change) {
+			void Promise.allSettled([change.finished]).then(wait);
+		} else {
+			run();
+		}
+	};
+	// The transition begins with the first picture of the page.
+	requestAnimationFrame(() => {
+		requestAnimationFrame(wait);
+	});
+}
+
 /** Some browsers do not call drawing without a graphics card a caveat; the driver's name tells. */
 function isSoftware(gl: WebGL2RenderingContext): boolean {
 	const info = gl.getExtension("WEBGL_debug_renderer_info");
@@ -40,8 +68,7 @@ async function lightWall(face: HTMLElement): Promise<void> {
 	}
 }
 
-/** The ring under the thoughts. */
-export async function lightRing(view: HTMLElement): Promise<void> {
+async function startRing(view: HTMLElement): Promise<void> {
 	const barrel = view.querySelector("[data-barrel]");
 	const canvas = forced.matches || !barrel ? null : litCanvas(true, "ring-canvas");
 	if (barrel && canvas) {
@@ -49,6 +76,13 @@ export async function lightRing(view: HTMLElement): Promise<void> {
 		barrel.insertBefore(canvas, null);
 		await light(view, canvas);
 	}
+}
+
+/** The ring under the thoughts. */
+export function lightRing(view: HTMLElement): void {
+	onceArrived(() => {
+		void startRing(view);
+	});
 }
 
 /** The pictures of series, from when the first of them is near. */
@@ -74,11 +108,13 @@ function lightCovers(covers: HTMLElement[]) {
 
 /** What there is of it on this page, but for the ring (focus.ts). */
 export function lightAll(): void {
-	const face = document.querySelector<HTMLElement>(".wall-face");
-	if (face) {
-		void lightWall(face);
-	}
-	if (!forced.matches) {
-		lightCovers([...document.querySelectorAll<HTMLElement>("[data-keycap]")]);
-	}
+	onceArrived(() => {
+		const face = document.querySelector<HTMLElement>(".wall-face");
+		if (face) {
+			void lightWall(face);
+		}
+		if (!forced.matches) {
+			lightCovers([...document.querySelectorAll<HTMLElement>("[data-keycap]")]);
+		}
+	});
 }

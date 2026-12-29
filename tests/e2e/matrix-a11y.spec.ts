@@ -2,14 +2,14 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { quietNeighbours } from "../support/neighbours";
-import { ROUTES } from "./routes";
+import { CHECKED_ROUTES } from "./routes";
 
 test.beforeEach(async ({ page }) => {
 	await quietNeighbours(page);
 });
 
-// Serious and critical WCAG 2 A/AA violations fail, in both colour schemes, on every route.
-for (const path of ROUTES) {
+// Serious and critical WCAG 2 A/AA violations fail, in both colour schemes, on every kind of page.
+for (const path of CHECKED_ROUTES) {
 	test.describe(path, () => {
 		for (const scheme of ["light", "dark"] as const) {
 			test(`has no serious accessibility violations (${scheme})`, async ({ page }) => {

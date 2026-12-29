@@ -43,6 +43,7 @@ export default defineConfig({
 	projects: [
 		{
 			name: "desktop",
+			testIgnore: /smoke\.spec\.ts/u,
 			use: {
 				...devices["Desktop Chrome"],
 				viewport: { width: 1440, height: 900 },
@@ -51,7 +52,7 @@ export default defineConfig({
 		},
 		{
 			name: "mobile",
-			testMatch: /(responsive|smoke|matrix-seo|matrix-structure)\.spec\.ts/u,
+			testMatch: /smoke\.spec\.ts/u,
 			use: {
 				...devices["Pixel 7"],
 				launchOptions: { executablePath: CHROMIUM_PATH },

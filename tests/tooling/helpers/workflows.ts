@@ -10,6 +10,7 @@ export interface Step {
 	id?: string;
 	uses?: string;
 	run?: string;
+	"timeout-minutes"?: number;
 	if?: string;
 	env?: Record<string, string>;
 	with?: Record<string, unknown>;

@@ -13,7 +13,8 @@ Chromium builds, and the path template has no `{platform}` suffix, so there is e
 per screenshot and it only matches the machine class that recorded it. That machine class is CI's
 `ubuntu-latest` runner.
 
-So the `visual` job in `.github/workflows/ci.yml` works like this:
+So the `visual` job in `.github/workflows/ci.yml` only runs when the workflow is started by hand (Actions,
+CI, Run workflow): on every change it would cost five runners and compare nothing. It works like this:
 
 | `tests/visual/__screenshots__` holds | the job does                                                                                                                           |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,19 +28,22 @@ captured, not that it looks the same as before.
 
 ### Commit the baselines (one command)
 
-After a CI run of the branch has finished (the `visual-merge` job is the last one):
+Start the CI workflow by hand on the branch, and when it has finished (the `visual-merge` job is the last
+one of these):
 
 ```bash
-gh run download "$(gh run list --workflow ci.yml --branch "$(git branch --show-current)" --limit 1 --json databaseId --jq '.[0].databaseId')" \
+gh run download "$(gh run list --workflow ci.yml --branch "$(git branch --show-current)" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')" \
   -n visual-baselines -D tests/visual/__screenshots__ \
   && git add tests/visual/__screenshots__ && git commit -m "test(visual): record baselines from CI"
 ```
 
-Look at a few images before committing, then push: the next run compares against them, and a
-screenshot that has no committed baseline fails the job instead of recording itself.
+Look at a few images before committing. In the same change let the job run for every change: delete its
+`if:` in `ci.yml`, add `visual` to the needs of `ci-ok`, and take it out of `COVERED_ELSEWHERE` in
+`tests/tooling/workflows.test.ts`. From then on it compares, and a screenshot that has no committed
+baseline fails the job instead of recording itself.
 
 To accept an intentional visual change, or to add a visual test, re-record **all** baselines:
-`git rm -r tests/visual/__screenshots__`, push, wait for CI to record them again (the job passes
+`git rm -r tests/visual/__screenshots__`, push, start CI by hand to record them again (the job passes
 and warns while the folder is empty), and run the command above. Deleting only some images does
 not work: as long as one `.webp` is committed the job compares and fails on the missing ones, and
 records nothing. The deleted folder shows up in the diff, so the re-record is a visible decision.

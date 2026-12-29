@@ -1,7 +1,8 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
 import { PATH } from "../support/picks";
-import { PAGE_ROUTES, attrValues, fetchPath, internalRefs, textOf } from "./http-util";
+import { attrValues, fetchPath, internalRefs, textOf } from "./http-util";
+import { ROUTES } from "./routes";
 
 // Every same-site reference found in the HTML of every route must resolve. References are
 // fetched once per worker and shared between routes; redirects are not followed, so a link that
@@ -44,7 +45,7 @@ test("every internal link, stylesheet, script, image and font on every route res
 	request,
 }) => {
 	const broken: string[] = [];
-	for (const path of PAGE_ROUTES) {
+	for (const path of ROUTES) {
 		const { body } = await fetchPath(request, path);
 		const urls = new Set(
 			internalRefs(body)
@@ -66,7 +67,7 @@ test("every hashed /_astro asset linked from any page is served with the right t
 	request,
 }) => {
 	const assets = new Set<string>();
-	for (const path of PAGE_ROUTES) {
+	for (const path of ROUTES) {
 		const { body } = await fetchPath(request, path);
 		for (const { url } of internalRefs(body)) {
 			if (url.startsWith("/_astro/")) {
