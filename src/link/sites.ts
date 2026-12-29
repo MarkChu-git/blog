@@ -426,7 +426,7 @@ const SITES: Site[] = [
 		name: "Reddit",
 		player: post(
 			// A post, or what somebody said to it.
-			/^(\/r\/\w+\/comments\/\w+(?:\/[^/]+(?:\/\w+)?)?)/u,
+			/^(\/r\/\w+\/comments\/\w+(?:\/[^/]*\/\w+|\/[^/]+)?)/u,
 			(page) => `https://embed.reddit.com${page}/?embed=true&theme={theme}`,
 		),
 	},

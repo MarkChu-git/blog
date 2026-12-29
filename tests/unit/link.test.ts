@@ -40,6 +40,12 @@ describe("players that follow from the address", () => {
 			"https://www.reddit.com/r/a/comments/z1c9z/b_c/d3f/?context=3",
 			"embed.reddit.com/r/a/comments/z1c9z/b_c/d3f/?",
 		],
+		// The words between the two may be missing.
+		[
+			"https://www.reddit.com/r/a/comments/z1c9z//d3f/",
+			"embed.reddit.com/r/a/comments/z1c9z//d3f/?",
+		],
+		["https://www.reddit.com/r/a/comments/z1c9z/", "embed.reddit.com/r/a/comments/z1c9z/?"],
 		[
 			"https://sketchfab.com/3d-models/a-b-0123456789abcdef0123456789abcdef",
 			"0123456789abcdef/embed",

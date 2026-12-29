@@ -52,8 +52,13 @@ const src = player?.here
 	? await postAddress(url)
 	: player?.src.replace("{host}", Astro.url.hostname);
 const ratio = player?.ratio ?? 16 / 9;
-/** Its frame is an old one, and white on every page (Instagram.astro). */
-const instagram = site === "Instagram" && player ? await instagramPost(link) : undefined;
+/**
+ * Its frame is an old one, and white on every page (Instagram.astro). The name of a site may be
+ * what somebody wrote on the card, so only the player says whose post it is.
+ */
+const instagram = player?.src.startsWith("https://www.instagram.com/")
+	? await instagramPost(link)
+	: undefined;
 const isPost = link.kind === "post";
 /** A film or a tool with a shape and a picture. What has only a height is a card by itself. */
 const isStage = !!cover && !!player?.ratio && link.kind !== "sound";

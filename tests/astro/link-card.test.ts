@@ -51,6 +51,19 @@ describe("a link to another site", () => {
 		expect(bare.querySelector("[data-post], blockquote")).not.toBeNull();
 	});
 
+	it("asks nobody for a post that only says it is of Instagram", async () => {
+		const asked = vi.fn<typeof fetch>().mockRejectedValue(new Error("too slow"));
+		vi.stubGlobal("fetch", asked);
+		await show({
+			kind: "post",
+			site: "Instagram",
+			url: "https://elsewhere.test/@some.one/123",
+			text: "Hello",
+			player: { src: "", here: true, grows: true },
+		});
+		expect(asked).not.toHaveBeenCalled();
+	});
+
 	it("is one link for a page, with the title as text", async () => {
 		const root = await show({ text: "About it" });
 		const links = [...root.querySelectorAll("a")];
