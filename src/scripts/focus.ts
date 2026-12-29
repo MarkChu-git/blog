@@ -158,5 +158,5 @@ export function setupFocus(view: HTMLElement) {
 const view = document.querySelector<HTMLElement>("[data-focus]");
 if (view) {
 	setupFocus(view);
-	void lightRing(view);
+	lightRing(view);
 }
