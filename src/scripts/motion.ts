@@ -9,7 +9,11 @@
  * pointer or the focus is on it. The last one stays when the pointer leaves.
  *
  * Glow: tells the panels of src/ui/Glow.tsx where the pointer is.
+ *
+ * Presses: one that comes while the page is still changing ends the change and reaches what it was
+ * meant for.
  */
+import { passing, soon } from "./arrival";
 import "./tray";
 
 const reduceMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
@@ -99,6 +103,33 @@ function listen() {
 	// Listening is all it takes.
 }
 document.addEventListener("touchstart", listen, { passive: true });
+
+/** A press while the page was changing: the browser gives it to the root, whatever it was on. */
+let isEarly = false;
+document.addEventListener(
+	"pointerdown",
+	() => {
+		const moving = passing();
+		isEarly = moving.length > 0;
+		for (const animation of moving) {
+			animation.finish();
+		}
+	},
+	{ passive: true },
+);
+document.addEventListener("click", (e) => {
+	if (!isEarly || e.target !== document.documentElement) {
+		return;
+	}
+	isEarly = false;
+	// The pictures are taken away with the next frame, and then the page is there to be asked.
+	soon(() => {
+		document
+			.elementFromPoint(e.clientX, e.clientY)
+			?.closest("a, button, summary")
+			?.dispatchEvent(new MouseEvent("click", e));
+	});
+});
 
 /** The angle and the nearness to an edge that BorderGlow works out where React runs. */
 document.addEventListener(

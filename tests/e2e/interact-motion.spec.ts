@@ -407,11 +407,34 @@ test.describe("the masthead while reading", () => {
 		}
 	});
 
+	test("sets off slowly, or the first frame looks as if it stuck", async ({ page }) => {
+		await open(page, ARTICLE);
+		await page.mouse.move(5, 500);
+		await page.waitForTimeout(500);
+		await scrollBy(page, 900);
+		const part = await page.waitForFunction(
+			() => {
+				const end = [...document.querySelectorAll("[data-flight='go'] .tray-end")].at(-1);
+				const [slide] = end?.getAnimations() ?? [];
+				if (!slide) {
+					return null;
+				}
+				slide.pause();
+				slide.currentTime = 33;
+				return { gone: slide.effect?.getComputedTiming().progress ?? 1 };
+			},
+			undefined,
+			{ polling: "raf" },
+		);
+		const first = await part.jsonValue();
+		expect(first?.gone).toBeLessThan(0.05);
+	});
+
 	test("turned round half way, it goes back from where it is", async ({ page }) => {
 		await open(page, ARTICLE);
 		await page.mouse.move(5, 500);
 		await page.waitForTimeout(500);
-		/** How wide the glass is drawn, in each frame of a fold that is called back after 100 ms. */
+		/** How wide the glass is drawn, in each frame of a fold that is called back after 200 ms. */
 		const seen = await page.evaluateHandle(() => {
 			const widths: number[] = [];
 			const tray = document.querySelector<HTMLElement>("[data-tray]");
@@ -425,7 +448,7 @@ test.describe("the masthead while reading", () => {
 					widths.push(right.right - left.left);
 				}
 				const passed = performance.now() - start;
-				if (!isBack && passed > 100) {
+				if (!isBack && passed > 200) {
 					isBack = true;
 					window.scrollTo({ top: 800, behavior: "instant" });
 				}
@@ -650,6 +673,51 @@ test.describe("page transitions", () => {
 		expect(
 			await page.locator("[data-tray]").evaluate((el) => getComputedStyle(el).viewTransitionName),
 		).toBe("masthead");
+	});
+
+	test("a key pressed while the page is still changing opens its page", async ({ page }) => {
+		await open(page, "/");
+		const tray = page.locator("[data-tray]");
+		const notes = await tray.getByRole("link", { name: "Notes" }).boundingBox();
+		await page.addInitScript(() => {
+			window.addEventListener("pagereveal", (e) => {
+				const { viewTransition } = e as Event & { viewTransition: ViewTransition | null };
+				void viewTransition?.ready.then(() => {
+					document.documentElement.dataset.changing = "";
+				});
+			});
+		});
+		await tray.getByRole("link", { name: "Writing" }).click();
+		await page.locator("html[data-changing]").waitFor({ state: "attached" });
+		await page.mouse.click((notes?.x ?? 0) + 20, (notes?.y ?? 0) + 18);
+		await expect(page).toHaveURL("/notes");
+	});
+
+	test("no renderer starts while the page is still changing", async ({ page }) => {
+		await page.addInitScript(() => {
+			const seen: string[] = [];
+			Object.assign(globalThis, { seen });
+			window.addEventListener("pagereveal", (e) => {
+				const { viewTransition } = e as Event & { viewTransition: ViewTransition | null };
+				void viewTransition?.finished.then(() => seen.push("changed"));
+			});
+			// oxlint-disable-next-line typescript/unbound-method -- called on the canvas below
+			const original = HTMLCanvasElement.prototype.getContext;
+			HTMLCanvasElement.prototype.getContext = function getContext(
+				this: HTMLCanvasElement,
+				...args
+			) {
+				seen.push("renderer");
+				return Reflect.apply(original, this, args) as null;
+			};
+		});
+		await open(page, "/posts");
+		await page.locator("[data-tray] a").first().click();
+		await expect(page).toHaveURL("/");
+		const seen = () => page.evaluate(() => (globalThis as unknown as { seen: string[] }).seen);
+		await expect.poll(seen).toContain("renderer");
+		const [first] = await seen();
+		expect(first).toBe("changed");
 	});
 
 	test("a list row and its article share their title name, so it can morph", async ({ page }) => {
