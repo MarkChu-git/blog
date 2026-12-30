@@ -223,7 +223,7 @@ describe("a post at Telegram", () => {
 	it.each([
 		["padding-top:50%", 2],
 		["color:red; padding-top: 80%", 1.25],
-		["padding-top:200px", 0.5],
+		["padding-top:200px", undefined],
 		["padding-top:0%", undefined],
 		["padding-top:50%5", undefined],
 		["margin-padding-top:50%", undefined],
@@ -240,7 +240,7 @@ describe("a post at Telegram", () => {
 			ratio: 4,
 			shown: [{ ratio: 2, place: [0, 0, 25, 100] }],
 		});
-		for (const half of ["width:400px", "height:100px"]) {
+		for (const half of ["width:400px", "height:100px", "width:100%;height:100px"]) {
 			expect(layered(half)?.ratio, half).toBe(2);
 			expect(layered(half)?.shown, half).toStrictEqual([
 				{ src: "https://cdn.test/one.jpg", ratio: 2 },

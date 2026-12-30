@@ -71,21 +71,24 @@ function said(element: Element | undefined): string | undefined {
 	return words === "" ? undefined : words;
 }
 
-/** `12.5px` or `60%` of a style, as a number. */
-function measure(element: Element | undefined, name: string): number | undefined {
+/** `12.5px` of a style, or `60%`, as a number. In the other unit it says something else. */
+function measure(
+	element: Element | undefined,
+	name: string,
+	unit: "px" | "%" = "px",
+): number | undefined {
 	const rule = attribute(element, "style")
 		.split(";")
 		.map((one) => one.trim())
 		.find((one) => one.startsWith(`${name}:`));
-	const size = rule?.slice(name.length + 1).replace(/(?:px|%)$/u, "");
-	return size ? Number(size) : undefined;
+	return rule?.endsWith(unit) ? Number(rule.slice(name.length + 1, -unit.length)) : undefined;
 }
 const pictureOf = (element: Element | undefined) =>
 	/background-image:\s*url\(['"]?(https:\/\/[^'")]+)/u.exec(attribute(element, "style"))?.[1];
 
 /** A height is written as the space above, in parts of the width. */
 function ratioOf(element: Element | undefined): number | undefined {
-	const height = measure(element, "padding-top");
+	const height = measure(element, "padding-top", "%");
 	return height ? 100 / height : undefined;
 }
 
