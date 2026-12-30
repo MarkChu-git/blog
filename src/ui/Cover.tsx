@@ -18,7 +18,7 @@ export function Cover({
 	image: CoverImage;
 	/** How wide it is shown, as in `<img sizes>`. */
 	sizes: string;
-	/** Printed on a key like those of the wall (src/scripts/cover/). */
+	/** Printed on a key like those of the wall (src/features/series/keycap/). */
 	keycap?: boolean;
 	/** The shared-element name, so a list's cover grows into the page's. */
 	style?: CSSProperties;

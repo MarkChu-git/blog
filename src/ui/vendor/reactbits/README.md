@@ -16,7 +16,7 @@ not. Keep `LICENSE.md` next to the code.
 Rules for this folder:
 
 - Don't edit the vendored files (apart from the documented local patches below). Wrap them (see
-  `src/ui/article/ArticleOutline.tsx` and `src/ui/Glow.tsx`) so they can be re-fetched and diffed:
+  `src/features/article/ArticleOutline.tsx` and `src/ui/Glow.tsx`) so they can be re-fetched and diffed:
   `https://reactbits.dev/r/<Name>-TS-CSS.json`.
 - Only TypeScript variants. Only components that run without extra
   dependencies, or whose dependency we are happy to ship.

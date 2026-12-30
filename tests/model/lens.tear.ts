@@ -3,10 +3,10 @@ import { assert, choice, expect, host, test, type Choice } from "@anomaly/tear/m
 import { openPage } from "./page";
 
 /**
- * The ring under the notes on the home page (src/scripts/focus.ts), the real script over a scroller
- * that is told where it is: turned by a finger, thrown with a mouse, sent by the keys or a date,
- * each while another is still going on. It has to come to rest on a note, let go of everything, and
- * say which note that is.
+ * The ring under the notes on the home page (src/features/notes/focus.ts), the real script over a
+ * scroller that is told where it is: turned by a finger, thrown with a mouse, sent by the keys or a
+ * date, each while another is still going on. It has to come to rest on a note, let go of
+ * everything, and say which note that is.
  */
 type Act =
 	| { op: "key"; key: "ArrowRight" | "ArrowLeft" | "Home" | "End" }
@@ -29,7 +29,7 @@ const HTML = `<div data-focus>${"<p data-thought>A note</p>".repeat(NOTES)}<div 
 const within = (x: number, most: number) => Math.min(Math.max(x, 0), most);
 
 openPage("");
-const { setupFocus } = await import("../../src/scripts/focus");
+const { setupFocus } = await import("../../src/features/notes/focus");
 
 function openLens() {
 	const page = openPage(HTML);

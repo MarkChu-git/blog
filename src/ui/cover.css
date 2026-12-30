@@ -1,0 +1,20 @@
+/* Covers (src/ui/Cover.tsx): an entry's own picture, cropped to its box. */
+.cover {
+	position: absolute;
+	inset: 0;
+	display: block;
+	overflow: hidden;
+	border-radius: 8px;
+	background: var(--color-background-muted);
+	box-shadow: 0 0 0 1px var(--color-border);
+}
+/* In a card: the corner of the card (14px) less the 8px between them. */
+[data-cover-host] .cover {
+	border-radius: 6px;
+}
+.cover img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}

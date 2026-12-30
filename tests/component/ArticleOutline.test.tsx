@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vite-plus/test";
 
-import ArticleOutline from "../../src/ui/article/ArticleOutline";
+import ArticleOutline from "../../src/features/article/ArticleOutline";
 import { nextFrame, stubMatchMedia, win } from "./helpers";
 
 interface Spec {

@@ -1,9 +1,10 @@
 /**
- * Lights what is made of something: the wall, the ring, the covers of series. All of it is complete
- * without it (global.css, "Keys", "The ring" and "Keycap"); where there is a graphics card, a
- * rendered one with real lights fades in over them. The renderer is only loaded there and then.
+ * For what is made of something: the wall, the ring, the covers of series. All of it is complete
+ * without this, in CSS; where there is a graphics card, a rendered one with real lights fades in
+ * over it. Each has a `light.ts` of its own beside it that says what is drawn. Here is only when
+ * one may begin, and the canvas for it.
  */
-import { onPage, whenIdle, whenNear, still } from "./page";
+import { onPage, whenIdle, whenNear } from "./page";
 
 const forced = globalThis.matchMedia("(forced-colors: active)");
 
@@ -54,12 +55,11 @@ function isSoftware(gl: WebGL2RenderingContext): boolean {
  * same context back. A browser has only a few of them, so it is given back when the page is gone,
  * and what is drawn on it ends as it does when a graphics card is lost.
  */
-function litCanvas(alpha: boolean, gone: AbortSignal, className = ""): HTMLCanvasElement | null {
+function litCanvas(alpha: boolean, gone: AbortSignal): HTMLCanvasElement | null {
 	if (gone.aborted || !hasCard) {
 		return null;
 	}
 	const canvas = document.createElement("canvas");
-	canvas.className = className;
 	const context = canvas.getContext("webgl2", {
 		alpha,
 		antialias: !alpha,
@@ -77,72 +77,47 @@ function litCanvas(alpha: boolean, gone: AbortSignal, className = ""): HTMLCanva
 	return canvas;
 }
 
-/** The wall of keys. */
-async function lightWall(face: HTMLElement, gone: AbortSignal): Promise<void> {
-	const canvas = litCanvas(false, gone, "wall-canvas");
-	if (canvas) {
-		const { light } = await import("./wall/scene");
-		if (gone.aborted) {
-			return;
-		}
-		face.insertBefore(canvas, null);
-		light(face, canvas, still.matches, gone);
-	}
-}
+/** Draws the light of what it was given, on a canvas that is on no page yet. */
+type Draw = (canvas: HTMLCanvasElement, gone: AbortSignal) => Promise<void>;
 
-async function startRing(view: HTMLElement, gone: AbortSignal): Promise<void> {
-	const barrel = view.querySelector("[data-barrel]");
-	const canvas = barrel && litCanvas(true, gone, "ring-canvas");
-	if (canvas) {
-		const { light } = await import("./ring/scene");
-		if (gone.aborted) {
-			return;
-		}
-		barrel.insertBefore(canvas, null);
-		await light(view, canvas, gone);
-	}
-}
-
-/** The ring under the thoughts. */
-export function lightRing(view: HTMLElement, gone: AbortSignal): void {
+/**
+ * Draws once, when the page has arrived and one of them is near, if there is a graphics card.
+ * `alpha` is for a light that lies over something. Never with forced colours: a light is nothing
+ * but colour.
+ */
+export function whenLit(
+	elements: Iterable<Element>,
+	alpha: boolean,
+	gone: AbortSignal,
+	draw: Draw,
+): void {
 	if (forced.matches) {
 		return;
 	}
 	onceArrived(() => {
-		whenNear([view], gone, () => {
-			void startRing(view, gone);
-		});
-	});
-}
-
-/** What there is of it on this page, but for the ring (focus.ts). */
-function lightAll(page: HTMLElement, gone: AbortSignal): void {
-	const face = page.querySelector<HTMLElement>(".wall-face");
-	const covers = [...page.querySelectorAll<HTMLElement>("[data-keycap]")];
-	if (forced.matches || (!face && covers.length === 0)) {
-		return;
-	}
-	onceArrived(() => {
-		if (face) {
-			whenNear([face], gone, () => {
-				void lightWall(face, gone);
-			});
-		}
-		whenNear(covers, gone, () => {
-			const canvas = litCanvas(true, gone);
+		whenNear(elements, gone, () => {
+			const canvas = litCanvas(alpha, gone);
 			if (canvas) {
-				void import("./cover/scene").then(({ light }) => {
-					if (!gone.aborted) {
-						light(covers, canvas, still.matches);
-					}
-				});
+				void draw(canvas, gone);
 			}
 		});
 	});
 }
 
-onPage((page, gone) => {
-	whenIdle(() => {
-		lightAll(page, gone);
+/** The same for all that a selector finds, on every page that has one. */
+export function lightAll(
+	selector: string,
+	alpha: boolean,
+	draw: (found: HTMLElement[], ...rest: Parameters<Draw>) => Promise<void>,
+): void {
+	onPage((page, gone) => {
+		whenIdle(() => {
+			const found = [...page.querySelectorAll<HTMLElement>(selector)];
+			if (found.length > 0) {
+				whenLit(found, alpha, gone, async (canvas) => {
+					await draw(found, canvas, gone);
+				});
+			}
+		});
 	});
-});
+}

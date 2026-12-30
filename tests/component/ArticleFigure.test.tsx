@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { ArticleFigure } from "../../src/ui/article/ArticleFigure";
+import { ArticleFigure } from "../../src/features/article/ArticleFigure";
 
 describe("articleFigure", () => {
 	it("keeps the class that limits its height and makes it zoom, next to its own styles", () => {

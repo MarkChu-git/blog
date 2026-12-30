@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { SearchPage, type SearchHit } from "../../src/ui/lists/SearchPage";
+import { SearchPage, type SearchHit } from "../../src/features/search/SearchPage";
 
 const hit = (over: Partial<SearchHit> = {}): SearchHit => ({
 	href: "/posts/one",

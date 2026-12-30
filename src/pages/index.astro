@@ -1,5 +1,10 @@
 ---
 import Prose from "../components/Prose.astro";
+import { HomePage } from "../features/home/HomePage";
+import { lookOf, prepareThought, saidIn } from "../features/notes/thought";
+import { Thought, Thoughts } from "../features/notes/Thoughts";
+import { postRows } from "../features/posts/rows";
+import { seriesCards } from "../features/series/cards";
 import { toLocale } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
 import { notePath } from "../inkstone/addresses";
@@ -8,11 +13,7 @@ import { listOf, textsOf } from "../inkstone/source";
 import { groupsIn } from "../inkstone/terms";
 import Base from "../layouts/Base.astro";
 import { siteConfig } from "../site.config";
-import { HomePage } from "../ui/home/HomePage";
-import { Thought, Thoughts } from "../ui/home/Thoughts";
-import { postRows, seriesCards } from "../utils/cards";
 import { homeSentence } from "../utils/page-intro";
-import { lookOf, prepareThought, saidIn } from "../utils/thought";
 
 const locale = toLocale(Astro.currentLocale);
 const t = pageStrings[locale].home;

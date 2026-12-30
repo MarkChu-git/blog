@@ -6,7 +6,7 @@
 /** The angle and the nearness to an edge that BorderGlow works out where React runs. */
 function follow(e: PointerEvent) {
 	const card = (e.target as Element).closest<HTMLElement>(".border-glow-card");
-	// The light of the tray stands still (global.css, "Border glow").
+	// The light of the tray stands still (masthead.css).
 	if (!card || e.pointerType === "touch" || card.closest("[data-tray]")) {
 		return;
 	}

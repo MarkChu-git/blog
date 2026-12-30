@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { isTyping, shortcutsEnabled } from "../../src/ui/shortcuts";
-import SiteShell from "../../src/ui/SiteShell";
-import { stepRow } from "../../src/ui/step-row";
+import { isTyping, shortcutsEnabled } from "../../src/features/palette/shortcuts";
+import { stepRow } from "../../src/features/palette/step-row";
+import SiteShell from "../../src/layouts/SiteShell";
 import { stubMatchMedia } from "./helpers";
 
 function showModal(this: HTMLDialogElement) {
@@ -16,7 +16,7 @@ function close(this: HTMLDialogElement) {
 const focused = () => document.activeElement?.textContent;
 
 beforeAll(async () => {
-	await import("../../src/scripts/shell");
+	await import("../../src/features/palette/shell");
 });
 
 beforeEach(() => {

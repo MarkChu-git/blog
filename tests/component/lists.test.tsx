@@ -1,12 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
+import { NoteEntry } from "../../src/features/notes/Notes";
+import { PostIndex } from "../../src/features/posts/PostIndex";
+import { PostsPage } from "../../src/features/posts/PostsPage";
+import { TermPage } from "../../src/features/posts/TermPage";
+import { NotFound } from "../../src/features/wall/NotFound";
 import { EntryList } from "../../src/ui/EntryList";
-import { PostIndex } from "../../src/ui/home/PostIndex";
-import { PostsPage } from "../../src/ui/home/PostsPage";
-import { NoteEntry } from "../../src/ui/lists/Notes";
-import { NotFound } from "../../src/ui/lists/NotFound";
-import { TermPage } from "../../src/ui/lists/TermPage";
 
 const post = { href: "/posts/hello", title: "Hello" };
 

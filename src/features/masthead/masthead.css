@@ -1,0 +1,291 @@
+/* The tray of keys at the top of every page: Masthead.tsx, tray.ts and slide.ts. */
+[data-tray] a:active {
+	opacity: 1;
+	scale: 0.94;
+}
+@media (prefers-reduced-motion: no-preference) {
+	[data-tray] a {
+		transition-property: color, background-color, scale;
+	}
+}
+
+/* The masthead's tray draws in while the page is read downwards (src/features/masthead/tray.ts): the cat and
+   the key you are on stay, everything else folds away. The pointer, a tap or the keyboard opens it
+   again. What is folded is only narrow and clear, so the Tab key still finds it. */
+[data-tray] {
+	transform-origin: 50% 0;
+}
+@media (min-width: 640px) {
+	[data-tray-row] {
+		column-gap: 0.75rem;
+	}
+	[data-tray-menu] {
+		column-gap: 0.25rem;
+	}
+}
+[data-fold] {
+	grid-template-columns: 1fr;
+}
+[data-fold] > div {
+	min-width: 0;
+	white-space: nowrap;
+}
+[data-tray][data-tucked] {
+	scale: 0.92;
+	/* What two lines leave over: without it the page would move up, count as scrolled, and open it. */
+	margin-block-end: var(--spare);
+}
+[data-tray][data-tucked] [data-fold] {
+	opacity: 0;
+	pointer-events: none;
+}
+[data-tray][data-tucked]:not([data-flight]) :is([data-tray-row], [data-tray-menu]) {
+	column-gap: 0;
+}
+/* The gap goes with the key you are on: where there is none, the cat stands alone in the middle. */
+[data-tray][data-tucked]:not([data-flight]) [data-tray-menu] > li:not([data-fold]) {
+	margin-inline-start: 0.25rem;
+}
+[data-tray][data-tucked]:not([data-flight]) [data-fold] {
+	grid-template-columns: 0fr;
+}
+[data-tray][data-tucked]:not([data-flight]) [data-fold] > div {
+	overflow: clip;
+}
+
+/* On its way (data-flight) the tray stays laid out open. What is in it slides; a thing that folds
+   away is cut off at its right edge; the glass stands still behind two windows that slide over it;
+   and its border and shadow are two empty trays, each half hidden, that slide under the middle.
+   Transforms and opacity only, so the page is not laid out or painted. */
+.tray-pane {
+	position: absolute;
+	inset: 0;
+	display: none;
+	pointer-events: none;
+}
+.tray-window {
+	height: 100%;
+	border-radius: 14px;
+	overflow: clip;
+}
+.tray-half {
+	position: absolute;
+	inset: -5rem 50% -5rem -5rem;
+	display: none;
+	overflow: clip;
+	pointer-events: none;
+}
+.tray-half + .tray-half {
+	inset-inline: 50% -5rem;
+}
+.tray-depth {
+	position: absolute;
+	inset-block: 5rem;
+	inset-inline-start: 5rem;
+	width: calc(200% - 10rem);
+}
+/* Whole pixels, so that the right edge is on the pixel it is on at rest. */
+.tray-half + .tray-half > .tray-depth {
+	inset-inline: auto 5rem;
+	width: round(up, 200% - 10rem, 1px);
+}
+:is(.tray-end, .tray-glass),
+:is(.tray-end, .tray-glass) > .border-glow-card {
+	box-sizing: border-box;
+	height: 100%;
+}
+.tray-glass {
+	box-shadow: none !important;
+}
+.tray-end {
+	backdrop-filter: none !important;
+}
+:root .tray-end > .border-glow-card {
+	background: none;
+}
+:root .tray-glass > .border-glow-card {
+	border-color: transparent;
+	forced-color-adjust: none;
+}
+:root :is(.tray-glass, .tray-end) > .border-glow-card::before {
+	display: none;
+}
+[data-flight] > :is(.tray-half, .tray-pane) {
+	display: block;
+}
+/* StyleX output wins on specificity, so !important is required. The name goes too: inside a named
+   element glass has nothing to blur. What is in the tray shrinks instead of the tray, or the line
+   between the halves would lie between two pixels. */
+[data-tray][data-flight] {
+	position: relative;
+	scale: none;
+	view-transition-name: none !important;
+	backdrop-filter: none !important;
+	box-shadow: none !important;
+}
+:root [data-flight] > .border-glow-card {
+	border-color: transparent;
+	background: none;
+	forced-color-adjust: none; /* Or the border stays, in the reader's colour. */
+}
+[data-flight] > .border-glow-card > * {
+	forced-color-adjust: auto;
+}
+[data-flight] > .border-glow-card,
+:is(.tray-depth, .tray-pane) {
+	transform-origin: 50% 0;
+}
+[data-flight][data-tucked] > .border-glow-card,
+[data-flight][data-tucked] :is(.tray-depth, .tray-pane) {
+	scale: 0.92;
+}
+[data-flight][data-tucked] [data-slides] {
+	translate: var(--slide) 0;
+}
+/* Both ways: or the words would lie on each other, and beside the glass, when it begins to open. */
+[data-flight] [data-fold] {
+	overflow: clip;
+}
+[data-flight][data-tucked] [data-fold] > div {
+	translate: var(--cut) 0;
+}
+[data-flight][data-tucked] :is(.tray-end, .tray-glass, .tray-window) {
+	translate: calc(var(--slide) * -1) 0;
+}
+[data-flight][data-tucked] .tray-window > .tray-window {
+	translate: calc(var(--slide) * 2) 0;
+}
+[data-flight][data-tucked] .tray-half + .tray-half .tray-end {
+	translate: var(--slide) 0;
+}
+
+/* The key you are on can be slid to another one (src/features/masthead/slide.ts). It lies under the words of
+   all of them, and those under it are lit. A finger that rests on a key is about to slide it, so
+   it gets no menu; up and down it still scrolls the page. */
+[data-tray] {
+	touch-action: pan-y;
+	-webkit-touch-callout: none;
+}
+[data-mark="plain"] {
+	--line: 0;
+}
+[data-slide] [data-tray-row] {
+	isolation: isolate;
+}
+[data-slide] [data-mark] {
+	z-index: -1;
+	will-change: translate, width;
+}
+[data-slide="held"],
+[data-slide="held"] a {
+	cursor: grabbing;
+}
+/* The key is lifted; what was pressed is not. */
+[data-slide="held"] [data-mark] {
+	scale: 1.05;
+}
+[data-tray][data-slide] a {
+	scale: none;
+}
+[data-slide] [data-menu-item] {
+	color: var(--color-text-secondary) !important;
+}
+[data-slide] [data-menu-item][data-near] {
+	color: var(--color-text-primary) !important;
+}
+
+:root [data-tray] .border-glow-card {
+	box-shadow: none;
+}
+/* The tray is glass, and what the component paints under a panel would show through it. Only what
+   is on the border and outside of it stays. And it stands still: the whole border is lit when the
+   pointer comes, and nothing follows it. The tray lies over a blurred page, and whatever moves in it
+   with the pointer has both put together again for every frame; the keys stuck under it. */
+:root [data-tray] .border-glow-card::before {
+	opacity: 1;
+	mask:
+		linear-gradient(black 0 0) padding-box exclude,
+		linear-gradient(black 0 0);
+}
+:root [data-tray] .border-glow-card::after {
+	display: none;
+}
+:root [data-tray] .border-glow-card > .edge-light {
+	opacity: 0.6;
+	mask: none;
+	mix-blend-mode: normal;
+}
+@media (min-width: 640px) {
+	:root [data-tray] .border-glow-card {
+		--glow-padding: 40px !important;
+	}
+}
+:root [data-tray] .edge-light::before {
+	box-shadow:
+		inset 0 0 0 1px var(--glow-color-60),
+		0 0 1px 0 var(--glow-color-60),
+		0 0 3px 0 var(--glow-color-50),
+		0 0 6px 0 var(--glow-color-40),
+		0 0 15px 0 var(--glow-color-30),
+		0 0 25px 2px var(--glow-color-20),
+		0 0 50px 2px var(--glow-color-10);
+}
+:root [data-tray] .border-glow-card:not(:hover)::before,
+:root [data-tray][data-flight] .border-glow-card::before,
+:root [data-tray] .border-glow-card:not(:hover) > .edge-light,
+:root [data-tray][data-flight] .border-glow-card > .edge-light {
+	opacity: 0;
+}
+@media (max-width: 639px) {
+	:root [data-tray] .border-glow-card > .edge-light {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* It sets off slowly: with --ease-out a quarter of the way lies in the first frame, and that
+	   looks as if it stuck. */
+	[data-flight="go"]
+		:is(
+			.border-glow-card,
+			.tray-pane,
+			.tray-window,
+			.tray-glass,
+			.tray-depth,
+			.tray-end,
+			[data-slides],
+			[data-fold] > div
+		) {
+		transition:
+			translate 360ms var(--ease-in-out),
+			scale 360ms var(--ease-in-out);
+	}
+	[data-flight="go"] [data-slides][data-fold] {
+		transition:
+			translate 360ms var(--ease-in-out),
+			opacity 200ms var(--ease-out);
+	}
+	/* Short enough to stay under the finger, long enough to hide that a pointer moves in jumps. */
+	[data-slide] [data-mark] {
+		transition:
+			translate 160ms var(--ease-out),
+			width 160ms var(--ease-out),
+			scale 240ms var(--ease-out);
+	}
+	[data-slide="landing"] [data-mark] {
+		transition-duration: 360ms;
+	}
+	[data-slide] [data-mark] > * {
+		transition: opacity 160ms ease-out;
+	}
+
+	/* It is shared chrome: it stays put while the page changes. */
+	::view-transition-group(masthead) {
+		animation-duration: 0s;
+	}
+	/* The mark under the current nav item slides to the next one. */
+	::view-transition-group(nav-mark) {
+		animation-duration: 360ms;
+		animation-timing-function: var(--ease-in-out);
+	}
+}

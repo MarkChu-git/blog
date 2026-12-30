@@ -1,11 +1,11 @@
 ---
+import { postRows } from "../../features/posts/rows";
+import { SeriesPage } from "../../features/series/SeriesPage";
 import { toLocale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
 import { findGroup, notFound, otherGroup } from "../../inkstone/addresses";
 import { partTitle } from "../../inkstone/terms";
 import Base from "../../layouts/Base.astro";
-import { SeriesPage } from "../../ui/article/SeriesPage";
-import { postRows } from "../../utils/cards";
 import { coverImage, HERO, WIDE } from "../../utils/cover-image";
 
 const locale = toLocale(Astro.currentLocale);

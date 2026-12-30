@@ -1,9 +1,9 @@
 import { describe, it } from "vite-plus/test";
 
+import { prepareThought } from "../../src/features/notes/thought";
 import { parse, piecesOf, plainText } from "../../src/inkstone/html";
 import { formatDate, formatDateShort } from "../../src/ui/format";
 import { postSlugFromHref, postTitleName } from "../../src/ui/motion";
-import { prepareThought } from "../../src/utils/thought";
 
 /**
  * Informational micro-benchmarks for the helpers that run on every request. They assert nothing:

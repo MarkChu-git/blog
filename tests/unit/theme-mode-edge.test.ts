@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { nextThemeMode, type ThemeMode, writeThemeCookie } from "../../src/ui/theme-mode";
+import {
+	nextThemeMode,
+	type ThemeMode,
+	writeThemeCookie,
+} from "../../src/features/theme-switch/theme-mode";
 
 afterEach(() => vi.unstubAllGlobals());
 

@@ -1,10 +1,10 @@
 ---
+import { seriesCards } from "../../features/series/cards";
+import { SeriesIndex } from "../../features/series/SeriesIndex";
 import { toLocale } from "../../i18n/locale";
 import { listOf } from "../../inkstone/source";
 import { groupsIn } from "../../inkstone/terms";
 import Base from "../../layouts/Base.astro";
-import { SeriesIndex } from "../../ui/article/SeriesIndex";
-import { seriesCards } from "../../utils/cards";
 import { pageIntro } from "../../utils/page-intro";
 
 const locale = toLocale(Astro.currentLocale);

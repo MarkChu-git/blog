@@ -35,31 +35,31 @@ interface Mistake {
 export const MISTAKES: Mistake[] = [
 	{
 		model: "way.tla.ts",
-		file: "src/scripts/way.ts",
+		file: "src/features/masthead/way.ts",
 		right: "isAway: y >= TOP && y > from",
 		wrong: "isAway: y > from",
 	},
 	{
 		model: "hold.tla.ts",
-		file: "src/scripts/wall/hold.ts",
+		file: "src/features/wall/hold.ts",
 		right: "to.time - from.time >= REST",
 		wrong: "to.time - from.time > REST",
 	},
 	{
 		model: "tray.tear.ts",
-		file: "src/scripts/tray.ts",
+		file: "src/features/masthead/tray.ts",
 		right: `"flight" in dataset && card.getAnimations().length === 0`,
 		wrong: "false",
 	},
 	{
 		model: "tray.tear.ts",
-		file: "src/scripts/slide.ts",
+		file: "src/features/masthead/slide.ts",
 		right: "isGoingBack = !opens ||",
 		wrong: "isGoingBack =",
 	},
 	{
 		model: "lens.tear.ts",
-		file: "src/scripts/focus.ts",
+		file: "src/features/notes/focus.ts",
 		right: "rest(); // only stopped on its way, or a click",
 		wrong: "",
 	},

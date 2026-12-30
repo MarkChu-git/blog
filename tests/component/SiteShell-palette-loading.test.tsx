@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import SiteShell from "../../src/ui/SiteShell";
+import SiteShell from "../../src/layouts/SiteShell";
 import { stubMatchMedia } from "./helpers";
 
 // The time between ⌘K and the palette's arrival. In a file of its own, because the script loads the
@@ -17,8 +17,8 @@ function renderShell() {
 beforeAll(async () => {
 	renderShell();
 	document.documentElement.dataset.theme = "dark";
-	await import("../../src/scripts/shell");
-	await import("../../src/ui/CommandMenu");
+	await import("../../src/features/palette/shell");
+	await import("../../src/features/palette/CommandMenu");
 });
 
 beforeEach(() => {

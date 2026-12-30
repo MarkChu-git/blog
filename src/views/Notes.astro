@@ -3,15 +3,15 @@
 import { Text } from "@astryxdesign/core/Text";
 
 import Prose from "../components/Prose.astro";
+import { NoteEntry, NotesTimeline } from "../features/notes/Notes";
+import { lookOf } from "../features/notes/thought";
 import type { Locale } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
 import type { Entry } from "../inkstone/entries";
 import { parse } from "../inkstone/html";
 import Base from "../layouts/Base.astro";
 import { Container, PageHeader } from "../ui/Container";
-import { NoteEntry, NotesTimeline } from "../ui/lists/Notes";
 import type { PageIntro } from "../utils/page-intro";
-import { lookOf } from "../utils/thought";
 
 export interface Props {
 	notes: Entry[];

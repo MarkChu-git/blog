@@ -1,0 +1,24 @@
+/* Theme button: src/features/theme-switch/ThemeToggle.tsx. The icon is that of the mode the page is in. */
+[data-theme-icon] {
+	display: none;
+}
+:root[data-theme="light"] [data-theme-icon="light"],
+:root[data-theme="dark"] [data-theme-icon="dark"],
+:root:not([data-theme]) [data-theme-icon="system"] {
+	display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* 5. Theme: the new theme is revealed by a growing circle. */
+	html[data-theme-vt]::view-transition-old(root),
+	html[data-theme-vt]::view-transition-new(root) {
+		animation: none;
+		mix-blend-mode: normal;
+	}
+	html[data-theme-vt]::view-transition-old(root) {
+		z-index: 1;
+	}
+	html[data-theme-vt]::view-transition-new(root) {
+		z-index: 2;
+	}
+}

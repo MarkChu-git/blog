@@ -1,9 +1,9 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 
-import { keyShape } from "../../src/scripts/wall/geometry";
-import { parseColor, RIGS, toLinear } from "../../src/scripts/wall/rig";
-import { fragment, vertex } from "../../src/scripts/wall/shader";
+import { keyShape } from "../../src/features/wall/geometry";
+import { parseColor, RIGS, toLinear } from "../../src/features/wall/rig";
+import { fragment, vertex } from "../../src/features/wall/shader";
 import {
 	advance,
 	isStill,
@@ -12,7 +12,7 @@ import {
 	WAVE,
 	type Spring,
 	type Wave,
-} from "../../src/scripts/wall/springs";
+} from "../../src/features/wall/springs";
 
 describe("springs", () => {
 	it("settles on its target from anywhere, however uneven the frames are", async () => {

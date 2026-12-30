@@ -9,7 +9,7 @@ import {
 	nextThemeMode,
 	writeThemeCookie,
 	type ThemeMode,
-} from "../../src/ui/theme-mode";
+} from "../../src/features/theme-switch/theme-mode";
 
 const mode = fc.constantFrom<ThemeMode>("light", "dark", "system");
 

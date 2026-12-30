@@ -1,14 +1,14 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { SeriesNav } from "../../src/ui/article/ArticleFooter";
-import { ArticleHeader } from "../../src/ui/article/ArticleHeader";
-import { ArticleMeta } from "../../src/ui/article/ArticleMeta";
-import type { ArticleMetaData } from "../../src/ui/article/types";
-import { ArchivePage, type ArchiveYear } from "../../src/ui/home/ArchivePage";
-import { HomePage } from "../../src/ui/home/HomePage";
-import { Section } from "../../src/ui/home/Section";
-import { DocsPage } from "../../src/ui/showcase/DocsPage";
+import { SeriesNav } from "../../src/features/article/ArticleFooter";
+import { ArticleHeader } from "../../src/features/article/ArticleHeader";
+import { ArticleMeta } from "../../src/features/article/ArticleMeta";
+import type { ArticleMetaData } from "../../src/features/article/types";
+import { DocsPage } from "../../src/features/docs/DocsPage";
+import { HomePage } from "../../src/features/home/HomePage";
+import { Section } from "../../src/features/home/Section";
+import { ArchivePage, type ArchiveYear } from "../../src/features/posts/ArchivePage";
 
 const META: ArticleMetaData = {
 	bylines: [],

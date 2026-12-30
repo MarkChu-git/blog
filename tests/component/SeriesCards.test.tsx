@@ -1,8 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { SeriesCards } from "../../src/ui/article/SeriesCards";
-import { SeriesIndex } from "../../src/ui/article/SeriesIndex";
+import { SeriesCards } from "../../src/features/series/SeriesCards";
+import { SeriesIndex } from "../../src/features/series/SeriesIndex";
 
 const parts = (n: number) =>
 	Array.from({ length: n }, (_, i) => ({ title: `Post ${i + 1}`, href: `/posts/${i + 1}` }));

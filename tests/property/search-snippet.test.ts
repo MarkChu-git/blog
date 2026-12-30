@@ -4,7 +4,7 @@ import * as fc from "fast-check";
 import { createElement } from "react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { SearchPage } from "../../src/ui/lists/SearchPage";
+import { SearchPage } from "../../src/features/search/SearchPage";
 import { must } from "../component/helpers";
 
 /** What a search index does to plain text before wrapping matches in <mark>. */

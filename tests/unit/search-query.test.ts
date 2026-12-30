@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { cleanQuery, MAX_QUERY_LENGTH } from "../../src/utils/search-query";
+import { cleanQuery, MAX_QUERY_LENGTH } from "../../src/features/search/search-query";
 
 describe("cleanQuery", () => {
 	it("returns an empty string for a missing query", () => {

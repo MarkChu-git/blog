@@ -1,7 +1,7 @@
 /**
- * Renders the walls behind the share cards (src/ui/share) with the scene of the home page, into
- * src/ui/share/walls. The files are committed, because a Worker has no graphics card. Run it after
- * changing the keys, their colours, the light or `src/ui/share/places.ts`:
+ * Renders the walls behind the share cards (src/features/share) with the scene of the home page,
+ * into src/features/share/walls. The files are committed, because a Worker has no graphics card.
+ * Run it after changing the keys, their colours, the light or `src/features/share/places.ts`:
  *
  * Bun scripts/share-walls.ts
  */
@@ -11,22 +11,22 @@ import path from "node:path";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
-import type { MeshKey } from "../src/scripts/wall/mesh";
-import { TONES } from "../src/scripts/wall/rig";
-import { layKeys, WALL } from "../src/ui/keys";
-import { CARD, PLACES, VIEW, WALLS, type Companion } from "../src/ui/share/places";
+import { CARD, PLACES, VIEW, WALLS, type Companion } from "../src/features/share/places";
+import { layKeys, WALL } from "../src/features/wall/keys";
+import type { MeshKey } from "../src/features/wall/mesh";
+import { TONES } from "../src/features/wall/rig";
 import type { Shot } from "./share-walls-scene";
 
 const root = path.join(import.meta.dir, "..");
-const out = path.join(root, "src/ui/share/walls");
-const css = await Bun.file(path.join(root, "src/styles/global.css")).text();
+const out = path.join(root, "src/features/share/walls");
+const css = await Bun.file(path.join(root, "src/features/wall/wall.css")).text();
 
 /** The daylight half of a colour of the keys, "rgb(1, 2, 3)". */
 function material(name: string): string {
 	const [, value = ""] = css.split(`--${name}: light-dark(#`);
 	const hex = /^[0-9a-f]{6}/u.exec(value)?.[0];
 	if (!hex) {
-		throw new Error(`No --${name} in global.css`);
+		throw new Error(`No --${name} in wall.css`);
 	}
 	return `rgb(${[0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
 }

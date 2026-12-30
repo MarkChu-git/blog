@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 
-import { missingWall, SEAT, WALL, wall, ZERO, type Block } from "../../src/ui/keys";
+import { missingWall, SEAT, WALL, wall, ZERO, type Block } from "../../src/features/wall/keys";
 
 /** How often each cell is covered, and whether anything stands out. */
 function coverage(keys: Block[]) {

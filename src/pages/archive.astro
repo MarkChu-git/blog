@@ -1,11 +1,11 @@
 ---
+import { ArchivePage, type ArchiveYear } from "../features/posts/ArchivePage";
 import { DATE_LOCALE, toLocale } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
 import { entryPath } from "../inkstone/addresses";
 import { entriesIn } from "../inkstone/entries";
 import { listOf } from "../inkstone/source";
 import Base from "../layouts/Base.astro";
-import { ArchivePage, type ArchiveYear } from "../ui/home/ArchivePage";
 
 const locale = toLocale(Astro.currentLocale);
 const t = pageStrings[locale].archive;

@@ -3,7 +3,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 import { must, stubMatchMedia } from "./helpers";
 
-// src/scripts/motion.ts decorates [data-glide] containers present when it is imported.
+// src/scripts/motion.ts decorates [data-glide] containers present when it is imported, and
+// src/features/masthead/tray.ts works the tray that is there then.
 function rect(top: number, height: number) {
 	return {
 		top,
@@ -40,6 +41,7 @@ beforeAll(async () => {
 	container.getBoundingClientRect = () => rect(100, 200);
 	items[0].getBoundingClientRect = () => rect(110, 40);
 	items[1].getBoundingClientRect = () => rect(170, 60);
+	await import("../../src/features/masthead/tray");
 	await import("../../src/scripts/motion");
 	pill = must(container.querySelector<HTMLElement>(".glide-pill"));
 });

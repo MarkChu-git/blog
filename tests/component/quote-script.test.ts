@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { must } from "./helpers";
 
-// src/scripts/quote.ts sets itself up on import when the page has an article.
+// src/features/article/quote.ts sets itself up on import when the page has an article.
 let passageUrl: (base: string, selected: string) => string;
 const writeText = vi.fn<(text: string) => Promise<void>>(async () => {
 	await Promise.resolve();
@@ -16,7 +16,7 @@ beforeAll(async () => {
 	</div></article>`;
 	Range.prototype.getBoundingClientRect = () => new DOMRect(10, 200, 100, 20);
 	Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-	({ passageUrl } = await import("../../src/scripts/quote"));
+	({ passageUrl } = await import("../../src/features/article/quote"));
 });
 
 function select(id: string) {

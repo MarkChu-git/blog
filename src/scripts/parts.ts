@@ -12,25 +12,25 @@ const PARTS: [string, () => Promise<unknown>][] = [
 	[
 		".wall-face, [data-keycap]",
 		async () => {
-			await import("./gpu");
+			await import("./lights");
 		},
 	],
 	[
 		"[data-cat-toy]",
 		async () => {
-			await import("./cat");
+			await import("../features/cat/toy");
 		},
 	],
 	[
 		inText(".code-block, .prose img, .article-zoom"),
 		async () => {
-			await import("./article");
+			await import("../features/article/article");
 		},
 	],
 	[
 		"article .prose",
 		async () => {
-			await import("./quote");
+			await import("../features/article/quote");
 		},
 	],
 	[

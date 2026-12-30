@@ -1,0 +1,18 @@
+/* The palette's field is the only thing in it that takes focus, and it always has it: the caret says
+   so, a ring around the text would only repeat it. Forced colours keep the ring. */
+@media (forced-colors: none) {
+	.astryx-command-palette-input input {
+		/* StyleX output wins on specificity, so !important is required. */
+		outline: none !important;
+		caret-color: var(--color-accent);
+	}
+}
+/* Windows High Contrast / forced colors: box-shadows are dropped, so the command palette
+   (a <dialog>) needs a real border to stay distinct from the page behind it. */
+@media (forced-colors: active) {
+	/* StyleX output wins on specificity (chained :not(#\#) selectors), so !important is required. */
+	.astryx-dialog {
+		outline: 1px solid CanvasText !important;
+		outline-offset: -1px !important;
+	}
+}

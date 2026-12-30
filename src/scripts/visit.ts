@@ -1,3 +1,4 @@
+import { standMark } from "../features/masthead/mark";
 /**
  * Going from page to page without the browser loading one: only what is between the masthead and
  * the footer changes. The masthead stays the same element, nothing is parsed, laid out or started a
@@ -14,7 +15,6 @@
  * things that made it slow.
  */
 import { splitLocale } from "../i18n/locale";
-import { standMark } from "./mark";
 import { beginPage, CHANGED, endPage, shownPage, whenIdle, still } from "./page";
 
 /** As long as this a page is taken from memory. Cloudflare has it for longer. */
@@ -275,7 +275,7 @@ function show(name: string, page: Page) {
 		runScripts(next);
 		beginPage(next);
 	}
-	// A browser that loads a page says its title; this one is said by the shell (src/ui/SiteShell.tsx).
+	// A browser that loads a page says its title; this one is said by the shell (src/layouts/SiteShell.tsx).
 	const said = document.querySelector("[data-said]");
 	if (said) {
 		said.textContent = document.title;

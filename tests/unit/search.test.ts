@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, test, vi } from "vite-plus/test";
 
-import { search } from "../../src/utils/search";
+import { search } from "../../src/features/search/search";
 import { postOf, pretendInkstone } from "../support/inkstone";
 
 const chinese = (slug: string, title: string, text: string) =>

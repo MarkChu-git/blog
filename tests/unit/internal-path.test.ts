@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { isFollowableHref, isInternalPath } from "../../src/utils/internal-path";
+import { isFollowableHref, isInternalPath } from "../../src/features/palette/internal-path";
 
 /** Built from parts so the literal scheme never appears in source. */
 const script = ["java", "script:"].join("");

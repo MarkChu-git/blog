@@ -1,0 +1,27 @@
+/* Beside a list of posts (src/features/posts/PostIndex.tsx): only the preview of the current row shows,
+   and only its picture grows into the one on the page. */
+[data-preview] {
+	visibility: hidden;
+	opacity: 0;
+}
+[data-preview][data-active] {
+	visibility: visible;
+	opacity: 1;
+}
+[data-preview][data-active] .cover {
+	view-transition-name: var(--cover-name);
+	view-transition-class: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+	[data-preview] {
+		transition:
+			opacity 260ms ease-out,
+			visibility 260ms;
+	}
+	[data-preview] .cover img {
+		transition: scale 900ms var(--ease-out);
+	}
+	[data-preview]:not([data-active]) .cover img {
+		scale: 1.05;
+	}
+}

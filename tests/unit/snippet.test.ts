@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { snippetLine } from "../../src/utils/snippet";
+import { snippetLine } from "../../src/features/search/snippet";
 
 describe("snippetLine", () => {
 	it("is plain text: no marks, no entities, one line", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { lookOf, prepareThought, saidIn, wordsOf } from "../../src/features/notes/thought";
 import { htmlOf, parse, plainText } from "../../src/inkstone/html";
-import { lookOf, prepareThought, saidIn, wordsOf } from "../../src/utils/thought";
 
 const p = (words: string) => `<p>${words}</p>`;
 const QUOTE = "<blockquote><p>Less.</p></blockquote>";
