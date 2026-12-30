@@ -32,8 +32,7 @@
     - time: /July \d+, \d+/
     - paragraph: On repeat while I write this week.
     - figure:
-      - link "Apple Music Clair de Lune":
-        - /url: https://music.apple.com/us/album/clair-de-lune/1465829316?i=1465829317&theme=auto
+      - iframe
   - article:
     - time: /June \d+, \d+/
     - paragraph: The details nobody notices are usually the reason nobody complained.

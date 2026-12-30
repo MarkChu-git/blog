@@ -32,8 +32,7 @@
     - time: /\d+年7月\d+日/
     - paragraph: 这周写东西的时候一直在循环。
     - figure:
-      - link "Apple Music Clair de Lune":
-        - /url: https://music.apple.com/us/album/clair-de-lune/1465829316?i=1465829317&theme=auto
+      - iframe
   - article:
     - time: /\d+年6月\d+日/
     - paragraph: 没人注意到的细节，往往正是没人抱怨的原因。

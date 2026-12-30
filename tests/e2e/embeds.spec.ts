@@ -23,6 +23,8 @@ test.describe("links to other sites", () => {
 		page,
 	}) => {
 		const asked = await answer(page, "<p>player</p>");
+		// Low enough that the song is not near from the start.
+		await page.setViewportSize({ width: 1280, height: 500 });
 		await page.goto("/zh/notes");
 		await page.waitForLoadState("networkidle");
 		const place = page.locator(".embed-own", { hasText: "Clair de Lune" });
