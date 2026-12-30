@@ -119,7 +119,20 @@ const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${
 						return;
 					}
 					setTimeout(
-						() => {
+						async () => {
+							// Safari never asks twice for a module that did not come, and under another address it
+							// would run beside the one that the other scripts import. So the page is loaded anew
+							// when the file is there, and only once.
+							const [visit] = performance.getEntriesByType("navigation");
+							if (lost.localName === "script" && tries > 0 && visit?.type !== "reload") {
+								const answer = await fetch(lost.src, { method: "HEAD", cache: "no-store" }).catch(
+									() => null,
+								);
+								if (answer?.ok) {
+									location.reload();
+									return;
+								}
+							}
 							// Made anew: the copy of a script that was tried is never run.
 							const next = document.createElement(lost.localName);
 							for (const { name, value } of lost.attributes) {

@@ -278,6 +278,34 @@ test.describe("a deployment that has not arrived everywhere", () => {
 		await openPalette(page);
 	});
 
+	for (const [then, isThereAfterwards] of [
+		["runs", true],
+		["is not waited for without end", false],
+	] as const) {
+		test(`a script that this page cannot have any more ${then} after one reload`, async ({
+			page,
+		}) => {
+			// Safari: the file is there, but a module that did not come once never comes on that page.
+			let loads = 0;
+			page.on("framenavigated", () => {
+				loads += 1;
+			});
+			await page.route(/\/_astro\/Base\.astro_[^/]+\.js$/u, async (route) => {
+				const isHad = route.request().method() === "HEAD" || (loads > 1 && isThereAfterwards);
+				await (isHad ? route.continue() : route.fulfill({ status: 404, body: "" }));
+			});
+			await page.goto(ARTICLE, { waitUntil: "commit" });
+			await expect.poll(() => loads).toBe(2);
+			if (isThereAfterwards) {
+				await page.waitForLoadState("networkidle");
+				await openPalette(page);
+			} else {
+				await expect(page.locator("script[data-tries='3']")).toBeAttached({ timeout: 10_000 });
+			}
+			expect(loads).toBe(2);
+		});
+	}
+
 	test("what never comes is not asked for without end", async ({ page }) => {
 		await page.clock.install();
 		const asked = await comeLate(page, /\/_astro\/[^/]+\.css$/u, 100);
