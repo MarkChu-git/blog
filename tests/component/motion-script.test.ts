@@ -217,10 +217,10 @@ describe("the border glow", () => {
 		expect(read(card)).toStrictEqual(before);
 	});
 
-	it("lights the masthead's tray too", () => {
+	it("leaves the masthead's tray alone, whose light stands still", () => {
 		const card = must(document.querySelector<HTMLElement>("#in-tray"));
 		card.getBoundingClientRect = () => rect(0, 100);
 		move("#key", { pointerType: "mouse", clientX: 100, clientY: 50 });
-		expect(read(card)).toStrictEqual(["100.000", "90.000deg"]);
+		expect(read(card)).toStrictEqual(["", ""]);
 	});
 });

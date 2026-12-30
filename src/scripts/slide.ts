@@ -3,6 +3,9 @@
  * press a key and move sideways, the raised key follows the pointer without steps, and letting go
  * opens the page it is on. Far above or below the tray, or with Escape, it goes back.
  *
+ * A key that is only pressed gets it at once too: the next page may be a while, and until it is
+ * there nothing else says that the press was heard.
+ *
  * It is the mark the server drew (`[data-mark]`), moved by CSS transitions that are given a new end
  * with every move of the pointer (global.css). The keys stay links: a tap, the keyboard and a page
  * without scripts know nothing of this.
@@ -51,13 +54,14 @@ function between(stops: Stop[], x: number): Stop {
 }
 
 /**
- * `first` is a press that is already under way, and `last` where it has got to (tray.ts fetches
- * this when a pointer comes).
+ * `first` is a press that is already under way, `last` where it has got to, and `click` what came
+ * of one that is over (tray.ts fetches this when a pointer comes).
  */
 export function setupSlide(
 	tray: HTMLElement,
 	first: PointerEvent | null,
 	last: PointerEvent | null = null,
+	click: MouseEvent | null = null,
 ) {
 	const mark = tray.querySelector<HTMLElement>("[data-mark]");
 	const links = [...tray.querySelectorAll<HTMLAnchorElement>("[data-stop]")];
@@ -194,6 +198,25 @@ export function setupSlide(
 		},
 		{ capture: true },
 	);
+	/** The next page is on its way: its key stands up already. */
+	const raise = (e: MouseEvent) => {
+		const link = (e.target as Element).closest<HTMLAnchorElement>("[data-stop]");
+		const isElsewhere = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+		// A click that nobody made is the one of `finish`, and there the key is on its way already.
+		if (!e.isTrusted || !link || isElsewhere || isCurrent(link)) {
+			return;
+		}
+		const begun = begin(link, 0);
+		if (begun) {
+			dataset.slide = "landing";
+			isGoingBack = false;
+			place(begun.stops[links.indexOf(link)], begun.from);
+		}
+	};
+	tray.addEventListener("click", raise);
+	if (click) {
+		raise(click);
+	}
 	// A finger that rests on a link asks for its menu.
 	tray.addEventListener("contextmenu", (e) => {
 		if (press && e.pointerType === "touch") {

@@ -627,6 +627,33 @@ test.describe("the border glow", () => {
 		await expect(light).toHaveCSS("opacity", "0");
 	});
 
+	test("stands still on the tray: a pointer that moves over it changes nothing there", async ({
+		page,
+	}) => {
+		await open(page, "/series");
+		const tray = page.locator("[data-tray]");
+		const light = tray.locator("> .border-glow-card > .edge-light");
+		await expect(light).toHaveCSS("opacity", "0");
+		const box = await tray.boundingBox();
+		if (!box) {
+			throw new Error("no tray");
+		}
+		const y = box.y + 3;
+		await page.mouse.move(box.x + 20, y);
+		await expect(light).toHaveCSS("opacity", "0.6");
+		await tray.evaluate((el) => {
+			el.dataset.changes = "0";
+			new MutationObserver((changes) => {
+				const others = changes.filter((c) => c.attributeName !== "data-changes");
+				el.dataset.changes = String(Number(el.dataset.changes) + others.length);
+			}).observe(el, { attributes: true, childList: true, subtree: true });
+		});
+		await page.mouse.move(box.x + box.width - 20, y, { steps: 12 });
+		// The pointer has got there: a card that follows it would have been told by now.
+		await page.waitForFunction(() => document.querySelector("[data-tray]:hover") !== null);
+		await expect(tray).toHaveAttribute("data-changes", "0");
+	});
+
 	for (const size of [360, 640, 700, 1024, 1300]) {
 		test(`does not make a ${size}px window scroll sideways, also with text at 200%`, async ({
 			page,

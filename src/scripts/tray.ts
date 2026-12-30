@@ -42,13 +42,11 @@ function makeGlass(tray: HTMLElement, card: HTMLElement) {
 
 /** The border and the shadow of one end: an empty copy of the tray in a box that shows half of it. */
 function makeEnd(tray: HTMLElement, card: HTMLElement) {
-	const shell = emptyCopy(card);
-	shell.appendChild(document.createElement("span")).className = "edge-light";
-	const end = wrap(`${tray.className} tray-end`, shell);
+	const end = wrap(`${tray.className} tray-end`, emptyCopy(card));
 	end.style.viewTransitionName = "none";
 	const half = wrap("tray-half", wrap("tray-depth", end));
 	half.setAttribute("aria-hidden", "true");
-	return { half, shell };
+	return half;
 }
 
 export function setupTray(tray: HTMLElement) {
@@ -59,10 +57,8 @@ export function setupTray(tray: HTMLElement) {
 	const { dataset } = tray;
 	const parts = [...tray.querySelectorAll<HTMLElement>("[data-slides]")];
 	tray.insertBefore(makeGlass(tray, card), card);
-	const ends = [makeEnd(tray, card), makeEnd(tray, card)];
-	for (const { half } of ends) {
-		tray.insertBefore(half, card);
-	}
+	tray.insertBefore(makeEnd(tray, card), card);
+	tray.insertBefore(makeEnd(tray, card), card);
 
 	/** Where everything is, from the middle of the tray and without its scale. */
 	const measure = () => {
@@ -126,10 +122,6 @@ export function setupTray(tray: HTMLElement) {
 			if ("flight" in dataset && card.getAnimations().length === 0) {
 				land();
 			}
-		}
-		// After the measuring, so that the light on the ends comes and goes with the one on the tray.
-		for (const { shell } of ends) {
-			shell.classList.toggle("sweep-active", "open" in dataset);
 		}
 	};
 	tray.addEventListener("transitionend", (e) => {
@@ -214,12 +206,13 @@ export function setupTray(tray: HTMLElement) {
 
 /**
  * Sliding a key (slide.ts) is fetched when a pointer first comes to the tray, not with every page.
- * A finger comes and presses at once, so its press, and how far it has gone since, are kept until
- * the code is there.
+ * A finger comes and presses at once, so its press, how far it has gone since, and the click if it
+ * was one, are kept until the code is there.
  */
 function awaitSlide(tray: HTMLElement) {
 	let press: PointerEvent | null = null;
 	let move: PointerEvent | null = null;
+	let click: MouseEvent | null = null;
 	const keep = (e: PointerEvent) => {
 		press = e.type === "pointerdown" ? e : null;
 		move = null;
@@ -230,12 +223,15 @@ function awaitSlide(tray: HTMLElement) {
 	});
 	tray.addEventListener("pointerup", keep);
 	tray.addEventListener("pointercancel", keep);
+	tray.addEventListener("click", (e) => {
+		click = e;
+	});
 	tray.addEventListener(
 		"pointerenter",
 		() => {
 			import("./slide")
 				.then(({ setupSlide }) => {
-					setupSlide(tray, press, move);
+					setupSlide(tray, press, move, click);
 				})
 				.catch(() => null); // Offline, say: the keys are still links.
 		},

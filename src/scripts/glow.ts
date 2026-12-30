@@ -6,7 +6,8 @@
 /** The angle and the nearness to an edge that BorderGlow works out where React runs. */
 function follow(e: PointerEvent) {
 	const card = (e.target as Element).closest<HTMLElement>(".border-glow-card");
-	if (!card || e.pointerType === "touch") {
+	// The light of the tray stands still (global.css, "Border glow").
+	if (!card || e.pointerType === "touch" || card.closest("[data-tray]")) {
 		return;
 	}
 	const box = card.getBoundingClientRect();
@@ -14,12 +15,8 @@ function follow(e: PointerEvent) {
 	const y = (e.clientY - box.top) / (box.height / 2) - 1;
 	const near = Math.min(Math.max(Math.abs(x), Math.abs(y)), 1);
 	const angle = Math.atan2(y * box.height, x * box.width) * (180 / Math.PI) + 90;
-	// The tray has two more, for when it is on its way (tray.ts).
-	const shells = card.closest("[data-tray]")?.querySelectorAll<HTMLElement>(".border-glow-card");
-	for (const { style } of shells ?? [card]) {
-		style.setProperty("--edge-proximity", (near * 100).toFixed(3));
-		style.setProperty("--cursor-angle", `${angle.toFixed(3)}deg`);
-	}
+	card.style.setProperty("--edge-proximity", (near * 100).toFixed(3));
+	card.style.setProperty("--cursor-angle", `${angle.toFixed(3)}deg`);
 }
 
 /** `first` is the move that this was fetched for: the pointer may rest where it is now. */
