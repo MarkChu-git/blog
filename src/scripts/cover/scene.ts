@@ -159,6 +159,7 @@ export function light(covers: HTMLElement[], canvas: HTMLCanvasElement, calm: bo
 		cancelAnimationFrame(frame);
 		document.removeEventListener("scroll", slide);
 		measured.disconnect();
+		watched.disconnect();
 		for (const [cover, { pad }] of faces) {
 			delete (cover as HTMLElement).dataset.live;
 			pad.remove();

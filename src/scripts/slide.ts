@@ -11,6 +11,9 @@
  * without scripts know nothing of this.
  */
 
+import { standMark } from "./mark";
+import { CHANGED } from "./page";
+
 /** Sideways, in pixels: less is a tap with an unsteady hand. */
 const MEANT = 6;
 /** This far above or below the tray it is let go of. */
@@ -69,8 +72,6 @@ export function setupSlide(
 		return;
 	}
 	const { dataset } = tray;
-	/** On a page that is not in the menu nothing stands up until a key is slid. */
-	const isSpare = mark.hidden;
 	let press: { x: number; y: number; link: HTMLAnchorElement } | null = null;
 	let slide: Slide | null = null;
 	/** The click that a browser makes of letting go. */
@@ -89,15 +90,12 @@ export function setupSlide(
 
 	/** As the server drew it. */
 	const reset = () => {
-		delete dataset.slide;
-		mark.hidden = isSpare;
-		mark.removeAttribute("style");
-		for (const link of links) {
-			delete link.dataset.near;
-		}
+		standMark(tray);
 	};
 
 	const begin = (link: HTMLAnchorElement, x: number): Slide | null => {
+		const isMoving = "slide" in dataset && mark.getAnimations().length > 0;
+		const { left, width } = mark.getBoundingClientRect();
 		reset();
 		const stops = links.map(measure);
 		const pressed = stops[links.indexOf(link)];
@@ -105,13 +103,15 @@ export function setupSlide(
 		if (stops.some(({ top }) => Math.abs(top - pressed.top) > 2)) {
 			return null;
 		}
-		if (isSpare) {
+		// On a page that is not in the menu nothing stands up until then.
+		if (mark.hidden) {
 			const key = link.closest("li") ?? link;
 			key.insertBefore(mark, key.firstChild);
 			mark.hidden = false;
 		}
 		const from = stops.find((stop) => isCurrent(stop.link)) ?? pressed;
-		place(from, from);
+		// Still on its way from the last press, it goes on from where it is.
+		place(isMoving ? { ...from, middle: left + width / 2, width } : from, from);
 		mark.getBoundingClientRect(); // The transitions start from here.
 		dataset.slide = "held";
 		return { stops, from, grip: pressed.middle - x, near: from };
@@ -224,9 +224,16 @@ export function setupSlide(
 		}
 	});
 	mark.addEventListener("transitionend", () => {
-		if (dataset.slide === "landing" && isGoingBack && mark.getAnimations().length === 0) {
+		// Until the page is there it waits on the key that was pressed.
+		const isThere = isGoingBack || links.some((link) => "near" in link.dataset && isCurrent(link));
+		if (dataset.slide === "landing" && isThere && mark.getAnimations().length === 0) {
 			reset();
 		}
+	});
+	document.addEventListener(CHANGED, () => {
+		isGoingBack = false;
+		press = null;
+		slide = null;
 	});
 	// Back again, on a page the browser kept as it was left.
 	window.addEventListener("pageshow", (e) => {

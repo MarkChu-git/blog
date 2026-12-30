@@ -4,12 +4,12 @@
  * motion.
  */
 
+import { onPage, still } from "./page";
+
 const STIFFNESS = 170;
 const DAMPING = 13;
 /** Above this many px of travel a press is a drag, not a click. */
 const SLOP = 4;
-
-const calm = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 
 function hop(cat: HTMLElement) {
 	cat.firstElementChild?.animate(
@@ -64,7 +64,7 @@ function setupToy(cat: HTMLElement) {
 	};
 
 	cat.addEventListener("pointerdown", (event) => {
-		if (event.button !== 0 || calm.matches) {
+		if (event.button !== 0 || still.matches) {
 			return;
 		}
 		event.preventDefault();
@@ -114,6 +114,8 @@ function setupToy(cat: HTMLElement) {
 	cat.addEventListener("pointercancel", release);
 }
 
-for (const cat of document.querySelectorAll<HTMLElement>("[data-cat-toy]")) {
-	setupToy(cat);
-}
+onPage((page) => {
+	for (const cat of page.querySelectorAll<HTMLElement>("[data-cat-toy]")) {
+		setupToy(cat);
+	}
+});

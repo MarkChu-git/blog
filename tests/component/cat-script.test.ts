@@ -20,7 +20,6 @@ beforeAll(async () => {
 	cat = must(document.querySelector<HTMLElement>("[data-cat-toy]"));
 	Object.assign(cat, { setPointerCapture: vi.fn<(id: number) => void>() });
 	Object.assign(must(cat.querySelector("img")), { animate });
-	// @ts-expect-error -- a side-effect script with no exports, so TypeScript sees no module
 	await import("../../src/scripts/cat");
 });
 

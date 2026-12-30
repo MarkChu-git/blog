@@ -21,7 +21,8 @@ async function show(photos: number) {
 		},
 	});
 	vi.resetModules();
-	const { placeIn } = await import("../../src/scripts/photos");
+	const { placeIn, workPhotos } = await import("../../src/scripts/photos");
+	workPhotos(document.body);
 	const at = () => [...dots.children].findIndex((dot) => dot.matches("[data-at]"));
 	return { track, back, next, dots, at, placeIn };
 }

@@ -13,9 +13,8 @@
  * Presses: one that comes while the page is still changing ends the change and reaches what it was
  * meant for.
  */
+import { onPage, whenNear, still } from "./page";
 import "./tray";
-
-const reduceMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 
 function setupGlide(container: HTMLElement) {
 	const pill = document.createElement("div");
@@ -34,7 +33,7 @@ function setupGlide(container: HTMLElement) {
 		const box = container.getBoundingClientRect();
 		const rect = item.getBoundingClientRect();
 		// First appearance: place it instantly, then slide on later moves.
-		pill.toggleAttribute("data-snap", !current || reduceMotion.matches);
+		pill.toggleAttribute("data-snap", !current || still.matches);
 		pill.style.transform = `translateY(${rect.top - box.top}px)`;
 		pill.style.height = `${rect.height}px`;
 		pill.style.opacity = "1";
@@ -75,27 +74,27 @@ function setupGlide(container: HTMLElement) {
 	container.addEventListener("focusout", hide);
 }
 
-for (const el of document.querySelectorAll<HTMLElement>("[data-glide]")) {
-	setupGlide(el);
-}
+onPage((page) => {
+	for (const el of page.querySelectorAll<HTMLElement>("[data-glide]")) {
+		setupGlide(el);
+	}
+});
 
 /**
  * The ring under the thoughts turns by itself; the mouse and the keys are fetched (focus.ts), and
  * are there before it is reached: a first tap that comes too early would be lost.
  */
-const lens = document.querySelector<HTMLElement>("[data-focus]");
-if (lens) {
-	const near = new IntersectionObserver(
-		(entries) => {
-			if (entries.some((entry) => entry.isIntersecting)) {
-				near.disconnect();
-				void import("./focus");
-			}
-		},
-		{ rootMargin: "600px" },
-	);
-	near.observe(lens);
-}
+onPage((page, gone) => {
+	const lens = page.querySelector<HTMLElement>("[data-focus]");
+	if (!lens) {
+		return;
+	}
+	whenNear([lens], gone, () => {
+		void import("./focus").then(({ startFocus }) => {
+			startFocus(lens, gone);
+		});
+	});
+});
 
 /* While the page is changing the browser gives a press to the root, whatever it was on. So a press
    ends the change, which takes its pictures away at once, and the click goes to what is there. */

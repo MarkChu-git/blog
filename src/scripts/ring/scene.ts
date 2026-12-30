@@ -1,7 +1,8 @@
 import { Mesh, Program, Renderer, Texture, Triangle } from "ogl";
 
 import { elapsed } from "../clock";
-import { onTheme, parseColor } from "../wall/rig";
+import { onTheme } from "../on-theme";
+import { parseColor } from "../wall/rig";
 import { fragment, vertex } from "./shader";
 
 /** The metal, and what it stands in. */
@@ -53,7 +54,11 @@ async function engrave(stops: HTMLElement[], step: number, height: number, dpr: 
  * scroller that turns it; this only draws what they look like, from where the scroller is. Nothing
  * is drawn unless it turns or the light moves.
  */
-export async function light(view: HTMLElement, canvas: HTMLCanvasElement): Promise<void> {
+export async function light(
+	view: HTMLElement,
+	canvas: HTMLCanvasElement,
+	gone: AbortSignal,
+): Promise<void> {
 	const barrel = view.querySelector<HTMLElement>("[data-barrel]");
 	const slider = view.querySelector<HTMLElement>('[role="slider"]');
 	const stops = [...view.querySelectorAll<HTMLElement>("[data-stop-at]")];
@@ -156,12 +161,18 @@ export async function light(view: HTMLElement, canvas: HTMLCanvasElement): Promi
 		lamp.goal = 0;
 		wake();
 	});
+	// While another page is shown it has neither colours nor a size; it gets both when it is back.
 	onTheme(() => {
-		paint();
-		wake();
-	});
+		if (barrel.clientWidth > 0) {
+			paint();
+			wake();
+		}
+	}, gone);
 	new ResizeObserver(() => {
-		void measure().then(wake);
+		if (barrel.clientWidth > 0) {
+			paint();
+			void measure().then(wake);
+		}
 	}).observe(barrel);
 	new IntersectionObserver(([entry]) => {
 		isSeen = entry.isIntersecting;

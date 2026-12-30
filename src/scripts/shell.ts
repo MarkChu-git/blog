@@ -5,11 +5,12 @@
  * The clicks are listened for on the document, so the tray can keep a first tap to itself
  * (motion.ts) and nothing depends on when an element arrives.
  */
-import { localePath, toLocale } from "../i18n/locale";
+import { toLocale } from "../i18n/locale";
 import type { CommandMenuProps } from "../ui/CommandMenu";
-import { isTyping, shortcutsEnabled, stepRow, typeInto } from "../ui/shortcuts";
+import { isTyping, shortcutsEnabled, typeInto } from "../ui/shortcuts";
 import type { ShortcutSheetProps } from "../ui/ShortcutSheet";
 import type { ThemeMode } from "../ui/theme-mode";
+import { CHANGED } from "./page";
 import { nameThemeButton, setThemeMode, toggleTheme } from "./theme";
 
 const locale = toLocale(document.documentElement.lang);
@@ -43,7 +44,7 @@ const menu = [...document.querySelectorAll<HTMLAnchorElement>("[data-menu-item]"
 	label: a.textContent,
 	url: a.getAttribute("href") ?? "",
 }));
-const otherHref =
+const otherHref = () =>
 	document.querySelector("[data-other-language]")?.getAttribute("href") ?? undefined;
 
 function takeTyped() {
@@ -63,7 +64,7 @@ function changeTheme(mode: ThemeMode) {
 function drawPalette() {
 	palette?.({
 		locale,
-		otherHref,
+		otherHref: otherHref(),
 		menu,
 		isOpen,
 		takeTyped,
@@ -95,7 +96,8 @@ async function loadPalette() {
 		const query = typed?.trim();
 		setOpen(false);
 		if (stillWanted && navigator.onLine) {
-			const search = localePath(locale, "/search");
+			// Its key is a link too.
+			const search = document.querySelector("[data-search]")?.getAttribute("href") ?? "/search";
 			location.assign(query ? `${search}?q=${encodeURIComponent(query)}` : search);
 		}
 	} finally {
@@ -176,7 +178,11 @@ function runShortcut(key: string): boolean {
 		}
 		case "j":
 		case "k": {
-			return stepRow(key === "j" ? 1 : -1);
+			if (!document.querySelector("[data-glide-item] a[href]")) {
+				return false;
+			}
+			void import("../ui/step-row").then(({ stepRow }) => stepRow(key === "j" ? 1 : -1));
+			return true;
 		}
 		default: {
 			return false;
@@ -234,6 +240,17 @@ document.addEventListener("click", (e) => {
 		e.preventDefault();
 		openPalette();
 	}
+});
+
+// Whatever lay over the last page says nothing about this one.
+document.addEventListener(CHANGED, () => {
+	if (isOpen) {
+		setOpen(false);
+	}
+	if (isSheetOpen) {
+		setSheetOpen(false);
+	}
+	drawPalette();
 });
 
 nameThemeButton();

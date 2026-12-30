@@ -2,9 +2,10 @@ import { Renderer } from "ogl";
 
 import { WALL, type Block } from "../../ui/keys";
 import { elapsed } from "../clock";
+import { onTheme } from "../on-theme";
 import { holdStill } from "./hold";
 import { EYE, SEAM, wallMesh, type MeshKey } from "./mesh";
-import { onTheme, parseColor, RIGS, TONES } from "./rig";
+import { parseColor, RIGS, TONES } from "./rig";
 import { advance, isStill, pressure, push, WAVE, type Spring, type Wave } from "./springs";
 
 interface Key {
@@ -68,7 +69,12 @@ function readKeys(face: HTMLElement): { key: Key; block: MeshKey; element: HTMLE
  * over them; the cat stays the picture it is and only casts a shadow. Nothing is drawn unless
  * something moves.
  */
-export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolean): void {
+export function light(
+	face: HTMLElement,
+	canvas: HTMLCanvasElement,
+	calm: boolean,
+	gone: AbortSignal,
+): void {
 	const read = readKeys(face);
 	const keys = read.map(({ key }) => key);
 	const seat = face.querySelector<HTMLElement>(".wall-seat");
@@ -279,16 +285,16 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 	draw();
 
 	const repaint = () => {
-		paint();
-		draw();
-		wake();
+		// While another page is shown it has neither colours nor a size; it gets both when it is back.
+		if (face.clientWidth > 0) {
+			paint();
+			measure();
+			draw();
+			wake();
+		}
 	};
-	onTheme(repaint);
-	new ResizeObserver(() => {
-		measure();
-		draw();
-		wake();
-	}).observe(face);
+	onTheme(repaint, gone);
+	new ResizeObserver(repaint).observe(face);
 	canvas.addEventListener("webglcontextlost", () => {
 		cancelAnimationFrame(frame);
 		clearTimeout(settling);
@@ -323,6 +329,9 @@ export function light(face: HTMLElement, canvas: HTMLCanvasElement, calm: boolea
 	holdStill(area);
 	new IntersectionObserver(([entry]) => {
 		visible = entry.isIntersecting;
+		if (!visible) {
+			pointer = null;
+		}
 		wake();
 	}).observe(face);
 

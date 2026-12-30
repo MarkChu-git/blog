@@ -54,41 +54,19 @@ test.describe("feed discovery", () => {
 });
 
 test.describe("document head", () => {
-	test("speculation rules prerender internal links, but never the admin, the feed or search", async ({
+	test("speculation rules make only the other language ready: the rest changes without loading", async ({
 		page,
 	}) => {
 		await page.goto("/");
 		const raw = await page.locator('script[type="speculationrules"]').textContent();
-		const rules = JSON.parse(raw ?? "{}") as {
-			prerender: { where: { and: unknown[] }; eagerness: string }[];
-		};
-		expect(rules.prerender).toHaveLength(1);
-		const [rule] = rules.prerender;
-		expect(rule.eagerness).toBe("moderate");
-		const flat = JSON.stringify(rule.where);
-		expect(flat).toContain('"href_matches":"/*"');
-		for (const excluded of ["/rss.xml", "/search*"]) {
-			expect(flat, excluded).toContain(excluded);
-		}
-	});
-
-	test("the pages of the menu are fetched before anybody presses one", async ({ page }) => {
-		const ahead: string[] = [];
-		page.on("request", (request) => {
-			if ((request.headers()["sec-purpose"] ?? "").startsWith("prefetch")) {
-				ahead.push(new URL(request.url()).pathname);
-			}
+		expect(JSON.parse(raw ?? "{}")).toEqual({
+			prerender: [{ where: { selector_matches: "[data-other-language]" }, eagerness: "moderate" }],
 		});
-		await page.goto("/posts");
-		await expect.poll(() => ahead.toSorted()).toEqual(["/", "/notes", "/pages/about", "/series"]);
 	});
 
-	test("a browser without speculation rules asks for the pages of the menu itself", async ({
+	test("the pages of the menu, and a few of those on the screen, are fetched before anybody presses one", async ({
 		page,
 	}) => {
-		await page.addInitScript(() => {
-			HTMLScriptElement.supports = () => false;
-		});
 		const ahead: string[] = [];
 		page.on("request", (request) => {
 			if (request.resourceType() === "fetch") {
@@ -96,7 +74,10 @@ test.describe("document head", () => {
 			}
 		});
 		await page.goto("/posts");
-		await expect.poll(() => ahead.toSorted()).toEqual(["/", "/notes", "/pages/about", "/series"]);
+		const menu = ["/", "/notes", "/pages/about", "/series"];
+		await expect.poll(() => ahead.filter((path) => menu.includes(path)).toSorted()).toEqual(menu);
+		await expect.poll(() => ahead.filter((path) => path.startsWith("/posts/")).length).toBe(6);
+		expect(new Set(ahead).size, "each of them once").toBe(ahead.length);
 	});
 
 	test("zooming is not disabled and the page declares its language and viewport", async ({

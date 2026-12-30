@@ -546,13 +546,13 @@ a:active:not(.astryx-button) {
 		animation-timing-function: var(--ease-out);
 	}
 	html:not([data-theme-vt])::view-transition-old(root) {
-		animation: vt-out 140ms var(--ease-in-out) both;
+		animation: vt-out 100ms var(--ease-in-out) both;
 	}
 	html:not([data-theme-vt])::view-transition-new(root) {
-		animation: vt-in 320ms var(--ease-out) both;
+		animation: vt-in 240ms var(--ease-out) both;
 	}
 	::view-transition-group(*) {
-		animation-duration: 520ms;
+		animation-duration: 380ms;
 		animation-timing-function: var(--ease-out);
 	}
 	/* A thumbnail is a crop of the picture on the page: both fill the box as it grows. */
@@ -564,10 +564,10 @@ a:active:not(.astryx-button) {
 	}
 	/* Titles and covers with no counterpart on the other page just leave or arrive. */
 	html:not([data-theme-vt])::view-transition-old(*):only-child {
-		animation: vt-out 140ms var(--ease-in-out) both;
+		animation: vt-out 100ms var(--ease-in-out) both;
 	}
 	html:not([data-theme-vt])::view-transition-new(*):only-child {
-		animation: vt-in 320ms var(--ease-out) both;
+		animation: vt-in 240ms var(--ease-out) both;
 	}
 	::view-transition-group(masthead) {
 		animation-duration: 0s;
@@ -592,6 +592,10 @@ a:active:not(.astryx-button) {
 	[data-enter] {
 		animation: enter 640ms var(--ease-out) both;
 		animation-delay: calc(var(--i, 0) * 70ms + 60ms);
+	}
+	/* A page that takes the place of another is there at once (visit.ts). */
+	[data-visited] [data-enter] {
+		animation: none;
 	}
 	@keyframes enter {
 		from {
@@ -663,6 +667,12 @@ a:active:not(.astryx-button) {
 [data-focus] {
 	scroll-timeline: --lens inline;
 	scroll-snap-type: x mandatory;
+}
+/* All of that is a lot to lay out. While the page takes the place of another one it waits, below the
+   window, until nothing moves (visit.ts). */
+[data-visited="now"] [data-focus] {
+	content-visibility: hidden;
+	contain-intrinsic-block-size: var(--tall, 28rem);
 }
 [data-focus]::-webkit-scrollbar {
 	display: none;

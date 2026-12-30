@@ -63,6 +63,12 @@ export const MISTAKES: Mistake[] = [
 		right: "rest(); // only stopped on its way, or a click",
 		wrong: "",
 	},
+	{
+		model: "visit.tear.ts",
+		file: "src/scripts/visit.ts",
+		right: "return; // Somebody has gone on already.",
+		wrong: "",
+	},
 ];
 
 /** A failure of the model, not of the tool: a violation for tla-ts, a counterexample for tear. */

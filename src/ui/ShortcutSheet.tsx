@@ -4,8 +4,8 @@ import * as stylex from "@stylexjs/stylex";
 import { useEffect, useRef, useState } from "react";
 
 import { DEFAULT_LOCALE, type Locale } from "../i18n/locale";
-import { shellStrings } from "../i18n/shell";
-import { setShortcutsEnabled, SHORTCUTS, shortcutsEnabled } from "./shortcuts";
+import { shellStrings, type ShellStrings } from "../i18n/shell";
+import { SHORTCUTS_KEY, shortcutsEnabled } from "./shortcuts";
 
 const styles = stylex.create({
 	dialog: {
@@ -70,6 +70,26 @@ export interface ShortcutSheetProps {
 	locale?: Locale;
 	isOpen: boolean;
 	onClose: () => void;
+}
+
+const SHORTCUTS: { keys: string[]; name: keyof ShellStrings["sheet"]["keys"] }[] = [
+	{ keys: ["mod+k", "/"], name: "search" },
+	{ keys: ["j", "k"], name: "step" },
+	{ keys: ["enter"], name: "open" },
+	{ keys: ["t"], name: "theme" },
+	{ keys: ["?"], name: "help" },
+];
+
+function setShortcutsEnabled(on: boolean): void {
+	try {
+		if (on) {
+			localStorage.removeItem(SHORTCUTS_KEY);
+		} else {
+			localStorage.setItem(SHORTCUTS_KEY, "off");
+		}
+	} catch {
+		// Storage is blocked: the choice lasts for this page only.
+	}
 }
 
 /** The list of keyboard shortcuts, with the switch that turns the single-key ones off. */

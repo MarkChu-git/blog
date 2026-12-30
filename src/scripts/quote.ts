@@ -5,6 +5,7 @@
  * there.
  */
 import { words as dictionary } from "../i18n/scripts";
+import { onPage } from "./page";
 
 const MIN = 12;
 /** Longer selections, and ones across blocks, are addressed by their first and last words. */
@@ -101,6 +102,10 @@ function setup() {
 	});
 }
 
-if (document.querySelector("article .prose")) {
-	setup();
-}
+let isSetUp = false;
+onPage((page) => {
+	if (!isSetUp && page.querySelector("article .prose")) {
+		isSetUp = true;
+		setup();
+	}
+});

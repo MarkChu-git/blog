@@ -2,6 +2,8 @@
 // the place of the quotation once it is there: it says so by telling how tall it is. blocks.ts brings
 // this to the pages that have one.
 
+import { onTheme } from "./on-theme";
+
 type Said = Record<string, unknown>;
 
 const inside = (said: unknown, key: string): unknown =>
@@ -43,7 +45,7 @@ const isDark = () => {
 const dressed = (address: string) =>
 	address.replace("{theme}", isDark() ? "dark" : "light").replace("{dark}", isDark() ? "1" : "0");
 
-function bring(figure: HTMLElement) {
+function bring(figure: HTMLElement, signal: AbortSignal) {
 	const { post = "", postTitle = "", postClass = "" } = figure.dataset;
 	const frame = document.createElement("iframe");
 	frame.className = postClass;
@@ -62,14 +64,15 @@ function bring(figure: HTMLElement) {
 	// It lies unseen over the quotation, whose link is to be pressed until then.
 	frame.inert = true;
 	frame.src = dressed(post);
-	addEventListener("message", ({ source, data }) => {
+	const hear = ({ source, data }: MessageEvent) => {
 		const height = source === frame.contentWindow ? heightIn(data) : undefined;
 		if (height !== undefined) {
 			frame.style.height = `${height}px`;
 			figure.dataset.postHere = "";
 			frame.inert = false;
 		}
-	});
+	};
+	addEventListener("message", hear, { signal });
 	if (dressed(post) !== post) {
 		const wear = () => {
 			const src = dressed(post);
@@ -77,19 +80,16 @@ function bring(figure: HTMLElement) {
 				frame.src = src;
 			}
 		};
-		new MutationObserver(wear).observe(document.documentElement, {
-			attributeFilter: ["data-theme"],
-		});
-		globalThis.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", wear);
+		onTheme(wear, signal);
 	}
 	figure.appendChild(frame);
 }
 
-export function bringPosts(): void {
-	for (const figure of document.querySelectorAll<HTMLElement>("[data-post]")) {
+export function bringPosts(page: HTMLElement, gone: AbortSignal): void {
+	for (const figure of page.querySelectorAll<HTMLElement>("[data-post]")) {
 		// In the ring of the home page all thoughts lie in one place, so they would all be near.
 		if (!figure.closest("[data-focus]")) {
-			bring(figure);
+			bring(figure, gone);
 		}
 	}
 }
