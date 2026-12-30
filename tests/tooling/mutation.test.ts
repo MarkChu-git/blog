@@ -343,7 +343,9 @@ describe.skipIf(!OPT_IN)("stryker with Vite+ on a probe project", () => {
 describe.skipIf(!OPT_IN)("stryker with the committed config", () => {
 	// The whole of it is `bun run test:mutation`, which the daily job runs before this.
 	it("tests a real module, and it meets the break threshold", () => {
-		const args = ["run", "config/stryker.config.json", "--mutate", "src/ui/format.ts"];
+		// Its report must not take the place of the one of everything, which the job keeps.
+		const only = ["--mutate", "src/ui/format.ts", "--reporters", "clear-text"];
+		const args = ["run", "config/stryker.config.json", ...only];
 		const result = run(path.join(fromRoot("node_modules/.bin"), "stryker"), args, {
 			cwd: fromRoot(),
 			timeout: 480_000,
