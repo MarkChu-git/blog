@@ -1,5 +1,5 @@
 import type { Highlighter } from "shiki";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { getHighlighter, resolveLanguage } from "../../src/utils/highlighter";
 
@@ -102,6 +102,19 @@ describe("resolveLanguage: fallbacks to text", () => {
 describe("getHighlighter (real Shiki, JavaScript regex engine)", () => {
 	it("is a singleton", () => {
 		expect(getHighlighter()).toBe(getHighlighter());
+	});
+
+	it("knows every language that has a name here, and both palettes, from its first use on", async () => {
+		// The one of the other tests was made before this one began.
+		vi.resetModules();
+		const fresh = await import("../../src/utils/highlighter");
+		const hl = await fresh.getHighlighter();
+		expect(hl.getLoadedThemes().toSorted()).toStrictEqual(["cat-dark", "cat-light"]);
+		const names =
+			"ts tsx js jsx json jsonc bash shell css html python go rust yaml toml md mdx sql diff astro vue svelte graphql dockerfile ini";
+		for (const name of names.split(" ")) {
+			expect(fresh.resolveLanguage(hl, name), `[${name}]`).toBe(name);
+		}
 	});
 
 	it("loads every language the site documents", async () => {

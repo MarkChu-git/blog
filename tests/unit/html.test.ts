@@ -1,3 +1,4 @@
+import { cloneNode } from "domhandler";
 import { describe, expect, it } from "vite-plus/test";
 
 import { htmlOf, openingOf, parse, piecesOf, plainText, type Piece } from "../../src/inkstone/html";
@@ -40,6 +41,23 @@ describe("code", () => {
 		expect(only(card)).toMatchObject({ kind: "code", filename: "src/a.ts", language: undefined });
 	});
 
+	it.each([
+		['<pre><code class="hljs language-ts wide">x</code></pre>', "ts"],
+		['<pre><code class="nolanguage-ts">x</code></pre>', undefined],
+		["<pre><code>x</code></pre>", undefined],
+		["<pre>x</pre>", undefined],
+	])("in %s is in %s", (html, language) => {
+		expect(only(html)).toStrictEqual({ kind: "code", code: "x", language, filename: undefined });
+	});
+
+	it("has the name of its file without the space around it", () => {
+		expect(
+			only(
+				'<figure class="kg-card kg-code-card"><figcaption>\n src/a.ts </figcaption><pre>x</pre></figure>',
+			),
+		).toMatchObject({ filename: "src/a.ts" });
+	});
+
 	it("inside something else leaves that around it", () => {
 		const [list] = piecesOf("<ol><li>Run<pre><code>x</code></pre></li><li>Done</li></ol>");
 		expect(list).toMatchObject({
@@ -67,7 +85,7 @@ describe("callouts", () => {
 		["pink", "note"],
 		["purple", "important"],
 	])("in %s are a %s", (color, tone) => {
-		expect(callout(color, "", "x")).toMatchObject({ kind: "callout", tone });
+		expect(callout(color, "", "x")).toMatchObject({ kind: "callout", tone, sign: undefined });
 	});
 
 	it.each([
@@ -82,9 +100,28 @@ describe("callouts", () => {
 		["❓", "yellow", "question"],
 		["⚠️", "yellow", "warning"],
 		["🛑", "red", "danger"],
+		["❌", "red", "danger"],
 		["🐛", "red", "danger"],
+		[" 🐛\n", "red", "danger"],
 	])("with %s in %s are a %s, without the sign", (sign, color, tone) => {
 		expect(callout(color, sign, "x")).toMatchObject({ tone, sign: undefined });
+	});
+
+	it.each(["💡", "ℹ️", "📝", "⚠️", "🛑", "✅"])(
+		"leave out %s in a colour that is not its own, for it says no more",
+		(sign) => {
+			expect(callout("purple", sign, "x")).toMatchObject({ tone: "important", sign: undefined });
+		},
+	);
+
+	it("may have no colour and no words", () => {
+		expect(only('<div class="kg-card kg-callout-card"></div>')).toStrictEqual({
+			kind: "callout",
+			tone: "note",
+			sign: undefined,
+			title: undefined,
+			pieces: [],
+		});
 	});
 
 	it("take a first line in bold for their title", () => {
@@ -124,6 +161,15 @@ describe("everything else with a look of its own", () => {
 		).toMatchObject({ kind: "link", link: { kind: "page", title: "T" } });
 	});
 
+	it("is a frame of another site only on a card for it", () => {
+		const frame = '<iframe src="https://player.vimeo.com/video/76979871"></iframe>';
+		expect(only(`<figure class="kg-card kg-embed-card">${frame}</figure>`)).toMatchObject({
+			kind: "link",
+			link: { kind: "video", site: "Vimeo" },
+		});
+		expect(only(`<p>${frame}</p>`)).toStrictEqual({ kind: "html", html: `<p>${frame}</p>` });
+	});
+
 	it("is left as it is when it leads nowhere", () => {
 		const card = '<figure class="kg-card kg-bookmark-card"><a href="x">T</a></figure>';
 		expect(only(card)).toStrictEqual({ kind: "html", html: card });
@@ -145,6 +191,35 @@ describe("footnotes", () => {
 		const out = html("<p>A[^1] B[^1]</p><p>[^1]: N</p>");
 		expect(out.match(/href="#note-1"/gu)).toHaveLength(2);
 		expect(out.match(/id="ref-1"/gu)).toHaveLength(1);
+	});
+
+	it("are explained once, however often they are mentioned", () => {
+		expect(html("<p>A[^1] B[^1]</p><p>[^1]: N</p>")).toBe(
+			'<p>A<sup><a href="#note-1" id="ref-1">1</a></sup> B<sup><a href="#note-1">1</a></sup></p>' +
+				'<ol class="footnotes"><li id="note-1">N <a href="#ref-1" aria-label="↑">↑</a></li></ol>',
+		);
+	});
+
+	it.each(["[^cats]: N", "[^cats]:N", " \n[^cats]:  N"])("are explained in %j", (note) => {
+		expect(html(`<p>A[^cats]</p><p>${note}</p>`)).toBe(
+			'<p>A<sup><a href="#note-1" id="ref-1">1</a></sup></p>' +
+				'<ol class="footnotes"><li id="note-1">N <a href="#ref-1" aria-label="↑">↑</a></li></ol>',
+		);
+	});
+
+	it.each(["See [^1]: N", "x[^1]: N", "[^1] N", "[^]: N"])(
+		"are not explained in %j, which is only text",
+		(text) => {
+			expect(html(`<p>A[^1]</p><p>${text}</p>`)).toBe(`<p>A[^1]</p><p>${text}</p>`);
+		},
+	);
+
+	it("leave a mark beside them that nothing explains", () => {
+		expect(html("<p>A[^1] B[^x]</p><p>[^1]: N</p>")).toMatch(/<\/sup> B\[\^x\]<\/p>/u);
+	});
+
+	it("are not made of what was set as it was typed", () => {
+		expect(html("<p>A[^1]</p><pre>B[^1]</pre><p>[^1]: N</p>")).toContain("<pre>B[^1]</pre>");
 	});
 
 	it("are not made of code, or of what nothing explains", () => {
@@ -170,6 +245,18 @@ describe("plainText", () => {
 			),
 		);
 		expect(words).toBe("One two three 4");
+	});
+
+	it.each(["p", "h1", "h2", "h3", "h4", "li", "blockquote", "pre", "div"])(
+		"keeps the last word of a %s from the next",
+		(name) => {
+			expect(plainText(parse(`<${name}>one</${name}><b>two</b>`))).toBe("one two");
+		},
+	);
+
+	it.each(["td", "th"])("keeps one %s from the next", (name) => {
+		const row = `<tr><${name}>one</${name}><${name}>two</${name}></tr>`;
+		expect(plainText(parse(`<table><tbody>${row}</tbody></table>`))).toBe("one two");
 	});
 });
 
@@ -200,6 +287,27 @@ describe("a list of things to do", () => {
 		]);
 	});
 
+	it("does not say what is under it by number, or that a picture says nothing", () => {
+		const box = '<input type="checkbox">';
+		expect(namesIn(`<ul><li>${box} All<ol><li>One</li></ol></li></ul>`)).toStrictEqual(["All"]);
+		expect(namesIn(`<ul><li>${box}<img src="/a.png"> Water</li></ul>`)).toStrictEqual(["Water"]);
+	});
+
+	it("gives no name where there is nothing to say", () => {
+		const list = '<ul><li><input type="checkbox"></li></ul>';
+		expect(htmlOf(parse(list))).not.toContain("aria-label");
+	});
+
+	it("is named although it has an id, as long as no label is for it", () => {
+		expect(
+			namesIn('<ul><li><input type="checkbox" id="a"> A <label for="b">B</label></li></ul>'),
+		).toStrictEqual(["A B"]);
+	});
+
+	it("is not one of words to write", () => {
+		expect(namesIn('<ul><li><input type="text"> Name</li></ul>')).toStrictEqual([undefined]);
+	});
+
 	it("leaves what has a name, and what is no such box", () => {
 		expect(namesIn('<p><input type="submit" value="Send"> Now</p>')).toStrictEqual([undefined]);
 		expect(namesIn('<label><input type="checkbox"> Yes</label>')).toStrictEqual([undefined]);
@@ -217,6 +325,8 @@ describe("a list of things to do", () => {
 	});
 });
 
+const slipOf = (text: string) =>
+	`<div class="kg-card kg-callout-card"><div class="kg-callout-text">${text}</div></div>`;
 const opening = (text: string) => openingOf(piecesOf(text))?.kind;
 
 describe("the first picture", () => {
@@ -231,6 +341,31 @@ describe("the first picture", () => {
 		expect(opening("<p>Hello</p>")).toBeUndefined();
 		expect(opening("")).toBeUndefined();
 	});
+
+	it("may be that of a link", () => {
+		const card =
+			'<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://example.com/a"></a></figure>';
+		expect(opening(`<p>Hello</p>${card}${image}`)).toBe("link");
+	});
+
+	it.each([
+		["text", (text: string) => `<p>${text}</p>`],
+		["code", (text: string) => `<pre>${text}</pre>`],
+		["a callout", slipOf],
+	])("is on the first screen after 499 letters of %s, and not after 500", (_, of) => {
+		expect(opening(`${of("a".repeat(499))}${image}`)).toBe("image");
+		expect(opening(`${of("a".repeat(500))}${image}`)).toBeUndefined();
+	});
+
+	it("may stand under a button, which is little to read", () => {
+		const button = '<div class="kg-card kg-button-card"><a href="/a">Go</a></div>';
+		const pieces = piecesOf(`${button}${image}`);
+		expect(openingOf(pieces)).toMatchObject({ kind: "image" });
+	});
+
+	it("is there however much comes after it", () => {
+		expect(opening(`${image}<p>${"a".repeat(900)}</p>`)).toBe("image");
+	});
 });
 
 describe("blocks that take the width of the column", () => {
@@ -241,6 +376,13 @@ describe("blocks that take the width of the column", () => {
 			attributes: { class: "table-frame", tabindex: "0" },
 			pieces: [{ kind: "element", name: "table", attributes: { class: "a" } }],
 		});
+	});
+
+	it("frames a table without a class, and one that was taken out of its text", () => {
+		const table = "<table><tbody><tr><td>1</td></tr></tbody></table>";
+		const framed = [{ name: "div", attributes: { class: "table-frame" } }];
+		expect(piecesOf(table)).toMatchObject(framed);
+		expect(piecesOf(parse(table).map((node) => cloneNode(node, true)))).toMatchObject(framed);
 	});
 
 	it("leaves the table of a block of Inkstone's alone", () => {
@@ -265,6 +407,19 @@ describe("blocks that take the width of the column", () => {
 			title: "a.csv",
 			about: "CSV",
 		});
+	});
+
+	it("has the titles of a sound and a file without the space around them", () => {
+		expect(
+			only(
+				'<div class="kg-card kg-audio-card"><audio src="/a.mp3"></audio><div class="kg-audio-title">\n Key </div></div>',
+			),
+		).toMatchObject({ title: "Key" });
+		expect(
+			only(
+				'<div class="kg-card kg-file-card"><a href="/a.csv" download="a.csv"><div> <div class="kg-file-card-title"> Cats </div></div></a></div>',
+			),
+		).toMatchObject({ title: "Cats", about: "" });
 	});
 
 	it("puts the notes of a text before the works it names", () => {

@@ -23,7 +23,6 @@ export interface Group extends Term {
 /** "Just Enough" is `just-enough`. Chinese stays: it can stand in an address. */
 export const slugOf = (name: string): string =>
 	name
-		.trim()
 		.toLowerCase()
 		.replaceAll(/[^\p{L}\p{N}]+/gu, "-")
 		.replaceAll(/^-|-$/gu, "");
@@ -34,12 +33,12 @@ function describer(posts: Post[], locale: Locale) {
 	const [own, others] = [locale, otherLocale(locale)].map((l) =>
 		pagesIn(posts, l).filter(({ slug }) => !introPath(l, slug)),
 	);
-	const slugs = new Map(
-		[...own, ...others].flatMap(({ slug, title }) => [
-			[slug, slug],
-			[slugOf(title), slug],
-		]),
-	);
+	// Of two that are called the same the later one counts: a page of this language before one of the
+	// other, and a slug before any title.
+	const slugs = new Map([
+		...[...others, ...own].map(({ slug, title }) => [slugOf(title), slug] as const),
+		...[...others, ...own].map(({ slug }) => [slug, slug] as const),
+	]);
 	return (name: string): Omit<Group, "entries"> => {
 		const slug = slugs.get(slugOf(name)) ?? slugOf(name);
 		const page = own.find((p) => p.slug === slug);

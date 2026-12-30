@@ -8,7 +8,7 @@ export function formatDate(
 	if (!date) {
 		return "";
 	}
-	const d = typeof date === "string" ? new Date(date) : date;
+	const d = new Date(date);
 	if (Number.isNaN(d.getTime())) {
 		return "";
 	}
@@ -27,7 +27,7 @@ export function formatDateShort(
 	if (!date) {
 		return "";
 	}
-	const d = typeof date === "string" ? new Date(date) : date;
+	const d = new Date(date);
 	if (Number.isNaN(d.getTime())) {
 		return "";
 	}

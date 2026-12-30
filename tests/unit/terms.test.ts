@@ -26,6 +26,14 @@ describe("slugOf", () => {
 	});
 });
 
+/** A page that is only there in Chinese. */
+const chinese = (slug: string, title: string) =>
+	postOf(slug, {
+		visibility: "page",
+		shareImage: `https://ink.test/${slug}.webp`,
+		texts: { zh: { title, excerpt: "关于" } },
+	});
+
 describe("a series", () => {
 	const page = postOf("just-enough", {
 		visibility: "page",
@@ -76,6 +84,72 @@ describe("a series", () => {
 		expect(groupsIn([{ ...english, visibility: "unlisted" }], "series", "en")).toStrictEqual([]);
 	});
 
+	it("is described by its own page, not by another one", () => {
+		const posts = [
+			postOf("about", { visibility: "page", shareImage: "https://ink.test/me.webp" }),
+			page,
+			inSeries("a", "just-enough"),
+		];
+		expect(groupsIn(posts, "series", "en")).toMatchObject([
+			{ label: "Just Enough", release: "release-of-just-enough" },
+		]);
+		expect(groupsIn([posts[0] ?? page, inSeries("a", "s")], "series", "en")).toMatchObject([
+			{ label: "s", cover: undefined, release: undefined },
+		]);
+	});
+
+	it("has the name and the picture of its page in the other language until there is one", () => {
+		const posts = [chinese("about", "关于我"), chinese("tools", "工具"), inSeries("a", "tools")];
+		const [group] = groupsIn(posts, "series", "en");
+		expect(group).toMatchObject({
+			slug: "tools",
+			label: "工具",
+			cover: { src: "https://ink.test/tools.webp" },
+		});
+		// But not its words, which nobody here may be able to read.
+		expect(group?.description).toBeUndefined();
+	});
+
+	it("has the picture of a page in one language alone, and its words for robots if no others", () => {
+		const own = postOf("s", {
+			visibility: "page",
+			shareImage: "https://ink.test/s.webp",
+			texts: { en: { title: "S", seo: { description: "For robots" } } },
+		});
+		expect(groupIn([own, inSeries("a", "s")], "series", "s", "en")).toMatchObject({
+			cover: { src: "https://ink.test/s.webp" },
+			description: "For robots",
+		});
+	});
+
+	it("is the page with that slug sooner than one with that title, whichever comes first", () => {
+		const other = postOf("other", { visibility: "page", texts: { en: "Tools" } });
+		const tools = postOf("tools", { visibility: "page", texts: { en: "All my tools" } });
+		for (const pages of [
+			[other, tools],
+			[tools, other],
+		]) {
+			expect(groupsIn([...pages, inSeries("a", "tools")], "series", "en")).toMatchObject([
+				{ slug: "tools", label: "All my tools" },
+			]);
+		}
+	});
+
+	it("is the page of that title in this language sooner than one in the other", () => {
+		const posts = [
+			postOf("here", { visibility: "page", texts: { en: "Go" } }),
+			postOf("there", { visibility: "page", texts: { zh: "Go" } }),
+			inSeries("a", "Go"),
+		];
+		expect(groupsIn(posts, "series", "en")).toMatchObject([{ slug: "here", label: "Go" }]);
+	});
+
+	it("has nothing in it that is in none", () => {
+		const posts = [inSeries("a", "s"), postOf("b")];
+		const groups = groupsIn(posts, "series", "en");
+		expect(groups.map(({ slug, entries }) => [slug, entries.length])).toStrictEqual([["s", 1]]);
+	});
+
 	it("never takes the introduction of a list for its page", () => {
 		const intro = postOf("notes", { visibility: "page", texts: { en: "Everything I noted" } });
 		const [group] = groupsIn(
@@ -114,6 +188,11 @@ describe("partTitle", () => {
 		["做菜", "做菜，第一篇：刀", "刀"],
 		["Tools", "Tools: Knives", "Knives"],
 		["Tools", "Tools: 3 of them", "3 of them"],
+		["Tools", "Tools part2: Knives", "Knives"],
+		["Tools", "Tools  Part 2: Knives", "Knives"],
+		["Tools", "Tools - Part 2: Knives", "Knives"],
+		["Tools", "Tools: Knives 2: Sharper", "Knives 2: Sharper"],
+		["做菜", "做菜 第2部分：刀", "刀"],
 	])("in the series %s, %s is %s", (series, title, short) => {
 		expect(partTitle(series, title)).toBe(short);
 	});
@@ -122,6 +201,9 @@ describe("partTitle", () => {
 		["Just Enough", "The Case for Static"],
 		["Tools", "Toolsmiths"],
 		["Tools", "Tools for writing"],
+		["Tools", "Tools part of a life"],
+		["Tools", "Toolsmiths: a story"],
+		["Tools", "Knife: a story"],
 		["Tools", "Tools"],
 		["Tools", "Tools, Part 2"],
 		["工具", "工具箱"],

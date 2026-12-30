@@ -27,6 +27,10 @@ const frame = (more = "", type = "GraphImage") => `<html><body>
 <div class="Caption"><a class="CaptionUsername">some.one</a><br /><br />Hello <a>@other</a>!<br />#tag
 <div class="CaptionComments"><a>View all 2,900 comments</a></div></div></div>${more}</body></html>`;
 
+/** The same with what is beside it for its own script. */
+const withContext = (context: unknown) =>
+	frame(`f({"contextJSON":${JSON.stringify(JSON.stringify(context))}})`);
+
 const node = (name: string, width: number) => ({
 	node: {
 		display_url: `https://elsewhere.test/${name}.jpg`,
@@ -93,6 +97,121 @@ describe("a post at Instagram", () => {
 		answer(frame("", "GraphVideo"));
 		const post = await instagramPost(link());
 		expect(post?.photos[0]?.isFilm).toBe(true);
+	});
+
+	it("is asked for at Instagram again after a day", async () => {
+		const asked = answer(frame());
+		await instagramPost(kept);
+		expect(asked.mock.calls[0]?.[1]).toMatchObject({
+			cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86_400 } },
+			headers: { "User-Agent": expect.stringMatching(/^Mozilla\//u) as string },
+		});
+	});
+
+	it.each([
+		["https://www.instagram.com/reel/Cu-X/?igsh=1", "https://www.instagram.com/reel/Cu-X"],
+		["https://instagram.com/tv/Cu_X", "https://instagram.com/tv/Cu_X"],
+		["https://www.instagram.com/some.one/p/Cu-X/?a=1", "https://www.instagram.com/some.one/p/Cu-X"],
+		["https://www.instagram.com/some.one", "https://www.instagram.com/some.one"],
+		[
+			"https://a.test/?to=https://www.instagram.com/p/Cu-X/?a=1",
+			"https://a.test/?to=https://www.instagram.com/p/Cu-X/?a=1",
+		],
+	])("at %s is asked for at %s", async (url, page) => {
+		const asked = answer(frame());
+		await instagramPost(link({ url }));
+		expect(asked.mock.calls[0]?.[0]).toBe(`${page}/embed/captioned/`);
+	});
+
+	it.each([
+		["1 like, 0 comments - some.one on May 1, 2024: ", { likes: 1, comments: 0 }],
+		[
+			"4.3M likes, 2,900 comments - some.one on May 1, 2024: ",
+			{ likes: 4_300_000, comments: 2900 },
+		],
+		["12K likes, 1 comment - some.one on May 1, 2024", { likes: 12_000, comments: 1 }],
+		["2B likes, 15 comments - some.one on May 1, 2024", { likes: 2_000_000_000, comments: 15 }],
+	])("was counted when its card was made: %s", async (said, counted) => {
+		answer("", 429);
+		await expect(instagramPost(link({ ...kept, said }))).resolves.toMatchObject({
+			user: "some.one",
+			day: new Date("2024-05-01T00:00:00Z"),
+			...counted,
+		});
+	});
+
+	it("is not counted from what only somebody quotes", async () => {
+		answer("", 429);
+		const said = "They said: 7 likes, 1 comment - some.one on May 1, 2024";
+		await expect(instagramPost(link({ ...kept, said }))).resolves.toBeUndefined();
+	});
+
+	it("without words has none", async () => {
+		answer("", 429);
+		const post = await instagramPost(link({ ...kept, text: undefined }));
+		expect(post?.text).toBe("");
+	});
+
+	it("has its words in one line where they are in one", async () => {
+		answer(frame().replace("Hello <a>@other</a>!", "<span>Hello <a>@<b>other</b></a>!</span>"));
+		const post = await instagramPost(link());
+		expect(post?.text).toBe("Hello @other!\n#tag");
+	});
+
+	it("is not what an error says", async () => {
+		answer(frame(), 500);
+		const post = await instagramPost(kept);
+		expect(post?.text).toBe("Kept");
+	});
+
+	/** A frame with no more in it than whose it is. */
+	const bare =
+		'<html><body><i>2</i><img src="https://elsewhere.test/logo.png"><span class="UsernameText"> some.one\n</span></body></html>';
+
+	it("has only what its frame has, and the picture that was kept", async () => {
+		answer(bare);
+		const cover = "https://elsewhere.test/kept.jpg";
+		await expect(instagramPost(link({ cover }))).resolves.toStrictEqual({
+			user: "some.one",
+			face: undefined,
+			isVerified: false,
+			place: undefined,
+			photos: [{ src: cover, isFilm: false }],
+			likes: undefined,
+			comments: undefined,
+			text: "",
+			day: undefined,
+		});
+	});
+
+	it("is left to Instagram without a picture", async () => {
+		answer(bare);
+		await expect(instagramPost(link())).resolves.toBeUndefined();
+	});
+
+	it("has its picture where nothing says what kind it is", async () => {
+		answer(`${bare}<img class="EmbeddedMediaImage" src="https://elsewhere.test/one.jpg">`);
+		const post = await instagramPost(link());
+		expect(post?.photos).toStrictEqual([{ src: "https://elsewhere.test/one.jpg", isFilm: false }]);
+	});
+
+	it("has its one picture from beside the frame, and the comments from in it", async () => {
+		answer(
+			withContext({
+				gql_data: { shortcode_media: { display_url: "https://elsewhere.test/large.jpg" } },
+			}),
+		);
+		const post = await instagramPost(link());
+		expect(post?.photos).toStrictEqual([
+			{ src: "https://elsewhere.test/large.jpg", isFilm: false, ratio: undefined },
+		]);
+		expect(post?.comments).toBe(2900);
+	});
+
+	it("has the picture of the frame where nothing is beside it", async () => {
+		answer(withContext({}));
+		const post = await instagramPost(link());
+		expect(post?.photos).toStrictEqual([{ src: "https://elsewhere.test/one.jpg", isFilm: false }]);
 	});
 
 	it.each([

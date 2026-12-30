@@ -88,7 +88,7 @@ const QUESTIONS: [RegExp, Question][] = [
 		/^store\.steampowered\.com$/u,
 		question<SteamAnswer>(
 			(url) => {
-				const id = /^\/app\/(\d+)/u.exec(url.pathname)?.[1];
+				const id = /^\/(?:agecheck\/)?app\/(\d+)/u.exec(url.pathname)?.[1];
 				return id && `https://store.steampowered.com/api/appdetails?appids=${id}&filters=basic`;
 			},
 			(answer) => {
@@ -115,14 +115,14 @@ const AROUND = [
 	/^(.+) on Steam$/u,
 ];
 /** Whose it is, in what a site says of it. */
-const BY: [RegExp, (parts: RegExpExecArray) => string][] = [
+const BY: [RegExp, (parts: RegExpExecArray) => string | undefined][] = [
 	[
 		/由\s*(.+?)\s*演唱(?:，收录于《(.+?)》)?/u,
-		([, singer = "", album]) => [singer, album].filter(Boolean).join(" · "),
+		([, singer, album]) => [singer, album].filter(Boolean).join(" · "),
 	],
 	// Spotify and Deezer
-	[/^(?:playlist|podcast) · ([^·]+?) ·/iu, ([, who = ""]) => who],
-	[/^(.+?) (?:·.* )?[·-] (?:song|album|playlist|single|ep|episode)\b/iu, ([, who = ""]) => who],
+	[/^(?:playlist|podcast) · ([^·]+?) ·/iu, ([, who]) => who],
+	[/^(.+?) (?:·.* )?[·-] (?:song|album|playlist|single|ep|episode)\b/iu, ([, who]) => who],
 ];
 
 /** What it is called, without what its site writes around that. */
@@ -139,9 +139,9 @@ export async function saidOf(link: LinkData): Promise<Said> {
 	const { site, text = "", author, cover } = link;
 	const title = nameOf(link);
 	// TIDAL has both in the name.
-	const [, artist, song] = site === "TIDAL" ? (/^(.+?) - (.+)$/u.exec(link.title) ?? []) : [];
-	if (artist && song) {
-		return { title: song, by: artist, cover };
+	const both = site === "TIDAL" ? /^(.+?) - (.+)$/u.exec(link.title) : null;
+	if (both) {
+		return { title: both[2], by: both[1], cover };
 	}
 	const who = BY.map(([form, read]) => {
 		const parts = form.exec(text);

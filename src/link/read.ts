@@ -44,26 +44,40 @@ export function fromCard(card: Element): LinkData | undefined {
 
 /** The hosts that only play something, and what that is. */
 const PLAYERS: [RegExp, LinkKind][] = [
-	[/^embed\.(?:music|podcasts)\.apple\.com$|spotify\.com$|soundcloud\.com$/u, "sound"],
-	[/deezer\.com$|tidal\.com$|mixcloud\.com$|music\.163\.com$|y\.qq\.com$/u, "sound"],
-	[/vimeo\.com$|bilibili\.com$|twitch\.tv$|v\.qq\.com$|youku\.com$/u, "video"],
-	[/tiktok\.com$|douyin\.com$|dailymotion\.com$/u, "video"],
+	[/^embed\.(?:music|podcasts)\.apple\.com$/u, "sound"],
+	[/(?:^|\.)(?:spotify|soundcloud|deezer|tidal|mixcloud|music\.163|y\.qq)\.com$/u, "sound"],
+	[/(?:^|\.)(?:vimeo|bilibili|v\.qq|youku|tiktok|douyin|dailymotion)\.com$/u, "video"],
+	[/(?:^|\.)twitch\.tv$/u, "video"],
 ];
 
-/** The film behind a player of YouTube, whose picture and page have the same name. */
-const filmOf = (url: URL) =>
-	/youtube(?:-nocookie)?\.com$/u.test(url.hostname)
-		? /^\/embed\/([\w-]{6,})/u.exec(url.pathname)?.[1]
+/** What a player of YouTube shows: a film, whose picture has the same name, or a list of them. */
+function filmOf({ hostname, pathname, searchParams }: URL): { film?: string; page?: URL } {
+	const name = /(?:^|\.)youtube(?:-nocookie)?\.com$/u.test(hostname)
+		? /^\/embed\/([\w-]{6,})/u.exec(pathname)?.[1]
 		: undefined;
+	if (!name) {
+		return {};
+	}
+	const list = searchParams.get("list");
+	const start = searchParams.get("start");
+	const film = name === "videoseries" ? undefined : name;
+	const page = new URL(`https://www.youtube.com/${film ? "watch" : "playlist"}`);
+	for (const [key, value] of Object.entries({ v: film, list, t: start })) {
+		if (value) {
+			page.searchParams.set(key, value);
+		}
+	}
+	return { film, page };
+}
 
 /** The page of what a player plays, for those whose address has it inside. */
 const PAGES: [RegExp, string][] = [
 	[/^(https:\/\/)embed\.(?=(?:music|podcasts)\.apple\.com\/)/u, "$1"],
 	[/^(https:\/\/open\.spotify\.com)\/embed(?=\/)/u, "$1"],
-	[/^https:\/\/widget\.deezer\.com\/widget\/\w+\/(\w+\/\d+).*$/u, "https://www.deezer.com/$1"],
+	[/^https:\/\/widget\.deezer\.com\/widget\/\w+\/(\w+\/\d+).*/u, "https://www.deezer.com/$1"],
 	[/^https:\/\/embed\.tidal\.com\/(\w+)s\//u, "https://tidal.com/$1/"],
 	[
-		/^https:\/\/store\.steampowered\.com\/widget\/(\d+).*$/u,
+		/^https:\/\/store\.steampowered\.com\/widget\/(\d+).*/u,
 		"https://store.steampowered.com/app/$1/",
 	],
 ];
@@ -99,9 +113,7 @@ export function fromFrame(card: Element): LinkData | undefined {
 	if (!frame || url?.protocol !== "https:") {
 		return undefined;
 	}
-	const film = filmOf(url);
-	const page =
-		neteasePage(url) ?? (film ? new URL(`https://www.youtube.com/watch?v=${film}`) : pageOf(url));
+	const { film, page = neteasePage(url) ?? pageOf(url) } = filmOf(url);
 	const known = knownSite(page);
 	const { ratio, height } = sizeOf(frame);
 	const caption = DomUtils.findOne(({ name }) => name === "figcaption", card.children);

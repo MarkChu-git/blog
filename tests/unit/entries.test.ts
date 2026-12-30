@@ -39,6 +39,15 @@ describe("an entry in one language", () => {
 		expect(read(postOf("a", { texts: { enm: "Olde" } }), "en")).toBeUndefined();
 	});
 
+	it.each([
+		["of only spaces", { series: "  " }],
+		["that is no word", { series: 3 }],
+		["that Inkstone has not kept", undefined],
+	])("is in no series for a field %s", (_, fields) => {
+		const post = { ...postOf("a"), fields } as Parameters<typeof read>[0];
+		expect(read(post, "en")).toMatchObject({ slug: "a", series: undefined });
+	});
+
 	it("has no cover without a picture", () => {
 		expect(read(postOf("a"), "en")?.cover).toBeUndefined();
 	});

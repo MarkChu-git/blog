@@ -9,7 +9,10 @@ export const postAddress = async (url: string): Promise<string> =>
 
 /** Which post is asked for, if it was this site that wrote the address. */
 export async function readPost(asked: URLSearchParams): Promise<URL | undefined> {
-	const address = asked.get("url") ?? "";
+	const address = asked.get("url");
+	if (!address) {
+		return undefined;
+	}
 	const url = readUrl(address);
 	return url && knownSite(url).player?.here && (await isSigned(WHAT, address, asked.get("sign")))
 		? url

@@ -5,6 +5,8 @@ import {
 	findEntry,
 	findGroup,
 	notePath,
+	hasPages,
+	notFound,
 	otherEntry,
 	otherGroup,
 } from "../../src/inkstone/addresses";
@@ -57,7 +59,10 @@ describe("the other language", () => {
 	});
 
 	it("has the same tag or series as soon as something is in it", () => {
-		expect(otherGroup("en", "tag", [both], "t")).toMatchObject({ href: "/zh/tag/t" });
+		expect(otherGroup("en", "tag", [both], "t")).toStrictEqual({
+			href: "/zh/tag/t",
+			isTranslation: true,
+		});
 		expect(otherGroup("en", "tag", [english], "t")).toMatchObject({
 			href: "/zh/posts",
 			isTranslation: false,
@@ -67,6 +72,21 @@ describe("the other language", () => {
 });
 
 describe("what is at an address", () => {
+	it.each([
+		["posts", true],
+		["pages", true],
+		["docs", true],
+		["notes", false],
+		["toString", false],
+		[undefined, false],
+	])("%s has a page for each entry: %j", (name, isOne) => {
+		expect(hasPages(name)).toBe(isOne);
+	});
+
+	it("is answered with 404 when there is nothing", () => {
+		expect(notFound().status).toBe(404);
+	});
+
 	it.each([
 		["posts", "both", "en", "both"],
 		["posts", "both", "zh", "both"],

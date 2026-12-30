@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
-import { formatDate, formatDateShort } from "../../src/ui/format";
+import { formatDate, formatDateShort, formatDay } from "../../src/ui/format";
 
 const originalTz = process.env.TZ;
 
@@ -85,6 +85,17 @@ describe("formatDate: time zones", () => {
 				inTimeZone(tz, () => formatDateShort(instant)),
 				`[${tz}]`,
 			).toBe("Dec 20, 2026");
+		}
+	});
+});
+
+describe("formatDay: time zones", () => {
+	it("is on the UTC calendar, like the date beside it", () => {
+		for (const tz of ["UTC", "Asia/Tokyo", "America/Los_Angeles"]) {
+			expect(
+				inTimeZone(tz, () => formatDay(new Date("2026-12-20T23:30:00Z"), undefined, "en")),
+				`[${tz}]`,
+			).toBe("Dec 20");
 		}
 	});
 });

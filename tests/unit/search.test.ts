@@ -10,9 +10,10 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-describe("where it looks", () => {
-	const text = { title: "T", html: "<p>needle</p>" };
+const text = { title: "T", html: "<p>needle</p>" };
+const one = (slug: string, more = {}) => postOf(slug, { texts: { en: text }, ...more });
 
+describe("where it looks", () => {
 	it("is everything published in the language: posts, pages, notes and docs", async () => {
 		pretendInkstone({
 			blog: [
@@ -40,6 +41,30 @@ describe("where it looks", () => {
 		const asked = pretendInkstone({});
 		await expect(search(' " ', "en")).resolves.toStrictEqual([]);
 		expect(asked).toStrictEqual([]);
+	});
+
+	it("says of each what it is, and gives a note no title: that is only its name in Inkstone", async () => {
+		pretendInkstone({
+			blog: [one("post"), one("about", { visibility: "page" })],
+			notes: [one("note")],
+			docs: [one("doc")],
+		});
+		const hits = await search("needle", "en");
+		expect(hits.map(({ collection, title }) => `${collection}: ${title}`).toSorted()).toStrictEqual(
+			["docs: T", "notes: ", "pages: T", "posts: T"],
+		);
+	});
+
+	it("is only the blog, and no page of it, when posts are asked for", async () => {
+		const asked = pretendInkstone({
+			blog: [
+				postOf("post", { texts: { en: text } }),
+				postOf("about", { visibility: "page", texts: { en: text } }),
+			],
+		});
+		const hits = await search("needle", "en", { only: "posts" });
+		expect(hits.map(({ url }) => url)).toStrictEqual(["/posts/post"]);
+		expect(new Set(asked.map(({ space }) => space))).toStrictEqual(new Set(["blog"]));
 	});
 
 	it("respects the limit", async () => {
@@ -71,6 +96,9 @@ const find = (query: string) => {
 	return search(query, "zh");
 };
 
+const say = (slug: string, words: string) =>
+	postOf(slug, { texts: { en: { title: "T", html: `<p>${words}</p>` } } });
+
 const titles = async (query: string) => {
 	const hits = await find(query);
 	return hits.map(({ title }) => title);
@@ -84,6 +112,7 @@ describe("what it finds", () => {
 	it("is every word, wherever it is and whatever its case", async () => {
 		await expect(titles("web css")).resolves.toStrictEqual(["Web 笔记"]);
 		await expect(titles("限制 白纸")).resolves.toStrictEqual(["在限制中做设计"]);
+		await expect(titles('限制"白纸')).resolves.toStrictEqual(["在限制中做设计"]);
 		await expect(titles("设计 没有")).resolves.toStrictEqual([]);
 	});
 
@@ -91,6 +120,35 @@ describe("what it finds", () => {
 		await expect(titles("设汁")).resolves.toStrictEqual([]);
 		await expect(titles("!设计")).resolves.toStrictEqual([]);
 		await expect(titles('"')).resolves.toStrictEqual([]);
+	});
+
+	it.each([
+		["a|b", ["both"]],
+		["zzz|bar", []],
+		["foo|bar", []],
+		["||", ["code"]],
+		["bar|", []],
+		["|", ["both", "code", "escaped"]],
+		[String.raw`c\|d`, ["escaped"]],
+		[String.raw`x\y`, ["path"]],
+		[String.raw`end\ `, ["last"]],
+		["^foo", []],
+		["!bar", []],
+	])("takes the signs of %j for what they are", async (query, slugs) => {
+		pretendInkstone({
+			blog: [
+				say("both", "one a|b two"),
+				say("bar", "only bar here"),
+				say("foo", "only foo here"),
+				say("code", "if (x || y)"),
+				say("escaped", String.raw`grep c\|d`),
+				say("path", String.raw`at x\y`),
+				say("last", String.raw`the end\ of it`),
+			],
+		});
+		const hits = await search(query, "en");
+		const found = slugs.map((slug) => `/posts/${slug}`);
+		expect(hits.map(({ url }) => url).toSorted()).toStrictEqual(found);
 	});
 
 	it("has the words marked and the text around them escaped", async () => {
@@ -109,6 +167,16 @@ describe("what it finds", () => {
 		expect(hit.snippet).toContain("<mark>坏事</mark>");
 	});
 
+	it.each([
+		["坏事 限制", "在<mark>限制</mark>中做设计，不是<mark>坏事</mark>。"],
+		["限制中 限", "在<mark>限制中</mark>做设计，不是坏事。"],
+		["限制中 中", "在<mark>限制中</mark>做设计，不是坏事。"],
+		["限制 制中", "在<mark>限制</mark><mark>中</mark>做设计，不是坏事。"],
+	])("has each letter once, in the order of the text, for %s", async (query, snippet) => {
+		const hits = await find(query);
+		expect(hits.find(({ url }) => url === "/zh/posts/simple")?.snippet).toBe(snippet);
+	});
+
 	it("shows the beginning when only the title matches", async () => {
 		const [hit] = await find("笔记");
 		expect(hit.snippet).toMatch(/^用 CSS/u);
@@ -124,4 +192,11 @@ test("the words around it do not begin in the middle of one", async () => {
 	});
 	const [hit] = await search("chair", "en");
 	expect(hit.snippet).toMatch(/^…extraordinarily comfortable <mark>chair<\/mark>/u);
+});
+
+test("the excerpt is read before the text, as on the page", async () => {
+	const found = { title: "A", excerpt: "On chairs.", html: "<p>Sit down.</p>" };
+	pretendInkstone({ blog: [postOf("a", { texts: { en: found } })], notes: [], docs: [] });
+	const [hit] = await search("sit", "en");
+	expect(hit.snippet).toBe("On chairs. <mark>Sit</mark> down.");
 });

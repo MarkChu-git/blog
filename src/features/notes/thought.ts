@@ -85,7 +85,7 @@ function partsOf(parent: Element, locale: Locale): Part[] {
 		if (isText(node)) {
 			return [{ node, words: wordsOf(node.data, locale) }];
 		}
-		if (!isTag(node) || node.name === "br") {
+		if (!isTag(node)) {
 			return [];
 		}
 		return ["a", "code", "sup", "span"].includes(node.name)

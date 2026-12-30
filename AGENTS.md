@@ -21,7 +21,7 @@ bunx vp test run --project tooling  # only the repository-tooling tests (hooks, 
 bun run check:bundle  # JS/CSS budgets for the built site (run after `bun run build`; config/bundle-budget.json)
 bun run audit:gate    # bun audit with expiring, reasoned waivers in config/audit-exceptions.json (needs network)
 bun run check:licenses  # production dependency licences against config/license-policy.json
-bun run test:mutation # Stryker mutation testing of src/utils and the pure modules of src/ui and src/features (slow; scheduled in CI)
+bun run test:mutation # Stryker mutation testing of what decides something without a browser: src/inkstone, src/link, src/utils and the pure modules of src/ui and src/features (about 10 minutes; daily in CI, fails under 95)
 bun run test:models   # model checking (tla-ts) and simulated journeys (tear) of what depends on the order of things, and a planted mistake for each model; about a minute
 bun run test:load     # autocannon smoke against a running preview (LOAD_URL), thresholds in config/load-budget.json
 bun run check:renovate  # renovate-config-validator on .github/renovate.json (downloads renovate)
@@ -251,6 +251,10 @@ Tooling tests that need a scanner (`semgrep`, `gitleaks`, `actionlint`, `shellch
 The browser tests look at a page of every kind in both languages (`ROUTE_KINDS` in `tests/e2e/routes.ts`), because pages of one kind share all of their code. `ci.yml` goes through every page once a day and when it is started by hand (`EVERY_PAGE=1`, which works locally too). So a check of a page goes over `CHECKED_ROUTES`, and what can be asked of one page is asked in one test: opening it is what takes the time. Before adding a check, look whether another spec already makes it.
 
 The browser tests run against the built site with the demo texts (`bun run build:demo`, then `./scripts/preview-demo.sh`). A new Inkstone has new keys, and the preview reads them when it starts: start both again together. Don't weaken a budget or an a11y rule to make a change pass; fix the cause or say why.
+
+## Mutation testing
+
+`bun run test:mutation` changes the code in thousands of small ways and looks whether a test notices. The score has to stay at 95 or more (`config/stryker.config.json`), and the daily run fails under it. A new module that decides something without a browser goes into `mutate` there and into the list in `tests/tooling/mutation.test.ts`; every unit and property test takes part by itself. For one module: `bunx stryker run config/stryker.config.json --mutate src/link/song.ts`. A mutant that lives is a question about behaviour: answer it with a test of what a reader would notice, or take away code that makes no difference. Never with `Stryker disable`, and never with a test that only repeats the source.
 
 ## Models
 

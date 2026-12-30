@@ -34,6 +34,8 @@ describe("withSecurityHeaders", () => {
 
 	it("sends HSTS over https only", () => {
 		expect(withSecurityHeaders(page(), html()).headers.get("Strict-Transport-Security")).toBe(HSTS);
+		// Two years, for every name under this one.
+		expect(HSTS).toBe("max-age=63072000; includeSubDomains");
 		expect(
 			withSecurityHeaders(page("/", "http://localhost:4321"), html()).headers.has(
 				"Strict-Transport-Security",
@@ -99,6 +101,21 @@ describe("framedBy", () => {
 });
 
 describe("strangerPolicy", () => {
+	it("lets it load pictures, films and styles, and nothing else", () => {
+		const rules = strangerPolicy("https://ink.test", "abc").split("; ");
+		expect(rules).toStrictEqual([
+			"default-src 'none'",
+			"img-src https: data:",
+			"media-src https:",
+			"style-src 'self' 'unsafe-inline'",
+			"script-src 'nonce-abc'",
+			"base-uri 'self'",
+			"form-action 'none'",
+			"frame-ancestors 'self' https://ink.test",
+			"sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox",
+		]);
+	});
+
 	it("gives what another site has sent an origin of its own, and one script", () => {
 		const rules = strangerPolicy("https://ink.test", "abc").split("; ");
 		expect(rules).toContain("default-src 'none'");

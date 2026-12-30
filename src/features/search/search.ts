@@ -91,7 +91,7 @@ export async function search(
 	locale: Locale,
 	{ only, limit = 30 }: { only?: string; limit?: number } = {},
 ): Promise<Hit[]> {
-	const words = query.replaceAll('"', " ").split(/\s+/u).filter(Boolean);
+	const words = query.replaceAll('"', " ").split(/\s/u).filter(Boolean);
 	if (words.length === 0) {
 		return [];
 	}
@@ -102,14 +102,14 @@ export async function search(
 		{
 			keys: [{ name: "title", weight: 4 }, "text"],
 			useExtendedSearch: true,
-			ignoreLocation: true,
 			includeMatches: true,
 		},
 	);
-	// `'"word"` is Fuse for "contains exactly this".
+	// `'"word"` is Fuse for "contains exactly this", but a bar in it would still be an "or".
+	const patterns = words.map((word) => `'"${word.replaceAll("|", String.raw`\|`)}"`);
 	return fuse
 		.search(
-			{ $and: words.map((w) => ({ $or: KEYS.map((key) => ({ [key]: `'"${w}"` })) })) },
+			{ $and: patterns.map((pattern) => ({ $or: KEYS.map((key) => ({ [key]: pattern })) })) },
 			{ limit },
 		)
 		.map(({ item: { text, title, url, collection }, matches }) => ({
