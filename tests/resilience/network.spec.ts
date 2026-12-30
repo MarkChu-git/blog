@@ -54,6 +54,18 @@ async function copyButton(page: Page) {
 	return block.locator(".code-copy");
 }
 
+/** What is asked for, and how often it is not there yet. */
+async function comeLate(page: Page, what: RegExp, times: number) {
+	const asked = new Map<string, number>();
+	await page.route(what, async (route) => {
+		const name = new URL(route.request().url()).pathname;
+		const before = asked.get(name) ?? 0;
+		asked.set(name, before + 1);
+		await (before < times ? route.fulfill({ status: 404, body: "" }) : route.continue());
+	});
+	return asked;
+}
+
 async function lastRequestsSettled(page: Page) {
 	await page.waitForLoadState("networkidle").catch(ignore);
 }
@@ -239,6 +251,73 @@ test.describe("JavaScript blocked", () => {
 		await context.addCookies([{ name: "theme", value: "dark", domain: "localhost", path: "/" }]);
 		await page.goto("/");
 		await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+	});
+});
+
+test.describe("a deployment that has not arrived everywhere", () => {
+	for (const path of ["/", localePath("zh", ARTICLE)]) {
+		test(`${path} gets its styles a moment later`, async ({ page }) => {
+			const asked = await comeLate(page, /\/_astro\/[^/]+\.css$/u, 2);
+			await page.goto(path);
+			await expect(page.locator("link[data-tries='2']").first()).toBeAttached();
+			await expect(page.locator("header").first()).toHaveCSS("position", "sticky");
+			await expect.poll(() => [...asked.values()].every((times) => times === 3)).toBe(true);
+			// Each is there once, and in its place.
+			const sheets = await page
+				.locator("link[rel='stylesheet']")
+				.evaluateAll((all) => all.map((sheet) => sheet.getAttribute("href")));
+			expect(new Set(sheets).size).toBe(sheets.length);
+		});
+	}
+
+	test("the script of the page runs a moment later", async ({ page }) => {
+		await comeLate(page, /\/_astro\/Base\.astro_[^/]+\.js$/u, 1);
+		await page.goto(ARTICLE);
+		await expect(page.locator("script[data-tries='1']").first()).toBeAttached();
+		await page.waitForLoadState("networkidle");
+		await openPalette(page);
+	});
+
+	for (const [then, isThereAfterwards] of [
+		["runs", true],
+		["is not waited for without end", false],
+	] as const) {
+		test(`a script that this page cannot have any more ${then} after one reload`, async ({
+			page,
+		}) => {
+			// Safari: the file is there, but a module that did not come once never comes on that page.
+			let loads = 0;
+			page.on("framenavigated", () => {
+				loads += 1;
+			});
+			await page.route(/\/_astro\/Base\.astro_[^/]+\.js$/u, async (route) => {
+				const isHad = route.request().method() === "HEAD" || (loads > 1 && isThereAfterwards);
+				await (isHad ? route.continue() : route.fulfill({ status: 404, body: "" }));
+			});
+			await page.goto(ARTICLE, { waitUntil: "commit" });
+			await expect.poll(() => loads).toBe(2);
+			if (isThereAfterwards) {
+				await page.waitForLoadState("networkidle");
+				await openPalette(page);
+			} else {
+				await expect(page.locator("script[data-tries='3']")).toBeAttached({ timeout: 10_000 });
+			}
+			expect(loads).toBe(2);
+		});
+	}
+
+	test("what never comes is not asked for without end", async ({ page }) => {
+		await page.clock.install();
+		const asked = await comeLate(page, /\/_astro\/[^/]+\.css$/u, 100);
+		await page.goto("/");
+		for (const tries of [1, 2, 3, 4]) {
+			await page.clock.runFor(11_000);
+			await expect(page.locator(`link[data-tries='${String(tries)}']`).first()).toBeAttached();
+		}
+		await page.waitForLoadState("networkidle");
+		await page.clock.runFor(60_000);
+		await page.waitForLoadState("networkidle");
+		expect(Math.max(...asked.values())).toBe(5);
 	});
 });
 

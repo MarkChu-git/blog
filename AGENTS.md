@@ -101,6 +101,8 @@ Performance: `coverImage()` (`src/utils/cover-image.ts`) gives a picture of Inks
 
 Theme mode: cookie `theme=light|dark|system`; an inline script in `Base.astro` `<head>` sets `<html data-theme>` before paint; no attribute = follow the system. The theme button is server-rendered with all three icons and `theme-switch.css` shows the right one.
 
+After a deployment: for some seconds Cloudflare can answer with the new page in one place and not know its styles and scripts in another. A script at the top of `<head>` in `Base.astro` asks for what did not come four times more, so it has to stand before every stylesheet. A script that still does not run is a module Safari will not ask for twice: then the page is loaded anew, once.
+
 Dev note: StyleX CSS is linked from `/virtual:stylex.css` in dev (see `Base.astro`); in build it ships inside the page CSS chunks.
 
 ## Rules

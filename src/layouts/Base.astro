@@ -104,6 +104,49 @@ const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${
 		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
 		<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<script is:inline>
+			// For some seconds after a deployment a page can be new in one place of Cloudflare's network
+			// while its styles and scripts are not known in another. What did not come is asked for again,
+			// after 0.4, 1.2, 3.6 and 10.8 seconds. This stands before all of them, to hear of the first.
+			addEventListener(
+				"error",
+				({ target: lost }) => {
+					const isOurs =
+						lost instanceof Element &&
+						lost.matches("link[rel='stylesheet'][href^='/_astro/'], script[src^='/_astro/']");
+					const tries = isOurs ? Number(lost.dataset.tries ?? 0) : 4;
+					if (tries === 4) {
+						return;
+					}
+					setTimeout(
+						async () => {
+							// Safari never asks twice for a module that did not come, and under another address it
+							// would run beside the one that the other scripts import. So the page is loaded anew
+							// when the file is there, and only once.
+							const [visit] = performance.getEntriesByType("navigation");
+							if (lost.localName === "script" && tries > 0 && visit?.type !== "reload") {
+								const answer = await fetch(lost.src, { method: "HEAD", cache: "no-store" }).catch(
+									() => null,
+								);
+								if (answer?.ok) {
+									location.reload();
+									return;
+								}
+							}
+							// Made anew: the copy of a script that was tried is never run.
+							const next = document.createElement(lost.localName);
+							for (const { name, value } of lost.attributes) {
+								next.setAttribute(name, value);
+							}
+							next.dataset.tries = tries + 1;
+							lost.replaceWith(next);
+						},
+						400 * 3 ** tries,
+					);
+				},
+				true,
+			);
+		</script>
 		<Font cssVariable="--font-body" preload={[{ subset: "latin", style: "normal" }]} />
 		<Font cssVariable="--font-mono" />
 		{hasChinese && <link rel="stylesheet" href={chineseFont} media="print" data-later />}
