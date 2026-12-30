@@ -322,6 +322,20 @@ test.describe("a deployment that has not arrived everywhere", () => {
 		await openPalette(page);
 	});
 
+	test("a script is asked for again by a browser that cannot stop a question", async ({ page }) => {
+		await page.addInitScript(() => {
+			Reflect.deleteProperty(AbortSignal, "timeout");
+		});
+		let asked = 0;
+		await page.route(/\/_astro\/Base\.astro_[^/]+\.js$/u, async (route) => {
+			asked += route.request().method() === "HEAD" ? 0 : 1;
+			await (asked < 3 ? route.fulfill({ status: 404, body: "" }) : route.continue());
+		});
+		await page.goto(ARTICLE);
+		await expect(page.locator("script[data-tries='2']")).toBeAttached({ timeout: 10_000 });
+		await openPalette(page);
+	});
+
 	test("what never comes is not asked for without end", async ({ page }) => {
 		await page.clock.install();
 		const asked = await comeLate(page, /\/_astro\/[^/]+\.css$/u, 100);

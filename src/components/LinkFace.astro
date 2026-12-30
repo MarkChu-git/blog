@@ -65,8 +65,10 @@ const instagram = player?.src.startsWith("https://www.instagram.com/")
 	: undefined;
 const telegram = player?.src.startsWith("https://t.me/") ? await telegramPost(url) : undefined;
 const isPost = link.kind === "post";
+/** YouTube hears of nobody who has not pressed the key, so a list of films waits without a picture. */
+const isTube = !!player?.src.startsWith("https://www.youtube-nocookie.com/");
 /** A film or a tool with a shape and a picture. What has only a height is a card by itself. */
-const isStage = !!cover && !!player?.ratio && link.kind !== "sound";
+const isStage = (!!cover || isTube) && !!player?.ratio && link.kind !== "sound";
 const isFrame = !isStage && !!player && !player.file && !player.grows;
 /** Music is a record here (Song.astro), unless its site has a better card. */
 const isRecord =

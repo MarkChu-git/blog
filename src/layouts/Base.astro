@@ -128,7 +128,8 @@ const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${
 								const answer = await fetch(lost.src, {
 									method: "HEAD",
 									cache: "no-store",
-									signal: AbortSignal.timeout(3000),
+									// Safari 15 cannot count, and waits.
+									signal: AbortSignal.timeout?.(3000),
 								}).catch(() => null);
 								if (answer?.ok) {
 									location.reload();
