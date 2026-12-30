@@ -66,6 +66,14 @@ describe("a title in words", () => {
 		expect(lines).toContain("《工具》");
 	});
 
+	it.each([
+		["限制设计", "限制\u200B设计"],
+		["圆周率是3.14", "圆周\u200B率\u200B是\u200B3.14"],
+		["A how-to on re-use", "A how-to on re-use"],
+	])("breaks %s between its words, and English only where it breaks itself", (title, broken) => {
+		expect(words(title)).toBe(broken);
+	});
+
 	it("only ever adds places to break", async () => {
 		await fc.assert(
 			fc.property(fc.string({ unit: "grapheme" }), (text) => {

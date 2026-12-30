@@ -38,18 +38,13 @@ function expand(pattern: string): string[] {
 	);
 }
 
-const MUTATED = CONFIG.mutate.flatMap((pattern) => expand(pattern));
-
-/** Modules (by file) for which `tests/unit` has no `<module>.test.ts` or `<module>-*.test.ts`. */
-function untested(files: string[]): string[] {
-	const tests = TRACKED.filter((f) => f.startsWith("tests/unit/")).map((f) =>
-		path.posix.basename(f, ".test.ts"),
-	);
-	return files.filter((file) => {
-		const name = path.posix.basename(file, ".ts");
-		return !tests.some((test) => test === name || test.startsWith(`${name}-`));
-	});
-}
+const LEFT_OUT = CONFIG.mutate
+	.filter((pattern) => pattern.startsWith("!"))
+	.map((pattern) => pattern.slice(1));
+const PATTERNS = CONFIG.mutate.filter((pattern) => !pattern.startsWith("!"));
+const MUTATED = PATTERNS.flatMap((pattern) => expand(pattern)).filter(
+	(file) => !LEFT_OUT.includes(file),
+);
 
 describe("config/stryker.config.json", () => {
 	it("uses the vitest runner through the installed plugin", () => {
@@ -80,7 +75,7 @@ describe("config/stryker.config.json", () => {
 		expect(existsSync(fromRoot(CONFIG.vitest.configFile))).toBe(true);
 	});
 
-	it("mutates the utilities and the three pure UI modules", () => {
+	it("mutates what decides something without a browser", () => {
 		expect(MUTATED.toSorted()).toStrictEqual(
 			[
 				"src/ui/format.ts",
@@ -99,14 +94,39 @@ describe("config/stryker.config.json", () => {
 				"src/utils/security-headers.ts",
 				"src/features/search/snippet.ts",
 				"src/features/notes/thought.ts",
+				"src/features/masthead/way.ts",
+				"src/features/share/title.ts",
+				"src/features/wall/hold.ts",
+				"src/features/wall/keys.ts",
+				"src/inkstone/addresses.ts",
+				"src/inkstone/entries.ts",
+				"src/inkstone/html.ts",
+				"src/inkstone/intros.ts",
+				"src/inkstone/nodes.ts",
+				"src/inkstone/source.ts",
+				"src/inkstone/terms.ts",
+				"src/link/instagram.ts",
+				"src/link/look.ts",
+				"src/link/netease.ts",
+				"src/link/picture.ts",
+				"src/link/post.ts",
+				"src/link/read.ts",
+				"src/link/signed.ts",
+				"src/link/sites.ts",
+				"src/link/song.ts",
+				"src/link/telegram.ts",
 			].toSorted(),
 		);
 	});
 
 	it("every mutate pattern matches at least one tracked file", () => {
-		for (const pattern of CONFIG.mutate) {
+		for (const pattern of [...PATTERNS, ...LEFT_OUT]) {
 			expect(expand(pattern).length, pattern).toBeGreaterThan(0);
 		}
+	});
+
+	it("leaves out only what holds no decision: types and drawings", () => {
+		expect(LEFT_OUT).toStrictEqual(["src/link/types.ts", "src/link/icons.ts"]);
 	});
 
 	it("never mutates tests, generated code or vendored code", () => {
@@ -115,25 +135,12 @@ describe("config/stryker.config.json", () => {
 		}
 	});
 
-	it("only mutates modules that have a test with a matching name (src/ui)", () => {
-		expect(untested(MUTATED.filter((f) => f.startsWith("src/ui/")))).toStrictEqual([]);
-	});
-
-	// The unit-test suite for src/utils is written in a separate change; until it lands there is
-	// nothing for Stryker to run against those modules, so this check waits for it.
-	it.skipIf(untested(MUTATED.filter((f) => f.startsWith("src/utils/"))).length > 0)(
-		"only mutates modules that have a test with a matching name (src/utils)",
-		() => {
-			expect(untested(MUTATED.filter((f) => f.startsWith("src/utils/")))).toStrictEqual([]);
-		},
-	);
-
 	it("uses per-test coverage so each mutant runs only the tests that reach it", () => {
 		expect(CONFIG.coverageAnalysis).toBe("perTest");
 	});
 
-	it("has a break threshold that is real: at least 80, and below the low mark", () => {
-		expect(CONFIG.thresholds.break).toBeGreaterThanOrEqual(80);
+	it("has a break threshold that fails under 95, and never lies above the low mark", () => {
+		expect(CONFIG.thresholds.break).toBeGreaterThanOrEqual(95);
 		expect(CONFIG.thresholds.break).toBeLessThanOrEqual(CONFIG.thresholds.low);
 		expect(CONFIG.thresholds.low).toBeLessThan(CONFIG.thresholds.high);
 		expect(CONFIG.thresholds.high).toBeLessThanOrEqual(100);
@@ -181,9 +188,9 @@ describe("mutation testing is opt-in", () => {
 		expect(viteConfig.stdout.trim()).toBe("0");
 	});
 
-	it("the mutation Vitest config only runs unit tests, named after the modules they cover", () => {
+	it("the mutation Vitest config runs every unit and property test, not a list of names that grows old", () => {
 		const text = run("cat", ["config/vitest.mutation.config.ts"], { cwd: fromRoot() }).stdout;
-		expect(text).toContain("tests/unit/");
+		expect(text).toContain('include: ["tests/{unit,property}/**/*.test.ts"]');
 		expect(text).not.toContain("tests/tooling");
 		expect(text).not.toContain("tests/e2e");
 	});
@@ -284,7 +291,7 @@ function probe(tests: string): string {
 		coverageAnalysis: "perTest",
 		reporters: ["clear-text", "json"],
 		jsonReporter: { fileName: "reports/mutation.json" },
-		thresholds: { high: 95, low: 90, break: CONFIG.thresholds.break },
+		thresholds: CONFIG.thresholds,
 		concurrency: 1,
 		tempDirName: ".stryker-tmp",
 		disableTypeChecks: "src/**/*.ts",
@@ -333,9 +340,13 @@ describe.skipIf(!OPT_IN)("stryker with Vite+ on a probe project", () => {
 	}, 180_000);
 });
 
-describe.skipIf(!OPT_IN)("stryker on the real modules", () => {
-	it("meets the committed break threshold for src/ui and src/utils", () => {
-		const result = run(path.join(fromRoot("node_modules/.bin"), "stryker"), ["run"], {
+describe.skipIf(!OPT_IN)("stryker with the committed config", () => {
+	// The whole of it is `bun run test:mutation`, which the daily job runs before this.
+	it("tests a real module, and it meets the break threshold", () => {
+		// Its report must not take the place of the one of everything, which the job keeps.
+		const only = ["--mutate", "src/ui/format.ts", "--reporters", "clear-text"];
+		const args = ["run", "config/stryker.config.json", ...only];
+		const result = run(path.join(fromRoot("node_modules/.bin"), "stryker"), args, {
 			cwd: fromRoot(),
 			timeout: 480_000,
 		});

@@ -26,6 +26,16 @@ describe("a question to Inkstone", () => {
 		expect(asked[0]?.query.has("brief")).toBe(false);
 	});
 
+	it("asks for nothing but what is drawn here where it wants all there is", async () => {
+		const asked = pretendInkstone({ blog: [postOf("a")] }, { k: postOf("a") });
+		await textsOf("blog");
+		await oneOf("blog", "a");
+		await draftOf("blog", "k");
+		expect(asked.map(({ query }) => query.toString())).toStrictEqual(
+			Array.from({ length: 3 }, () => "draws=cards%2Cfilm"),
+		);
+	});
+
 	it("says which key is missing instead of asking without one", async () => {
 		pretendInkstone({});
 		env.INKSTONE_KEY = undefined;
@@ -48,6 +58,12 @@ describe("one entry", () => {
 		await expect(oneOf("blog", "old")).resolves.toMatchObject({ slug: "new" });
 		await expect(oneOf("blog", "id-of-new")).resolves.toBeNull();
 		await expect(oneOf("blog", "nothing")).resolves.toBeNull();
+	});
+
+	it("is nothing by its id either where it never had another slug", async () => {
+		pretendInkstone({ blog: [{ ...postOf("new"), former: undefined }] });
+		await expect(oneOf("blog", "new")).resolves.toMatchObject({ slug: "new" });
+		await expect(oneOf("blog", "id-of-new")).resolves.toBeNull();
 	});
 
 	it("cannot be asked for by a path that leads somewhere else", async () => {

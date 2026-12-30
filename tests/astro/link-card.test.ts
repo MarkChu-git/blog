@@ -206,6 +206,16 @@ describe("a link to another site", () => {
 		).toBe(video.player.src);
 	});
 
+	it("asks YouTube for nothing before the key is pressed, also where there is no picture", async () => {
+		const src = "https://www.youtube-nocookie.com/embed/videoseries?list=PL12";
+		const list = await show({ kind: "video", player: { src, starts: "autoplay=1", ratio: 2 } });
+		expect(list.querySelector("template, img")).toBeNull();
+		expect(list.querySelector("details")?.hasAttribute("open")).toBe(false);
+		const frame = list.querySelector("details > iframe");
+		expect(frame?.getAttribute("src")).toBe(`${src}&autoplay=1`);
+		expect(frame?.getAttribute("loading")).toBe("lazy");
+	});
+
 	it("shows the picture of another site through this one", async () => {
 		const own = await show({ cover: "https://ink.test/media/a.jpg" });
 		expect(own.querySelector("img")?.getAttribute("src")).toMatch(/\S/u);

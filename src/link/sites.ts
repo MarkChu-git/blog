@@ -368,9 +368,14 @@ const SITES: Site[] = [
 		kind: "game",
 		name: "Steam",
 	},
-	{ host: /^maps\.google\.[a-z.]+$/u, kind: "frame", name: "Google Maps", player: maps },
 	{
-		host: /^www\.google\.[a-z.]+$/u,
+		host: /^maps\.google\.[a-z]{2,3}(?:\.[a-z]{2})?$/u,
+		kind: "frame",
+		name: "Google Maps",
+		player: maps,
+	},
+	{
+		host: /^www\.google\.[a-z]{2,3}(?:\.[a-z]{2})?$/u,
 		path: /^\/maps(?:\/|$)/u,
 		kind: "frame",
 		name: "Google Maps",

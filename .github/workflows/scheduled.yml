@@ -44,9 +44,9 @@ jobs:
       - run: pip install --quiet semgrep==1.190.0
       - run: ./scripts/semgrep.sh
 
-  # Mutation testing is too slow for every push: Stryker mutates src/utils and the pure
-  # modules and runs the unit tests against each mutant (see config/stryker.config.json). The break
-  # threshold fails the job when tests stop catching mutants.
+  # Mutation testing is too slow for every push: Stryker mutates what decides
+  # something without a browser and runs the unit tests against each mutant (see
+  # config/stryker.config.json). A score under 95 fails the job.
   mutation:
     name: Mutation testing (Stryker)
     runs-on: ubuntu-latest

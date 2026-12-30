@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import {
 	nextThemeMode,
+	THEME_MODES,
 	type ThemeMode,
 	writeThemeCookie,
 } from "../../src/features/theme-switch/theme-mode";
@@ -36,6 +37,16 @@ describe("nextThemeMode", () => {
 			seen.add(mode);
 		}
 		expect([...seen].toSorted()).toStrictEqual(["dark", "light", "system"]);
+	});
+
+	it("comes by every mode that the button has a sign for, and by no other", () => {
+		let mode: ThemeMode = "system";
+		const visited = THEME_MODES.map(() => {
+			mode = nextThemeMode(mode);
+			return mode;
+		});
+		expect(visited).toStrictEqual(["light", "dark", "system"]);
+		expect(THEME_MODES.toSorted()).toStrictEqual(["dark", "light", "system"]);
 	});
 
 	it("recovers from an unknown mode by going to system", () => {

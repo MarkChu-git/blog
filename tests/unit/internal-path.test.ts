@@ -7,7 +7,13 @@ const script = ["java", "script:"].join("");
 
 describe("isInternalPath", () => {
 	it("accepts site-relative paths", () => {
-		for (const value of ["/", "/posts", "/posts/a-post?x=1#top", "/search?q=a//b"]) {
+		for (const value of [
+			"/",
+			"/posts",
+			"/posts/a-post?x=1#top",
+			"/search?q=a//b",
+			"/search?q=a b",
+		]) {
 			expect(isInternalPath(value), `[${value}]`).toBe(true);
 		}
 	});

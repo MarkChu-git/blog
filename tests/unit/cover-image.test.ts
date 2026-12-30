@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { coverImage, HERO, WIDE, wholeImage } from "../../src/utils/cover-image";
+import { coverImage, HERO, loadingOf, WIDE, wholeImage } from "../../src/utils/cover-image";
 
 interface Asked {
 	src: string;
@@ -102,5 +102,18 @@ describe("a picture that is shown whole", () => {
 			...PHOTO,
 			...known,
 		});
+	});
+});
+
+describe("when a picture is fetched", () => {
+	it("is at once for the first on a page, and for every other one when it is near", () => {
+		const near = { loading: "lazy", decoding: "async" };
+		expect(loadingOf(true)).toStrictEqual({
+			loading: "eager",
+			fetchpriority: "high",
+			decoding: "sync",
+		});
+		expect(loadingOf(false)).toStrictEqual(near);
+		expect(loadingOf()).toStrictEqual(near);
 	});
 });

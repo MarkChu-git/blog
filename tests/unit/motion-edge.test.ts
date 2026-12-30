@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { enter, postSlugFromHref, postTitleName, postTitleStyle } from "../../src/ui/motion";
+import {
+	enter,
+	postCoverStyle,
+	postSlugFromHref,
+	postTitleName,
+	postTitleStyle,
+	seriesCoverStyle,
+} from "../../src/ui/motion";
 
 describe("postTitleName: valid custom-idents", () => {
 	it("keeps safe characters and replaces every other code point with an underscore", () => {
@@ -90,6 +97,19 @@ describe("view-transition styles", () => {
 
 	it("opts out for an empty slug as well as null", () => {
 		expect(postTitleStyle("")).toBeUndefined();
+	});
+
+	it("moves a cover as a cover, under a name that no title and no series has", () => {
+		expect(postCoverStyle("a.b")).toStrictEqual({
+			viewTransitionName: "post-cover-a_b",
+			viewTransitionClass: "cover",
+		});
+		expect(seriesCoverStyle("a.b")).toStrictEqual({
+			viewTransitionName: "series-cover-a_b",
+			viewTransitionClass: "cover",
+		});
+		expect(postCoverStyle(null)).toBeUndefined();
+		expect(postCoverStyle("")).toBeUndefined();
 	});
 
 	it("round-trips an href to the same name on the card and the detail page", () => {

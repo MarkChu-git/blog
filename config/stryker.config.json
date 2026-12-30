@@ -2,7 +2,10 @@
 	"$schema": "../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
 	"testRunner": "vitest",
 	"plugins": ["@stryker-mutator/vitest-runner"],
-	"vitest": { "configFile": "config/vitest.mutation.config.ts", "pool": "forks" },
+	"vitest": {
+		"configFile": "config/vitest.mutation.config.ts",
+		"pool": "forks"
+	},
 	"mutate": [
 		"src/utils/*.ts",
 		"src/ui/format.ts",
@@ -15,15 +18,31 @@
 		"src/features/search/search.ts",
 		"src/features/search/search-query.ts",
 		"src/features/search/snippet.ts",
-		"src/features/series/cards.ts"
+		"src/features/series/cards.ts",
+		"src/inkstone/*.ts",
+		"src/link/*.ts",
+		"!src/link/types.ts",
+		"!src/link/icons.ts",
+		"src/features/masthead/way.ts",
+		"src/features/wall/keys.ts",
+		"src/features/wall/hold.ts",
+		"src/features/share/title.ts"
 	],
 	"coverageAnalysis": "perTest",
-	"concurrency": 2,
+	"concurrency": 4,
 	"timeoutMS": 20000,
 	"reporters": ["clear-text", "progress", "html", "json"],
-	"htmlReporter": { "fileName": "reports/mutation/index.html" },
-	"jsonReporter": { "fileName": "reports/mutation/mutation.json" },
-	"thresholds": { "high": 95, "low": 90, "break": 85 },
+	"htmlReporter": {
+		"fileName": "reports/mutation/index.html"
+	},
+	"jsonReporter": {
+		"fileName": "reports/mutation/mutation.json"
+	},
+	"thresholds": {
+		"high": 98,
+		"low": 95,
+		"break": 95
+	},
 	"tempDirName": ".stryker-tmp",
 	"cleanTempDir": true,
 	"ignorePatterns": [

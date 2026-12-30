@@ -37,13 +37,16 @@ test.describe("fonts", () => {
 				weights: [...document.fonts]
 					.filter((f) => f.status === "loaded" && f.family.includes("Noto Sans SC"))
 					.map((f) => Number(f.weight)),
+				// A weight may ask for a file that is there already: the browser's cache sends nothing.
 				files: performance
 					.getEntriesByType("resource")
+					.filter((entry) => entry instanceof PerformanceResourceTiming && entry.transferSize > 0)
 					.map(({ name }) => name)
 					.filter((name) => name.includes("noto-sans-sc") && name.includes(".woff2")),
 			};
 		});
 		expect([...new Set(weights)].toSorted((a, b) => a - b)).toStrictEqual([450, 569, 660]);
+		expect(files.length).toBeGreaterThan(0);
 		expect(new Set(files).size).toBe(files.length);
 	});
 });

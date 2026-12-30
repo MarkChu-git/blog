@@ -125,9 +125,12 @@ const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${
 							// when the file is there, and only once.
 							const [visit] = performance.getEntriesByType("navigation");
 							if (lost.localName === "script" && tries > 0 && visit?.type !== "reload") {
-								const answer = await fetch(lost.src, { method: "HEAD", cache: "no-store" }).catch(
-									() => null,
-								);
+								const answer = await fetch(lost.src, {
+									method: "HEAD",
+									cache: "no-store",
+									// Safari 15 cannot count, and waits.
+									signal: AbortSignal.timeout?.(3000),
+								}).catch(() => null);
 								if (answer?.ok) {
 									location.reload();
 									return;
