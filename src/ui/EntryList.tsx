@@ -4,6 +4,7 @@ import { colorVars, radiusVars, spacingVars } from "@astryxdesign/core/theme/tok
 import * as stylex from "@stylexjs/stylex";
 
 import { formatDate } from "./format";
+import { running } from "./running";
 
 const styles = stylex.create({
 	list: {
@@ -58,7 +59,7 @@ export function EntryList({ entries }: { entries: Entry[] }) {
 							</Heading>
 						) : null}
 						{e.summary ? (
-							<Text color="secondary" textWrap="pretty">
+							<Text color="secondary" style={running}>
 								{e.summary}
 							</Text>
 						) : null}

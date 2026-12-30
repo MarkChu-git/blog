@@ -45,9 +45,14 @@ test.describe("what belongs together starts on one line", () => {
 				if (!prose || !column) {
 					return ["no text"];
 				}
+				// On a phone the pictures go to the edges of the screen instead, and right to them.
+				const isPhone = innerWidth < 640;
 				return [...prose.children]
 					.filter((block) => {
 						const box = block.getBoundingClientRect();
+						if (isPhone && block.matches("img, .kg-image-card, .kg-gallery-card")) {
+							return box.left !== 0 || box.right !== innerWidth;
+						}
 						return box.width > 0 && (box.left < column.left - 1 || box.right > column.right + 1);
 					})
 					.map((block) => `${block.tagName}.${block.className}`);

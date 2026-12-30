@@ -17,6 +17,8 @@
 	/* How much of the tight spacing of the titles applies, and their size: see :lang(zh) below. */
 	--tracking: 1;
 	--title-scale: 1;
+	/* How running text is broken into lines. */
+	--running-wrap: pretty;
 	/* What Geist has no letters for. Base.astro loads it on the pages with Chinese on them. */
 	--font-chinese: "Noto Sans SC Variable";
 
@@ -34,11 +36,14 @@
 
 /* Chinese is set differently from English: every character fills its square, so letters pulled
    together collide, the same size looks larger, and lines need more air. The weights are the same
-   as in English; config/chinese-font.ts sees to it that they look the same. */
+   as in English; config/chinese-font.ts sees to it that they look the same. A line of it can end
+   after nearly any character, so it is filled: Safari's `pretty` makes the lines of a paragraph
+   alike by ending all of them two or three characters early. */
 :root:lang(zh) {
 	--tracking: 0;
 	--title-scale: 0.88;
 	--title-leading: 1.2;
+	--running-wrap: wrap;
 }
 
 /* English on a Chinese page, such as the site's name, is set as on an English one. */
@@ -46,6 +51,7 @@
 	--tracking: 1;
 	--title-scale: 1;
 	--title-leading: initial;
+	--running-wrap: pretty;
 }
 
 html {

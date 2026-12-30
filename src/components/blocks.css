@@ -13,7 +13,7 @@
 	color: var(--color-text-secondary);
 	font-size: 0.875rem;
 	line-height: 1.5;
-	text-wrap: pretty;
+	text-wrap: var(--running-wrap);
 }
 .prose :is(video, .kg-embed-card iframe) {
 	inline-size: 100%;
@@ -23,14 +23,31 @@
 	display: grid;
 	gap: var(--spacing-2);
 }
+/* Each is as wide as its shape asks for (Picture.astro says which), so all in a row are of one height
+   and none is cut. On a phone those that would be lower than 10rem beside each other get a row of
+   their own. */
 .prose .kg-gallery-row {
-	grid-auto-flow: column;
-	grid-auto-columns: minmax(0, 1fr);
+	display: flex;
+}
+.prose .kg-gallery-image {
+	display: contents;
 }
 .prose .kg-gallery-image img {
-	inline-size: 100%;
-	block-size: 100%;
-	object-fit: cover;
+	/* Grown by less than 1, one upright picture alone would not fill its row. */
+	flex: calc(var(--ratio, 1.5) * 100) 1 calc(var(--ratio, 1.5) * 10rem);
+	align-self: start;
+	min-inline-size: 0;
+}
+@media (max-width: 639px) {
+	.prose :is(.kg-gallery-container, .kg-gallery-row) {
+		gap: var(--spacing-1);
+	}
+	.prose .kg-gallery-row {
+		flex-wrap: wrap;
+	}
+	.prose > .kg-gallery-card img {
+		border-radius: 0;
+	}
 }
 
 /* What is in a callout (looks/callout.ts). */

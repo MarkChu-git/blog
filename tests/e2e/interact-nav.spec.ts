@@ -265,7 +265,7 @@ test.describe("sliding the key you are on", () => {
 		await page.mouse.up();
 	});
 
-	test("a finger slides it to the cat, and up and down it scrolls the page", async ({
+	test("a finger slides it to the cat, right under it, and the page stays where it is", async ({
 		browser,
 		baseURL,
 	}) => {
@@ -277,7 +277,8 @@ test.describe("sliding the key you are on", () => {
 		});
 		const page = await context.newPage();
 		await open(page, "/notes");
-		await expect(page.locator("[data-tray]")).toHaveCSS("touch-action", "pan-y");
+		// Up or down on the tray scrolled the page, and that drew the tray in and out under the finger.
+		await expect(page.locator("[data-tray]")).toHaveCSS("touch-action", "pinch-zoom");
 		const from = await middle(page, "Notes");
 		const cat = await page.locator("[data-stop]").first().boundingBox();
 		const cdp = await context.newCDPSession(page);
@@ -288,9 +289,15 @@ test.describe("sliding the key you are on", () => {
 			});
 		};
 		await touch("touchStart", from.x);
-		for (const part of [0.25, 0.5, 0.75, 1]) {
-			await touch("touchMove", from.x + ((cat?.x ?? 0) + 16 - from.x) * part);
+		const to = (cat?.x ?? 0) + 16;
+		for (const part of [0.25, 0.5, 0.75]) {
+			const x = from.x + (to - from.x) * part;
+			await touch("touchMove", x);
+			await expect.poll(async () => Math.abs((await markAt(page)) - x)).toBeLessThan(1);
+			// Nothing is on its way after the finger: what is moves by a clock of its own.
+			expect(await raised(page).evaluate((mark) => mark.getAnimations().length)).toBe(0);
 		}
+		await touch("touchMove", to);
 		await touch("touchEnd");
 		await expect(page).toHaveURL("/");
 		await context.close();

@@ -161,9 +161,10 @@
 
 /* The key you are on can be slid to another one (src/features/masthead/slide.ts). It lies under the words of
    all of them, and those under it are lit. A finger that rests on a key is about to slide it, so
-   it gets no menu; up and down it still scrolls the page. */
+   it gets no menu, and the page stays where it is: scrolled by a finger that goes a little up or
+   down on the way, it drew the tray in and out under it. */
 [data-tray] {
-	touch-action: pan-y;
+	touch-action: pinch-zoom;
 	-webkit-touch-callout: none;
 }
 [data-mark="plain"] {
@@ -174,15 +175,11 @@
 }
 [data-slide] [data-mark] {
 	z-index: -1;
-	will-change: translate, width;
+	will-change: translate;
 }
 [data-slide="held"],
 [data-slide="held"] a {
 	cursor: grabbing;
-}
-/* The key is lifted; what was pressed is not. */
-[data-slide="held"] [data-mark] {
-	scale: 1.05;
 }
 [data-tray][data-slide] a {
 	scale: none;
@@ -265,15 +262,11 @@
 			translate 360ms var(--ease-in-out),
 			opacity 200ms var(--ease-out);
 	}
-	/* Short enough to stay under the finger, long enough to hide that a pointer moves in jumps. */
-	[data-slide] [data-mark] {
-		transition:
-			translate 160ms var(--ease-out),
-			width 160ms var(--ease-out),
-			scale 240ms var(--ease-out);
-	}
+	/* While it is held it is where the finger is (slide.ts). */
 	[data-slide="landing"] [data-mark] {
-		transition-duration: 360ms;
+		transition:
+			translate 360ms var(--ease-out),
+			width 360ms var(--ease-out);
 	}
 	[data-slide] [data-mark] > * {
 		transition: opacity 160ms ease-out;

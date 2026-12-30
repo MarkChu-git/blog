@@ -59,7 +59,7 @@ const styles = stylex.create({
 		fontSize: "1rem",
 		lineHeight: 1.6,
 		color: colorVars["--color-text-secondary"],
-		textWrap: "pretty",
+		textWrap: "var(--running-wrap)",
 	},
 	kicker: {
 		fontSize: "0.9375rem",

@@ -231,7 +231,7 @@
 }
 /* Balanced lines would leave its box wider than its words, and those off the middle. */
 [data-thought][data-look="quote"] .prose.prose blockquote {
-	text-wrap: pretty;
+	text-wrap: var(--running-wrap);
 }
 /* No margin to hang the mark in. */
 @media (max-width: 799px) {

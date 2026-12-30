@@ -9,6 +9,7 @@ import { Fragment } from "react";
 import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
 import { Column, Container, PageHeader } from "../../ui/Container";
+import { running } from "../../ui/running";
 import { decodeSnippet, MARK_TAG } from "./snippet";
 
 const styles = stylex.create({
@@ -66,7 +67,7 @@ export interface SearchHit {
 function Snippet({ html }: { html: string }) {
 	const parts = html.split(MARK_TAG);
 	return (
-		<Text color="secondary" textWrap="pretty">
+		<Text color="secondary" style={running}>
 			{parts.map((part, i) => (
 				// oxlint-disable-next-line react/no-array-index-key -- positional segments of one string, never reordered
 				<Fragment key={i}>

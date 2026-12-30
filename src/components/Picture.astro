@@ -13,6 +13,9 @@ const known =
 	Number(width) > 0 && Number(height) > 0
 		? { width: Number(width), height: Number(height) }
 		: undefined;
+/** A row of pictures is laid out by their shapes (blocks.css). */
+const ratio = (picture: { width?: number; height?: number }) =>
+	picture.width && picture.height ? `--ratio: ${picture.width / picture.height}` : undefined;
 const image = await wholeImage(
 	{ src: new URL(src, import.meta.env.INKSTONE_URL).href, alt },
 	undefined,
@@ -23,10 +26,11 @@ const image = await wholeImage(
 <img
 	src={image.src}
 	srcset={image.srcSet}
-	sizes={image.srcSet && "(min-width: 730px) 680px, 94vw"}
+	sizes={image.srcSet && "(min-width: 730px) 680px, 100vw"}
 	alt={image.alt}
 	width={image.width}
 	height={image.height}
 	class={name}
+	style={ratio(image)}
 	{...loadingOf(Astro.props.isFirst)}
 />

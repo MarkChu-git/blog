@@ -9,7 +9,9 @@ const styles = stylex.create({
 		position: "relative",
 		margin: 0,
 		overflow: "hidden",
-		borderRadius: radiusVars["--radius-container"],
+		// On a phone it goes from edge to edge, like the pictures in the text (Prose.astro).
+		marginInline: "calc(-1 * var(--bleed, 0px))",
+		borderRadius: { default: 0, "@media (min-width: 640px)": radiusVars["--radius-container"] },
 	},
 	picture: { display: "block", width: "100%", height: "auto" },
 });
@@ -23,7 +25,7 @@ export function ArticleFigure({ slug, image }: { slug: string; image: Picture })
 			<img
 				src={image.src}
 				srcSet={image.srcSet}
-				sizes={image.srcSet ? "(min-width: 1250px) 1200px, 96vw" : undefined}
+				sizes={image.srcSet ? "(min-width: 1250px) 1200px, 100vw" : undefined}
 				alt={image.alt}
 				width={image.width}
 				height={image.height}

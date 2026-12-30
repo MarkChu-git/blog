@@ -55,7 +55,7 @@ const styles = stylex.create({
 		lineHeight: 1.45,
 		letterSpacing: "calc(var(--tracking) * -0.015em)",
 		color: colorVars["--color-text-secondary"],
-		textWrap: "pretty",
+		textWrap: "var(--running-wrap)",
 	},
 	actions: {
 		display: "flex",

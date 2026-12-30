@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { DEFAULT_LOCALE, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
+import { bleed } from "../../ui/bleed";
 import { Container } from "../../ui/Container";
 import { ArticleMeta } from "./ArticleMeta";
 import type { ArticleMetaData } from "./types";
@@ -63,7 +64,7 @@ export function ArticleLayout({
 }: ArticleLayoutProps) {
 	return (
 		<Container>
-			<article>
+			<article {...stylex.props(bleed.page)}>
 				<div className="reading-progress" aria-hidden="true" />
 				<div {...stylex.props(styles.opening)}>{opening}</div>
 				<div {...stylex.props(styles.grid)}>
