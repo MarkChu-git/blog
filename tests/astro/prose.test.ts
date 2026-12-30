@@ -27,6 +27,16 @@ describe("a text of Inkstone", () => {
 		expect(root.querySelector(".prose")?.innerHTML.trim()).toBe(text);
 	});
 
+	it("fetches its first picture at once where that is the first thing on the page", async () => {
+		const text = `<p>Hello</p>${'<figure class="kg-card kg-image-card"><img src="/a.png" alt=""></figure>'.repeat(2)}`;
+		const loading = async (isOpening: boolean) => {
+			const { root } = await renderDom(Prose, { props: { text, isOpening } });
+			return [...root.querySelectorAll("img")].map((image) => image.getAttribute("loading"));
+		};
+		await expect(loading(true)).resolves.toStrictEqual(["eager", "lazy"]);
+		await expect(loading(false)).resolves.toStrictEqual(["lazy", "lazy"]);
+	});
+
 	it("can be empty", async () => {
 		const root = await show("");
 		expect(root.querySelector(".prose")?.children).toHaveLength(0);

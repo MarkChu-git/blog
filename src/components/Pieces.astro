@@ -12,9 +12,11 @@ import Sound from "./Sound.astro";
 
 export interface Props {
 	pieces: Piece[];
+	/** The one with the first picture on the screen. */
+	opening?: Piece;
 }
 
-const { pieces } = Astro.props;
+const { pieces, opening } = Astro.props;
 ---
 
 {pieces.map((piece) => {
@@ -23,7 +25,7 @@ const { pieces } = Astro.props;
 			const { name: Tag, attributes, pieces: inside } = piece;
 			return (
 				<Tag {...attributes}>
-					<Astro.self pieces={inside} />
+					<Astro.self pieces={inside} opening={opening} />
 				</Tag>
 			);
 		}
@@ -38,9 +40,9 @@ const { pieces } = Astro.props;
 		case "button":
 			return <ButtonLink href={piece.href} label={piece.label} />;
 		case "image":
-			return <Picture attributes={piece.attributes} />;
+			return <Picture attributes={piece.attributes} isFirst={piece === opening} />;
 		case "link":
-			return <LinkFace link={piece.link} />;
+			return <LinkFace link={piece.link} isFirst={piece === opening} />;
 		case "sound":
 			return <Sound src={piece.src} title={piece.title} />;
 		case "file":

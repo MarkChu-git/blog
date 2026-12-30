@@ -5,7 +5,7 @@
  */
 import type { ChildNode } from "domhandler";
 
-import { htmlOf, piecesOf } from "../inkstone/html";
+import { htmlOf, openingOf, piecesOf } from "../inkstone/html";
 import { INKSTONE } from "../inkstone/source";
 import Pieces from "./Pieces.astro";
 
@@ -14,9 +14,11 @@ import blocks from "./blocks.css?url";
 interface Props {
 	/** The text, or its tree, for a text that is not shown as it is written. */
 	text: string | ChildNode[];
+	/** It begins under the title, with no picture above it: its first one is not to be waited for. */
+	isOpening?: boolean;
 }
 
-const { text } = Astro.props;
+const { text, isOpening } = Astro.props;
 const pieces = piecesOf(text);
 /** What only some texts have brings its styles along. */
 const html = typeof text === "string" ? text : htmlOf(text);
@@ -35,7 +37,7 @@ const scripts = (
 
 {hasBlocks && <link rel="stylesheet" href={blocks} />}
 <div class="prose">
-	<Pieces pieces={pieces} />
+	<Pieces pieces={pieces} opening={isOpening ? openingOf(pieces) : undefined} />
 </div>
 {scripts.map(([, name]) => (
 	<script is:inline defer src={`${INKSTONE}/${name}.js`} />

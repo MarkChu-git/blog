@@ -9,6 +9,8 @@ import type { LinkKind, Player } from "./types";
  */
 interface Site {
 	host: RegExp;
+	/** Only what is there, where a host has more than one thing. */
+	path?: RegExp;
 	kind: LinkKind;
 	/** What it is called, where its address is no name. */
 	name?: string;
@@ -70,7 +72,7 @@ function apple(host: string) {
 			src.searchParams.set("i", one);
 		}
 		src.searchParams.set("theme", "auto");
-		const isOne = one !== null || /\/song\//u.test(url.pathname);
+		const isOne = !!one || /\/song\//u.test(url.pathname);
 		return {
 			src: src.href,
 			// A whole podcast is a wide picture of it, and an album has its songs under each other.
@@ -386,7 +388,14 @@ const SITES: Site[] = [
 		kind: "game",
 		name: "Steam",
 	},
-	{ host: /^(?:maps|www)\.google\.[a-z.]+$/u, kind: "frame", name: "Google Maps", player: maps },
+	{ host: /^maps\.google\.[a-z.]+$/u, kind: "frame", name: "Google Maps", player: maps },
+	{
+		host: /^www\.google\.[a-z.]+$/u,
+		path: /^\/maps(?:\/|$)/u,
+		kind: "frame",
+		name: "Google Maps",
+		player: maps,
+	},
 	{
 		host: /(?:^|\.)(?:x|twitter)\.com$/u,
 		kind: "post",
@@ -462,7 +471,9 @@ function fileOf(url: URL): { kind: LinkKind; player: Player } | undefined {
 
 /** What the address alone says. */
 export function knownSite(url: URL): { kind?: LinkKind; player?: Player; name?: string } {
-	const site = SITES.find(({ host }) => host.test(url.hostname));
+	const site = SITES.find(
+		({ host, path }) => host.test(url.hostname) && (path?.test(url.pathname) ?? true),
+	);
 	if (!site) {
 		const toot = mastodon(url);
 		return toot ? { kind: "post", player: toot } : (fileOf(url) ?? {});
