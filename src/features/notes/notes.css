@@ -1,0 +1,291 @@
+/* Thoughts (src/features/notes/Thoughts.tsx). The scroller is a lens: thought --i is sharp when it has been
+   turned by --i. On the way to the next one its words go out of focus from the first on, and those
+   of the next one follow, so between two there is a bit of both. Each word has two animations that
+   the scroller drives, off the main thread; where a browser cannot do that they are paused, and
+   focus.ts turns them with --p. */
+[data-focus] {
+	scroll-timeline: --lens inline;
+	scroll-snap-type: x mandatory;
+}
+[data-focus]::-webkit-scrollbar {
+	display: none;
+}
+[data-focus][data-loose] {
+	scroll-snap-type: none;
+}
+/* The ring, drawn over by the rendered one where there is a graphics card (ring/). */
+[data-ring] {
+	cursor: grab;
+	user-select: none;
+}
+/* Without a graphics card the ribs of the grip only go out of the light at the sides. */
+[data-barrel] {
+	background: linear-gradient(
+			90deg,
+			var(--color-background-body),
+			transparent 40% 60%,
+			var(--color-background-body)
+		)
+		bottom / 100% 2.5rem no-repeat;
+}
+.ring-canvas {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	animation: fade-in 700ms ease-out;
+}
+/* Rendered, the page's own marks and dates are only there to be pressed. */
+[data-live] [data-barrel] {
+	background: none;
+}
+[data-live] :is([data-marks], [data-stop-at] time),
+[data-live] [role="slider"]::before {
+	opacity: 0;
+	transition: opacity 700ms ease-out;
+}
+@media (forced-colors: active) {
+	[data-barrel],
+	[data-ribs] {
+		display: none;
+	}
+}
+[data-ring][data-held] {
+	cursor: grabbing;
+}
+/* Away from the ring's line a thought is not there at all, so that it is neither read out nor in
+   the way of what is under it. */
+[data-thought] {
+	--s: 0.3;
+	--come: calc(var(--i) - 0.72);
+	--gone: calc(var(--i) + 0.74);
+	animation: present 1s linear both paused;
+	animation-duration: calc((var(--gone) - var(--come)) * 1s);
+	animation-delay: calc((var(--come) - var(--p, 0)) * 1s);
+}
+@keyframes present {
+	from,
+	to {
+		visibility: hidden;
+	}
+	50% {
+		visibility: visible;
+	}
+}
+[data-thought] li:nth-child(2) {
+	--s: 0.45;
+}
+[data-thought] li:nth-child(3) {
+	--s: 0.6;
+}
+[data-thought] li:nth-child(n + 4) {
+	--s: 0.75;
+}
+[data-thought] :is([data-word], li, .prose > :not(ul, ol, :has([data-word]))),
+[data-thought] blockquote::before {
+	--long: 0.3;
+	--soft: 0.42em;
+	--in: calc(var(--i) - 0.72 + 0.4 * var(--s));
+	--out: calc(var(--i) + 0.04 + 0.4 * var(--s));
+	animation:
+		focus 1s linear both paused,
+		focus 1s linear reverse forwards paused;
+	animation-duration: calc(var(--long) * 1s);
+	animation-delay: calc((var(--in) - var(--p, 0)) * 1s), calc((var(--out) - var(--p, 0)) * 1s);
+}
+@keyframes focus {
+	from {
+		visibility: hidden;
+		opacity: 0;
+		filter: blur(var(--soft));
+	}
+}
+@supports (animation-timeline: scroll()) {
+	[data-thought] {
+		animation: present 1s linear both;
+		animation-timeline: --lens;
+		animation-range: calc(var(--come) * 100% / var(--last)) calc(var(--gone) * 100% / var(--last));
+	}
+	[data-thought] :is([data-word], li, .prose > :not(ul, ol, :has([data-word]))),
+	[data-thought] blockquote::before {
+		/* The second is stretched to the range. Without one the build writes 0s, and nothing is between. */
+		animation:
+			focus 1s linear both,
+			focus 1s linear reverse forwards;
+		animation-timeline: --lens;
+		animation-range:
+			calc(var(--in) * 100% / var(--last)) calc((var(--in) + var(--long)) * 100% / var(--last)),
+			calc(var(--out) * 100% / var(--last)) calc((var(--out) + var(--long)) * 100% / var(--last));
+	}
+	/* The ring is round: towards its sides the marks draw together and go out of the light. */
+	[data-mark-at],
+	[data-day] {
+		animation: ring linear both;
+		animation-timeline: view(inline);
+	}
+	/* By its place, which stands still: moved itself, it would be snapped to where it has gone. */
+	[data-stop-at] {
+		view-timeline: --day inline;
+	}
+	[data-day] {
+		animation-timeline: --day;
+	}
+	@keyframes ring {
+		0% {
+			translate: -12cqw;
+			opacity: 0;
+		}
+		12.5% {
+			translate: -5.2cqw;
+			opacity: 0.3;
+		}
+		25% {
+			translate: -1.6cqw;
+			opacity: 0.6;
+		}
+		37.5% {
+			translate: -0.2cqw;
+			color: var(--color-text-secondary);
+		}
+		50% {
+			translate: 0;
+			opacity: 1;
+			color: var(--color-text-primary);
+		}
+		62.5% {
+			translate: 0.2cqw;
+			color: var(--color-text-secondary);
+		}
+		75% {
+			translate: 1.6cqw;
+			opacity: 0.6;
+		}
+		87.5% {
+			translate: 5.2cqw;
+			opacity: 0.3;
+		}
+		100% {
+			translate: 12cqw;
+			opacity: 0;
+		}
+	}
+	/* Their page is the same lens, turned by reading: what is in the middle of the screen is sharp.
+	   Blur alone, no opacity, for the reason given at `reveal`. */
+	@media (prefers-reduced-motion: no-preference) {
+		[data-note] :is(time, .prose > *) {
+			animation: depth linear both;
+			animation-timeline: view();
+		}
+		@keyframes depth {
+			0%,
+			100% {
+				filter: blur(7px);
+			}
+			26%,
+			80% {
+				filter: none;
+			}
+		}
+	}
+}
+/* How a thought is set, in the lens and on its page, follows from what it is (src/features/notes/thought.ts).
+   Twice .prose: this comes over what Prose.astro says of an article. */
+[data-look] .prose.prose > :first-child {
+	margin-block-start: 0;
+}
+[data-look] .prose.prose > :last-child {
+	margin-block-end: 0;
+}
+[data-look="line"] .prose.prose p,
+[data-look="quote"] .prose.prose blockquote {
+	font-size: calc(var(--title-scale) * clamp(1.5rem, 1.2rem + 1.3vw, 2.125rem));
+	line-height: 1.45;
+	letter-spacing: calc(var(--tracking) * -0.022em);
+	text-wrap: balance;
+}
+[data-look="line"] .prose.prose p {
+	margin-block-end: 0.5em;
+}
+[data-look="quote"] .prose.prose blockquote {
+	margin-block: 0 1rem;
+}
+[data-look="quote"] .prose.prose blockquote p {
+	font-size: inherit;
+	line-height: inherit;
+}
+/* Who said it. */
+[data-look="quote"] .prose.prose > p {
+	font-size: 0.9375rem;
+	color: var(--color-text-secondary);
+}
+[data-look="picture"] .prose.prose img {
+	margin-block: 0 1.25rem;
+}
+[data-thought] .prose {
+	inline-size: fit-content;
+	max-inline-size: min(35rem, 100%);
+	margin-inline: auto;
+	/* `wbr` says where Chinese may break: between two words, not inside one. */
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+}
+/* Balanced lines would leave its box wider than its words, and those off the middle. */
+[data-thought][data-look="quote"] .prose.prose blockquote {
+	text-wrap: pretty;
+}
+/* No margin to hang the mark in. */
+@media (max-width: 799px) {
+	[data-look="quote"] .prose.prose blockquote::before {
+		position: static;
+		display: block;
+		block-size: 0.58em;
+	}
+}
+[data-thought]:is([data-look="line"], [data-look="picture"]) .prose {
+	max-inline-size: 100%;
+	text-align: center;
+}
+[data-look="link"] .prose {
+	inline-size: min(35rem, 100%);
+}
+[data-thought][data-look="link"] :is(.embed-stage, .embed-own) {
+	max-inline-size: min(30rem, calc(45svh * var(--ratio, 4)));
+	margin-inline: auto;
+}
+/* The thoughts lie on top of each other, so a lazy frame in any of them would think it is seen. Only
+   the ring says when one is. A single thought has none. */
+@media (scripting: enabled) {
+	[data-focus] [data-thought]:not([data-seen]) .embed-own iframe {
+		display: none;
+	}
+}
+[data-thought] .prose.prose img:not(.embed-cover) {
+	max-block-size: min(20rem, 45svh);
+	inline-size: auto;
+	margin-inline: auto;
+}
+/* The full stop of Chinese is a small mark in a wide box: centred by its ink, not by the box. */
+[data-thought][data-look="line"] [data-stop] {
+	margin-inline-end: -0.5em;
+}
+/* No blur and nothing on its way: half way round one thought takes the place of the other. */
+@media (prefers-reduced-motion: reduce) {
+	[data-thought] {
+		--come: calc(var(--i) - 0.5);
+		--gone: calc(var(--i) + 0.501);
+	}
+	[data-thought] :is([data-word], li, .prose > :not(ul, ol, :has([data-word]))),
+	[data-thought] blockquote::before {
+		--in: calc(var(--i) - 0.5);
+		--out: calc(var(--i) + 0.5);
+		--long: 0.001;
+		--soft: 0px;
+	}
+}
+@media print {
+	[data-ring],
+	[data-barrel],
+	[data-focus] [role="slider"] {
+		display: none;
+	}
+}

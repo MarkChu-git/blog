@@ -1,10 +1,10 @@
 import type { APIRoute } from "astro";
 
+import { shareImage } from "../../../features/share/draw";
 import { toLocale } from "../../../i18n/locale";
 import { findEntry, hasPages, notFound } from "../../../inkstone/addresses";
 import { siteConfig } from "../../../site.config";
 import { formatDate } from "../../../ui/format";
-import { shareImage } from "../../../ui/share/draw";
 
 /** The share card of an entry: its title, its picture and, for writing, its date. */
 export const GET: APIRoute = async ({ params: { collection, slug }, url, currentLocale }) => {

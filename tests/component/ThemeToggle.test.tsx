@@ -2,9 +2,9 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { nameThemeButton, toggleTheme } from "../../src/scripts/theme";
-import { currentThemeMode, type ThemeMode } from "../../src/ui/theme-mode";
-import { ThemeToggle } from "../../src/ui/ThemeToggle";
+import { nameThemeButton, toggleTheme } from "../../src/features/theme-switch/theme";
+import { currentThemeMode, type ThemeMode } from "../../src/features/theme-switch/theme-mode";
+import { ThemeToggle } from "../../src/features/theme-switch/ThemeToggle";
 import { clearCookies, REDUCED_MOTION, stubMatchMedia } from "./helpers";
 
 /** Install a fake View Transitions API; returns spies for the transition's lifecycle. */

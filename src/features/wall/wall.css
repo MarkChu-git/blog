@@ -1,0 +1,144 @@
+/* Keys: what the wall on the home page is made of. The painted cat is a set of blocks; these are
+   the same blocks as matte caps in a frame. Each has a lit upper edge, a rim, and a
+   seam to the next one. Four tones, named after the parts of the painting. */
+:root {
+	--key-bed: light-dark(#e3e3ea, #000000);
+	--key-lit: light-dark(#ffffff, #ffffff1f);
+	--key-rim: light-dark(#0f10180d, #ffffff0a);
+	--key-drop: light-dark(#0f101824, #000000cc);
+	--fur-top: light-dark(#fdfdfe, #1c1d24);
+	--fur-end: light-dark(#f3f3f7, #131419);
+	--slate-top: light-dark(#ecedf2, #2b2d37);
+	--slate-end: light-dark(#dfe0e8, #20222a);
+	--milk-top: light-dark(#34363f, #f4f4f6);
+	--milk-end: light-dark(#1d1e25, #c6c8d1);
+	--nose-top: #fbabb4;
+	--nose-end: #ee7d8b;
+	/* The same four and the bed as plain material, for the rendered wall (scene.ts). */
+	--fur: light-dark(#eeeef2, #1b1c22);
+	--slate: light-dark(#cfd0d8, #343640);
+	--milk: light-dark(#2a2b33, #e9e9ee);
+	--nose: light-dark(#fa93a0, #f0808e);
+	--bed: light-dark(#b9bac4, #0a0a0d);
+}
+.key {
+	position: absolute;
+	top: 0;
+	left: 0;
+	background: linear-gradient(var(--key-top), var(--key-end));
+	box-shadow:
+		inset 0 1px 0 var(--key-lit),
+		inset 0 0 0 1px var(--key-rim),
+		0 1px 2px var(--key-drop);
+}
+.key--fur {
+	color: var(--fur);
+	--key-top: var(--fur-top);
+	--key-end: var(--fur-end);
+}
+.key--slate {
+	color: var(--slate);
+	--key-top: var(--slate-top);
+	--key-end: var(--slate-end);
+}
+.key--milk {
+	color: var(--milk);
+	--key-top: var(--milk-top);
+	--key-end: var(--milk-end);
+	--key-lit: light-dark(#ffffff2e, #ffffff);
+}
+.key--nose {
+	color: var(--nose);
+	--key-top: var(--nose-top);
+	--key-end: var(--nose-end);
+	--key-lit: #ffffff80;
+	z-index: 1;
+}
+
+/* The wall (src/features/wall/Wall.tsx): 24 by 8 cells. On a narrow screen the cells stop shrinking and
+   the picture is cropped around the cat instead. */
+.wall {
+	-webkit-touch-callout: none;
+	--gap: 3px;
+	position: relative;
+	container-type: inline-size;
+}
+.wall-face {
+	--cell: max(100cqw / 24, min(1.9375rem, 100cqw / var(--fit, 1)));
+	--shift: min(0px, max(100cqw - 24 * var(--cell), 50cqw - var(--middle) * var(--cell)));
+	position: relative;
+	height: calc(8 * var(--cell) + var(--gap));
+	overflow: hidden;
+	isolation: isolate;
+	border-radius: 12px;
+	color: var(--bed);
+	background: var(--key-bed);
+	box-shadow:
+		0 0 0 1px var(--color-border),
+		0 40px 80px -40px light-dark(#0f101833, #000000);
+}
+.wall-key {
+	position: absolute;
+	inset-block-start: calc(var(--y) * var(--cell) + var(--gap));
+	inset-inline-start: calc(var(--x) * var(--cell) + var(--shift) + var(--gap));
+	width: calc(var(--w) * var(--cell) - var(--gap));
+	height: calc(var(--h) * var(--cell) - var(--gap));
+	border-radius: 6px;
+}
+/* Sideways a finger moves the light, not the page (src/features/wall/hold.ts). */
+.wall-face[data-live] {
+	touch-action: pan-y pinch-zoom;
+}
+/* The rendered wall (light.ts) fades in over the keys. */
+.wall-canvas {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	inline-size: 100%;
+	block-size: 100%;
+	pointer-events: none;
+	animation: fade-in 700ms ease-out;
+}
+/* The empty place shows when the cat is out of it. */
+.wall-seat {
+	border-radius: 8px;
+	background: light-dark(#d5d6de, #000000);
+	box-shadow:
+		inset 0 2px 6px light-dark(#0f101833, #000000),
+		inset 0 -1px 0 var(--key-lit);
+}
+.wall-cat {
+	--cell: max(100cqw / 24, min(1.9375rem, 100cqw / var(--fit, 1)));
+	--shift: min(0px, max(100cqw - 24 * var(--cell), 50cqw - var(--middle) * var(--cell)));
+	z-index: 3;
+	box-sizing: border-box;
+	padding: calc(var(--cell) * 0.4);
+}
+@media (prefers-reduced-motion: no-preference) {
+	/* A key gives way at once and comes back slowly, so the pointer leaves a trail. */
+	.wall .key {
+		transition:
+			scale 900ms var(--ease-out),
+			filter 900ms var(--ease-out);
+		animation: key-in 700ms var(--ease-out) backwards;
+		animation-delay: calc(var(--i) * 34ms + 160ms);
+	}
+	.wall .key:hover {
+		scale: 0.955;
+		filter: brightness(0.86);
+		transition-duration: 60ms;
+	}
+	@keyframes key-in {
+		from {
+			opacity: 0;
+			scale: 0.8;
+		}
+	}
+}
+
+/* With forced colours a picture made of backgrounds would vanish. */
+@media (forced-colors: active) {
+	.wall {
+		forced-color-adjust: none;
+	}
+}

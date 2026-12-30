@@ -282,6 +282,9 @@ export default defineConfig({
 			// project is left out of the coverage run because workerd cannot report v8 coverage.
 			include: [
 				"src/utils/**/*.ts",
+				"src/features/{docs/groups,notes/thought,palette/internal-path,palette/shortcuts}.ts",
+				"src/features/{posts/rows,series/cards,theme-switch/theme-mode,wall/keys}.ts",
+				"src/features/search/*.ts",
 				"src/components/**/*.astro",
 				"src/ui/*.ts",
 				"src/pages/rss.xml.ts",

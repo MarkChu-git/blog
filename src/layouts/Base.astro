@@ -5,20 +5,31 @@ import { HTML_LANG, localePath, otherLocale, splitLocale, toLocale } from "../i1
 import { pageStrings } from "../i18n/page";
 import type { OtherVersion } from "../inkstone/addresses";
 import { siteConfig } from "../site.config";
-import SiteShell from "../ui/SiteShell";
 import { catTheme } from "../ui/theme/cat";
+import Head from "./Head.astro";
 
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 import "../ui/theme/cat.css";
 import "../styles/global.css";
-import Head from "./Head.astro";
+import "../ui/glow.css";
+import "../ui/cover.css";
+import "../features/masthead/masthead.css";
+import "../features/theme-switch/theme-switch.css";
+import "../features/palette/palette.css";
+import "../features/wall/wall.css";
+import "../features/cat/cat.css";
+import "../features/article/article.css";
+import "../features/notes/notes.css";
+import "../features/posts/post-index.css";
+import "../features/series/keycap/keycap.css";
+import SiteShell from "./SiteShell";
 
 import chineseFont from "@fontsource-variable/noto-sans-sc/wght.css?url";
-// Only the browser draws these two, when they are asked for (`src/scripts/shell.ts`). The page's
+// Only the browser draws these two, when they are asked for (`src/features/palette/shell.ts`). The page's
 // stylesheet comes from the server's build, and it holds the styles of what that build has seen.
-import "../ui/CommandMenu";
-import "../ui/ShortcutSheet";
+import "../features/palette/CommandMenu";
+import "../features/palette/ShortcutSheet";
 
 interface Props {
 	title: string;
@@ -188,7 +199,8 @@ const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${
 		</SiteShell>
 
 		<script>
-			import "../scripts/shell";
+			import "../features/palette/shell";
+			import "../features/masthead/tray";
 			import "../scripts/motion";
 			import "../scripts/parts";
 

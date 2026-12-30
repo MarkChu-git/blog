@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
-import { holdStill, REST, TREMBLE } from "../../src/scripts/wall/hold";
+import { holdStill, REST, TREMBLE } from "../../src/features/wall/hold";
 
 interface Finger {
 	x: number;

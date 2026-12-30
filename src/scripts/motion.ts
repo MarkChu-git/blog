@@ -14,7 +14,6 @@
  * meant for.
  */
 import { onPage, whenNear, still } from "./page";
-import "./tray";
 
 function setupGlide(container: HTMLElement) {
 	const pill = document.createElement("div");
@@ -90,7 +89,7 @@ onPage((page, gone) => {
 		return;
 	}
 	whenNear([lens], gone, () => {
-		void import("./focus").then(({ startFocus }) => {
+		void import("../features/notes/focus").then(({ startFocus }) => {
 			startFocus(lens, gone);
 		});
 	});

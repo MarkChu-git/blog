@@ -1,4 +1,4 @@
-import { decide, REST, TREMBLE, type Owner } from "../../src/scripts/wall/hold.ts";
+import { decide, REST, TREMBLE, type Owner } from "../../src/features/wall/hold.ts";
 
 /**
  * Every way a finger can go on the wall, in steps on, before and after the lines that decide

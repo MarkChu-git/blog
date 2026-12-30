@@ -10,7 +10,7 @@ import {
 	type Mock,
 } from "vite-plus/test";
 
-import SiteShell from "../../src/ui/SiteShell";
+import SiteShell from "../../src/layouts/SiteShell";
 import { stubMatchMedia } from "./helpers";
 
 // The first load of the palette chunk fails (a dropped connection, or a deploy replaced the file
@@ -18,7 +18,7 @@ import { stubMatchMedia } from "./helpers";
 // palette would stay dead until a reload. The shell must try again on the next ⌘K.
 const state = vi.hoisted(() => ({ attempts: 0 }));
 
-vi.mock(import("../../src/ui/CommandMenu"), () => {
+vi.mock(import("../../src/features/palette/CommandMenu"), () => {
 	state.attempts += 1;
 	if (state.attempts === 1) {
 		throw new Error("Failed to fetch dynamically imported module");
@@ -40,7 +40,7 @@ function renderShell() {
 }
 
 beforeAll(async () => {
-	await import("../../src/scripts/shell");
+	await import("../../src/features/palette/shell");
 });
 
 beforeEach(() => {

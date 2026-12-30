@@ -1,0 +1,89 @@
+/* Reading progress bar (fixed to the top of the viewport). */
+.reading-progress {
+	position: fixed;
+	inset: 0 0 auto 0;
+	height: 2px;
+	background: var(--color-accent);
+	transform: scaleX(0);
+	transform-origin: 0 50%;
+	pointer-events: none;
+	z-index: 100;
+}
+@supports (animation-timeline: scroll()) {
+	.reading-progress {
+		animation: progress linear both;
+		animation-timeline: scroll(root block);
+	}
+	@keyframes progress {
+		to {
+			transform: scaleX(1);
+		}
+	}
+}
+
+/* "Copy link to this passage" (src/features/article/quote.ts), and the passage such a link opens on. */
+.quote-link {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	z-index: 20;
+	padding: 0.35rem 0.7rem;
+	border: 0;
+	border-radius: var(--radius-element);
+	background: var(--color-text-primary);
+	color: var(--color-background-body);
+	box-shadow: var(--shadow-high);
+	font: 500 0.8125rem / 1.4 var(--font-family-body);
+	cursor: pointer;
+	white-space: nowrap;
+}
+.quote-link[hidden] {
+	display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.quote-link {
+		animation: quote-in 220ms var(--ease-out);
+	}
+	@keyframes quote-in {
+		from {
+			opacity: 0;
+			translate: 0 6px;
+		}
+	}
+}
+::target-text {
+	background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+	color: inherit;
+}
+
+/* Article niceties (src/features/article/article.ts): image zoom. The copy button is in CodeBlock.astro. */
+.prose img,
+.article-zoom img {
+	cursor: zoom-in;
+}
+/* The picture ends within the first screen, however tall it is; a click shows all of it. */
+.article-zoom img {
+	inline-size: 100%;
+	max-block-size: min(52vh, 34rem);
+	object-fit: cover;
+}
+.zoom-layer {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	display: grid;
+	place-items: center;
+	background: color-mix(in srgb, var(--color-background-body) 88%, transparent);
+	backdrop-filter: blur(8px);
+	cursor: zoom-out;
+}
+.zoom-layer img {
+	max-width: min(94vw, 1400px);
+	max-height: 90vh;
+	object-fit: contain;
+	border-radius: var(--radius-element);
+}
+::view-transition-group(zoom) {
+	animation-duration: 420ms;
+	animation-timing-function: var(--ease-out);
+}

@@ -1,0 +1,47 @@
+/* The cat (src/features/cat/Cat.tsx, src/features/cat/toy.ts): the painting itself, never redrawn. */
+.cat {
+	-webkit-touch-callout: none;
+	display: inline-block;
+	inline-size: var(--cat-size);
+	block-size: var(--cat-size);
+}
+.cat img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	transform-origin: 50% 100%;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+.cat--peek {
+	overflow: hidden;
+}
+.cat--peek img {
+	transform: translateY(38%);
+}
+@media (prefers-reduced-motion: no-preference) {
+	[data-cat-toy] {
+		position: relative;
+		z-index: 5;
+		cursor: grab;
+		touch-action: none;
+	}
+	[data-cat-toy][data-held] {
+		cursor: grabbing;
+	}
+	[data-cat-toy] img {
+		transition: scale 260ms var(--ease-out);
+	}
+	[data-cat-toy]:hover img {
+		scale: 1.05;
+	}
+	[data-cat-toy][data-held] img {
+		scale: 1.12;
+	}
+	.cat--peek img {
+		transition: transform 620ms var(--ease-out);
+	}
+	.cat--peek:hover img {
+		transform: translateY(6%);
+	}
+}

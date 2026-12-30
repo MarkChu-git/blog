@@ -3,10 +3,17 @@ import { existsSync } from "node:fs";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 
+import { subsetsFor } from "../../src/features/share/fonts";
+import {
+	CARD,
+	pick,
+	PLACES,
+	toPixels,
+	WALLS,
+	type Companion,
+} from "../../src/features/share/places";
+import { words } from "../../src/features/share/title";
 import { cardPath, hasPages } from "../../src/inkstone/addresses";
-import { subsetsFor } from "../../src/ui/share/fonts";
-import { CARD, pick, PLACES, toPixels, WALLS, type Companion } from "../../src/ui/share/places";
-import { words } from "../../src/ui/share/title";
 
 const COMPANIONS: Companion[] = ["cat", "picture"];
 
@@ -28,10 +35,10 @@ describe("the places on a share card", () => {
 	it("has a rendered wall for every seed (bun scripts/share-walls.ts)", () => {
 		for (const companion of COMPANIONS) {
 			for (const i of WALLS[companion].keys()) {
-				expect(existsSync(`src/ui/share/walls/${companion}-${i + 1}.webp`)).toBe(true);
+				expect(existsSync(`src/features/share/walls/${companion}-${i + 1}.webp`)).toBe(true);
 			}
 			expect(
-				existsSync(`src/ui/share/walls/${companion}-${WALLS[companion].length + 1}.webp`),
+				existsSync(`src/features/share/walls/${companion}-${WALLS[companion].length + 1}.webp`),
 			).toBe(false);
 		}
 	});

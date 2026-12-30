@@ -1,10 +1,10 @@
 ---
+import { search } from "../features/search/search";
+import { cleanQuery } from "../features/search/search-query";
+import { SearchPage } from "../features/search/SearchPage";
 import { toLocale } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
 import Base from "../layouts/Base.astro";
-import { SearchPage } from "../ui/lists/SearchPage";
-import { search } from "../utils/search";
-import { cleanQuery } from "../utils/search-query";
 
 const locale = toLocale(Astro.currentLocale);
 const t = pageStrings[locale].search;

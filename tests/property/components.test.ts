@@ -4,7 +4,7 @@ import * as fc from "fast-check";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { Masthead } from "../../src/ui/Masthead";
+import { Masthead } from "../../src/features/masthead/Masthead";
 import { stubMatchMedia } from "../component/helpers";
 
 afterEach(() => {

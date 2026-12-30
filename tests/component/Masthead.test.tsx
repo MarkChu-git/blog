@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { Masthead, type NavItem } from "../../src/ui/Masthead";
+import { Masthead, type NavItem } from "../../src/features/masthead/Masthead";
 import { clearCookies, stubMatchMedia } from "./helpers";
 
 const MENU: NavItem[] = [

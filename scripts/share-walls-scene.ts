@@ -1,7 +1,7 @@
 import { Renderer } from "ogl";
 
-import { wallMesh, EYE, type MeshKey } from "../src/scripts/wall/mesh";
-import { parseColor, RIGS } from "../src/scripts/wall/rig";
+import { wallMesh, EYE, type MeshKey } from "../src/features/wall/mesh";
+import { parseColor, RIGS } from "../src/features/wall/rig";
 
 export interface Shot {
 	keys: MeshKey[];

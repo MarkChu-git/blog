@@ -1,10 +1,10 @@
 ---
+import { postRows } from "../../features/posts/rows";
+import { TermPage } from "../../features/posts/TermPage";
 import { toLocale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
 import { findGroup, notFound, otherGroup } from "../../inkstone/addresses";
 import Base from "../../layouts/Base.astro";
-import { TermPage } from "../../ui/lists/TermPage";
-import { postRows } from "../../utils/cards";
 
 const locale = toLocale(Astro.currentLocale);
 const t = pageStrings[locale].category;

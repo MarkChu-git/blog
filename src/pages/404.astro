@@ -1,8 +1,8 @@
 ---
+import { NotFound } from "../features/wall/NotFound";
 import { localePath, otherLocale, toLocale } from "../i18n/locale";
 import { pageStrings } from "../i18n/page";
 import Base from "../layouts/Base.astro";
-import { NotFound } from "../ui/lists/NotFound";
 
 const locale = toLocale(Astro.currentLocale);
 const t = pageStrings[locale];

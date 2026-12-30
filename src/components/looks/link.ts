@@ -171,7 +171,7 @@ export const player = stylex.create({
 		colorScheme: "inherit",
 	},
 	// One in the place of a card is a block already, and says nothing of it: in the lens it is not
-	// there at all until it is turned to (global.css, "Thoughts").
+	// there at all until it is turned to (notes.css).
 	alone: { display: "block" },
 	// A frame with another scheme than its page is painted white behind. A post at X says nothing of
 	// a scheme, not even a dark one, and would have white corners.

@@ -1,11 +1,11 @@
 ---
 /** A page of its own, such as About. */
 import Prose from "../components/Prose.astro";
+import { PageArticle } from "../features/article/PageArticle";
 import type { Locale } from "../i18n/locale";
 import { cardPath, otherEntry } from "../inkstone/addresses";
 import type { Entry } from "../inkstone/entries";
 import Base from "../layouts/Base.astro";
-import { PageArticle } from "../ui/lists/PageArticle";
 
 export interface Props {
 	entry: Entry;

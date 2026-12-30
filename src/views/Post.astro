@@ -1,6 +1,11 @@
 ---
 /** A post on its page, and in Inkstone while it is written (src/pages/draft). */
 import Prose from "../components/Prose.astro";
+import { ArticleFigure } from "../features/article/ArticleFigure";
+import { ArticleTags, PrevNext, SeriesNav } from "../features/article/ArticleFooter";
+import { ArticleHeader } from "../features/article/ArticleHeader";
+import { ArticleLayout } from "../features/article/ArticleLayout";
+import ArticleOutline from "../features/article/ArticleOutline";
 import type { Locale } from "../i18n/locale";
 import { shellStrings } from "../i18n/shell";
 import { cardPath, entryPath, groupPath, otherEntry } from "../inkstone/addresses";
@@ -8,11 +13,6 @@ import { entriesIn, inOrder, readingTime, type Entry } from "../inkstone/entries
 import type { Post } from "../inkstone/source";
 import { groupsIn } from "../inkstone/terms";
 import Base from "../layouts/Base.astro";
-import { ArticleFigure } from "../ui/article/ArticleFigure";
-import { ArticleTags, PrevNext, SeriesNav } from "../ui/article/ArticleFooter";
-import { ArticleHeader } from "../ui/article/ArticleHeader";
-import { ArticleLayout } from "../ui/article/ArticleLayout";
-import ArticleOutline from "../ui/article/ArticleOutline";
 import { formatDate } from "../ui/format";
 import { coverImage, HERO, wholeImage } from "../utils/cover-image";
 

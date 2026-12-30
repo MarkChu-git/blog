@@ -3,9 +3,9 @@ import { assert, choice, expect, host, test, type Choice } from "@anomaly/tear/m
 import { box, openPage } from "./page";
 
 /**
- * The masthead's tray and the key that slides along it (src/scripts/tray.ts, slide.ts), the real
- * scripts on a page without layout. Whatever somebody does, in whatever order and however far the
- * transitions have come, the tray has to end up where it belongs.
+ * The masthead's tray and the key that slides along it (src/features/masthead/tray.ts, slide.ts),
+ * the real scripts on a page without layout. Whatever somebody does, in whatever order and however
+ * far the transitions have come, the tray has to end up where it belongs.
  */
 type Act =
 	| { op: "scroll"; to: number }
@@ -60,8 +60,8 @@ function transition(goal: () => string, done: () => void) {
 
 // The scripts look for their part of the page when they are loaded: here there is none yet.
 openPage("");
-const { setupTray } = await import("../../src/scripts/tray");
-const { setupSlide } = await import("../../src/scripts/slide");
+const { setupTray } = await import("../../src/features/masthead/tray");
+const { setupSlide } = await import("../../src/features/masthead/slide");
 
 function openTray() {
 	const page = openPage(HTML);
@@ -83,7 +83,7 @@ function openTray() {
 		Object.defineProperty(link, "offsetWidth", { value: 80 });
 	}
 
-	/** Only while it is on the way do its parts have transitions (global.css). */
+	/** Only while it is on the way do its parts have transitions (masthead.css). */
 	const flight = transition(
 		() => (tray.dataset.flight === "held" ? "" : String(isTucked())),
 		() => {

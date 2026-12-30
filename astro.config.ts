@@ -99,7 +99,7 @@ export default defineConfig({
 						groups: [
 							{
 								name: "Base",
-								test: /\/src\/(?:layouts\/Base\.astro|styles\/.*\.css|ui\/theme\/.*\.css)/u,
+								test: /\/src\/(?:layouts\/Base\.astro|(?:styles|features|ui\/theme)\/.*\.css|ui\/\w+\.css)/u,
 							},
 							{
 								name: "components",

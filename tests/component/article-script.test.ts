@@ -11,7 +11,7 @@ import {
 
 import { stubMatchMedia } from "./helpers";
 
-// src/scripts/article.ts is a side-effect module: it wires document listeners once on import and
+// src/features/article/article.ts is a side-effect module: it wires document listeners once on import and
 // decorates the code blocks present at that moment. So the DOM is prepared first, then imported once.
 const codeBlock = (id: string, code: string) =>
 	`<div class="code-block" id="${id}"><pre>${code}</pre></div>`;
@@ -24,7 +24,7 @@ beforeAll(async () => {
 		<div class="prose"><a href="/x"><img id="linked" src="/l.png" alt="linked"></a></div>
 		<div class="prose"><details><summary><img id="cover" src="/c.png" alt=""></summary></details></div>
 		<img id="outside" src="/o.png" alt="outside">`;
-	await import("../../src/scripts/article");
+	await import("../../src/features/article/article");
 });
 
 const copyButton = (id: string) => document.querySelector<HTMLButtonElement>(`#${id} .code-copy`);

@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { must, REDUCED_MOTION, stubMatchMedia } from "./helpers";
 
-// src/scripts/cat.ts makes toys of the [data-cat-toy] elements present when it is imported.
+// src/features/cat/toy.ts makes toys of the [data-cat-toy] elements present when it is imported.
 let cat: HTMLElement;
 const animate = vi.fn<(frames: Keyframe[], options: KeyframeAnimationOptions) => void>();
 let calm = false;
@@ -20,7 +20,7 @@ beforeAll(async () => {
 	cat = must(document.querySelector<HTMLElement>("[data-cat-toy]"));
 	Object.assign(cat, { setPointerCapture: vi.fn<(id: number) => void>() });
 	Object.assign(must(cat.querySelector("img")), { animate });
-	await import("../../src/scripts/cat");
+	await import("../../src/features/cat/toy");
 });
 
 afterEach(() => {

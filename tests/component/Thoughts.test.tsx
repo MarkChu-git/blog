@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
 
-import { Thought, Thoughts } from "../../src/ui/home/Thoughts";
+import { Thought, Thoughts } from "../../src/features/notes/Thoughts";
 
 const on = (year: number, day: number) => new Date(Date.UTC(year, 11, day, 12));
 

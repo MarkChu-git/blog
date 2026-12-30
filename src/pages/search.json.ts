@@ -1,8 +1,8 @@
 import type { APIRoute } from "astro";
 
+import { search } from "../features/search/search";
+import { cleanQuery } from "../features/search/search-query";
 import { toLocale } from "../i18n/locale";
-import { search } from "../utils/search";
-import { cleanQuery } from "../utils/search-query";
 
 /** What the command palette asks. */
 export const GET: APIRoute = async ({ url, currentLocale }) => {

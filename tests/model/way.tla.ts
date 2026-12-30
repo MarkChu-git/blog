@@ -1,4 +1,4 @@
-import { follow, MEANT, TOP, type Way } from "../../src/scripts/way.ts";
+import { follow, MEANT, TOP, type Way } from "../../src/features/masthead/way.ts";
 
 /**
  * Every scroll there can be between these places, in every order, for the masthead's tray: they lie

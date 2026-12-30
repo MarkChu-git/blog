@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import SiteShell from "../../src/ui/SiteShell";
+import SiteShell from "../../src/layouts/SiteShell";
 import { clearCookies, stubMatchMedia } from "./helpers";
 
 const MENU = [
@@ -33,9 +33,9 @@ async function closePalette() {
 beforeAll(async () => {
 	// The script reads the menu once, from the page it is loaded on.
 	const { unmount } = renderShell();
-	await import("../../src/scripts/shell");
+	await import("../../src/features/palette/shell");
 	// Slow the first time; the tests below are not about that.
-	await import("../../src/ui/CommandMenu");
+	await import("../../src/features/palette/CommandMenu");
 	unmount();
 });
 

@@ -1,13 +1,13 @@
 ---
 /** A page of the docs, with all the others beside it. */
 import Prose from "../components/Prose.astro";
+import { DocsPage } from "../features/docs/DocsPage";
+import { docGroups } from "../features/docs/groups";
 import type { Locale } from "../i18n/locale";
 import { cardPath, entryPath, otherEntry } from "../inkstone/addresses";
 import type { Entry } from "../inkstone/entries";
 import type { Post } from "../inkstone/source";
 import Base from "../layouts/Base.astro";
-import { DocsPage } from "../ui/showcase/DocsPage";
-import { docGroups } from "../utils/docs";
 
 export interface Props {
 	entry: Entry;

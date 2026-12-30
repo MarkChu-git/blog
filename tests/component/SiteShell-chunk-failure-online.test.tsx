@@ -10,12 +10,12 @@ import {
 	type Mock,
 } from "vite-plus/test";
 
-import SiteShell from "../../src/ui/SiteShell";
+import SiteShell from "../../src/layouts/SiteShell";
 import { stubMatchMedia } from "./helpers";
 
 // The palette is a lazy chunk. A deploy that replaces it under an open tab, or a dropped
 // connection, makes the dynamic import reject: model that by making the module throw on load.
-vi.mock(import("../../src/ui/CommandMenu"), () => {
+vi.mock(import("../../src/features/palette/CommandMenu"), () => {
 	throw new Error("Failed to fetch dynamically imported module");
 });
 
@@ -35,7 +35,7 @@ function setOnline(online: boolean) {
 }
 
 beforeAll(async () => {
-	await import("../../src/scripts/shell");
+	await import("../../src/features/palette/shell");
 });
 
 beforeEach(() => {
