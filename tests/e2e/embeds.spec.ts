@@ -19,13 +19,22 @@ async function answer(page: Page, body: string) {
 }
 
 test.describe("links to other sites", () => {
-	test("a song in a thought is the card its own site has for it", async ({ page }) => {
-		await answer(page, "<p>player</p>");
+	test("a song in a thought is the card its own site has for it, once it is near", async ({
+		page,
+	}) => {
+		const asked = await answer(page, "<p>player</p>");
 		await page.goto("/zh/notes");
-		const song = page.locator('.embed-own iframe[title^="Clair de Lune"]');
-		await song.scrollIntoViewIfNeeded();
+		await page.waitForLoadState("networkidle");
+		const place = page.locator(".embed-own", { hasText: "Clair de Lune" });
+		const card = place.locator(".embed-wait");
+		const song = place.locator("iframe");
+		await expect(card).toBeVisible();
+		await expect(song).toHaveCount(0);
+		expect(asked).toEqual([]);
+		await card.scrollIntoViewIfNeeded();
 		await expect(song).toHaveAttribute("src", /^https:\/\/embed\.music\.apple\.com\//u);
 		await expect(song.contentFrame().getByText("player")).toBeVisible();
+		await expect(card).toBeHidden();
 	});
 
 	test("the home page asks nobody for it until the ring is turned there", async ({ page }) => {
@@ -37,7 +46,10 @@ test.describe("links to other sites", () => {
 		expect(asked).toEqual([]);
 		const { index, last } = await ring.evaluate((view) => {
 			const all = [...view.querySelectorAll("[data-thought]")];
-			return { index: all.findIndex((one) => one.querySelector("iframe")), last: all.length - 1 };
+			return {
+				index: all.findIndex((one) => one.querySelector(".embed-own")),
+				last: all.length - 1,
+			};
 		});
 		await ring.evaluate((view, at) => {
 			view.scrollTo({ left: (view.scrollWidth - view.clientWidth) * at });

@@ -1,6 +1,7 @@
 // What films, sounds and links to other sites do. parts.ts brings it to the pages that have one.
 import { onPage } from "./page";
 import { workPhotos } from "./photos";
+import { bringPlayers } from "./players";
 import { bringPosts } from "./posts";
 import { workSounds } from "./sound";
 
@@ -35,4 +36,5 @@ onPage((page, gone) => {
 	workSounds(page, gone);
 	workPhotos(page);
 	bringPosts(page, gone);
+	bringPlayers(page, gone);
 });

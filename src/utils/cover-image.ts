@@ -73,7 +73,9 @@ export async function wholeImage(
 
 /**
  * When a picture is fetched: at once if it is on the screen from the start, or else when it is
- * near.
+ * near. One that is there by the first paint is painted with it, not a moment later.
  */
 export const loadingOf = (isFirst = false) =>
-	isFirst ? ({ loading: "eager", fetchpriority: "high" } as const) : ({ loading: "lazy" } as const);
+	isFirst
+		? ({ loading: "eager", fetchpriority: "high", decoding: "sync" } as const)
+		: ({ loading: "lazy", decoding: "async" } as const);

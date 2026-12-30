@@ -158,6 +158,8 @@ export function setupFocus(view: HTMLElement) {
 }
 
 export function startFocus(view: HTMLElement, gone: AbortSignal): void {
+	// From now on it is laid out (global.css, "Put off"): it would forget where it was turned to.
+	view.dataset.near = "";
 	setupFocus(view);
 	lightRing(view, gone);
 }
