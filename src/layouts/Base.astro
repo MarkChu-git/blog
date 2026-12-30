@@ -120,32 +120,10 @@ const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${
 			type="speculationrules"
 			is:inline
 			set:html={JSON.stringify({
-				// The HTML of the menu's pages, a few KB each, comes before anybody asks: a finger
-				// never rests on a link. The browser does it last, and not at all to save data.
-				...(!isDraft && {
-					prefetch: [
-						{
-							where: { selector_matches: "[data-stop]:not([aria-current])" },
-							eagerness: "immediate",
-						},
-					],
-				}),
-				// Hovering or pressing a link starts loading its page, so navigation
-				// feels instant. The feed is left alone.
+				// The pages of this language change without being loaded (src/scripts/visit.ts). The other
+				// language is a page of its own, made ready when its key is pointed at.
 				prerender: [
-					{
-						where: {
-							and: [
-								{ href_matches: "/*" },
-								{
-									not: {
-										href_matches: ["/rss.xml", "/search*", "/zh/rss.xml", "/zh/search*"],
-									},
-								},
-							],
-						},
-						eagerness: "moderate",
-					},
+					{ where: { selector_matches: "[data-other-language]" }, eagerness: "moderate" },
 				],
 			})}
 		/>
@@ -197,13 +175,14 @@ const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${
 		</SiteShell>
 
 		<script>
-			import "../scripts/ahead";
 			import "../scripts/shell";
 			import "../scripts/motion";
-			import "../scripts/article";
-			import "../scripts/cat";
-			import "../scripts/quote";
-			import "../scripts/wall";
+			import "../scripts/parts";
+
+			// A draft is in a frame of Inkstone, and nobody goes anywhere from there.
+			if (globalThis.top === globalThis.self) {
+				void import("../scripts/visit");
+			}
 		</script>
 	</body>
 </html>

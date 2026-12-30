@@ -703,20 +703,24 @@ test.describe("page transitions", () => {
 	});
 
 	test("a key pressed while the page is still changing opens its page", async ({ page }) => {
-		await open(page, "/");
-		const tray = page.locator("[data-tray]");
-		const notes = await tray.getByRole("link", { name: "Notes" }).boundingBox();
-		await page.addInitScript(() => {
-			window.addEventListener("pagereveal", (e) => {
-				const { viewTransition } = e as Event & { viewTransition: ViewTransition | null };
-				void viewTransition?.ready.then(() => {
+		await open(page, "/posts");
+		const notes = await page
+			.locator("[data-tray]")
+			.getByRole("link", { name: "Notes" })
+			.boundingBox();
+		await page.evaluate(() => {
+			const start = document.startViewTransition.bind(document);
+			document.startViewTransition = (change) => {
+				const transition = start(change);
+				void transition.ready.then(() => {
 					// So slow that it is still going when the press comes, on any machine.
 					for (const animation of document.getAnimations()) {
 						animation.playbackRate = 0.05;
 					}
 					document.documentElement.dataset.changing = "";
 				});
-			});
+				return transition;
+			};
 			document.addEventListener(
 				"pointerdown",
 				(e) => {
@@ -725,29 +729,27 @@ test.describe("page transitions", () => {
 				{ capture: true },
 			);
 		});
-		await tray.getByRole("link", { name: "Writing" }).click();
+		await page.locator(`main a[href="${POSTS[0].path}"]`).first().click();
 		await page.locator("html[data-changing]").waitFor({ state: "attached" });
 		await page.mouse.click((notes?.x ?? 0) + 20, (notes?.y ?? 0) + 18);
 		await expect(page).toHaveURL("/notes");
+		await expect(page.locator("h1")).toHaveText("Notes");
 		// The browser had given it to the root.
 		expect(await page.evaluate(() => sessionStorage.getItem("pressed"))).toBe("HTML");
 	});
 
-	test("no renderer starts while the page is still changing", async ({ page }) => {
+	test("no renderer starts while the page or the raised key is still moving", async ({ page }) => {
 		await page.addInitScript(() => {
 			const seen: string[] = [];
 			Object.assign(globalThis, { seen });
-			window.addEventListener("pagereveal", (e) => {
-				const { viewTransition } = e as Event & { viewTransition: ViewTransition | null };
-				void viewTransition?.finished.then(() => seen.push("changed"));
-			});
 			// oxlint-disable-next-line typescript/unbound-method -- called on the canvas below
 			const original = HTMLCanvasElement.prototype.getContext;
 			HTMLCanvasElement.prototype.getContext = function getContext(
 				this: HTMLCanvasElement,
 				...args
 			) {
-				seen.push("renderer");
+				const key = document.querySelector("[data-mark]")?.getAnimations() ?? [];
+				seen.push(document.activeViewTransition || key.length > 0 ? "moving" : "still");
 				return Reflect.apply(original, this, args) as null;
 			};
 		});
@@ -755,9 +757,8 @@ test.describe("page transitions", () => {
 		await page.locator("[data-tray] a").first().click();
 		await expect(page).toHaveURL("/");
 		const seen = () => page.evaluate(() => (globalThis as unknown as { seen: string[] }).seen);
-		await expect.poll(seen).toContain("renderer");
-		const [first] = await seen();
-		expect(first).toBe("changed");
+		await expect.poll(seen).not.toEqual([]);
+		expect(await seen()).not.toContain("moving");
 	});
 
 	test("a list row and its article share their title name, so it can morph", async ({ page }) => {

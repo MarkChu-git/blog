@@ -5,8 +5,8 @@
  * about to be seen (motion.ts).
  */
 import { lightRing } from "./gpu";
+import { still } from "./page";
 
-const still = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 /** Elsewhere the words follow `--p`, how many thoughts the ring has been turned by. */
 const follows = CSS.supports("animation-timeline: scroll()");
 
@@ -157,8 +157,7 @@ export function setupFocus(view: HTMLElement) {
 	});
 }
 
-const view = document.querySelector<HTMLElement>("[data-focus]");
-if (view) {
+export function startFocus(view: HTMLElement, gone: AbortSignal): void {
 	setupFocus(view);
-	lightRing(view);
+	lightRing(view, gone);
 }

@@ -1,6 +1,6 @@
 // The arrows and dots of a post with several pictures (src/components/Instagram.astro). The
-// pictures are a scroller, so a finger needs none of this. The component
-// brings it, so that only a page with such a post has it.
+// pictures are a scroller, so a finger needs none of this. blocks.ts
+// brings it to the pages that have one.
 
 /** Which picture is in front, for a scroller that is as wide as each of them. */
 export const placeIn = (left: number, width: number): number =>
@@ -41,6 +41,8 @@ function turn(post: Element) {
 	});
 }
 
-for (const post of document.querySelectorAll(".insta-photos")) {
-	turn(post);
+export function workPhotos(page: HTMLElement): void {
+	for (const post of page.querySelectorAll(".insta-photos")) {
+		turn(post);
+	}
 }

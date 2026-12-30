@@ -143,14 +143,16 @@ test.describe("scroll position", () => {
 		await page.evaluate(() => {
 			window.scrollTo({ top: 400, behavior: "instant" });
 		});
+		const post = POSTS[0];
 		await page
-			.locator("main a[href^='/posts/']")
+			.locator(`main a[href="${post.path}"]`)
 			.last()
 			.evaluate((el) => {
 				(el as HTMLElement).click();
 			});
 		await expect(page).toHaveURL(/\/posts\/[a-z0-9-]+$/u);
-		await expect(h1(page)).toBeVisible();
+		// The address changes first, then the page with its place.
+		await expect(h1(page)).toHaveText(post.title);
 		expect(await scrollY(page)).toBeLessThan(5);
 	});
 

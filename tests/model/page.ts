@@ -56,6 +56,13 @@ export function openPage(html: string) {
 	};
 }
 
+/** More of what a browser has, for a script that needs it. */
+export function give(values: object) {
+	for (const [name, value] of Object.entries(values)) {
+		Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+	}
+}
+
 /** A box on the screen, from the left edge and the width of it. */
 export const box = (left: number, width: number, top = 0, height = 40) =>
 	({

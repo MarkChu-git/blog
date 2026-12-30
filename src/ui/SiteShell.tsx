@@ -1,5 +1,6 @@
 import { Theme } from "@astryxdesign/core/theme";
 import { colorVars } from "@astryxdesign/core/theme/tokens.stylex";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
@@ -64,6 +65,10 @@ export default function SiteShell({
 					pathname={pathname}
 				/>
 				<main {...stylex.props(styles.main)}>{children}</main>
+				{/* Says the title of a page that came without the browser loading it (visit.ts). */}
+				<VisuallyHidden aria-live="assertive" data-said="">
+					{null}
+				</VisuallyHidden>
 				<Footer locale={locale} siteTitle={siteTitle} year={year} credit={credit} />
 			</div>
 		</Theme>

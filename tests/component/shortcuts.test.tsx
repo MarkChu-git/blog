@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { isTyping, shortcutsEnabled, stepRow } from "../../src/ui/shortcuts";
+import { isTyping, shortcutsEnabled } from "../../src/ui/shortcuts";
 import SiteShell from "../../src/ui/SiteShell";
+import { stepRow } from "../../src/ui/step-row";
 import { stubMatchMedia } from "./helpers";
 
 function showModal(this: HTMLDialogElement) {
@@ -47,7 +48,7 @@ function shell() {
 }
 
 describe("single-key shortcuts", () => {
-	it("j and k walk through the rows and stop at the ends", () => {
+	it("j and k walk through the rows and stop at the ends", async () => {
 		shell();
 		for (const [key, expected] of [
 			["j", "a"],
@@ -57,7 +58,10 @@ describe("single-key shortcuts", () => {
 			["k", "a"],
 		]) {
 			fireEvent.keyDown(document.activeElement ?? document, { key });
-			expect(focused()).toBe(expected);
+			// The step is fetched with the first press.
+			await vi.waitFor(() => {
+				expect(focused()).toBe(expected);
+			});
 		}
 	});
 

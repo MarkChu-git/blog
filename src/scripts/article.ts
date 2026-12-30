@@ -2,13 +2,14 @@
 // and click-to-zoom on images. Both are no-ops on pages without them.
 
 import { words } from "../i18n/scripts";
+import { CHANGED, onPage } from "./page";
 
 const reduce = () => globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---- Code: copy button -------------------------------------------------
 
-function enhanceCode() {
-	for (const block of document.querySelectorAll<HTMLElement>(".code-block")) {
+function enhanceCode(page: HTMLElement) {
+	for (const block of page.querySelectorAll<HTMLElement>(".code-block")) {
 		if (block.querySelector(".code-copy")) {
 			continue;
 		}
@@ -116,7 +117,11 @@ document.addEventListener("keydown", (event) => {
 	}
 });
 
-enhanceCode();
-if (document.querySelector(".prose :is(video, .sound, .song, .embed, .insta)")) {
-	void import("./blocks");
-}
+document.addEventListener(CHANGED, () => {
+	overlay?.remove();
+	overlay = null;
+});
+
+onPage((page) => {
+	enhanceCode(page);
+});

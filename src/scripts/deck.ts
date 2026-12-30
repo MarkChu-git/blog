@@ -74,9 +74,9 @@ function stop({ target }: Event) {
 	}
 }
 
-export function workDecks(): void {
-	addEventListener("message", hear);
-	for (const one of document.querySelectorAll("details:has(> iframe, > [data-player])")) {
+export function workDecks(page: HTMLElement, gone: AbortSignal): void {
+	addEventListener("message", hear, { signal: gone });
+	for (const one of page.querySelectorAll("details:has(> iframe, > [data-player])")) {
 		one.addEventListener("toggle", stop);
 	}
 }

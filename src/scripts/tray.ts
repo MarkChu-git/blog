@@ -8,9 +8,8 @@
  * make it stutter, and turning round half way is the browser's work.
  */
 
+import { CHANGED, whenIdle, still } from "./page";
 import { follow, type Way } from "./way";
-
-const reduceMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 
 const wrap = (className: string, child?: Node) => {
 	const el = document.createElement("div");
@@ -111,7 +110,7 @@ export function setupTray(tray: HTMLElement) {
 			if (!("flight" in dataset)) {
 				prepare();
 				// On two lines (a very narrow window, very large text) the parts would cross each other.
-				if (isFlat && !reduceMotion.matches) {
+				if (isFlat && !still.matches) {
 					dataset.flight = "held";
 					tray.getBoundingClientRect(); // The transitions start from here.
 					dataset.flight = "go";
@@ -138,11 +137,15 @@ export function setupTray(tray: HTMLElement) {
 			prepare();
 		}
 	};
-	if ("requestIdleCallback" in globalThis) {
-		requestIdleCallback(early);
-	} else {
-		setTimeout(early, 300);
-	}
+	whenIdle(early);
+
+	// Another page: it begins open, and another key stays when it draws in.
+	document.addEventListener(CHANGED, () => {
+		known = [];
+		way = { isAway: false, turned: window.scrollY, last: window.scrollY };
+		update();
+		whenIdle(early);
+	});
 
 	window.addEventListener(
 		"scroll",
