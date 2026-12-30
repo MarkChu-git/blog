@@ -50,7 +50,7 @@ test.describe("what belongs together starts on one line", () => {
 				return [...prose.children]
 					.filter((block) => {
 						const box = block.getBoundingClientRect();
-						if (isPhone && block.matches("img, .kg-image-card, .kg-gallery-card")) {
+						if (isPhone && block.matches("img, .kg-gallery-card")) {
 							return box.left !== 0 || box.right !== innerWidth;
 						}
 						return box.width > 0 && (box.left < column.left - 1 || box.right > column.right + 1);

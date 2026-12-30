@@ -146,6 +146,44 @@ test.describe("sliding the key you are on", () => {
 		await expect(page).toHaveURL("/notes");
 	});
 
+	test("a pointer that turns round at once does not send it past the last key", async ({
+		page,
+	}) => {
+		await open(page, "/series");
+		const from = await press(page, "Series");
+		const to = await middle(page, "Writing");
+		// All of it within the time the key needs to come to a pointer that has leapt.
+		const farthest = await page
+			.locator("[data-stop]")
+			.filter({ hasText: "Series" })
+			.evaluate(
+				async (link, [start, end, y]) => {
+					const mark = document.querySelector("[data-mark]");
+					const seen: number[] = [];
+					for (const x of [end, start, start, start]) {
+						link.dispatchEvent(
+							new PointerEvent("pointermove", {
+								bubbles: true,
+								pointerId: 1,
+								clientX: x,
+								clientY: y,
+							}),
+						);
+						const { promise: isDrawn, resolve: drawn } = Promise.withResolvers<number>();
+						requestAnimationFrame(drawn);
+						// oxlint-disable-next-line no-await-in-loop -- one frame after the other
+						await isDrawn;
+						const { left = 0, width = 0 } = mark?.getBoundingClientRect() ?? {};
+						seen.push(left + width / 2);
+					}
+					return Math.max(...seen);
+				},
+				[from.x, to.x, from.y] as const,
+			);
+		expect(farthest).toBeLessThan(from.x + 1);
+		await page.mouse.up();
+	});
+
 	test("goes back where it was: on its own key, far from the tray, and with Escape", async ({
 		page,
 	}) => {
@@ -293,9 +331,22 @@ test.describe("sliding the key you are on", () => {
 		for (const part of [0.25, 0.5, 0.75]) {
 			const x = from.x + (to - from.x) * part;
 			await touch("touchMove", x);
-			await expect.poll(async () => Math.abs((await markAt(page)) - x)).toBeLessThan(1);
-			// Nothing is on its way after the finger: what is moves by a clock of its own.
-			expect(await raised(page).evaluate((mark) => mark.getAnimations().length)).toBe(0);
+			if (part === 0.25) {
+				// It comes to the finger first.
+				await expect.poll(async () => Math.abs((await markAt(page)) - x)).toBeLessThan(1);
+				await page.waitForTimeout(200);
+				continue;
+			}
+			// From then on it is there in the next frame, and nothing is on its way after the finger.
+			const { at, running } = await raised(page).evaluate(async (mark) => {
+				const { promise: isDrawn, resolve: drawn } = Promise.withResolvers<number>();
+				requestAnimationFrame(drawn);
+				await isDrawn;
+				const { left, width } = mark.getBoundingClientRect();
+				return { at: left + width / 2, running: mark.getAnimations().length };
+			});
+			expect(Math.abs(at - x)).toBeLessThan(1);
+			expect(running).toBe(0);
 		}
 		await touch("touchMove", to);
 		await touch("touchEnd");

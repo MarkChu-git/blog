@@ -184,21 +184,23 @@ const scripts = (
 		border-radius: var(--radius-container);
 	}
 
-	/* On a phone a picture goes from edge to edge of the screen, where the page around it says how
-	   far that is; the words under it stay with the text. */
-	.prose > :global(:is(img, .kg-image-card, .kg-gallery-card)) {
+	/* On a phone pictures go from edge to edge of the screen, where the page around them says how far
+	   that is; the words under them stay with the text. */
+	.prose > :global(.kg-gallery-card) {
 		margin-inline: calc(-1 * var(--bleed, 0px));
 	}
-	.prose > :global(img) {
-		max-width: calc(100% + 2 * var(--bleed, 0px));
-	}
-	.prose > :global(:is(.kg-image-card, .kg-gallery-card) > figcaption) {
+	.prose > :global(.kg-gallery-card > figcaption) {
 		padding-inline: var(--bleed, 0px);
 	}
 	@media (max-width: 639px) {
 		.prose > :global(img),
 		.prose > :global(.kg-image-card img) {
-			border-radius: 0;
+			/* One that is not as wide as the screen (Picture.astro says how wide it is) stays with the
+			   text: the difference, times a lot, is all or nothing. */
+			--edge: clamp(0px, (var(--width, 9999px) - 100vw + 1px) * 999, var(--bleed, 0px));
+			margin-inline: calc(-1 * var(--edge));
+			max-width: calc(100% + 2 * var(--edge));
+			border-radius: max(0px, var(--radius-container) - var(--edge));
 		}
 	}
 

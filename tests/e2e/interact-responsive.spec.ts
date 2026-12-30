@@ -72,11 +72,19 @@ test.describe("article layout at each breakpoint", () => {
 				return { width, cut: Math.abs(width / height - w / h) };
 			}),
 		);
+		expect(shapes).toHaveLength(2);
 		for (const { width, cut } of shapes) {
 			// Two that lie flat would be small beside each other.
 			expect(width).toBeCloseTo(390, 0);
 			expect(cut).toBeLessThan(0.02);
 		}
+		// One narrower than the screen could only reach one edge of it: it stays with the text.
+		await page.locator(".kg-image-card img").evaluate((image) => {
+			image.style.setProperty("--width", "300px");
+			image.style.width = "300px";
+		});
+		const narrow = await box(page, ".kg-image-card img");
+		expect([narrow.x, narrow.width]).toEqual([text.x, 300]);
 	});
 
 	test("lines of Chinese end where the column does", async ({ page }) => {

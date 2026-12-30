@@ -42,8 +42,8 @@ interface Slide {
 	at: Stop;
 	/** The pointer is far above or below. */
 	isAway: boolean;
-	/** How far it was from there when the pointer last leapt, and when that was. */
-	lag: { middle: number; width: number; since: number };
+	/** Where it was when the pointer last leapt, and when that was. */
+	leapt: { middle: number; width: number; since: number };
 }
 
 /** Not the width on the screen: a pressed key is a little smaller. */
@@ -125,17 +125,22 @@ export function setupSlide(
 		place(at, from);
 		mark.getBoundingClientRect(); // The transitions start from here.
 		dataset.slide = "held";
-		const lag = { middle: 0, width: 0, since: 0 };
-		return { stops, from, grip: pressed.middle - x, near: from, at, isAway: false, lag };
+		const leapt = { middle: at.middle, width: at.width, since: 0 };
+		return { stops, from, grip: pressed.middle - x, near: from, at, isAway: false, leapt };
 	};
 
 	/** What is left of the way to the pointer, as a part of it: fast at first, then slower. */
-	const leftOf = ({ lag }: Slide) =>
-		still.matches ? 0 : Math.max(0, 1 - (performance.now() - lag.since) / CATCH_UP) ** 3;
+	const leftOf = ({ leapt }: Slide) =>
+		still.matches ? 0 : Math.max(0, 1 - (performance.now() - leapt.since) / CATCH_UP) ** 3;
+	/** Always between where it was and where the pointer is now, also when that turns round. */
 	const shown = (held: Slide): Stop => {
-		const { at, lag } = held;
+		const { at, leapt } = held;
 		const left = leftOf(held);
-		return { ...at, middle: at.middle + lag.middle * left, width: at.width + lag.width * left };
+		return {
+			...at,
+			middle: at.middle + (leapt.middle - at.middle) * left,
+			width: at.width + (leapt.width - at.width) * left,
+		};
 	};
 	let frame = 0;
 	const draw = () => {
@@ -202,11 +207,7 @@ export function setupSlide(
 		// Where the pointer goes on it is followed at once; where it leaps the key comes after it.
 		if (isFirst || isAway !== slide.isAway) {
 			const { middle, width } = shown(slide);
-			slide.lag = {
-				middle: middle - at.middle,
-				width: width - at.width,
-				since: performance.now(),
-			};
+			slide.leapt = { middle, width, since: performance.now() };
 		}
 		Object.assign(slide, { at, isAway, near: stops[links.indexOf(at.link)] });
 		draw();
