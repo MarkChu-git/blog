@@ -11,6 +11,9 @@ function wordsIn(element: Element | null): string | undefined {
 	return words === "" ? undefined : words;
 }
 
+/** Whose post it is, in the name of its page: `Ada on Threads`, `Ada (@ada@social.example)`. */
+const WHO = [/^(.+?) on (?:Instagram|Threads)\b/u, /^(.+?) \(@[\w.@-]+\)/u];
+
 /** A link card of Inkstone, which asked the other site when it was made: a page never has to. */
 export function fromCard(card: Element): LinkData | undefined {
 	const url = readUrl(within(card, "kg-bookmark-container")?.attribs.href ?? "");
@@ -31,7 +34,7 @@ export function fromCard(card: Element): LinkData | undefined {
 		kind: kind === undefined || (kind === "post" && !text) ? "page" : kind,
 		site: name ?? words("author") ?? hostName(url),
 		title,
-		author: words("publisher") ?? /^(.+?) on (?:Instagram|Threads)\b/u.exec(title)?.[1],
+		author: words("publisher") ?? WHO.map((form) => form.exec(title)?.[1]).find(Boolean),
 		text,
 		said,
 		cover: cover?.attribs.src,

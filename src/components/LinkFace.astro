@@ -128,7 +128,7 @@ const begun =
 				? `--height: ${String(player.height)}px`
 				: `--ratio: ${String(Number(ratio.toFixed(4)))}`
 		}
-		data-site={isPost && site}
+		data-site={isPost ? site : undefined}
 		data-post={comes}
 		data-post-title={comes && frame.title}
 		data-post-class={

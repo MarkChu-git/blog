@@ -19,7 +19,11 @@ export const GET: APIRoute = async ({ url, cache }) => {
 	}
 	try {
 		const { ok, body } = await fetch(asked.src, {
-			headers: { Accept: "image/avif,image/webp,image/*" },
+			// Wikipedia gives nothing to somebody without a name.
+			headers: {
+				Accept: "image/avif,image/webp,image/*",
+				"User-Agent": "Mozilla/5.0 (compatible; LinkPicture/1.0)",
+			},
 			signal: AbortSignal.timeout(8000),
 		});
 		if (!ok || !body) {

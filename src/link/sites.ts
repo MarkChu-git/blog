@@ -70,9 +70,11 @@ function apple(host: string) {
 			src.searchParams.set("i", one);
 		}
 		src.searchParams.set("theme", "auto");
+		const isOne = one !== null || /\/song\//u.test(url.pathname);
 		return {
 			src: src.href,
-			height: one || /\/song\//u.test(url.pathname) ? 175 : 450,
+			// A whole podcast is a wide picture of it, and an album has its songs under each other.
+			...(host.includes("podcasts") && !isOne ? { ratio: WIDE } : { height: isOne ? 175 : 450 }),
 			keeps: true,
 		};
 	};
@@ -206,6 +208,7 @@ const SITES: Site[] = [
 	{
 		host: /(?:^|\.)vimeo\.com$/u,
 		kind: "video",
+		name: "Vimeo",
 		player: byId(
 			/^\/(?:video\/)?(\d+)(?:\/(\w+))?/u,
 			(id, hash) => `https://player.vimeo.com/video/${id}?dnt=1${hash ? `&h=${hash}` : ""}`,
@@ -215,6 +218,7 @@ const SITES: Site[] = [
 	{
 		host: /^v\.qq\.com$/u,
 		kind: "video",
+		name: "腾讯视频",
 		player: byId(
 			/\/x\/(?:page|cover\/\w+)\/(\w+)\.html/u,
 			(id) => `https://v.qq.com/txp/iframe/player.html?vid=${id}`,
@@ -224,11 +228,13 @@ const SITES: Site[] = [
 	{
 		host: /(?:^|\.)youku\.com$/u,
 		kind: "video",
+		name: "优酷",
 		player: byId(/\/id_([\w=]+)/u, (id) => `https://player.youku.com/embed/${id}`, WIDE),
 	},
 	{
 		host: /(?:^|\.)douyin\.com$/u,
 		kind: "video",
+		name: "抖音",
 		player: byId(
 			/\/video\/(\d+)/u,
 			(id) => `https://open.douyin.com/player/video?vid=${id}`,
@@ -238,9 +244,10 @@ const SITES: Site[] = [
 	{
 		host: /(?:^|\.)tiktok\.com$/u,
 		kind: "video",
+		name: "TikTok",
 		player: byId(/\/video\/(\d+)/u, (id) => `https://www.tiktok.com/player/v1/${id}`, film(TALL)),
 	},
-	{ host: /(?:^|\.)twitch\.tv$/u, kind: "video", player: twitch },
+	{ host: /(?:^|\.)twitch\.tv$/u, kind: "video", name: "Twitch", player: twitch },
 	{
 		host: /(?:^|\.)loom\.com$/u,
 		kind: "video",
@@ -313,6 +320,7 @@ const SITES: Site[] = [
 	{
 		host: /^(?:www\.)?figma\.com$/u,
 		kind: "frame",
+		name: "Figma",
 		player: (url) =>
 			/^\/(?:file|design|proto|board|slides|deck)\//u.test(url.pathname)
 				? {
@@ -327,6 +335,7 @@ const SITES: Site[] = [
 	{
 		host: /^codepen\.io$/u,
 		kind: "frame",
+		name: "CodePen",
 		player: byId(
 			/^\/((?:team\/)?[\w-]+)\/(?:pen|full|details)\/(\w+)/u,
 			(user, pen) => `https://codepen.io/${user}/embed/${pen}?default-tab=result`,
@@ -336,6 +345,7 @@ const SITES: Site[] = [
 	{
 		host: /^codesandbox\.io$/u,
 		kind: "frame",
+		name: "CodeSandbox",
 		player: byId(
 			/^\/(?:s|p\/(?:sandbox|devbox))\/([\w-]+)/u,
 			(id) => `https://codesandbox.io/embed/${id}`,
@@ -345,6 +355,7 @@ const SITES: Site[] = [
 	{
 		host: /^stackblitz\.com$/u,
 		kind: "frame",
+		name: "StackBlitz",
 		player: (url) =>
 			/^\/(?:edit|github)\//u.test(url.pathname)
 				? { src: `https://stackblitz.com${url.pathname}?embed=1`, ratio: 3 / 2 }
@@ -375,7 +386,7 @@ const SITES: Site[] = [
 		kind: "game",
 		name: "Steam",
 	},
-	{ host: /^(?:maps|www)\.google\.[a-z.]+$/u, kind: "frame", player: maps },
+	{ host: /^(?:maps|www)\.google\.[a-z.]+$/u, kind: "frame", name: "Google Maps", player: maps },
 	{
 		host: /(?:^|\.)(?:x|twitter)\.com$/u,
 		kind: "post",
