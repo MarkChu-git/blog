@@ -117,17 +117,17 @@ export function lightRing(view: HTMLElement, gone: AbortSignal): void {
 
 /** What there is of it on this page, but for the ring (focus.ts). */
 function lightAll(page: HTMLElement, gone: AbortSignal): void {
-	if (forced.matches) {
+	const face = page.querySelector<HTMLElement>(".wall-face");
+	const covers = [...page.querySelectorAll<HTMLElement>("[data-keycap]")];
+	if (forced.matches || (!face && covers.length === 0)) {
 		return;
 	}
 	onceArrived(() => {
-		const face = page.querySelector<HTMLElement>(".wall-face");
 		if (face) {
 			whenNear([face], gone, () => {
 				void lightWall(face, gone);
 			});
 		}
-		const covers = [...page.querySelectorAll<HTMLElement>("[data-keycap]")];
 		whenNear(covers, gone, () => {
 			const canvas = litCanvas(true, gone);
 			if (canvas) {
