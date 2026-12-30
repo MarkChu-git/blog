@@ -14,7 +14,10 @@ const LOOKS = {
 	s: undefined,
 };
 
-/** The words of a post. In React, because Astro puts space between the parts of a sentence. */
+/**
+ * The words of a post. The one piece of a text that is React, and only on the server: Astro puts
+ * space between the parts of a sentence.
+ */
 export function TelegramWords({ words }: { words: Words[] }) {
 	return words.map((part, place) => {
 		if (typeof part === "string") {

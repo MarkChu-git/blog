@@ -27,7 +27,11 @@ function answer(body: string | Error, status = 200) {
 	if (body instanceof Error) {
 		asked.mockRejectedValue(body);
 	} else {
-		asked.mockResolvedValue(new Response(body, { status }));
+		// One can only be read once.
+		asked.mockImplementation(async (address, options) => {
+			await new Request(address, options).text();
+			return new Response(body, { status });
+		});
 	}
 	vi.stubGlobal("fetch", asked);
 	return asked;
@@ -69,7 +73,7 @@ describe("a post at Telegram", () => {
 		const post = readTelegram(
 			frame(
 				text(
-					`<b>Bold <i>both</i></b><br/><i class="emoji"><b>👍</b></i><a href="https://a.test/" onclick="x()">there</a><a href="javascript:x()">no</a><script>x</script><tg-spoiler>the end</tg-spoiler>`,
+					`<b>Bold <i>both</i></b><br/><i class="emoji"><b>👍</b></i><a href="https://a.test/" onclick="x()">there</a><a href="javascript:x()">no</a><script>x</script>`,
 				),
 			),
 		);
@@ -80,7 +84,6 @@ describe("a post at Telegram", () => {
 			{ as: "a", inside: ["there"], href: "https://a.test/" },
 			"no",
 			"x",
-			"▒▒▒ ▒▒▒",
 		]);
 	});
 
@@ -126,6 +129,7 @@ describe("a post at Telegram", () => {
 
 	it.each([
 		["has a poll", frame(`${text("Hello")}<div class="${P}poll">A or B</div>`)],
+		["hides some words", frame(text("It is <tg-spoiler>him</tg-spoiler>"))],
 		["is gone", frame(`<div class="${P}error">Post not found</div>`)],
 		["is no post", "<html><body>Something else</body></html>"],
 		["has nothing in it", frame("")],
@@ -147,8 +151,11 @@ describe("a post at Telegram", () => {
 describe("the file of a film", () => {
 	it("is looked up when it is asked for", async () => {
 		const file = "https://cdn1.telesco.pe/file/a.mp4?token=1";
-		answer(frame(film() + film(file)));
+		const asked = answer(frame(film() + film(file)));
 		await expect(askedFor(1)).resolves.toBe(file);
+		// Not from the frame that is kept for the page: the address in it may be over.
+		expect(asked.mock.calls[0]?.[1]).toMatchObject({ cache: "no-store" });
+		expect(asked.mock.calls[0]?.[1]).not.toHaveProperty("cf");
 		await expect(askedFor(0)).resolves.toBeUndefined();
 		await expect(askedFor(7)).resolves.toBeUndefined();
 	});

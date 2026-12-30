@@ -48,7 +48,10 @@ export interface TelegramPost {
 	day?: Date;
 }
 
-/** All that is drawn here. A post with a poll, a file or a voice in it stays as Telegram shows it. */
+/**
+ * All that is drawn here. A post with a poll, a file, a voice or hidden words in it stays as
+ * Telegram shows it.
+ */
 const PARTS = new Set(
 	`author bubble bubble_logo bubble_tail date footer from_author grouped grouped_layer grouped_wrap
 	info link link_preview meta one_media owner_labels owner_name photo photo_wrap reactions text user
@@ -100,10 +103,6 @@ function wordsOf(nodes: AnyNode[]): Words[] {
 		// A sign is bold there, for whoever has no picture of it.
 		if (hasClass(node, "emoji")) {
 			return [DomUtils.textContent(node)];
-		}
-		// What is hidden until it is asked for is not given away here.
-		if (node.name === "tg-spoiler") {
-			return [DomUtils.textContent(node).replaceAll(/\S/gu, "▒")];
 		}
 		const as = TAGS.find((tag) => tag === node.name);
 		const inside = wordsOf(node.children);
@@ -178,7 +177,8 @@ export function readTelegram(html: string): Omit<TelegramPost, "channel"> | unde
 		DomUtils.findAll(isTag, bubble.children)
 			.flatMap(classes)
 			.every((one) => !one.startsWith(PREFIX) || PARTS.has(one.slice(PREFIX.length)));
-	if (!name || !isKnown) {
+	const hides = DomUtils.getElementsByTagName("tg-spoiler", page).length > 0;
+	if (!name || !isKnown || hides) {
 		return undefined;
 	}
 	const text = first(`${PREFIX}text`, page);
@@ -209,15 +209,19 @@ export function readTelegram(html: string): Omit<TelegramPost, "channel"> | unde
 /** The parts of an address there: whose it is, and which one. */
 const POST = /^https:\/\/(?:t|telegram)\.me\/(?:s\/)?(\w{4,})\/(\d+)/u;
 
-/** The frame. How often a post was seen may be some hours old, where a film goes may not. */
-async function ask(url: string, keep: number): Promise<string | undefined> {
+/** How often a post was seen may be some hours old. */
+const KEPT = { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 21_600 } } };
+/** Where the file of a film is may not: the frame that is kept for the page is passed over. */
+const NEW = { cache: "no-store" } as const;
+
+async function ask(url: string, how: typeof KEPT | typeof NEW): Promise<string | undefined> {
 	const [, channel, id] = POST.exec(url) ?? [];
 	if (!channel || !id) {
 		return undefined;
 	}
 	try {
 		const response = await fetch(`https://t.me/${channel}/${id}?embed=1`, {
-			cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": keep } },
+			...how,
 			signal: AbortSignal.timeout(2500),
 		});
 		if (!response.ok) {
@@ -231,7 +235,7 @@ async function ask(url: string, keep: number): Promise<string | undefined> {
 }
 
 export async function telegramPost(url: string): Promise<TelegramPost | undefined> {
-	const html = await ask(url, 21_600);
+	const html = await ask(url, KEPT);
 	const post = html ? readTelegram(html) : undefined;
 	const [, channel = ""] = POST.exec(url) ?? [];
 	return post && { ...post, channel };
@@ -246,7 +250,7 @@ export const filmAddress = async (url: string, film: number): Promise<string> =>
 /** Its file, whose address at Telegram is only good for a while, so it is asked for anew. */
 export async function filmAsked(asked: URLSearchParams): Promise<string | undefined> {
 	const url = asked.get("url") ?? "";
-	const html = (await isSigned(FILM, url, asked.get("sign"))) ? await ask(url, 60) : undefined;
+	const html = (await isSigned(FILM, url, asked.get("sign"))) ? await ask(url, NEW) : undefined;
 	const player = html
 		? all(`${PREFIX}video_player`, parseDocument(html).children)[Number(asked.get("film"))]
 		: undefined;
