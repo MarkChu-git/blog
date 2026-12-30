@@ -220,6 +220,51 @@ test.describe("sliding the key you are on", () => {
 		});
 	}
 
+	test("a click that was handed on by a page still changing raises its key too", async ({
+		page,
+	}) => {
+		await open(page, "/series");
+		await page.evaluate(() => {
+			globalThis.addEventListener("click", (e) => {
+				e.preventDefault();
+			});
+		});
+		const at = await middle(page, "Notes");
+		await page.mouse.move(at.x, at.y);
+		// As motion.ts does it: nobody made this one.
+		await page
+			.locator("[data-stop]")
+			.filter({ hasText: "Notes" })
+			.dispatchEvent("click", { clientX: at.x, clientY: at.y });
+		await expect(page.locator("[data-stop][data-near]")).toHaveText("Notes");
+		await expect.poll(async () => Math.abs((await markAt(page)) - at.x)).toBeLessThan(1.5);
+	});
+
+	test("a key slid right after a press is the one that counts, also when the code is late", async ({
+		page,
+	}) => {
+		const { promise: isSlid, resolve: slid } = Promise.withResolvers<null>();
+		await page.route(/\/slide\.[^/]+\.js$/u, async (route) => {
+			await isSlid;
+			await route.continue();
+		});
+		await open(page, "/series");
+		await page.evaluate(() => {
+			globalThis.addEventListener("click", (e) => {
+				e.preventDefault();
+			});
+		});
+		await press(page, "Notes");
+		await page.mouse.up();
+		const from = await press(page, "Series");
+		const to = await middle(page, "Writing");
+		await page.mouse.move(to.x, from.y);
+		slid(null);
+		await expect(page.locator("[data-tray]")).toHaveAttribute("data-slide", "held");
+		await expect(page.locator("[data-stop][data-near]")).toHaveText("Writing");
+		await page.mouse.up();
+	});
+
 	test("a finger slides it to the cat, and up and down it scrolls the page", async ({
 		browser,
 		baseURL,
