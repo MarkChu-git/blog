@@ -202,8 +202,8 @@ export function setupSlide(
 	const raise = (e: MouseEvent) => {
 		const link = (e.target as Element).closest<HTMLAnchorElement>("[data-stop]");
 		const isElsewhere = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
-		// A click that nobody made is the one of `finish`, and there the key is on its way already.
-		if (!e.isTrusted || !link || isElsewhere || isCurrent(link)) {
+		// The click of `finish`: there the key is on its way already.
+		if (isJustOver || !link || isElsewhere || isCurrent(link)) {
 			return;
 		}
 		const begun = begin(link, 0);

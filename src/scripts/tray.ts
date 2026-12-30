@@ -216,6 +216,7 @@ function awaitSlide(tray: HTMLElement) {
 	const keep = (e: PointerEvent) => {
 		press = e.type === "pointerdown" ? e : null;
 		move = null;
+		click = null;
 	};
 	tray.addEventListener("pointerdown", keep);
 	tray.addEventListener("pointermove", (e) => {
