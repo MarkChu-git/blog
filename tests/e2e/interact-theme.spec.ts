@@ -104,6 +104,63 @@ test.describe("theme toggle: one click moves one step along system → light →
 	});
 });
 
+/** Opens the dialog with its key, waits for it and closes it again. */
+async function openAndClose(page: Page, key: string, name: string) {
+	await page.keyboard.press(key);
+	const dialog = page.getByRole("dialog", { name });
+	await expect(dialog).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(dialog).toBeHidden();
+}
+const openAndCloseSheet = (page: Page) => openAndClose(page, "?", "Keyboard shortcuts");
+
+/** The page follows every step of one round, in its colours as well as in the attribute. */
+async function expectFullRound(page: Page, context: BrowserContext, start: Mode) {
+	let mode = start;
+	for (let i = 0; i < 3; i++) {
+		mode = NEXT[mode];
+		await toggle(page).click();
+		await expectMode(page, context, mode);
+		// The system is light here, so only Dark is dark.
+		await expect
+			.poll(async () => luminance(await background(page)) < 0.05, { message: mode })
+			.toBe(mode === "dark");
+		// Nothing puts the old one back afterwards.
+		await expect(html(page)).not.toHaveAttribute("data-theme-vt", /.*/u);
+		await expectMode(page, context, mode);
+	}
+}
+
+/**
+ * The list of shortcuts and the palette stay in the page once they have been opened, each with a
+ * theme provider of its own that also writes `data-theme` on `<html>`.
+ */
+test.describe("the theme button after an overlay has been opened and closed", () => {
+	for (const start of [undefined, "system", "light", "dark"] as const) {
+		test(`the list of shortcuts, starting from ${start ?? "no choice"}`, async ({
+			page,
+			context,
+			baseURL,
+		}) => {
+			await page.emulateMedia({ colorScheme: "light" });
+			if (start) {
+				await setCookie(context, baseURL, start);
+			}
+			await open(page, "/");
+			await openAndCloseSheet(page);
+			await expectFullRound(page, context, start ?? "system");
+		});
+	}
+
+	test("the list of shortcuts and the palette, both", async ({ page, context }) => {
+		await page.emulateMedia({ colorScheme: "light" });
+		await open(page, "/");
+		await openAndCloseSheet(page);
+		await openAndClose(page, "Control+k", "Search and commands");
+		await expectFullRound(page, context, "system");
+	});
+});
+
 test.describe("theme persistence", () => {
 	test("every mode survives a reload", async ({ page, context, baseURL }) => {
 		for (const mode of ["light", "dark", "system"] as const) {
