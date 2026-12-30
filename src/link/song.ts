@@ -125,21 +125,31 @@ const BY: [RegExp, (parts: RegExpExecArray) => string][] = [
 	[/^(.+?) (?:·.* )?[·-] (?:song|album|playlist|single|ep|episode)\b/iu, ([, who = ""]) => who],
 ];
 
+/** What it is called, without what its site writes around that. */
+function nameOf({ title, site }: LinkData): string {
+	// Bandcamp is as many sites as it has singers, and each is named after one.
+	const singer = `, by ${site}`;
+	return title.endsWith(singer)
+		? title.slice(0, -singer.length)
+		: (AROUND.map((around) => around.exec(title)?.[1]).find(Boolean) ?? title);
+}
+
 /** `about` is said of a game or a talk, which is more than whose it is. */
 export async function saidOf(link: LinkData): Promise<Said> {
 	const { site, text = "", author, cover } = link;
-	const title = AROUND.map((around) => around.exec(link.title)?.[1]).find(Boolean) ?? link.title;
+	const title = nameOf(link);
 	// TIDAL has both in the name.
-	const [, singer, song] = site === "TIDAL" ? (/^(.+?) - (.+)$/u.exec(link.title) ?? []) : [];
-	if (singer && song) {
-		return { title: song, by: singer, cover };
+	const [, artist, song] = site === "TIDAL" ? (/^(.+?) - (.+)$/u.exec(link.title) ?? []) : [];
+	if (artist && song) {
+		return { title: song, by: artist, cover };
 	}
 	const who = BY.map(([form, read]) => {
 		const parts = form.exec(text);
 		return parts ? read(parts) : undefined;
 	}).find(Boolean);
 	const by = who ?? (author === site ? undefined : author);
-	if (by || cover) {
+	// NetEase tells Inkstone only what it is itself, with its own logo.
+	if (title !== site && (by || cover)) {
 		// Without a player there is room to say more, and a game has no singer.
 		return { title, by: by ?? (link.player ? undefined : text), cover };
 	}

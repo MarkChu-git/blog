@@ -59,12 +59,15 @@ function bring(figure: HTMLElement) {
 	// Some say how tall their window is when that is more than they need.
 	frame.style.height = "80px";
 	frame.setAttribute("scrolling", "no");
+	// It lies unseen over the quotation, whose link is to be pressed until then.
+	frame.inert = true;
 	frame.src = dressed(post);
 	addEventListener("message", ({ source, data }) => {
 		const height = source === frame.contentWindow ? heightIn(data) : undefined;
 		if (height !== undefined) {
 			frame.style.height = `${height}px`;
 			figure.dataset.postHere = "";
+			frame.inert = false;
 		}
 	});
 	if (dressed(post) !== post) {

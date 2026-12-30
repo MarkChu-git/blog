@@ -183,6 +183,14 @@ describe("a card of Inkstone", () => {
 		expect(card(post)?.kind).toBe("page");
 	});
 
+	it("says whose post it is, by the name of its page", () => {
+		const post = card("https://social.example/@ada/1", {
+			title: "Ada (@ada@social.example)",
+			description: "Hello",
+		});
+		expect(post).toMatchObject({ kind: "post", author: "Ada", text: "Hello" });
+	});
+
 	it("falls back to the address, and is nothing without one", () => {
 		expect(card("https://www.example.com/a")?.title).toContain("example.com");
 		expect(card("javascript:alert(1)")).toBeUndefined();
@@ -222,6 +230,12 @@ describe("a frame", () => {
 			kind: "sound",
 			site: "Apple Music",
 		});
+	});
+
+	it("of a whole podcast is a wide picture, and one episode is a low card", () => {
+		const show = "https://embed.podcasts.apple.com/us/podcast/a/id1";
+		expect(frame(`src="${show}"`)?.player).toMatchObject({ ratio: 16 / 9 });
+		expect(frame(`src="${show}?i=2"`)?.player).toMatchObject({ height: 175 });
 	});
 
 	it.each([

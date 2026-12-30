@@ -217,7 +217,12 @@ test.describe("links to other sites", () => {
 		await page.route("**/embed/post?*", (route) =>
 			route.fulfill({
 				contentType: "text/html",
-				body: `<p>the real one</p><script>parent.postMessage({ height: 333 }, "*")</script>`,
+				// Like the real one it is of another origin, and measures itself when it is laid out:
+				// a browser does not lay it out while it is `visibility: hidden`.
+				headers: { "Content-Security-Policy": "sandbox allow-scripts" },
+				body: `<body style="margin: 0"><p style="margin: 0; height: 333px">the real one</p><script>
+					new ResizeObserver(() => parent.postMessage({ height: document.body.offsetHeight }, "*")).observe(document.body);
+				</script>`,
 			}),
 		);
 		await page.goto(PATH.blocks);
@@ -236,6 +241,9 @@ test.describe("links to other sites", () => {
 		await expect(post.locator("iframe")).toHaveAttribute("src", /^\/embed\/post\?.*theme=light$/u);
 		await page.waitForLoadState("networkidle");
 		await expect(post.locator("blockquote")).toBeVisible();
+		// The empty frame over it is in nobody's way.
+		await expect(post.locator("iframe")).toHaveAttribute("inert", "");
+		await post.getByRole("link").click({ trial: true });
 	});
 
 	test("what another site has sent is no part of this one", async ({ page }) => {

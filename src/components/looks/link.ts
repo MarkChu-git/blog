@@ -196,9 +196,11 @@ export const player = stylex.create({
 		aspectRatio: "auto",
 		// Each has corners of its own.
 		borderRadius: 0,
-		visibility: {
-			default: "hidden",
-			[stylex.when.ancestor("[data-post-here]", linkMark)]: "visible",
+		// Not `visibility`: a browser does not lay out a frame of another site that is hidden, and then
+		// it never knows how tall it is. It is `inert` until it is there (src/scripts/posts.ts).
+		opacity: {
+			default: 0,
+			[stylex.when.ancestor("[data-post-here]", linkMark)]: 1,
 		},
 	},
 	// The card made here and the one of the other site lie in one place.

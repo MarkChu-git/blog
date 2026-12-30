@@ -48,6 +48,25 @@ describe("what is said of a song", () => {
 		await expect(said).resolves.toMatchObject({ title: "A song - live", by: "Someone" });
 	});
 
+	it("does not say the singer twice at Bandcamp", async () => {
+		const album = { site: "Someone", title: "It, by Someone", text: "9 track album" };
+		await expect(saidOf(link(album))).resolves.toMatchObject({ title: "It" });
+	});
+
+	it("asks NetEase, whose pages only say what NetEase is", async () => {
+		const album = { name: "叶惠美", picUrl: "https://a.test/song.jpg" };
+		answer({ songs: [{ name: "晴天", artists: [{ name: "周杰伦" }], album }] });
+		const url = "https://music.163.com/song?id=186016";
+		const site = "网易云音乐";
+		await expect(
+			saidOf(link({ url, site, title: site, cover: "https://a.test/logo.jpg" })),
+		).resolves.toStrictEqual({
+			title: "晴天",
+			by: "周杰伦 · 叶惠美",
+			cover: "https://a.test/song.jpg",
+		});
+	});
+
 	it("does not put what is written about a song in the place of a name", async () => {
 		const said = link({
 			site: "SoundCloud",
