@@ -46,14 +46,15 @@ test.describe("what belongs together starts on one line", () => {
 					return ["no text"];
 				}
 				// On a phone the pictures go to the edges of the screen instead, and right to them, but
-				// for one that is narrower than it.
+				// for one that is narrower than it. One of unknown width counts as wide, as in Prose.astro.
 				const isPhone = innerWidth < 640;
 				return [...prose.children]
 					.filter((block) => {
 						const box = block.getBoundingClientRect();
 						const isWide =
 							block.matches(".kg-gallery-card") ||
-							(block.matches("img") && Number(block.getAttribute("width")) >= innerWidth);
+							(block.matches("img") &&
+								Number(block.getAttribute("width") ?? Infinity) >= innerWidth);
 						if (isPhone && isWide) {
 							return box.left !== 0 || box.right !== innerWidth;
 						}
