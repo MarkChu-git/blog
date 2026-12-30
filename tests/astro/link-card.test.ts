@@ -97,24 +97,29 @@ describe("a link to another site", () => {
 		expect(frame?.getAttribute("onload")).toBe("this.previousElementSibling.hidden = true");
 	});
 
-	it("keeps the player of a song for when it is asked for, and says where else it is", async () => {
+	it("keeps the player of a song for when it is asked for, out of sight", async () => {
+		const src = "https://open.spotify.com/embed/track/1";
 		const root = await show({
 			kind: "sound",
-			url: "https://www.deezer.com/track/1",
-			site: "Deezer",
+			url: "https://open.spotify.com/track/1",
+			site: "Spotify",
 			author: "Somebody",
-			player: { src: "https://player.example.com/1?a", starts: "autoplay=true", height: 152 },
+			player: { src, obeys: true },
 		});
-		const card = root.querySelector("details");
-		expect(card?.className).toMatch(/\bsong-heart\b/u);
-		expect(card?.hasAttribute("open")).toBe(false);
-		expect(card?.querySelector("summary")?.textContent).toMatch(/Play\s*Deezer\s*A <b>title<\/b>/u);
+		const card = root.querySelector(".song-code");
+		expect(card?.querySelector("button")?.getAttribute("aria-label")).toBe("Play");
+		expect(card?.querySelector("audio")).toBeNull();
 		const frame = card?.querySelector("iframe");
-		expect(frame?.getAttribute("loading")).toBe("lazy");
-		expect(frame?.getAttribute("src")).toBe("https://player.example.com/1?a&autoplay=true");
-		expect(frame?.previousElementSibling?.getAttribute("href")).toBe(
-			"https://www.deezer.com/track/1",
-		);
+		expect(frame?.hasAttribute("src")).toBe(false);
+		expect(frame?.dataset.src).toBe(src);
+		expect(frame?.parentElement?.hasAttribute("inert")).toBe(true);
+		// Its name leads to its site, and so does what is said when it cannot be played.
+		const ways = [...(card?.querySelectorAll("a") ?? [])];
+		expect(ways.map((way) => way.getAttribute("href"))).toStrictEqual([
+			"https://open.spotify.com/track/1",
+			"https://open.spotify.com/track/1",
+		]);
+		expect(ways.at(1)?.textContent).toMatch(/Listen at Spotify/u);
 	});
 
 	it("shows music and games as what their site is known by", async () => {

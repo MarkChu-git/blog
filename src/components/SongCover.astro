@@ -8,15 +8,13 @@
 import { markOf } from "../link/icons";
 import type { Look } from "../link/look";
 import { loadingOf } from "../utils/cover-image";
-import { cover, song, songLook } from "./looks/song";
+import { cover, songLook } from "./looks/song";
 import { type Wear, x } from "./looks/x";
 
 export interface Props {
 	url: string;
 	look: Look;
 	picture?: string;
-	/** The player comes over it. */
-	isUnder?: boolean;
 	/** It is on the screen from the start (openingOf in src/inkstone/html.ts). */
 	isFirst?: boolean;
 }
@@ -24,14 +22,14 @@ export interface Props {
 /** For a site without a mark. */
 const NOTE = "M20 3v13.5a3.5 3.5 0 1 1-2-3.16V7.4L10 9v9.5a3.5 3.5 0 1 1-2-3.16V5.4L20 3Z";
 
-const { url, look, picture, isUnder, isFirst } = Astro.props;
+const { url, look, picture, isFirst } = Astro.props;
 const hasDisc = ["record", "turntable", "cd"].includes(look) || (!picture && look !== "tape");
 const hasSleeve = look !== "turntable" && look !== "tape";
 const wears = songLook(look);
 const picturesLook = (...more: Wear[]) => ["embed-cover", x(cover.picture, more)];
 ---
 
-<span class={x(cover.root, wears.cover, isUnder && song.under)} aria-hidden="true">
+<span class={x(cover.root, wears.cover)} aria-hidden="true">
 	{picture && ["code", "wave"].includes(look) && (
 		<img
 			src={picture}

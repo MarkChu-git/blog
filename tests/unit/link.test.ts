@@ -33,8 +33,7 @@ describe("players that follow from the address", () => {
 		["https://vimeo.com/76979871", "player.vimeo.com/video/76979871"],
 		["https://music.apple.com/us/album/a/1?i=2", "embed.music.apple.com/us/album/a/1?i=2"],
 		["https://open.spotify.com/intl-de/track/11dFgh", "open.spotify.com/embed/track/11dFgh"],
-		["https://soundcloud.com/a/b-c?si=1", "url=https%3A%2F%2Fsoundcloud.com%2Fa%2Fb-c&"],
-		["https://www.deezer.com/en/album/12", "widget.deezer.com/widget/dark/album/12"],
+		["https://soundcloud.com/a/b-c?si=1", "url=https%3A%2F%2Fsoundcloud.com%2Fa%2Fb-c"],
 		["https://music.163.com/#/song?id=186016", "id=186016"],
 		["https://www.figma.com/design/abc/Name", "figma.com"],
 		["https://www.google.com/maps/place/West+Lake/@30.24,120.13,14z", "ll=30.24%2C120.13&z=14"],
@@ -96,7 +95,7 @@ describe("players that follow from the address", () => {
 		}
 	});
 
-	it("has none for the front page of a site, somebody's profile, or QQ Music", () => {
+	it("has none for the front page of a site, somebody's profile, or where none can be told to play", () => {
 		for (const address of [
 			"https://x.com/jack",
 			"https://t.me/telegram",
@@ -109,6 +108,7 @@ describe("players that follow from the address", () => {
 			"https://www.google.com/search?q=west+lake",
 			// The one it has is empty, and would play nothing.
 			"https://y.qq.com/n/ryqq/songDetail/0039MnYb0qxYhV",
+			"https://www.deezer.com/en/album/12",
 		]) {
 			expect(playerOf(address), address).toBeUndefined();
 		}
@@ -271,7 +271,7 @@ describe("a frame", () => {
 		const track = encodeURIComponent("https://api.soundcloud.com/tracks/293");
 		const link = frame(`src="https://w.soundcloud.com/player/?url=${track}&visual=true"`);
 		expect(link).toMatchObject({ kind: "sound", site: "SoundCloud" });
-		expect(link?.player?.src).toContain(`url=${track}&`);
+		expect(link?.player?.src).toBe(`https://w.soundcloud.com/player/?url=${track}`);
 		expect(link?.player?.src).not.toContain("visual");
 	});
 
