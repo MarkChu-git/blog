@@ -150,16 +150,25 @@ test.describe("sliding the key you are on", () => {
 		page,
 	}) => {
 		await open(page, "/series");
+		const tray = page.locator("[data-tray]");
+		// Once before, so that the code for it is there.
 		const from = await press(page, "Series");
 		const to = await middle(page, "Writing");
+		await page.mouse.move(to.x, from.y);
+		await expect(tray).toHaveAttribute("data-slide", "held");
+		await page.keyboard.press("Escape");
+		await page.mouse.up();
+		await expect(tray).not.toHaveAttribute("data-slide");
+		await press(page, "Series");
 		// All of it within the time the key needs to come to a pointer that has leapt.
-		const farthest = await page
+		const { farthest, isHeld } = await page
 			.locator("[data-stop]")
 			.filter({ hasText: "Series" })
 			.evaluate(
 				async (link, [start, end, y]) => {
 					const mark = document.querySelector("[data-mark]");
 					const seen: number[] = [];
+					let isHeldThroughout = true;
 					for (const x of [end, start, start, start]) {
 						link.dispatchEvent(
 							new PointerEvent("pointermove", {
@@ -169,6 +178,7 @@ test.describe("sliding the key you are on", () => {
 								clientY: y,
 							}),
 						);
+						isHeldThroughout &&= link.closest<HTMLElement>("[data-tray]")?.dataset.slide === "held";
 						const { promise: isDrawn, resolve: drawn } = Promise.withResolvers<number>();
 						requestAnimationFrame(drawn);
 						// oxlint-disable-next-line no-await-in-loop -- one frame after the other
@@ -176,10 +186,11 @@ test.describe("sliding the key you are on", () => {
 						const { left = 0, width = 0 } = mark?.getBoundingClientRect() ?? {};
 						seen.push(left + width / 2);
 					}
-					return Math.max(...seen);
+					return { farthest: Math.max(...seen), isHeld: isHeldThroughout };
 				},
 				[from.x, to.x, from.y] as const,
 			);
+		expect(isHeld).toBe(true);
 		expect(farthest).toBeLessThan(from.x + 1);
 		await page.mouse.up();
 	});
