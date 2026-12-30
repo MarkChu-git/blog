@@ -298,10 +298,10 @@ function nameBoxes(root: ParentNode): void {
 		DomUtils.getElementsByTagName("label", root).map((label) => label.attribs.for),
 	);
 	for (const box of DomUtils.getElementsByTagName("input", root)) {
-		const { type, id, "aria-label": name, "aria-labelledby": by } = box.attribs;
+		const { type, id, title, "aria-label": name, "aria-labelledby": by } = box.attribs;
 		const { parent } = box;
 		const item = isNamed(parent as ChildNode, "p") ? parent?.parent : parent;
-		const isNamedAlready = [name, by].some(Boolean) || (id && labelled.has(id));
+		const isNamedAlready = [name, by, title].some(Boolean) || (id && labelled.has(id));
 		if (type !== "checkbox" || isNamedAlready || !isNamed(item as ChildNode, "li")) {
 			continue;
 		}

@@ -20,11 +20,8 @@ export interface Player {
 	turns?: boolean;
 	/** Music that keeps the card of its own site, in the place of the record (Song.astro). */
 	keeps?: boolean;
-	/**
-	 * Music whose player has the cover on it: it takes the whole card, not only the place of the
-	 * words.
-	 */
-	whole?: boolean;
+	/** Music whose player does what the key on our card says, out of sight (src/scripts/deck.ts). */
+	obeys?: boolean;
 	/** The address of a file: the browser's own player takes it. */
 	file?: boolean;
 }

@@ -19,7 +19,7 @@ function sound(error: Partial<MediaError> | null = null) {
 	}
 	Object.defineProperty(audio, "paused", { get: () => isPaused });
 	Object.defineProperty(audio, "error", { value: error });
-	workSounds();
+	workSounds(document.body, new AbortController().signal);
 	const turn = (to: "play" | "pause") => {
 		isPaused = to === "pause";
 		audio.dispatchEvent(new Event(to));

@@ -1,8 +1,8 @@
 ---
 /**
  * A sound of the writer's, on a panel with a key. `src/scripts/sound.ts` works it; without scripts
- * it is the browser's own player. A song of another site brings its cover and its words
- * (Song.astro).
+ * it is the browser's own player. A song of another site brings its cover and its words, and may
+ * bring what plays it (Song.astro).
  */
 import { INKSTONE } from "../inkstone/source";
 import { panelMark } from "./looks/marks.stylex";
@@ -10,11 +10,12 @@ import { panel, sound } from "./looks/panel";
 import { type Wear, x } from "./looks/x";
 
 export interface Props {
-	src: string;
+	/** The file, unless something else plays it. */
+	src?: string;
 	title: string;
 	class?: string;
 	/** What a song wears over it (Song.astro). */
-	looks?: Partial<Record<"root" | "key" | "sign" | "words" | "bar" | "time", Wear>>;
+	looks?: Partial<Record<"root" | "key" | "sign" | "words" | "bar" | "way" | "time", Wear>>;
 	/** Nothing of it is fetched before somebody wants to hear it. */
 	isAway?: boolean;
 }
@@ -48,14 +49,14 @@ const title = Astro.props.title || words.sound;
 		<svg
 			viewBox="0 0 24 24"
 			aria-hidden="true"
-			class={x(panel.icon, panel.solid, sound.play, looks.sign)}
+			class={x(panel.icon, panel.solid, sound.sign, sound.play, looks.sign)}
 		>
 			<path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z" />
 		</svg>
 		<svg
 			viewBox="0 0 24 24"
 			aria-hidden="true"
-			class={x(panel.icon, panel.solid, sound.pause, looks.sign)}
+			class={x(panel.icon, panel.solid, sound.sign, sound.pause, looks.sign)}
 		>
 			<path d="M8 6h2v12H8zM14 6h2v12h-2z" />
 		</svg>
@@ -67,7 +68,7 @@ const title = Astro.props.title || words.sound;
 		<div class={x(sound.bar, looks.bar)}>
 			<input
 				type="range"
-				class={x(sound.way)}
+				class={x(sound.way, looks.way)}
 				aria-label={words.place}
 				min="0"
 				max="1"
@@ -79,11 +80,14 @@ const title = Astro.props.title || words.sound;
 			</span>
 		</div>
 		<slot name="silent" />
-		<audio
-			src={new URL(src, INKSTONE).href}
-			class={x(sound.own)}
-			controls
-			preload={isAway ? "none" : "metadata"}
-		></audio>
+		{src && (
+			<audio
+				src={new URL(src, INKSTONE).href}
+				class={x(sound.own)}
+				controls
+				preload={isAway ? "none" : "metadata"}
+			/>
+		)}
 	</div>
+	<slot name="player" />
 </div>

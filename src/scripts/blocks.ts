@@ -1,5 +1,4 @@
 // What films, sounds and links to other sites do. parts.ts brings it to the pages that have one.
-import { workDecks } from "./deck";
 import { onPage } from "./page";
 import { workPhotos } from "./photos";
 import { bringPosts } from "./posts";
@@ -33,8 +32,7 @@ function dropMissingCovers(page: HTMLElement) {
 onPage((page, gone) => {
 	stillFilms(page);
 	dropMissingCovers(page);
-	workSounds();
+	workSounds(page, gone);
 	workPhotos(page);
-	workDecks(page, gone);
 	bringPosts(page, gone);
 });

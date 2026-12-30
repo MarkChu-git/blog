@@ -147,58 +147,76 @@ test.describe("links to other sites", () => {
 		expect(isClear).toBe(true);
 	});
 
-	test("a record is played by the player of its own site, and stops when it is put back", async ({
+	test("a tape is played by the player of its own site, and nothing of that is seen", async ({
 		page,
 	}) => {
+		// It does what the player of Mixcloud does when it is told to.
 		const asked = await answer(
 			page,
-			`<p>player</p><script>parent.postMessage({ action: "play" }, "*")</script>`,
+			`<p>player</p><script>
+				const say = (it) => parent.postMessage(JSON.stringify({ mixcloud: "playerWidget", ...it }), "*");
+				const tell = (eventName, ...args) => say({ type: "event", data: { eventName, args } });
+				let at = 0;
+				addEventListener("message", ({ data }) => {
+					const { methodName, args } = JSON.parse(data).data;
+					if (methodName === "seek") at = args[0];
+					else tell(methodName);
+					tell("progress", at, 100);
+				});
+				say({ type: "ready" });
+			</script>`,
 		);
 		await page.goto(PATH.blocks);
-		const song = page.locator(".song-heart");
+		const song = page.locator(".song-tape");
 		await song.scrollIntoViewIfNeeded();
-		expect(asked.filter((host) => host.includes("deezer"))).toEqual([]);
-		await song.locator("summary").press("Enter");
-		const player = song.locator("iframe");
-		await expect(player.contentFrame().getByText("player")).toBeVisible();
-		await expect(player).toHaveCSS("opacity", "1");
+		const key = song.getByRole("button", { name: "Play" });
+		await expect(key).toBeVisible();
+		expect(asked.filter((host) => host.includes("mixcloud"))).toEqual([]);
+		const before = await song.boundingBox();
+		await key.press("Enter");
+		await expect(song.getByRole("button", { name: "Pause" })).toBeVisible();
 		await expect(song).toHaveAttribute("data-playing");
-		// What was there until then is gone for the keyboard as well.
-		await expect(song.locator("[data-player] > a")).toBeHidden();
-		// It is the card, not a box in it: its edges are the edges of the card, which cuts its corners.
-		const isCard = await song.evaluate((card) => {
-			const frame = card.querySelector("iframe")?.getBoundingClientRect();
-			const { x, y, width, height } = card.getBoundingClientRect();
-			const { overflow, borderRadius } = getComputedStyle(card);
-			return (
-				[frame?.x, frame?.y, frame?.width, frame?.height].join(",") ===
-					[x, y, width, height].join(",") &&
-				overflow === "hidden" &&
-				borderRadius !== "0px"
-			);
-		});
-		expect(isCard).toBe(true);
-		const { length } = asked;
-		await song.locator("summary").press("Enter");
+		await expect(song).not.toHaveAttribute("data-waits");
+		// The card is what it was: as large, with its name, and with the line of this site.
+		const line = song.getByRole("slider");
+		await expect(line).toBeVisible();
+		const after = await song.boundingBox();
+		expect(after?.height).toBe(before?.height);
+		await expect(song.getByRole("link", { name: "An hour of music" })).toBeVisible();
+		await expect(song.locator("div:has(> iframe)")).toHaveCSS("opacity", "0");
+		await line.fill("0.5");
+		await expect(song.locator("[data-time]")).toHaveText(/^0:5\d$/u);
+		await song.getByRole("button", { name: "Pause" }).click();
 		await expect(song).not.toHaveAttribute("data-playing");
-		// The frame that played is gone, and the new one asks for nothing.
-		expect(await player.evaluate((frame: HTMLIFrameElement) => frame.contentDocument?.URL)).toBe(
-			"about:blank",
-		);
-		expect(asked).toHaveLength(length);
+		expect(new URL(page.url()).pathname).toBe(PATH.blocks);
 	});
 
 	test("a song whose site does not answer has a way there", async ({ page }) => {
-		await page.route("https://widget.deezer.com/**", () => {
+		await page.clock.install();
+		await page.route("https://player-widget.mixcloud.com/**", () => {
 			// Neither an answer nor an error.
 		});
 		await page.goto(PATH.blocks);
-		const song = page.locator(".song-heart");
-		await song.locator("summary").click();
-		const way = song.getByRole("link", { name: "Listen at Deezer" });
+		const song = page.locator(".song-tape");
+		await song.scrollIntoViewIfNeeded();
+		await song.getByRole("button", { name: "Play" }).click();
+		await expect(song).toHaveAttribute("data-waits");
+		const way = song.getByRole("link", { name: "Listen at Mixcloud" });
+		await expect(way).toBeHidden();
+		await page.clock.runFor(13_000);
 		await expect(way).toBeVisible();
-		await expect(way).toHaveAttribute("href", "https://www.deezer.com/track/3135556");
-		await way.click({ trial: true });
+		await expect(way).toHaveAttribute(
+			"href",
+			"https://www.mixcloud.com/somebody/an-hour-of-music/",
+		);
+	});
+
+	test("a song that no player here may play leads to its site", async ({ page }) => {
+		await page.goto(PATH.blocks);
+		await expect(page.locator("a.song-heart")).toHaveAttribute(
+			"href",
+			"https://www.deezer.com/track/3135556",
+		);
 	});
 
 	test("a song that is not for everybody says where it can be heard", async ({ page }) => {
