@@ -34,7 +34,7 @@ const PARTS: [string, () => Promise<unknown>][] = [
 		},
 	],
 	[
-		inText(".prose :is(video, .sound, .song, .embed, .insta)"),
+		inText(".prose :is(video, .sound, .song, .embed, .insta, .telegram)"),
 		async () => {
 			await import("./blocks");
 		},

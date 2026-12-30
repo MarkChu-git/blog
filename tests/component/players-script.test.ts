@@ -15,9 +15,9 @@ function near(this: unknown, tell: IntersectionObserverCallback) {
 	};
 }
 
-function show() {
+function show(src = "https://a.test/1") {
 	vi.stubGlobal("IntersectionObserver", near);
-	document.body.innerHTML = `<figure class="embed-own"><a class="embed-wait">card</a><template><iframe src="https://a.test/1"></iframe></template></figure>`;
+	document.body.innerHTML = `<figure class="embed-own"><a class="embed-wait">card</a><template><iframe src="${src}"></iframe></template></figure>`;
 	bringPlayers(document.body, new AbortController().signal);
 	return document.querySelector("a");
 }
@@ -40,5 +40,25 @@ describe("the player of another site", () => {
 		expect(card?.hidden).toBe(false);
 		document.querySelector("iframe")?.dispatchEvent(new Event("load"));
 		expect(card?.hidden).toBe(true);
+	});
+
+	it("wears the theme chosen here, until somebody has pressed something in it", async () => {
+		const root = document.documentElement;
+		vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn<() => void>() }));
+		root.dataset.theme = "dark";
+		show("https://a.test/1?theme={theme}");
+		arrive();
+		const frame = document.querySelector("iframe");
+		expect(frame?.src).toBe("https://a.test/1?theme=dark");
+		root.dataset.theme = "light";
+		await vi.waitFor(() => {
+			expect(frame?.src).toBe("https://a.test/1?theme=light");
+		});
+		frame?.focus();
+		dispatchEvent(new Event("blur"));
+		root.dataset.theme = "dark";
+		await Promise.resolve();
+		expect(frame?.src).toBe("https://a.test/1?theme=light");
+		delete root.dataset.theme;
 	});
 });

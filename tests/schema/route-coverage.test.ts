@@ -79,6 +79,11 @@ const EXEMPT: Record<string, { reason: string; coveredBy: string; mention: RegEx
 		coveredBy: "tests/e2e/embeds.spec.ts",
 		mention: /\/embed\/post/u,
 	},
+	"/embed/film": {
+		reason: "only leads to the file of a film in a post",
+		coveredBy: "tests/e2e/embeds.spec.ts",
+		mention: /\/embed\/film/u,
+	},
 	"/og/link.webp": {
 		reason: "a picture, not an HTML page",
 		coveredBy: "tests/e2e/embeds.spec.ts",

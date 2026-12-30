@@ -12,6 +12,7 @@ import { markOf } from "../link/icons";
 import { instagramPost } from "../link/instagram";
 import { linkPicture } from "../link/picture";
 import { postAddress } from "../link/post";
+import { telegramPost } from "../link/telegram";
 import type { LinkData } from "../link/types";
 import { coverImage, loadingOf } from "../utils/cover-image";
 import Instagram from "./Instagram.astro";
@@ -22,6 +23,7 @@ import { panel } from "./looks/panel";
 import { x } from "./looks/x";
 import Song from "./Song.astro";
 import Sound from "./Sound.astro";
+import Telegram from "./Telegram.astro";
 
 export interface Props {
 	link: LinkData;
@@ -61,6 +63,7 @@ const ratio = player?.ratio ?? 16 / 9;
 const instagram = player?.src.startsWith("https://www.instagram.com/")
 	? await instagramPost(link)
 	: undefined;
+const telegram = player?.src.startsWith("https://t.me/") ? await telegramPost(url) : undefined;
 const isPost = link.kind === "post";
 /** A film or a tool with a shape and a picture. What has only a height is a card by itself. */
 const isStage = !!cover && !!player?.ratio && link.kind !== "sound";
@@ -98,7 +101,12 @@ const frame = {
 } as const;
 const isWords = isPost && !!text && !isStage && !isFrame;
 const isPage = !isStage && !isFrame && !player?.file;
-const inFrame = [players.root, player?.light && players.light, player?.turns && players.turned];
+const inFrame = [
+	players.root,
+	(player?.light || player?.scheme === "light") && players.light,
+	player?.scheme === "light dark" && players.system,
+	player?.turns && players.turned,
+];
 /** The same address, for one that is to begin when somebody has pressed the key. */
 const begun =
 	src && player?.starts ? `${src}${src.includes("?") ? "&" : "?"}${player.starts}` : src;
@@ -106,6 +114,8 @@ const begun =
 
 {instagram ? (
 	<Instagram url={url} post={instagram} />
+) : telegram ? (
+	<Telegram url={url} post={telegram} />
 ) : isRecord ? (
 	<Song link={link} isFirst={isFirst} frame={frame} />
 ) : player?.file && link.kind === "sound" ? (
@@ -133,9 +143,7 @@ const begun =
 		data-site={isPost ? site : undefined}
 		data-post={comes}
 		data-post-title={comes && frame.title}
-		data-post-class={
-			comes && x(inFrame, site === "X" && players.light, players.alone, players.post)
-		}
+		data-post-class={comes && x(inFrame, players.alone, players.post)}
 	>
 		{isStage ? (
 			<details class={x(linkMark, stage.details, isTall && stage.tall)}>

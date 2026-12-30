@@ -310,6 +310,13 @@ test.describe("links to other sites", () => {
 		expect(response.status()).toBe(404);
 	});
 
+	test("a film is looked up for this site's own pages only", async ({ request }) => {
+		const response = await request.get(
+			`/embed/film?url=https%3A%2F%2Ft.me%2Fsomebody%2F1&film=0&sign=${"0".repeat(64)}`,
+		);
+		expect(response.status()).toBe(404);
+	});
+
 	test("a picture is fetched for this site's own cards only", async ({ request }) => {
 		const response = await request.get(
 			`/og/link.webp?src=https%3A%2F%2Fexample.com%2Fa.jpg&w=800&sign=${"0".repeat(64)}`,
