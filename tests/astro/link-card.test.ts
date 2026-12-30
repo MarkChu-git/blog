@@ -51,6 +51,28 @@ describe("a link to another site", () => {
 		expect(bare.querySelector("[data-post], blockquote")).not.toBeNull();
 	});
 
+	it("draws a post at Telegram itself, and has their frame for what it cannot draw", async () => {
+		const P = "tgme_widget_message_";
+		const frame = (more: string) =>
+			`<div class="${P}bubble"><a class="${P}owner_name">Some Body</a><div class="${P}text">Hello <b>all</b>, <a href="https://a.test/">there</a>.</div>${more}</div>`;
+		const asked = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(frame("")));
+		vi.stubGlobal("fetch", asked);
+		const src = "https://t.me/somebody/12?embed=1&dark={dark}";
+		const post: Partial<LinkData> = {
+			kind: "post",
+			site: "Telegram",
+			url: "https://t.me/somebody/12",
+			player: { src, grows: true },
+		};
+		const root = await show(post);
+		expect(root.querySelector("iframe, [data-post]")).toBeNull();
+		expect(root.querySelector("blockquote")?.textContent).toBe("Hello all, there.");
+		expect(root.querySelector("blockquote a")?.getAttribute("href")).toBe("https://a.test/");
+		asked.mockResolvedValueOnce(new Response(frame(`<div class="${P}poll"></div>`)));
+		const theirs = await show(post);
+		expect(theirs.querySelector("figure")?.dataset.post).toBe(src);
+	});
+
 	it("asks nobody for a post that only says it is of Instagram", async () => {
 		const asked = vi.fn<typeof fetch>().mockRejectedValue(new Error("too slow"));
 		vi.stubGlobal("fetch", asked);
@@ -235,14 +257,17 @@ describe("a link to another site", () => {
 		expect(root.querySelector("blockquote ~ p")?.textContent).toMatch(/Somebody\s*Example/u);
 	});
 
-	it("has nothing white behind the corners of a post at X, which names no scheme", async () => {
-		const light = x(frames.light);
-		const post = { kind: "post", player: { src: "https://post.test/1", grows: true } } as const;
-		const atX = await show({ ...post, site: "X" });
-		expect(atX.querySelector("figure")?.dataset.postClass?.split(" ")).toContain(light);
-		const other = await show({ ...post, site: "Telegram" });
-		expect(other.querySelector("figure")?.dataset.postClass?.split(" ")).not.toContain(light);
-	});
+	it.each(["light", "light dark"] as const)(
+		"has nothing white behind a post whose page says %s, whatever it wears",
+		async (scheme) => {
+			const same = x(scheme === "light" ? frames.light : frames.system);
+			const wide = { src: "https://post.test/1", grows: true } as const;
+			const root = await show({ kind: "post", player: { ...wide, scheme } });
+			expect(root.querySelector("figure")?.dataset.postClass?.split(" ")).toContain(same);
+			const other = await show({ kind: "post", player: wide });
+			expect(other.querySelector("figure")?.dataset.postClass?.split(" ")).not.toContain(same);
+		},
+	);
 
 	it("quotes it until the real one has come, which a script asks for", async () => {
 		const src = "https://post.example.com/1/embed";

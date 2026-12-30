@@ -11,6 +11,7 @@ const UNCACHED = new Set([
 	"/api/health",
 	"/api/inkstone",
 	"/en/[...path]",
+	"/embed/film",
 	"/robots.txt",
 ]);
 

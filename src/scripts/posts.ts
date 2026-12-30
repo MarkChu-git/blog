@@ -2,7 +2,7 @@
 // the place of the quotation once it is there: it says so by telling how tall it is. blocks.ts brings
 // this to the pages that have one.
 
-import { onTheme } from "./on-theme";
+import { dressed, onTheme } from "./on-theme";
 import { whenNear } from "./page";
 
 type Said = Record<string, unknown>;
@@ -37,14 +37,6 @@ export function heightIn(message: unknown): number | undefined {
 	// A post that is not there says that it is nothing tall.
 	return typeof height === "number" && height > 60 && height < 5000 ? Math.ceil(height) : undefined;
 }
-
-const isDark = () => {
-	const { theme: chosen } = document.documentElement.dataset;
-	return chosen === "dark" || (!chosen && matchMedia("(prefers-color-scheme: dark)").matches);
-};
-
-const dressed = (address: string) =>
-	address.replace("{theme}", isDark() ? "dark" : "light").replace("{dark}", isDark() ? "1" : "0");
 
 function bring(figure: HTMLElement, signal: AbortSignal) {
 	const { post = "", postTitle = "", postClass = "" } = figure.dataset;

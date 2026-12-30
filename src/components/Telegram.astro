@@ -1,0 +1,192 @@
+---
+/**
+ * A post at Telegram, set as the app sets one: whose it is, the pictures from edge to edge, the
+ * words, the page they lead to, and what was made of it. Its colours follow the theme of this site,
+ * which those of Telegram's own frame do not. A film is played here, by the browser.
+ */
+import { linkPicture } from "../link/picture";
+import { filmAddress, type TelegramPost } from "../link/telegram";
+import { telegram as styles } from "./looks/telegram";
+import { x } from "./looks/x";
+import { TelegramWords } from "./TelegramWords";
+
+export interface Props {
+	url: string;
+	post: TelegramPost;
+}
+
+const { url, post } = Astro.props;
+const { name, channel, preview, reactions, day, views, by } = post;
+const isChinese = Astro.currentLocale === "zh";
+const words = isChinese
+	? {
+			at: "在 Telegram 打开",
+			verified: "已验证",
+			seen: "浏览",
+			play: "去 Telegram 播放",
+			made: "回应",
+		}
+	: {
+			at: "Open in Telegram",
+			verified: "Verified",
+			seen: "Views",
+			play: "Play at Telegram",
+			made: "Reactions",
+		};
+const out = { target: "_blank", rel: "noopener noreferrer" };
+const profile = { ...out, href: `https://t.me/${channel}` };
+const [face, cover, ...shown] = await Promise.all([
+	post.face ? linkPicture(post.face) : undefined,
+	preview?.picture ? linkPicture(preview.picture.src) : undefined,
+	...post.shown.map(async ({ src, film, isFilm, place }) => ({
+		isFilm,
+		place,
+		picture: await linkPicture(src),
+		film: film === undefined ? undefined : await filmAddress(url, film),
+	})),
+]);
+const isSeveral = shown.length > 1;
+/** One picture is no taller than the app lets it be. */
+const ratioIn = (ratio: number | undefined) =>
+	ratio && `--ratio: ${String(Number(Math.max(0.75, ratio).toFixed(4)))}`;
+const placeOf = (place: (typeof shown)[number]["place"]) =>
+	place &&
+	["left", "top", "wide", "tall"]
+		.map((side, index) => `--${side}: ${String(Number(place[index]?.toFixed(3)))}%`)
+		.join("; ");
+const sizes = isSeveral ? "(max-width: 510px) 50vw, 235px" : "(max-width: 510px) 100vw, 470px";
+---
+
+<figure class:list={["piece", "telegram", x(styles.root)]}>
+	<div class={x(styles.who)}>
+		<a {...profile} class={x(styles.way, styles.face)} tabindex="-1" aria-hidden="true">
+			{face ? (
+				<img src={face.src} alt="" loading="lazy" class:list={["embed-cover", x(styles.picture)]} />
+			) : (
+				name.slice(0, 1)
+			)}
+		</a>
+		<div>
+			<a {...profile} class={x(styles.way, styles.name)}>
+				{name}
+			</a>
+			{post.isVerified && (
+				<svg viewBox="0 0 26 26" class={x(styles.verified)} role="img" aria-label={words.verified}>
+					<path
+						fill="currentColor"
+						fill-rule="evenodd"
+						d="m14.38 1.51 1.82 1.82c.37.37.86.57 1.38.57h2.57c1.01 0 1.85.77 1.94 1.76l.01.19v2.57c0 .52.21 1.01.57 1.38l1.82 1.82c.71.71.76 1.84.13 2.61l-.13.15-1.82 1.82c-.37.37-.57.86-.57 1.38v2.57c0 1.01-.77 1.85-1.76 1.94l-.19.01h-2.57c-.52 0-1.01.21-1.38.57l-1.82 1.82c-.71.71-1.84.76-2.61.13l-.15-.13-1.82-1.82c-.37-.37-.86-.57-1.38-.57h-2.57c-1.01 0-1.85-.77-1.94-1.76l-.01-.19v-2.57c0-.52-.21-1.01-.57-1.38l-1.82-1.82c-.71-.71-.76-1.84-.13-2.61l.13-.15 1.82-1.82c.37-.37.57-.86.57-1.38v-2.57c0-1.08.87-1.95 1.95-1.95h2.57c.52 0 1.01-.21 1.38-.57l1.82-1.82c.76-.76 2-.76 2.76 0zm3.2 8.05c-.43-.34-1.03-.31-1.42.06l-.1.11-4.45 5.56-1.75-1.75-.11-.1c-.42-.32-1.03-.29-1.42.1s-.42.99-.1 1.42l.1.11 2.6 2.6.11.1c.42.32 1.02.29 1.4-.08l.1-.11 5.2-6.5.08-.12c.27-.46.17-1.05-.25-1.4z"
+					/>
+				</svg>
+			)}
+			<span class={x(styles.handle)}>@{channel}</span>
+		</div>
+		<a {...out} href={url} class={x(styles.way)} aria-label={words.at}>
+			<svg viewBox="0 0 24 20" class={x(styles.plane)} aria-hidden="true">
+				<path
+					fill="currentColor"
+					fill-rule="evenodd"
+					transform="translate(-487 -36)"
+					d="m488.65 44.61c6.442-2.822 10.738-4.683 12.888-5.582 6.137-2.567 7.412-3.013 8.243-3.028.183-.003.592.042.857.259.223.182.285.428.314.601.03.173.066.567.037.875-.332 3.514-1.771 12.041-2.504 15.977-.309 1.665-.919 2.223-1.51 2.278-1.283.119-2.258-.853-3.501-1.672-1.945-1.282-3.043-2.08-4.931-3.331-2.182-1.446-.768-2.241.476-3.54.325-.34 5.98-5.511 6.089-5.98.014-.059.027-.278-.103-.393-.129-.116-.32-.076-.457-.045-.195.045-3.302 2.11-9.322 6.196-.882.609-1.681.906-2.397.89-.789-.017-2.307-.449-3.435-.817-1.384-.453-2.484-.692-2.388-1.46.05-.4.598-.81 1.644-1.228z"
+				/>
+			</svg>
+		</a>
+	</div>
+	{shown.length > 0 && (
+		<div class={x(styles.shown)} style={ratioIn(post.ratio)}>
+			{shown.map(({ picture, film, isFilm, place }) => (
+				<div class={x(styles.one, !!place && styles.among)} style={placeOf(place)}>
+					{film ? (
+						<video
+							src={film}
+							poster={picture.src}
+							controls
+							playsinline
+							preload="none"
+							class={x(styles.picture)}
+						/>
+					) : (
+						<img
+							src={picture.src}
+							srcset={picture.srcSet}
+							sizes={sizes}
+							alt=""
+							loading="lazy"
+							class:list={["embed-cover", x(styles.picture)]}
+						/>
+					)}
+					{isFilm && !film && (
+						<a {...out} href={url} class={x(styles.way, styles.film)} aria-label={words.play}>
+							<svg viewBox="0 0 24 24" class={x(styles.filmSign)} aria-hidden="true">
+								<path
+									fill="currentColor"
+									d="M6 3.2v17.6a1 1 0 0 0 1.5.9l14-8.8a1 1 0 0 0 0-1.8l-14-8.8a1 1 0 0 0-1.5.9"
+								/>
+							</svg>
+						</a>
+					)}
+				</div>
+			))}
+		</div>
+	)}
+	{post.text.length > 0 && (
+		<blockquote cite={url} class={x(styles.text)}>
+			<TelegramWords words={post.text} />
+		</blockquote>
+	)}
+	{preview && (
+		<a {...out} href={preview.url} class={x(styles.box, styles.preview)}>
+			{preview.site && (
+				<span class={x(styles.line, styles.strong, styles.link)}>{preview.site}</span>
+			)}
+			{preview.title && <span class={x(styles.line, styles.strong)}>{preview.title}</span>}
+			{preview.text && <span class={x(styles.line)}>{preview.text}</span>}
+			{cover && (
+				<img
+					src={cover.src}
+					srcset={cover.srcSet}
+					sizes={sizes}
+					alt=""
+					loading="lazy"
+					style={ratioIn(preview.picture?.ratio)}
+					class:list={["embed-cover", x(styles.picture, styles.previewPicture)]}
+				/>
+			)}
+		</a>
+	)}
+	{reactions.length > 0 && (
+		<ul class={x(styles.reactions)} aria-label={words.made}>
+			{reactions.map(({ sign, count }) => (
+				<li class={x(styles.reaction)}>
+					<span>{sign}</span>
+					{count}
+				</li>
+			))}
+		</ul>
+	)}
+	<p class={x(styles.foot)}>
+		{views && (
+			<span class={x(styles.seen)}>
+				<svg viewBox="0 0 16 10" class={x(styles.eye)} role="img" aria-label={words.seen}>
+					<path
+						fill="currentColor"
+						fill-rule="evenodd"
+						d="M8 0c2.89 0 5.223 1.667 7 5-1.777 3.333-4.11 5-7 5S2.777 8.333 1 5c1.777-3.333 4.11-5 7-5m0 1.481c-1.985 0-3.595 1.576-3.595 3.519S6.015 8.519 8 8.519 11.595 6.943 11.595 5 9.985 1.481 8 1.481m0 1.852c.94 0 1.703.746 1.703 1.667S8.94 6.667 8 6.667 6.297 5.92 6.297 5 7.06 3.333 8 3.333"
+					/>
+				</svg>
+				{views}
+			</span>
+		)}
+		{by && by !== name && <span>{by}</span>}
+		{day && (
+			<a {...out} href={url} class={x(styles.way)}>
+				<time datetime={day.toISOString()}>
+					{day.toLocaleDateString(isChinese ? "zh-CN" : "en-US", {
+						dateStyle: "long",
+						timeZone: "UTC",
+					})}
+				</time>
+			</a>
+		)}
+	</p>
+</figure>

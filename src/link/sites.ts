@@ -71,10 +71,9 @@ function apple(host: string) {
 		if (one) {
 			src.searchParams.set("i", one);
 		}
-		src.searchParams.set("theme", "auto");
 		const isOne = !!one || /\/song\//u.test(url.pathname);
 		return {
-			src: src.href,
+			src: `${src.href}${src.search ? "&" : "?"}theme={theme}`,
 			// A whole podcast is a wide picture of it, and an album has its songs under each other.
 			...(host.includes("podcasts") && !isOne ? { ratio: WIDE } : { height: isOne ? 175 : 450 }),
 			keeps: true,
@@ -176,7 +175,7 @@ const film = (ratio: number, starts = "autoplay=1") => ({ ratio, starts });
 const post = (
 	pattern: RegExp,
 	src: (id: string, rest: string) => string,
-	more: Pick<Player, "here" | "light"> = {},
+	more: Pick<Player, "here" | "light" | "scheme"> = {},
 ) => byId(pattern, src, { grows: true, ...more });
 
 const SITES: Site[] = [
@@ -384,6 +383,7 @@ const SITES: Site[] = [
 		player: post(
 			/\/status(?:es)?\/(\d+)/u,
 			(id) => `https://platform.twitter.com/embed/Tweet.html?id=${id}&dnt=true&theme={theme}`,
+			{ scheme: "light" },
 		),
 	},
 	{
@@ -419,6 +419,7 @@ const SITES: Site[] = [
 		player: post(
 			/^\/(?:s\/)?(\w{4,})\/(\d+)$/u,
 			(who, id) => `https://t.me/${who}/${id}?embed=1&dark={dark}`,
+			{ scheme: "light dark" },
 		),
 	},
 	{

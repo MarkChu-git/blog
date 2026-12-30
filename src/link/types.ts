@@ -18,6 +18,12 @@ export interface Player {
 	light?: boolean;
 	/** The same, but it is a drawing: turned round, it is as good on a dark page. */
 	turns?: boolean;
+	/**
+	 * What its page says of a scheme, where that is not the theme it wears: the browser paints white
+	 * or black behind a frame that says another one than its page. "light" is also what one is that
+	 * says nothing, and "light dark" is that of the system, whatever was chosen here.
+	 */
+	scheme?: "light" | "light dark";
 	/** Music that keeps the card of its own site, in the place of the record (Song.astro). */
 	keeps?: boolean;
 	/** Music whose player does what the key on our card says, out of sight (src/scripts/deck.ts). */

@@ -7,8 +7,14 @@ type RenderOptions = NonNullable<Parameters<AstroContainer["renderToString"]>[1]
 
 let containerPromise: Promise<AstroContainer> | undefined;
 
+async function createContainer() {
+	const container = await AstroContainer.create();
+	container.addServerRenderer({ name: "@astrojs/react", renderer: reactRenderer });
+	return container;
+}
+
 function getContainer(): Promise<AstroContainer> {
-	containerPromise ??= AstroContainer.create();
+	containerPromise ??= createContainer();
 	return containerPromise;
 }
 
@@ -23,8 +29,7 @@ export async function renderPage(
 	page: Component,
 	{ path, params }: { path: string; params: Record<string, string> },
 ) {
-	const container = await AstroContainer.create();
-	container.addServerRenderer({ name: "@astrojs/react", renderer: reactRenderer });
+	const container = await createContainer();
 	const response = await container.renderToResponse(page, {
 		params,
 		partial: false,
