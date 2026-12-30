@@ -285,7 +285,7 @@ describe("the wave of a song", () => {
 	])("is not looked for on a page that %s", async (_, html, status) => {
 		const asked = answer(new Response(html, { status }), Response.json(wave));
 		await expect(waveOf(song)).resolves.toBeUndefined();
-		expect(asked).toHaveBeenCalledOnce();
+		expect(asked.mock.calls).toStrictEqual([[song, KEPT_A_WEEK]]);
 	});
 
 	it("is not drawn from an error", async () => {
