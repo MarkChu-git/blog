@@ -668,11 +668,20 @@ a:active:not(.astryx-button) {
 	scroll-timeline: --lens inline;
 	scroll-snap-type: x mandatory;
 }
-/* All of that is a lot to lay out. While the page takes the place of another one it waits, below the
-   window, until nothing moves (visit.ts). */
-[data-visited="now"] [data-focus] {
+/* Put off: all of that is a lot to lay out, and so is a long text. While the page takes the place of
+   another one what is below the window waits until nothing moves, and then comes in five
+   steps (visit.ts). */
+[data-visited="5"] [data-focus] {
 	content-visibility: hidden;
 	contain-intrinsic-block-size: var(--tall, 28rem);
+}
+[data-visited="5"] .prose > :nth-child(n + 12),
+[data-visited="4"] .prose > :nth-child(n + 20),
+[data-visited="3"] .prose > :nth-child(n + 30),
+[data-visited="2"] .prose > :nth-child(n + 42),
+[data-visited="1"] .prose > :nth-child(n + 60) {
+	content-visibility: hidden;
+	contain-intrinsic-block-size: 5rem;
 }
 [data-focus]::-webkit-scrollbar {
 	display: none;

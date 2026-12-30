@@ -53,6 +53,14 @@ describe("what is said of a song", () => {
 		await expect(saidOf(link(album))).resolves.toMatchObject({ title: "It" });
 	});
 
+	it("keeps the cover of an album that is called what its singer is", async () => {
+		const album = { site: "Someone", title: "Someone, by Someone", cover: "https://a.test/a.jpg" };
+		await expect(saidOf(link(album))).resolves.toMatchObject({
+			title: "Someone",
+			cover: "https://a.test/a.jpg",
+		});
+	});
+
 	it("asks NetEase, whose pages only say what NetEase is", async () => {
 		const album = { name: "叶惠美", picUrl: "https://a.test/song.jpg" };
 		answer({ songs: [{ name: "晴天", artists: [{ name: "周杰伦" }], album }] });

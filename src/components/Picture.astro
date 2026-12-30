@@ -1,9 +1,11 @@
 ---
 /** A picture in a text, in the sizes a column can show (src/utils/cover-image.ts). */
-import { wholeImage } from "../utils/cover-image";
+import { loadingOf, wholeImage } from "../utils/cover-image";
 
 export interface Props {
 	attributes: Record<string, string>;
+	/** It is on the screen from the start (openingOf in src/inkstone/html.ts). */
+	isFirst?: boolean;
 }
 
 const { src, alt = "", width, height, class: name } = Astro.props.attributes;
@@ -26,6 +28,6 @@ const image = await wholeImage(
 	width={image.width}
 	height={image.height}
 	class={name}
-	loading="lazy"
+	{...loadingOf(Astro.props.isFirst)}
 	decoding="async"
 />

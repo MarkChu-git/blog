@@ -232,22 +232,25 @@ test.describe("typing filters the list", () => {
 					name: /light-dark\(\)/u,
 				}),
 		).toBeVisible();
-		// A search hit for a page the menu already lists is shown once, as the menu entry.
-		const searched = page.waitForResponse((r) => {
-			const url = new URL(r.url());
-			return url.pathname.endsWith("/search.json") && url.searchParams.get("q") === "about";
-		});
-		await input(page).fill("about");
-		await searched;
-		await expect(
-			dialog(page).getByRole("group", { name: "Go to" }).getByRole("option", {
-				name: TITLE.page,
-				exact: true,
+	});
+
+	test("a search hit for a page the menu already lists is shown once, as the menu entry", async ({
+		page,
+	}) => {
+		await page.route("**/search.json*", (route) =>
+			route.fulfill({
+				json: { items: [{ url: "/series", collection: "pages", title: "Series", snippet: "" }] },
 			}),
-		).toBeVisible();
-		await expect(dialog(page).getByRole("option", { name: TITLE.page, exact: true })).toHaveCount(
-			1,
 		);
+		await openPalette(page);
+		const searched = page.waitForResponse(/\/search\.json/u);
+		await input(page).fill("series");
+		await searched;
+		const entry = { name: "Series", exact: true };
+		await expect(
+			dialog(page).getByRole("group", { name: "Go to" }).getByRole("option", entry),
+		).toBeVisible();
+		await expect(dialog(page).getByRole("option", entry)).toHaveCount(1);
 	});
 
 	test("local commands come before API results for the same query", async ({ page }) => {

@@ -22,7 +22,7 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
 	title: "Mark’s Blog",
 	tagline: { en: "Good enough isn’t.", zh: "够好，还不够。" },
-	menu: ["/posts", "/notes", "/series", "/pages/about"],
+	menu: ["/posts", "/notes", "/series"],
 	credit: { label: "Written in Inkstone", href: "https://inkstone.tuuhub.com" },
 	inkstone: "https://write.markos.cat",
 };

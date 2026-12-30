@@ -5,12 +5,13 @@
  */
 import render from "dom-serializer";
 import {
+	cloneNode,
 	isTag,
 	isText,
+	Text,
 	type ChildNode,
 	type Element,
 	type ParentNode,
-	type Text,
 } from "domhandler";
 import { escapeText } from "entities";
 import { DomUtils, parseDocument } from "htmlparser2";
@@ -291,10 +292,39 @@ function withFootnotes(root: ParentNode, name: string): void {
 	}
 }
 
+/** The box of a list of things to do is called what is beside it: Inkstone writes no label. */
+function nameBoxes(root: ParentNode): void {
+	const labelled = new Set(
+		DomUtils.getElementsByTagName("label", root).map((label) => label.attribs.for),
+	);
+	for (const box of DomUtils.getElementsByTagName("input", root)) {
+		const { type, id, "aria-label": name, "aria-labelledby": by } = box.attribs;
+		const { parent } = box;
+		const item = isNamed(parent as ChildNode, "p") ? parent?.parent : parent;
+		const isNamedAlready = [name, by].some(Boolean) || (id && labelled.has(id));
+		if (type !== "checkbox" || isNamedAlready || !isNamed(item as ChildNode, "li")) {
+			continue;
+		}
+		// What is to be done for it has boxes of its own.
+		const own = cloneNode(parent as Element, true);
+		for (const list of DomUtils.getElementsByTagName((tag) => tag === "ul" || tag === "ol", own)) {
+			DomUtils.removeElement(list);
+		}
+		for (const picture of DomUtils.getElementsByTagName("img", own)) {
+			DomUtils.replaceElement(picture, new Text(DomUtils.getAttributeValue(picture, "alt") ?? ""));
+		}
+		const said = plainText([own]);
+		if (said) {
+			box.attribs["aria-label"] = said;
+		}
+	}
+}
+
 /** The text as a tree: for whoever wants to look into it, or change it, before it is drawn. */
 export function parse(html: string, name = ""): ChildNode[] {
 	const root = parseDocument(html);
 	withFootnotes(root, name);
+	nameBoxes(root);
 	return root.children;
 }
 
@@ -316,6 +346,28 @@ const BLOCKS = new Set([
 	"th",
 	"br",
 ]);
+
+/** About as much text as there is on the first screen of a phone, under the title. */
+const FIRST_SCREEN = 500;
+
+/** How much there is to read in a piece. */
+function lengthOf(piece: Piece): number {
+	if (piece.kind === "html") {
+		return plainText(parseDocument(piece.html).children).length;
+	}
+	if (piece.kind === "callout") {
+		return piece.pieces.reduce((sum, inside) => sum + lengthOf(inside), 0);
+	}
+	return piece.kind === "code" ? piece.code.length : 0;
+}
+
+/** What has the first picture of a text, if that can be seen without scrolling. */
+export function openingOf(pieces: Piece[]): Piece | undefined {
+	const all = pieces.flatMap((piece) => (piece.kind === "element" ? piece.pieces : [piece]));
+	const at = all.findIndex(({ kind }) => kind === "image" || kind === "link");
+	const before = all.slice(0, Math.max(at, 0)).reduce((sum, piece) => sum + lengthOf(piece), 0);
+	return before < FIRST_SCREEN ? all.at(at === -1 ? all.length : at) : undefined;
+}
 
 /** The text in words, for search and for descriptions. */
 export function plainText(nodes: ChildNode[]): string {

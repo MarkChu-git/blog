@@ -13,7 +13,7 @@ import { instagramPost } from "../link/instagram";
 import { linkPicture } from "../link/picture";
 import { postAddress } from "../link/post";
 import type { LinkData } from "../link/types";
-import { coverImage } from "../utils/cover-image";
+import { coverImage, loadingOf } from "../utils/cover-image";
 import Instagram from "./Instagram.astro";
 import LinkCard from "./LinkCard.astro";
 import { link as styles, player as players, post, stage } from "./looks/link";
@@ -25,6 +25,8 @@ import Sound from "./Sound.astro";
 
 export interface Props {
 	link: LinkData;
+	/** It is on the screen from the start (openingOf in src/inkstone/html.ts). */
+	isFirst?: boolean;
 }
 
 const WORDS = {
@@ -42,7 +44,7 @@ const MAY_ASK = new Set([new URL(INKSTONE).host, "i.ytimg.com"]);
 /** The shape every site draws its picture for links in. */
 const OPEN_GRAPH = 1200 / 630;
 
-const { link: given } = Astro.props;
+const { link: given, isFirst } = Astro.props;
 /** A picture that lies at Inkstone may be written without its host. */
 const link = { ...given, cover: given.cover && new URL(given.cover, INKSTONE).href };
 const words = Astro.currentLocale === "zh" ? WORDS.zh : WORDS.en;
@@ -105,7 +107,7 @@ const begun =
 {instagram ? (
 	<Instagram url={url} post={instagram} />
 ) : isRecord ? (
-	<Song link={link} frame={{ ...frame, src: begun }} />
+	<Song link={link} isFirst={isFirst} frame={{ ...frame, src: begun }} />
 ) : player?.file && link.kind === "sound" ? (
 	<Sound src={player.src} title={title} />
 ) : (
@@ -145,7 +147,7 @@ const begun =
 							sizes="(max-width: 720px) 100vw, 680px"
 							alt=""
 							class:list={["embed-cover", x(styles.cover, stage.cover)]}
-							loading="lazy"
+							{...loadingOf(isFirst)}
 						/>
 					)}
 					<span class={x(stage.key)} aria-hidden="true">
@@ -165,7 +167,7 @@ const begun =
 			</details>
 		) : isFrame ? (
 			<>
-				<LinkCard link={link} picture={picture} isWaiting />
+				<LinkCard link={link} picture={picture} isFirst={isFirst} isWaiting />
 				<iframe
 					{...frame}
 					class={x(inFrame, players.inPlace, isTall && stage.tall)}
@@ -188,7 +190,7 @@ const begun =
 						sizes="(max-width: 720px) 100vw, 640px"
 						alt=""
 						class:list={["embed-cover", x(styles.cover, post.cover)]}
-						loading="lazy"
+						{...loadingOf(isFirst)}
 					/>
 				)}
 				<p class={x(styles.under)}>
@@ -208,7 +210,7 @@ const begun =
 				</p>
 			</div>
 		) : (
-			<LinkCard link={link} picture={picture} />
+			<LinkCard link={link} picture={picture} isFirst={isFirst} />
 		)}
 		{isNamed && (
 			<figcaption class={x(styles.under)}>

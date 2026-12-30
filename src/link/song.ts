@@ -149,7 +149,7 @@ export async function saidOf(link: LinkData): Promise<Said> {
 	}).find(Boolean);
 	const by = who ?? (author === site ? undefined : author);
 	// NetEase tells Inkstone only what it is itself, with its own logo.
-	if (title !== site && (by || cover)) {
+	if (link.title !== site && (by || cover)) {
 		// Without a player there is room to say more, and a game has no singer.
 		return { title, by: by ?? (link.player ? undefined : text), cover };
 	}

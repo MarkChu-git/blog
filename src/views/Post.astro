@@ -93,7 +93,7 @@ const meta = {
 			<ArticleOutline client:media="(min-width: 1100px)" label={shellStrings[locale].onThisPage} />
 		</div>
 
-		<Prose text={entry.html} />
+		<Prose text={entry.html} isOpening={!image} />
 		<ArticleTags
 			tags={entry.tags.map(({ slug, label }) => ({ label, href: groupPath(locale, "tag", slug) }))}
 		/>

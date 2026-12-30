@@ -177,9 +177,7 @@ function changeTray(doc: Document) {
 	const theirs = keysOf(doc);
 	for (const [i, key] of keysOf(mine).entries()) {
 		const like = theirs[i];
-		if (key.className !== like.className) {
-			key.className = like.className;
-		}
+		key.className = like.className;
 		const current = like.getAttribute("aria-current");
 		if (current) {
 			key.setAttribute("aria-current", current);
@@ -258,7 +256,7 @@ function show(name: string, page: Page) {
 	delete page.main;
 	shown = { name, since: known.get(name)?.since ?? performance.now() };
 	// It is there at once instead of coming in (global.css, "Load-in").
-	next.dataset.visited = "now";
+	next.dataset.visited = "5";
 	// A scroller forgets where it was when it is taken out of the page.
 	for (const view of old.querySelectorAll<HTMLElement>("[data-focus]:not([data-turned])")) {
 		view.dataset.turned = String(view.scrollLeft);
@@ -300,6 +298,34 @@ function isMorph(from: Part, to: Part): boolean {
 /** How far down each entry of the history was left: Safari mixes them up when the page changes. */
 const left = new Map<string, number>();
 
+function completeNext(page: HTMLElement) {
+	whenIdle(() => {
+		complete(page, false);
+	});
+}
+
+/** Everything on the page is there, or the next part of what was put off (global.css, "Put off"). */
+function complete(page: HTMLElement, isAll = true) {
+	const { visited } = page.dataset;
+	// Left again before that, it waits until it is back.
+	if (!visited || page !== shownPage()) {
+		return;
+	}
+	page.dataset.visited = isAll || visited === "1" ? "" : String(Number(visited) - 1);
+	// Where its scrollers were when it was left.
+	for (const view of page.querySelectorAll<HTMLElement>("[data-turned]")) {
+		view.scrollTo({ left: Number(view.dataset.turned), behavior: "instant" });
+		delete view.dataset.turned;
+	}
+	completeNext(page);
+}
+
+/** Once the raised key of the masthead stands and there is time. */
+async function completeLater(page: HTMLElement) {
+	await Promise.allSettled(slides().map(({ finished }) => finished));
+	completeNext(page);
+}
+
 /** The top of the page, a heading, or where somebody was before; at once, whatever a link does. */
 function place({ destination, navigationType }: NavigateEvent) {
 	const behavior = "instant";
@@ -307,50 +333,19 @@ function place({ destination, navigationType }: NavigateEvent) {
 	const id = decodeURIComponent(hash.slice(1));
 	const heading = id && document.querySelector(`#${CSS.escape(id)}`);
 	const top = navigationType === "traverse" ? left.get(destination.key) : undefined;
+	const page = shownPage();
+	const lens = page.querySelector("[data-focus]");
+	// How far down that is takes all that is above it.
+	if (lens ? lens.getBoundingClientRect().top < innerHeight : heading || top) {
+		complete(page);
+	}
 	if (heading && top === undefined) {
 		heading.scrollIntoView({ behavior });
 	} else {
 		window.scrollTo({ top: top ?? 0, behavior });
 	}
-	completeLater(shownPage());
+	void completeLater(page);
 	document.dispatchEvent(new Event(CHANGED));
-}
-
-/** Everything on the page is there, also what was put off (global.css, "Thoughts"). */
-function complete(page: HTMLElement) {
-	// Left again before that, it waits until it is back.
-	if (page.dataset.visited === "" || page !== shownPage()) {
-		return;
-	}
-	page.dataset.visited = "";
-	// Where its scrollers were when it was left.
-	for (const view of page.querySelectorAll<HTMLElement>("[data-turned]")) {
-		view.scrollTo({ left: Number(view.dataset.turned), behavior: "instant" });
-		delete view.dataset.turned;
-	}
-}
-
-/** Once the raised key of the masthead stands and there is time, or now if it can be seen. */
-function completeLater(page: HTMLElement) {
-	const later = page.querySelector("[data-focus]");
-	if (!later || later.getBoundingClientRect().top < innerHeight) {
-		complete(page);
-		return;
-	}
-	// Whoever scrolls may be on the way there.
-	const soon = () => {
-		complete(page);
-		document.removeEventListener("scroll", onScroll);
-	};
-	const onScroll = () => {
-		if (scrollY > 0) {
-			soon();
-		}
-	};
-	document.addEventListener("scroll", onScroll, { passive: true });
-	void Promise.allSettled(slides().map(({ finished }) => finished)).then(() => {
-		whenIdle(soon);
-	});
 }
 
 let latest: NavigateEvent | undefined;
@@ -490,9 +485,12 @@ function lookAhead(page: HTMLElement) {
 }
 
 function expect(e: Event) {
-	const name = nameIn((e.target as Element).closest<HTMLAnchorElement>("a[href]"));
+	const link = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
+	const name = nameIn(link);
 	if (name) {
 		void load(name).then((page) => page && fetchSheets(page.doc));
+	} else if (!link && e.type === "pointerdown") {
+		complete(shownPage()); // The table of contents, say, asks where everything is.
 	}
 }
 
@@ -516,6 +514,16 @@ function start() {
 		return; // Then at least Cloudflare has them ready.
 	}
 	navigation.addEventListener("navigate", onNavigate);
+	// Whoever scrolls may be on the way to what is not there yet.
+	document.addEventListener(
+		"scroll",
+		() => {
+			if (scrollY > 0) {
+				complete(shownPage());
+			}
+		},
+		{ passive: true },
+	);
 
 	let resting = 0;
 	document.addEventListener("pointerover", (e) => {

@@ -2,6 +2,7 @@
 /** A link as a card made here: where it leads, what it is called, and its picture (looks/link.ts). */
 import { markOf } from "../link/icons";
 import type { LinkData } from "../link/types";
+import { loadingOf } from "../utils/cover-image";
 import { card, link as styles, post } from "./looks/link";
 import { x } from "./looks/x";
 
@@ -10,9 +11,11 @@ export interface Props {
 	picture?: { src: string; srcSet?: string };
 	/** It holds the place of what its own site has for it, until that is there. */
 	isWaiting?: boolean;
+	/** It is on the screen from the start (openingOf in src/inkstone/html.ts). */
+	isFirst?: boolean;
 }
 
-const { link, picture, isWaiting } = Astro.props;
+const { link, picture, isWaiting, isFirst } = Astro.props;
 const { url, site, title, author, text } = link;
 const mark = markOf(url, link.kind === "post");
 ---
@@ -46,7 +49,7 @@ const mark = markOf(url, link.kind === "post");
 			sizes="(max-width: 520px) 100vw, 260px"
 			alt=""
 			class:list={["embed-cover", x(styles.cover, card.cover, isWaiting && card.waitingCover)]}
-			loading="lazy"
+			{...loadingOf(isFirst)}
 		/>
 	)}
 </a>

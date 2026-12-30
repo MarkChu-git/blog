@@ -7,6 +7,7 @@
  */
 import { markOf } from "../link/icons";
 import type { Look } from "../link/look";
+import { loadingOf } from "../utils/cover-image";
 import { cover, song, songLook } from "./looks/song";
 import { type Wear, x } from "./looks/x";
 
@@ -16,12 +17,14 @@ export interface Props {
 	picture?: string;
 	/** The player comes over it. */
 	isUnder?: boolean;
+	/** It is on the screen from the start (openingOf in src/inkstone/html.ts). */
+	isFirst?: boolean;
 }
 
 /** For a site without a mark. */
 const NOTE = "M20 3v13.5a3.5 3.5 0 1 1-2-3.16V7.4L10 9v9.5a3.5 3.5 0 1 1-2-3.16V5.4L20 3Z";
 
-const { url, look, picture, isUnder } = Astro.props;
+const { url, look, picture, isUnder, isFirst } = Astro.props;
 const hasDisc = ["record", "turntable", "cd"].includes(look) || (!picture && look !== "tape");
 const hasSleeve = look !== "turntable" && look !== "tape";
 const wears = songLook(look);
@@ -30,7 +33,12 @@ const picturesLook = (...more: Wear[]) => ["embed-cover", x(cover.picture, more)
 
 <span class={x(cover.root, wears.cover, isUnder && song.under)} aria-hidden="true">
 	{picture && ["code", "wave"].includes(look) && (
-		<img src={picture} alt="" loading="lazy" class:list={picturesLook(cover.air, wears.air)} />
+		<img
+			src={picture}
+			alt=""
+			{...loadingOf(isFirst)}
+			class:list={picturesLook(cover.air, wears.air)}
+		/>
 	)}
 	{hasDisc && (
 		<span
@@ -50,7 +58,7 @@ const picturesLook = (...more: Wear[]) => ["embed-cover", x(cover.picture, more)
 					</svg>
 				)}
 				{picture && look !== "cd" && (
-					<img src={picture} alt="" loading="lazy" class:list={picturesLook()} />
+					<img src={picture} alt="" {...loadingOf(isFirst)} class:list={picturesLook()} />
 				)}
 			</span>
 		</span>
@@ -65,7 +73,12 @@ const picturesLook = (...more: Wear[]) => ["embed-cover", x(cover.picture, more)
 	{look === "tape" && (
 		<span class={x(cover.cassette)}>
 			{picture && (
-				<img src={picture} alt="" loading="lazy" class:list={picturesLook(cover.sticker)} />
+				<img
+					src={picture}
+					alt=""
+					{...loadingOf(isFirst)}
+					class:list={picturesLook(cover.sticker)}
+				/>
 			)}
 			<span class={x(cover.window)} data-part="window">
 				<span class={x(cover.label, cover.reel)} />
@@ -77,7 +90,7 @@ const picturesLook = (...more: Wear[]) => ["embed-cover", x(cover.picture, more)
 		<img
 			src={picture}
 			alt=""
-			loading="lazy"
+			{...loadingOf(isFirst)}
 			class:list={picturesLook(cover.sleeve, wears.sleeve)}
 			data-part="sleeve"
 		/>

@@ -74,7 +74,7 @@ test.describe("document head", () => {
 			}
 		});
 		await page.goto("/posts");
-		const menu = ["/", "/notes", "/pages/about", "/series"];
+		const menu = ["/", "/notes", "/series"];
 		await expect.poll(() => ahead.filter((path) => menu.includes(path)).toSorted()).toEqual(menu);
 		await expect.poll(() => ahead.filter((path) => path.startsWith("/posts/")).length).toBe(6);
 		expect(new Set(ahead).size, "each of them once").toBe(ahead.length);

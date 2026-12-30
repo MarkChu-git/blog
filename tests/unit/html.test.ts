@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { htmlOf, parse, piecesOf, plainText, type Piece } from "../../src/inkstone/html";
+import { htmlOf, openingOf, parse, piecesOf, plainText, type Piece } from "../../src/inkstone/html";
 
 const only = (html: string): Piece | undefined => {
 	const pieces = piecesOf(html);
@@ -170,6 +170,63 @@ describe("plainText", () => {
 			),
 		);
 		expect(words).toBe("One two three 4");
+	});
+});
+
+const namesIn = (text: string) =>
+	[...htmlOf(parse(text)).matchAll(/<input[^>]*>/gu)].map(
+		([box]) => /aria-label="([^"]*)"/u.exec(box)?.[1],
+	);
+
+describe("a list of things to do", () => {
+	it("calls each box what is beside it, for whoever does not see it", () => {
+		const [list] = piecesOf(
+			'<ul class="contains-task-list"><li><input type="checkbox" disabled checked> Water the <em>plants</em></li></ul>',
+		);
+		expect(list).toStrictEqual({
+			kind: "html",
+			html: expect.stringContaining('aria-label="Water the plants"') as string,
+		});
+	});
+
+	it("does not say what is under it, and says what a picture shows", () => {
+		const box = '<input type="checkbox">';
+		expect(namesIn(`<ul><li>${box} All<ul><li>${box} One</li></ul></li></ul>`)).toStrictEqual([
+			"All",
+			"One",
+		]);
+		expect(namesIn(`<ul><li>${box}<img src="/a.png" alt="A tap"></li></ul>`)).toStrictEqual([
+			"A tap",
+		]);
+	});
+
+	it("leaves what has a name, and what is no such box", () => {
+		expect(namesIn('<p><input type="submit" value="Send"> Now</p>')).toStrictEqual([undefined]);
+		expect(namesIn('<label><input type="checkbox"> Yes</label>')).toStrictEqual([undefined]);
+		expect(namesIn('<p><input type="checkbox"> No list</p>')).toStrictEqual([undefined]);
+		expect(
+			namesIn('<ul><li><input type="checkbox" id="a"> A <label for="a">Yes</label></li></ul>'),
+		).toStrictEqual([undefined]);
+		expect(namesIn('<ul><li><p><input type="checkbox"> A</p></li></ul>')).toStrictEqual(["A"]);
+		expect(namesIn('<ul><li><input type="checkbox" aria-label="Mine"> A</li></ul>')).toStrictEqual([
+			"Mine",
+		]);
+	});
+});
+
+const opening = (text: string) => openingOf(piecesOf(text))?.kind;
+
+describe("the first picture", () => {
+	const image = '<figure class="kg-card kg-image-card"><img src="/a.png" alt=""></figure>';
+
+	it("is one that is on the screen before anybody scrolls", () => {
+		expect(opening(`<p>Hello</p>${image}${image}`)).toBe("image");
+		expect(opening(`<p>${"word ".repeat(200)}</p>${image}`)).toBeUndefined();
+		const slip =
+			'<div class="kg-card kg-callout-card kg-callout-card-blue"><div class="kg-callout-text">Mind</div></div>';
+		expect(opening(`${slip}<p>Hello</p>${image}`)).toBe("image");
+		expect(opening("<p>Hello</p>")).toBeUndefined();
+		expect(opening("")).toBeUndefined();
 	});
 });
 

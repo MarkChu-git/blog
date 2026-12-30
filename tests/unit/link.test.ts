@@ -17,7 +17,15 @@ const playerOf = (address: string) => {
 	return url && knownSite(url).player?.src;
 };
 
+const nameOf = (address: string) => knownSite(new URL(address)).name;
+
 describe("players that follow from the address", () => {
+	it("calls only the maps of Google that", () => {
+		expect(nameOf("https://www.google.com/maps?q=a")).toBe("Google Maps");
+		expect(nameOf("https://maps.google.com/?q=a")).toBe("Google Maps");
+		expect(nameOf("https://www.google.com/about/")).toBeUndefined();
+	});
+
 	it.each([
 		["https://youtu.be/dQw4w9WgXcQ?si=x", "youtube-nocookie.com/embed/dQw4w9WgXcQ"],
 		["https://www.youtube.com/shorts/dQw4w9WgXcQ", "youtube-nocookie.com/embed/dQw4w9WgXcQ"],
@@ -97,6 +105,8 @@ describe("players that follow from the address", () => {
 			"https://www.mixcloud.com/somebody/uploads/",
 			"https://store.steampowered.com/",
 			"https://soundcloud.com/somebody",
+			// A search is no place.
+			"https://www.google.com/search?q=west+lake",
 			// The one it has is empty, and would play nothing.
 			"https://y.qq.com/n/ryqq/songDetail/0039MnYb0qxYhV",
 		]) {
@@ -236,6 +246,7 @@ describe("a frame", () => {
 		const show = "https://embed.podcasts.apple.com/us/podcast/a/id1";
 		expect(frame(`src="${show}"`)?.player).toMatchObject({ ratio: 16 / 9 });
 		expect(frame(`src="${show}?i=2"`)?.player).toMatchObject({ height: 175 });
+		expect(frame(`src="${show}?i="`)?.player).toMatchObject({ ratio: 16 / 9 });
 	});
 
 	it.each([

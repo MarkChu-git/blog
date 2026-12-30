@@ -573,7 +573,7 @@ test.describe("the masthead while reading", () => {
 	});
 
 	test("on two lines, in a very narrow window, it still draws in and opens", async ({ page }) => {
-		await page.setViewportSize({ width: 300, height: 700 });
+		await page.setViewportSize({ width: 260, height: 700 });
 		await open(page, ARTICLE);
 		const tray = page.locator("[data-tray]");
 		const height = () => tray.evaluate((el) => el.getBoundingClientRect().height);

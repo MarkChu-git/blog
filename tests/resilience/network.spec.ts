@@ -210,9 +210,7 @@ test.describe("JavaScript blocked", () => {
 				.getByRole("link")
 				.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
 			const { locale } = splitLocale(path);
-			expect(hrefs).toEqual(
-				["/posts", "/notes", "/series", PATH.page].map((url) => localePath(locale, url)),
-			);
+			expect(hrefs).toEqual(["/posts", "/notes", "/series"].map((url) => localePath(locale, url)));
 		});
 	}
 
@@ -684,7 +682,7 @@ test.describe("rapid navigation and history", () => {
 		const errors = watchUncaught(page);
 		await page.goto("/");
 		await page.waitForLoadState("networkidle");
-		for (const name of ["Writing", "Notes", "Series", "About", "Writing"]) {
+		for (const name of ["Writing", "Notes", "Series", "Writing"]) {
 			await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name }).click();
 		}
 		await lastRequestsSettled(page);

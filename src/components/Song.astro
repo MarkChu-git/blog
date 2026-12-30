@@ -23,9 +23,11 @@ export interface Props {
 	link: LinkData;
 	/** What a frame of another site may do (LinkFace.astro). */
 	frame: astroHTML.JSX.IframeHTMLAttributes;
+	/** It is on the screen from the start (openingOf in src/inkstone/html.ts). */
+	isFirst?: boolean;
 }
 
-const { link, frame } = Astro.props;
+const { link, frame, isFirst } = Astro.props;
 const { url, site, player } = link;
 const place = new URL(url);
 const look = lookOf(place);
@@ -42,7 +44,7 @@ const words = { url, site, title, by, code: code?.src, wave, look, isTall };
 const picture = cover
 	? await linkPicture(cover.replace(/(music\.126\.net\/[^?]+).*$/u, "$1?param=400y400"))
 	: undefined;
-const face = { url, picture: picture?.src, look };
+const face = { url, picture: picture?.src, look, isFirst };
 const wears = songLook(look, { isSleeved: !!picture });
 const isBare = isThing(look);
 /** What scripts and tests know it by. */
