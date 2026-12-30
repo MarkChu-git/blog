@@ -70,10 +70,12 @@ function said(element: Element | undefined): string | undefined {
 
 /** `12.5px` or `60%` of a style, as a number. */
 function measure(element: Element | undefined, name: string): number | undefined {
-	const digits = new RegExp(String.raw`(?:^|;)\s*${name}:\s*([\d.]+)(?:px|%)`, "u").exec(
-		attribute(element, "style"),
-	)?.[1];
-	return digits === undefined ? undefined : Number(digits);
+	const rule = attribute(element, "style")
+		.split(";")
+		.map((one) => one.trim())
+		.find((one) => one.startsWith(`${name}:`));
+	const size = rule?.slice(name.length + 1).replace(/(?:px|%)$/u, "");
+	return size ? Number(size) : undefined;
 }
 const pictureOf = (element: Element | undefined) =>
 	/background-image:\s*url\(['"]?(https:\/\/[^'")]+)/u.exec(attribute(element, "style"))?.[1];
@@ -218,7 +220,10 @@ async function ask(url: string, keep: number): Promise<string | undefined> {
 			cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": keep } },
 			signal: AbortSignal.timeout(2500),
 		});
-		return response.ok ? await response.text() : undefined;
+		if (!response.ok) {
+			return undefined;
+		}
+		return await response.text();
 	} catch {
 		// Too slow, or not to be reached: there is what Inkstone has kept, and Telegram's own frame.
 		return undefined;
