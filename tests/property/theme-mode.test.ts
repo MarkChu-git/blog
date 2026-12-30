@@ -24,16 +24,19 @@ function clearCookies() {
 }
 
 /** The script that puts the stored choice on the page before the first paint. */
-const [, headScript] =
-	/<script is:inline>(?<code>[\s\S]*?)<\/script>/u.exec(
-		readFileSync("src/layouts/Base.astro", "utf8"),
-	) ?? [];
+const headScript = [
+	...readFileSync("src/layouts/Base.astro", "utf8").matchAll(
+		/<script is:inline>(?<code>[\s\S]*?)<\/script>/gu,
+	),
+]
+	.map(([, code]) => code ?? "")
+	.find((code) => code.includes("document.cookie"));
 
 /** The mode a page starts in with the cookies there are. */
 function storedMode(): ThemeMode {
 	delete document.documentElement.dataset.theme;
 	const script = document.createElement("script");
-	script.textContent = headScript;
+	script.textContent = headScript ?? "";
 	document.head.appendChild(script);
 	script.remove();
 	return currentThemeMode();
