@@ -289,7 +289,7 @@ a:active:not(.astryx-button) {
 	border-color: transparent;
 	forced-color-adjust: none;
 }
-:root .tray-glass > .border-glow-card::before {
+:root :is(.tray-glass, .tray-end) > .border-glow-card::before {
 	display: none;
 }
 [data-flight] > :is(.tray-half, .tray-pane) {
@@ -320,10 +320,6 @@ a:active:not(.astryx-button) {
 [data-flight][data-tucked] > .border-glow-card,
 [data-flight][data-tucked] :is(.tray-depth, .tray-pane) {
 	scale: 0.92;
-}
-:root [data-flight] > .border-glow-card::before,
-:root [data-flight] > .border-glow-card > .edge-light {
-	visibility: hidden;
 }
 [data-flight][data-tucked] [data-slides] {
 	translate: var(--slide) 0;
@@ -425,22 +421,22 @@ a:active:not(.astryx-button) {
 	}
 }
 /* The tray is glass, and what the component paints under a panel would show through it. Only what
-   is on the border and outside of it stays. */
+   is on the border and outside of it stays. And it stands still: the whole border is lit when the
+   pointer comes, and nothing follows it. The tray lies over a blurred page, and whatever moves in it
+   with the pointer has both put together again for every frame; the keys stuck under it. */
 :root [data-tray] .border-glow-card::before {
+	opacity: 1;
 	mask:
-		conic-gradient(
-			from var(--cursor-angle) at center,
-			black calc(var(--cone-spread) * 1%),
-			transparent calc((var(--cone-spread) + 15) * 1%),
-			transparent calc((100 - var(--cone-spread) - 15) * 1%),
-			black calc((100 - var(--cone-spread)) * 1%)
-		),
-		linear-gradient(black 0 0) padding-box,
+		linear-gradient(black 0 0) padding-box exclude,
 		linear-gradient(black 0 0);
-	mask-composite: intersect, exclude;
 }
 :root [data-tray] .border-glow-card::after {
 	display: none;
+}
+:root [data-tray] .border-glow-card > .edge-light {
+	opacity: 0.6;
+	mask: none;
+	mix-blend-mode: normal;
 }
 @media (min-width: 640px) {
 	:root [data-tray] .border-glow-card {
@@ -449,13 +445,19 @@ a:active:not(.astryx-button) {
 }
 :root [data-tray] .edge-light::before {
 	box-shadow:
-		inset 0 0 0 1px var(--glow-color),
+		inset 0 0 0 1px var(--glow-color-60),
 		0 0 1px 0 var(--glow-color-60),
 		0 0 3px 0 var(--glow-color-50),
 		0 0 6px 0 var(--glow-color-40),
 		0 0 15px 0 var(--glow-color-30),
 		0 0 25px 2px var(--glow-color-20),
 		0 0 50px 2px var(--glow-color-10);
+}
+:root [data-tray] .border-glow-card:not(:hover)::before,
+:root [data-tray][data-flight] .border-glow-card::before,
+:root [data-tray] .border-glow-card:not(:hover) > .edge-light,
+:root [data-tray][data-flight] .border-glow-card > .edge-light {
+	opacity: 0;
 }
 /* The light has a box only while it can be seen: it would otherwise count as part of the page
    around it, and it is costly to draw. */

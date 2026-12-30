@@ -191,6 +191,35 @@ test.describe("sliding the key you are on", () => {
 		await expect(page).toHaveURL("/series");
 	});
 
+	for (const [path, isLate] of [
+		["/series", false],
+		["/series", true],
+		["/archive", true],
+	] as const) {
+		test(`a key pressed on ${path} stands up before its page is there${isLate ? ", also when the code for it is late" : ""}`, async ({
+			page,
+		}) => {
+			const { promise: isPressed, resolve: pressed } = Promise.withResolvers<null>();
+			await page.route(/\/slide\.[^/]+\.js$/u, async (route) => {
+				await (isLate && isPressed);
+				await route.continue();
+			});
+			await open(page, path);
+			// As if the next page never came.
+			await page.evaluate(() => {
+				globalThis.addEventListener("click", (e) => {
+					e.preventDefault();
+				});
+			});
+			const at = await press(page, "Notes");
+			await page.mouse.up();
+			pressed(null);
+			await expect(page.locator("[data-stop][data-near]")).toHaveText("Notes");
+			await expect(raised(page)).toBeVisible();
+			await expect.poll(async () => Math.abs((await markAt(page)) - at.x)).toBeLessThan(1.5);
+		});
+	}
+
 	test("a finger slides it to the cat, and up and down it scrolls the page", async ({
 		browser,
 		baseURL,
