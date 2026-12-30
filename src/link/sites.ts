@@ -87,9 +87,7 @@ function spotify(url: URL): Player | undefined {
 	return id
 		? {
 				src: `https://open.spotify.com/embed/${what}/${id}`,
-				// Lower than this, the list of its songs is cut.
-				height: what === "track" || what === "episode" ? 152 : 352,
-				whole: true,
+				obeys: true,
 			}
 		: undefined;
 }
@@ -102,31 +100,13 @@ function soundcloud(url: URL): Player | undefined {
 	if (!page) {
 		return undefined;
 	}
-	const src = new URL("https://w.soundcloud.com/player/");
-	src.searchParams.set("url", page);
-	for (const part of ["show_artwork", "show_comments", "show_teaser", "buying", "download"]) {
-		src.searchParams.set(part, "false");
-	}
-	return { src: src.href, starts: "auto_play=true", height: 120, light: true };
-}
-
-function deezer(url: URL): Player | undefined {
-	const [what, id] = inPath(url, /\/(track|album|playlist|artist|show|episode)\/(\d+)/u);
-	return id
-		? {
-				src: `https://widget.deezer.com/widget/dark/${what}/${id}?tracklist=false`,
-				whole: true,
-				starts: "autoplay=true",
-				height: 152,
-			}
-		: undefined;
+	const src = `https://w.soundcloud.com/player/?${new URLSearchParams({ url: page }).toString()}`;
+	return { src, obeys: true };
 }
 
 function tidal(url: URL): Player | undefined {
 	const [what, id] = inPath(url, /\/(track|album|playlist)\/([\w-]+)/u);
-	return id
-		? { src: `https://embed.tidal.com/${what}s/${id}`, height: 120, whole: true }
-		: undefined;
+	return id ? { src: `https://embed.tidal.com/${what}s/${id}`, obeys: true } : undefined;
 }
 
 /** `{host}` is this site's own name, which Twitch wants to know. Filled in on the page. */
@@ -304,7 +284,8 @@ const SITES: Site[] = [
 	// Its player for other sites is an old one that played nothing when it was tried from outside of
 	// China, and said so only when it was pressed. So a song there is a CD that leads to it.
 	{ host: /^(?:i\.)?y\.qq\.com$/u, kind: "sound", name: "QQ音乐" },
-	{ host: /(?:^|\.)deezer\.com$/u, kind: "sound", name: "Deezer", player: deezer },
+	// Its player cannot be told to play, and nothing else may play its songs. So one there leads to it.
+	{ host: /(?:^|\.)deezer\.com$/u, kind: "sound", name: "Deezer" },
 	{ host: /(?:^|\.)tidal\.com$/u, kind: "sound", name: "TIDAL", player: tidal },
 	{ host: /(?:^|\.)xiaoyuzhoufm\.com$/u, kind: "sound", name: "小宇宙" },
 	{
@@ -314,8 +295,8 @@ const SITES: Site[] = [
 		player: byId(
 			/^(\/[\w-]+\/(?!uploads|favorites|listens|playlists|stream)[^/]+)\/?$/u,
 			(show) =>
-				`https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&feed=${encodeURIComponent(`${show}/`)}`,
-			{ height: 120, starts: "autoplay=1", whole: true },
+				`https://player-widget.mixcloud.com/widget/iframe/?feed=${encodeURIComponent(`${show}/`)}`,
+			{ obeys: true },
 		),
 	},
 	{ host: /(?:^|\.)(?:bandcamp|castbox)\.(?:com|fm)$/u, kind: "sound" },

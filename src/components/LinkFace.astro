@@ -107,7 +107,7 @@ const begun =
 {instagram ? (
 	<Instagram url={url} post={instagram} />
 ) : isRecord ? (
-	<Song link={link} isFirst={isFirst} frame={{ ...frame, src: begun }} />
+	<Song link={link} isFirst={isFirst} frame={frame} />
 ) : player?.file && link.kind === "sound" ? (
 	<Sound src={player.src} title={title} />
 ) : (

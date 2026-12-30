@@ -7,7 +7,7 @@ import { colorVars } from "@astryxdesign/core/theme/tokens.stylex";
 import * as stylex from "@stylexjs/stylex";
 
 import type { Look } from "../../link/look";
-import { awayMark, panelMark } from "./marks.stylex";
+import { panelMark } from "./marks.stylex";
 import type { Wear } from "./x";
 
 const FORCED = "@media (forced-colors: active)";
@@ -15,7 +15,6 @@ const MOUSE = "@media (hover: hover)";
 const STILL = "@media (prefers-reduced-motion: reduce)";
 /** No room beside the words: the key is on the cover, and the player under it. */
 const PHONE = "@media (max-width: 520px)";
-const DESK = "@media (min-width: 521px)";
 
 /** What is beside the cover starts here. */
 const BESIDE = "calc(var(--box) + var(--way))";
@@ -60,19 +59,6 @@ export const song = stylex.create({
 		backgroundColor: "transparent",
 		boxShadow: "none",
 	},
-	box: { display: "block", padding: 0 },
-	// One with the cover on it is the card itself, in the place of all there was.
-	whole: {
-		outline: {
-			default: null,
-			"[open]": { default: null, ":has(summary:focus-visible)": "2px solid var(--color-accent)" },
-		},
-		outlineOffset: {
-			default: null,
-			"[open]": { default: null, ":has(summary:focus-visible)": "2px" },
-		},
-	},
-	wholeThing: { overflow: { default: null, "[open]": "hidden" } },
 	row: {
 		display: "grid",
 		gridTemplateColumns: `${BESIDE} minmax(0, 1fr) auto`,
@@ -88,33 +74,6 @@ export const song = stylex.create({
 			[PHONE]: `${BESIDE} minmax(0, 1fr)`,
 		},
 	},
-	summary: {
-		listStyle: "none",
-		cursor: "pointer",
-		userSelect: "none",
-		WebkitTouchCallout: "none",
-		borderRadius: { default: null, ":focus-visible": "0.875rem" },
-		outline: { default: null, ":focus-visible": "2px solid var(--text)" },
-		outlineOffset: { default: null, ":focus-visible": "-4px" },
-		minBlockSize: {
-			default: null,
-			[stylex.when.ancestor("[open]", panelMark)]: {
-				default: "calc(var(--height) + 2rem)",
-				[PHONE]: 0,
-			},
-		},
-		"::-webkit-details-marker": { display: "none" },
-	},
-	wholeSummary: {
-		alignContent: { default: null, [stylex.when.ancestor("[open]", panelMark)]: "start" },
-		blockSize: { default: null, [stylex.when.ancestor("[open]", panelMark)]: "var(--height)" },
-		minBlockSize: { default: null, [stylex.when.ancestor("[open]", panelMark)]: 0 },
-	},
-	// The player has come, so the way to its site is gone.
-	under: {
-		visibility: { default: null, [stylex.when.ancestor(":has(a[hidden])", panelMark)]: "hidden" },
-	},
-
 	// The words keep to the record: they give way as it comes out.
 	words: {
 		gridColumn: 2,
@@ -123,32 +82,6 @@ export const song = stylex.create({
 		transitionProperty: { default: "translate", [STILL]: "none" },
 		transitionDuration: "900ms",
 		transitionTimingFunction: "var(--ease-out)",
-	},
-	// The player of its own site comes where they were.
-	givesWay: {
-		visibility: {
-			default: null,
-			[stylex.when.ancestor("[open]", panelMark)]: { default: null, [DESK]: "hidden" },
-		},
-	},
-	wholeKey: {
-		visibility: {
-			default: null,
-			[stylex.when.ancestor("[open]", panelMark)]: { default: null, [DESK]: "hidden" },
-			[stylex.when.ancestor(":has(a[hidden])", panelMark)]: "hidden",
-		},
-	},
-	goes: {
-		display: {
-			default: null,
-			[stylex.when.ancestor("[open]", panelMark)]: { default: null, [PHONE]: "none" },
-		},
-	},
-	keyGoes: {
-		display: {
-			default: "grid",
-			[stylex.when.ancestor("[open]", panelMark)]: { default: "grid", [PHONE]: "none" },
-		},
 	},
 	line: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
 	title: {
@@ -186,6 +119,12 @@ export const song = stylex.create({
 		gridArea: { default: "1 / 3", [PHONE]: "1 / 1" },
 		justifySelf: { default: null, [PHONE]: "start" },
 		zIndex: { default: null, [PHONE]: 2 },
+		// Its place is kept until there is a script to work it.
+		display: "grid",
+		visibility: {
+			default: null,
+			[stylex.when.ancestor(":not([data-ready])", panelMark)]: "hidden",
+		},
 		marginInlineStart: { default: null, [PHONE]: "calc(var(--box) / 2 - 1.5rem)" },
 		inlineSize: "3rem",
 		blockSize: "3rem",
@@ -210,58 +149,17 @@ export const song = stylex.create({
 	},
 	away: { color: "var(--text)", textDecoration: "underline", textUnderlineOffset: "0.25em" },
 
+	// What plays it is never seen, and takes no place. It is as large as the card, since some players
+	// stop at nothing smaller.
 	player: {
-		position: { default: "absolute", [PHONE]: "static" },
-		inset: "0 1rem 0 calc(var(--box) + var(--way) + 2.25rem)",
-		display: "grid",
-		alignItems: "center",
-		padding: { default: null, [PHONE]: "0 0.875rem 0.875rem" },
+		position: "absolute",
+		zIndex: -1,
+		inset: 0,
+		overflow: "hidden",
+		opacity: 0,
+		pointerEvents: "none",
 	},
-	wholePlayer: { display: "contents" },
-	// Until it is there, a way to the same song: some readers cannot reach that site.
-	until: {
-		gridArea: "1 / 1",
-		justifySelf: "center",
-		display: "block",
-		// Nobody comes to it with the keyboard either.
-		visibility: { default: null, "[hidden]": "hidden" },
-		opacity: { default: null, "[hidden]": 0 },
-		pointerEvents: { default: null, "[hidden]": "none" },
-		transitionProperty: { default: null, "[hidden]": "opacity, visibility" },
-		transitionDuration: { default: null, "[hidden]": "200ms" },
-	},
-	wholeUntil: { position: "absolute", inset: "auto auto 0.75rem calc(var(--box) + 2.25rem)" },
-	frame: {
-		gridArea: "1 / 1",
-		position: "relative",
-		inlineSize: "100%",
-		blockSize: "var(--height)",
-		borderWidth: 0,
-		borderRadius: "0.75rem",
-		colorScheme: "dark",
-		opacity: {
-			default: null,
-			[stylex.when.siblingBefore(":not([hidden])", awayMark)]: 0,
-		},
-		pointerEvents: {
-			default: null,
-			[stylex.when.siblingBefore(":not([hidden])", awayMark)]: "none",
-		},
-		transitionProperty: "opacity",
-		transitionDuration: "400ms",
-		transitionDelay: "200ms",
-	},
-	wholeFrame: { position: "absolute", inset: 0, blockSize: "100%", borderRadius: 0 },
-	// One that is always white: its lightness is turned round, and what is black then is clear, so
-	// that it lies on the card without a box. Some are nearly white and have an edge, which go as
-	// well. A frame with another scheme than its page would be painted white behind.
-	light: {
-		colorScheme: "light",
-		borderRadius: 0,
-		clipPath: "inset(1px)",
-		filter: "brightness(1.1) invert(1) hue-rotate(180deg)",
-		mixBlendMode: "screen",
-	},
+	frame: { display: "block", inlineSize: "100%", blockSize: "100%", borderWidth: 0 },
 });
 
 export const cover = stylex.create({
@@ -434,10 +332,10 @@ const roots = stylex.create({
 		"--way": { default: "calc(var(--side) * 0.7)", [PHONE]: "calc(var(--side) * 0.5)" },
 		"--slide": {
 			default: HALF,
-			":is([data-playing], [open])": "var(--way)",
+			"[data-playing]": "var(--way)",
 			[MOUSE]: {
 				default: null,
-				":hover:not([data-playing], [open])": "calc(var(--side) * 0.4)",
+				":hover:not([data-playing])": "calc(var(--side) * 0.4)",
 			},
 		},
 	},
@@ -449,7 +347,6 @@ const roots = stylex.create({
 	// Deezer: its heart.
 	heart: {
 		"--key": "rgb(162 56 255)",
-		"--on-key": "var(--ink)",
 		backgroundColor: "rgb(15 11 22)",
 		backgroundImage:
 			"radial-gradient(120% 160% at 90% 130%, rgb(162 56 255 / 0.75), transparent 60%)",
@@ -539,6 +436,9 @@ const covers = stylex.create({
 	},
 });
 
+/** How high the wave of a song is. */
+const WAVE = "2.75rem";
+
 const parts = stylex.create({
 	codeAir: {
 		filter: "blur(3rem) saturate(1.8) brightness(0.55)",
@@ -557,24 +457,63 @@ const parts = stylex.create({
 		objectFit: "cover",
 		cursor: "inherit",
 		mixBlendMode: "screen",
+		// The line comes where it was.
+		display: {
+			default: "block",
+			[stylex.when.ancestor(":is([data-begun], [data-silent])", panelMark)]: "none",
+		},
 	},
+	codeBar: { blockSize: "3.125rem" },
+	// It is the line too: what is still to come is paler.
 	wave: {
 		inlineSize: "100%",
-		blockSize: "2.75rem",
+		blockSize: WAVE,
 		marginBlockStart: "0.375rem",
 		fill: "var(--key)",
+		maskImage: {
+			default: null,
+			[stylex.when.ancestor("[data-begun]", panelMark)]:
+				"linear-gradient(to right, rgb(0 0 0) calc(var(--p, 0) * 100%), rgb(0 0 0 / 0.4) 0)",
+		},
 	},
-	heartKey: {
-		inlineSize: "3.5rem",
-		blockSize: "3.5rem",
-		borderRadius: 0,
-		clipPath:
-			'path("M28 52C12 40 3 31 3 19A13 13 0 0 1 28 13 13 13 0 0 1 53 19C53 31 44 40 28 52Z")',
+	waveBar: { position: "absolute", insetInline: 0, insetBlockEnd: 0, blockSize: WAVE },
+	waveWay: {
+		blockSize: "100%",
+		backgroundImage: "none",
+		opacity: { default: 0, ":focus-visible": 1 },
+	},
+	waveTime: {
+		position: "absolute",
+		insetBlockEnd: 0,
+		insetInlineEnd: 0,
+		paddingInline: "0.375rem",
+		borderRadius: "0.25rem",
+		backgroundColor: "rgb(0 0 0 / 0.7)",
+		fontSize: "0.75rem",
+		pointerEvents: "none",
+	},
+	// The way to its site is in it, where there is room.
+	heartOut: {
+		inlineSize: { default: "3.5rem", [PHONE]: "1.25rem" },
+		blockSize: { default: "3.5rem", [PHONE]: "1.25rem" },
+		padding: { default: "1.0625rem 1.125rem 1.1875rem", [PHONE]: 0 },
+		backgroundColor: { default: "var(--key)", [PHONE]: "transparent" },
+		clipPath: {
+			default:
+				'path("M28 52C12 40 3 31 3 19A13 13 0 0 1 28 13 13 13 0 0 1 53 19C53 31 44 40 28 52Z")',
+			[PHONE]: "none",
+		},
 	},
 	blackRow: { padding: "0 2rem 0 0" },
 	capitals: { letterSpacing: "0.08em", textTransform: "uppercase" },
 	blackTitle: { fontSize: { default: "1.0625rem", [PHONE]: "1.125rem" } },
-	blackKey: { inlineSize: "2.5rem", blockSize: "2.5rem", borderRadius: 0, rotate: "45deg" },
+	blackKey: {
+		inlineSize: "2.5rem",
+		blockSize: "2.5rem",
+		marginInlineStart: { default: null, [PHONE]: "calc(var(--box) / 2 - 1.25rem)" },
+		borderRadius: 0,
+		rotate: "45deg",
+	},
 	blackSign: { rotate: "-45deg" },
 	gameWords: {
 		gridColumn: { default: 2, [PHONE]: "auto" },
@@ -597,22 +536,40 @@ const ROOTS: Partial<Record<Look, Wear>> = {
 const SLEEVES: Partial<Record<Look, Wear>> = sleeves;
 const COVERS: Partial<Record<Look, Wear>> = covers;
 
+type Part =
+	| "row"
+	| "air"
+	| "words"
+	| "site"
+	| "title"
+	| "key"
+	| "sign"
+	| "out"
+	| "bar"
+	| "way"
+	| "time";
+
+const PARTS: Partial<Record<Look, Partial<Record<Part, Wear>>>> = {
+	code: { air: parts.codeAir, words: parts.codeWords, bar: parts.codeBar },
+	wave: { bar: parts.waveBar, way: parts.waveWay, time: parts.waveTime },
+	heart: { out: parts.heartOut },
+	black: {
+		row: parts.blackRow,
+		site: parts.capitals,
+		title: [parts.capitals, parts.blackTitle],
+		key: parts.blackKey,
+		sign: parts.blackSign,
+	},
+	game: { words: parts.gameWords, site: parts.gameInk, out: [parts.gameOut, parts.gameInk] },
+};
+
 /** What each part of a card wears, for the site it is of. */
 export function songLook(look: Look, { isSleeved = false } = {}) {
-	const isBlack = look === "black";
-	const isGame = look === "game";
 	return {
+		...PARTS[look],
 		root: [ROOTS[look], isSleeved && ["record", "cd"].includes(look) && roots.sleeved],
-		row: [isBlack && parts.blackRow],
-		cover: [COVERS[look]],
-		sleeve: [SLEEVES[look]],
-		air: [look === "code" && parts.codeAir],
-		words: [look === "code" && parts.codeWords, isGame && parts.gameWords],
-		site: [isBlack && parts.capitals, isGame && parts.gameInk],
-		title: [isBlack && parts.capitals, isBlack && parts.blackTitle],
-		key: [look === "heart" && parts.heartKey, isBlack && parts.blackKey],
-		sign: [isBlack && parts.blackSign],
-		out: [isGame && parts.gameOut, isGame && parts.gameInk],
+		cover: COVERS[look],
+		sleeve: SLEEVES[look],
 		scan: parts.scan,
 		wave: parts.wave,
 	};

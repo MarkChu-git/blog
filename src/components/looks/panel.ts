@@ -92,6 +92,10 @@ export const file = stylex.create({
 	},
 });
 
+/** It was told to play, and there is nothing to hear yet. */
+const wait = stylex.keyframes({ "50%": { opacity: 0.3 } });
+const STILL = "@media (prefers-reduced-motion: reduce)";
+
 // The browser's own player, until src/scripts/sound.ts can work this one.
 const thumb = {
 	inlineSize: "0.75rem",
@@ -117,6 +121,19 @@ export const sound = stylex.create({
 			[stylex.when.ancestor(":not([data-ready])", panelMark)]: "none",
 		},
 		cursor: "pointer",
+	},
+	sign: {
+		opacity: {
+			default: null,
+			[STILL]: { default: null, [stylex.when.ancestor("[data-waits]", panelMark)]: 0.5 },
+		},
+		animationName: {
+			default: null,
+			[stylex.when.ancestor("[data-waits]", panelMark)]: { default: wait, [STILL]: "none" },
+		},
+		animationDuration: "900ms",
+		animationTimingFunction: "var(--ease-in-out)",
+		animationIterationCount: "infinite",
 	},
 	play: {
 		display: { default: null, [stylex.when.ancestor("[data-playing]", panelMark)]: "none" },

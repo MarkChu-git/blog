@@ -58,17 +58,12 @@ const titleLook = x(
 		data-part="scan"
 		src={code}
 		alt=""
-		class:list={["embed-cover", x(wears.scan, song.givesWay, song.goes)]}
+		class:list={["embed-cover", x(wears.scan)]}
 		loading="lazy"
 	/>
 )}
 {wave && (
-	<svg
-		viewBox="0 0 382 140"
-		preserveAspectRatio="none"
-		class={x(wears.wave, song.goes)}
-		aria-hidden="true"
-	>
+	<svg viewBox="0 0 382 140" preserveAspectRatio="none" class={x(wears.wave)} aria-hidden="true">
 		<path d={wave} />
 		<path d={wave} transform="matrix(1 0 0 -.38 0 141)" opacity="0.45" />
 	</svg>
