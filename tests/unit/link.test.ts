@@ -271,7 +271,7 @@ describe("a frame", () => {
 		const track = encodeURIComponent("https://api.soundcloud.com/tracks/293");
 		const link = frame(`src="https://w.soundcloud.com/player/?url=${track}&visual=true"`);
 		expect(link).toMatchObject({ kind: "sound", site: "SoundCloud" });
-		expect(link?.player?.src).toMatch(new RegExp(`url=${track}$`, "u"));
+		expect(link?.player?.src).toBe(`https://w.soundcloud.com/player/?url=${track}`);
 		expect(link?.player?.src).not.toContain("visual");
 	});
 
