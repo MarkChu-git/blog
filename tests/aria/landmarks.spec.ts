@@ -100,6 +100,11 @@ for (const path of CHECKED_ROUTES) {
 			await expect.soft(current).toHaveAttribute("aria-current", "page");
 		}
 
+		// The player of another site takes the place of its card when somebody is near.
+		for (const player of await page.locator(".embed-own").all()) {
+			await player.scrollIntoViewIfNeeded();
+			await expect(player.locator(".embed-wait")).toBeHidden();
+		}
 		await expect.soft(page.getByRole("main")).toMatchAriaSnapshot({
 			name: `main-${routeSlug(path)}.aria.yml`,
 		});

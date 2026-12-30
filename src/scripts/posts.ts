@@ -3,6 +3,7 @@
 // this to the pages that have one.
 
 import { onTheme } from "./on-theme";
+import { whenNear } from "./page";
 
 type Said = Record<string, unknown>;
 
@@ -50,8 +51,6 @@ function bring(figure: HTMLElement, signal: AbortSignal) {
 	const frame = document.createElement("iframe");
 	frame.className = postClass;
 	frame.title = postTitle;
-	// The browser waits until somebody is near, and lets the page itself go first.
-	frame.loading = "lazy";
 	frame.setAttribute("fetchpriority", "low");
 	frame.setAttribute(
 		"sandbox",
@@ -89,7 +88,9 @@ export function bringPosts(page: HTMLElement, gone: AbortSignal): void {
 	for (const figure of page.querySelectorAll<HTMLElement>("[data-post]")) {
 		// In the ring of the home page all thoughts lie in one place, so they would all be near.
 		if (!figure.closest("[data-focus]")) {
-			bring(figure, gone);
+			whenNear([figure], gone, () => {
+				bring(figure, gone);
+			});
 		}
 	}
 }

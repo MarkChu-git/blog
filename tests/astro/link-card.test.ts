@@ -74,13 +74,15 @@ describe("a link to another site", () => {
 		expect(root.querySelector("iframe, details")).toBeNull();
 	});
 
-	it("shows a player as its site made it, lazy and in a sandbox", async () => {
+	it("shows a player as its site made it, once somebody is near, and in a sandbox", async () => {
 		const root = await show({ kind: "sound", author: "Somebody", player });
 		expect(root.querySelector("figure")?.className).toMatch(/\bembed embed-own\b/u);
-		const frame = root.querySelector("figure > iframe");
+		expect(root.querySelector("figure > iframe")).toBeNull();
+		const frame = root.querySelector("template")?.content.querySelector("iframe");
 		expect(frame?.getAttribute("loading")).toBe("lazy");
 		expect(frame?.getAttribute("sandbox")).not.toContain("allow-top-navigation");
 		expect(frame?.getAttribute("title")).toBe("A <b>title</b> (Example)");
+		expect(frame?.getAttribute("src")).toMatch(/^https:/u);
 		expect(frame?.getAttribute("src")).not.toContain("{host}");
 		expect(root.querySelector("figcaption")).toBeNull();
 	});
@@ -91,10 +93,8 @@ describe("a link to another site", () => {
 		expect(card?.getAttribute("href")).toBe(url);
 		expect(card?.textContent).toMatch(/Example\s*A <b>title<\/b>/u);
 		expect(card?.querySelector("img")?.getAttribute("src")).toMatch(/^\/og\/link\.webp/u);
-		const frame = card?.nextElementSibling;
-		expect(frame?.tagName).toBe("IFRAME");
+		const frame = root.querySelector("template")?.content.querySelector("iframe");
 		expect(frame?.getAttribute("fetchpriority")).toBe("low");
-		expect(frame?.getAttribute("onload")).toBe("this.previousElementSibling.hidden = true");
 	});
 
 	it("keeps the player of a song for when it is asked for, out of sight", async () => {
@@ -179,7 +179,9 @@ describe("a link to another site", () => {
 		expect(stage.querySelector("figcaption")?.textContent).toContain("A <b>title</b>");
 		expect(stage.querySelector("figcaption a")?.getAttribute("aria-label")).toBe("Open in Example");
 		const plain = await show(video);
-		expect(plain.querySelector("figure > iframe")?.getAttribute("src")).toBe(video.player.src);
+		expect(
+			plain.querySelector("template")?.content.querySelector("iframe")?.getAttribute("src"),
+		).toBe(video.player.src);
 	});
 
 	it("shows the picture of another site through this one", async () => {
