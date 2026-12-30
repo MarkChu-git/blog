@@ -355,6 +355,10 @@ function completeLater(page: HTMLElement) {
 
 let latest: NavigateEvent | undefined;
 
+/** A browser that takes longer than this for the picture of the old page is not asked for another. */
+const PICTURE = 100;
+let isSlow = false;
+
 async function visit(e: NavigateEvent, name: string) {
 	latest = e;
 	const page = await load(name, "high");
@@ -368,7 +372,9 @@ async function visit(e: NavigateEvent, name: string) {
 		location.reload();
 		return;
 	}
+	const asked = performance.now();
 	const change = () => {
+		isSlow ||= performance.now() - asked > PICTURE;
 		if (latest === e) {
 			show(name, page);
 			place(e);
@@ -378,6 +384,7 @@ async function visit(e: NavigateEvent, name: string) {
 		(e.navigationType !== "traverse" && isInMenu(name)) ||
 		e.hasUAVisualTransition ||
 		still.matches ||
+		isSlow ||
 		!isMorph(shownPage(), page.main ?? page.doc);
 	if (isPlain) {
 		document.activeViewTransition?.skipTransition();
