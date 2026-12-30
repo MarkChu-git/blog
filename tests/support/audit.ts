@@ -73,7 +73,18 @@ export function tapTargets(page: Page): Promise<TapReport> {
  * (line-clamped excerpts, TOC labels) is a design choice with the full text one click away, so it
  * is not reported.
  */
-export function clippedText(page: Page): Promise<string[]> {
+export async function clippedText(page: Page): Promise<string[]> {
+	// The lens is laid out when somebody is near: until then it has a height only for the time being.
+	const lens = page.locator("[data-focus]");
+	if ((await lens.count()) > 0) {
+		await lens.scrollIntoViewIfNeeded();
+		await page.locator("[data-focus][data-near]").waitFor();
+		// Further down the masthead is drawn in, and its words with it.
+		await page.evaluate(() => {
+			scrollTo({ top: 0, behavior: "instant" });
+		});
+		await page.locator("[data-tray]:not([data-tucked], [data-flight])").waitFor();
+	}
 	return page.evaluate(() => {
 		const out: string[] = [];
 		const cuts = (value: string) => value === "hidden" || value === "clip";

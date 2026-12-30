@@ -28,7 +28,7 @@ export function ArticleFigure({ slug, image }: { slug: string; image: Picture })
 				width={image.width}
 				height={image.height}
 				fetchPriority="high"
-				decoding="async"
+				decoding="sync"
 				{...stylex.props(styles.picture)}
 			/>
 		</figure>

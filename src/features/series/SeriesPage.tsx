@@ -57,7 +57,7 @@ export function SeriesPage({
 						alt={image.alt}
 						width={image.width}
 						height={image.height}
-						decoding="async"
+						decoding="sync"
 						{...stylex.props(styles.picture)}
 					/>
 				</div>

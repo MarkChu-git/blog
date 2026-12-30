@@ -1,11 +1,11 @@
 ---
 /**
  * Any link, as what it is. What another site has for this, a player or a post, is shown as that
- * site made it. A player is loaded by the browser when somebody comes near, after everything else,
- * and a card made here is in its place from the start. A film with a picture waits behind it: a
- * closed `<details>` does not load a lazy frame, so that takes no script. A post is a quotation in
- * this site's letters until the real one has come (src/scripts/posts.ts), which for some readers it
- * never does. Everything else is a card.
+ * site made it. A player is loaded when somebody comes near (src/scripts/players.ts), and a card
+ * made here is in its place from the start and for good where no script runs. A film with a picture
+ * waits behind it: a closed `<details>` does not load a lazy frame, so that takes no script. A post
+ * is a quotation in this site's letters until the real one has come (src/scripts/posts.ts), which
+ * for some readers it never does. Everything else is a card.
  */
 import { INKSTONE } from "../inkstone/source";
 import { markOf } from "../link/icons";
@@ -168,13 +168,14 @@ const begun =
 		) : isFrame ? (
 			<>
 				<LinkCard link={link} picture={picture} isFirst={isFirst} isWaiting />
-				<iframe
-					{...frame}
-					class={x(inFrame, players.inPlace, isTall && stage.tall)}
-					src={src}
-					fetchpriority="low"
-					onload="this.previousElementSibling.hidden = true"
-				/>
+				<template>
+					<iframe
+						{...frame}
+						class={x(inFrame, players.inPlace, isTall && stage.tall)}
+						src={src}
+						fetchpriority="low"
+					/>
+				</template>
 			</>
 		) : player?.file ? (
 			<video class={x(inFrame, players.alone)} src={src} controls preload="metadata" />

@@ -230,11 +230,13 @@ a:active:not(.astryx-button) {
 	[data-visited] [data-enter] {
 		animation: none;
 	}
+	/* Never from nothing: it is there to be read from the first frame, and for the browser what is
+	   transparent has not been painted yet. */
 	@keyframes enter {
 		from {
-			opacity: 0;
+			opacity: 0.35;
 			transform: translateY(10px);
-			filter: blur(6px);
+			filter: blur(2px);
 		}
 	}
 
@@ -272,7 +274,12 @@ a:active:not(.astryx-button) {
 
 /* Put off: all of that is a lot to lay out, and so is a long text. While the page takes the place of
    another one what is below the window waits until nothing moves, and then comes in five
-   steps (visit.ts). */
+   steps (visit.ts). The lens is that much that also a page the browser loads leaves it for when
+   somebody is near. */
+[data-focus]:not([data-near]) {
+	content-visibility: auto;
+	contain-intrinsic-block-size: auto 24.75rem;
+}
 [data-visited="5"] [data-focus] {
 	content-visibility: hidden;
 	contain-intrinsic-block-size: var(--tall, 28rem);

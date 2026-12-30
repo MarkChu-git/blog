@@ -89,7 +89,9 @@ const menu = siteConfig.menu.map((url) => ({
 
 // The Chinese font is cut into about a hundred files by character, and a browser fetches those a page
 // needs. The rules that say which is which are long: only a page with Chinese on it asks for them, in
-// a file of their own that is fetched once.
+// a file of their own that is fetched once. The page does not wait for them, nor for the font: the text
+// is there to be read in the letters of the system first. So they are for print until the page has
+// been painted once, and for good where no script runs.
 const body = await Astro.slots.render("default");
 const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${body}`);
 ---
@@ -104,7 +106,7 @@ const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<Font cssVariable="--font-body" preload={[{ subset: "latin", style: "normal" }]} />
 		<Font cssVariable="--font-mono" />
-		{hasChinese && <link rel="stylesheet" href={chineseFont} />}
+		{hasChinese && <link rel="stylesheet" href={chineseFont} media="print" data-later />}
 		<title>{title === siteTitle ? title : `${title} | ${siteTitle}`}</title>
 		<Head
 			title={title}
@@ -149,6 +151,17 @@ const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${
 				}
 			}
 		</script>
+		{hasChinese && (
+			<script is:inline>
+				// After the first paint, whenever that is.
+				new PerformanceObserver((seen, observer) => {
+					if (seen.getEntriesByName("first-contentful-paint").length > 0) {
+						observer.disconnect();
+						document.querySelector("[data-later]").media = "all";
+					}
+				}).observe({ type: "paint", buffered: true });
+			</script>
+		)}
 		{/* The page follows what is being written, and the theme of the window it is written in. */}
 		{isDraft && (
 			<script is:inline>

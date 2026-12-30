@@ -21,9 +21,10 @@ const all = readdirSync("src", { recursive: true, encoding: "utf8" }).map((file)
 const files = all.filter((file) => /(?<!\.d)\.(?:tsx?|astro)$/u.test(file));
 
 /** At the start of a line, and not only for a type. */
-const STATIC = /^(?:import|export) (?!type )[^;]*?["'](\.[^"']+)["']/gmu;
+const STATIC =
+	/^(?:import (?!type )(?:[^;"']*?\bfrom )?|export (?!type )[^;"']*?\bfrom )["'](\.[^"']+)["']/gmu;
 /** Anywhere: these are asked for later. */
-const DYNAMIC = /\bimport\(["'](\.[^"']+)["']\)/gu;
+const DYNAMIC = /\bimport\(\s*["'](\.[^"']+)["']/gu;
 
 /** What a file imports of this site, as paths from the root and without an ending. */
 const importsOf = (file: string, text = readFileSync(file, "utf8")): string[] =>
@@ -36,12 +37,14 @@ const featureOf = (file: string) =>
 
 describe("what may know what", () => {
 	it("reads imports of every kind, and leaves out what is only a type", () => {
-		const text = `import a from "../ui/a";\nimport type { B } from "../b";\nimport {\n\tc,\n} from './c';\nconst d = () => import("../d");\nexport { e } from "./e";`;
+		const text = `import a from "../ui/a";\nimport type { B } from "../b";\nimport {\n\tc,\n} from './c';\nconst d = () => import("../d");\nexport { e } from "./e";\nimport "./f.css";\nexport const g = "./g";\nconst h = import(\n\t"./h"\n);`;
 		expect(importsOf("src/scripts/x.ts", text)).toStrictEqual([
 			"src/ui/a",
 			"src/scripts/c",
 			"src/scripts/e",
+			"src/scripts/f.css",
 			"src/d",
+			"src/scripts/h",
 		]);
 	});
 

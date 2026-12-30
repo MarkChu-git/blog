@@ -32,6 +32,7 @@ export function Cat({
 				width={192}
 				height={192}
 				decoding="async"
+				loading={peek ? "lazy" : undefined}
 				draggable={false}
 			/>
 		</span>
