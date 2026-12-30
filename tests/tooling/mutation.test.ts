@@ -340,9 +340,11 @@ describe.skipIf(!OPT_IN)("stryker with Vite+ on a probe project", () => {
 	}, 180_000);
 });
 
-describe.skipIf(!OPT_IN)("stryker on the real modules", () => {
-	it("meets the committed break threshold for src/ui and src/utils", () => {
-		const result = run(path.join(fromRoot("node_modules/.bin"), "stryker"), ["run"], {
+describe.skipIf(!OPT_IN)("stryker with the committed config", () => {
+	// The whole of it is `bun run test:mutation`, which the daily job runs before this.
+	it("tests a real module, and it meets the break threshold", () => {
+		const args = ["run", "config/stryker.config.json", "--mutate", "src/ui/format.ts"];
+		const result = run(path.join(fromRoot("node_modules/.bin"), "stryker"), args, {
 			cwd: fromRoot(),
 			timeout: 480_000,
 		});

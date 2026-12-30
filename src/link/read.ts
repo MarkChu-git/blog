@@ -44,7 +44,6 @@ export function fromCard(card: Element): LinkData | undefined {
 
 /** The hosts that only play something, and what that is. */
 const PLAYERS: [RegExp, LinkKind][] = [
-	[/^embed\.(?:music|podcasts)\.apple\.com$/u, "sound"],
 	[/(?:^|\.)(?:spotify|soundcloud|deezer|tidal|mixcloud|music\.163|y\.qq)\.com$/u, "sound"],
 	[/(?:^|\.)(?:vimeo|bilibili|v\.qq|youku|tiktok|douyin|dailymotion)\.com$/u, "video"],
 	[/(?:^|\.)twitch\.tv$/u, "video"],

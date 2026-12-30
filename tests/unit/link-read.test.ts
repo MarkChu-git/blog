@@ -88,6 +88,8 @@ describe("what a frame plays", () => {
 		["https://embed.spotify.com/?uri=spotify:track:1a", "sound"],
 		["https://m.music.163.com/a", "sound"],
 		["https://c.y.qq.com/a", "sound"],
+		["https://spotify.com/a", "sound"],
+		["https://twitch.tv/a/b", "video"],
 		["https://vimeo.com/event/12/embed", "video"],
 		["https://live.bilibili.com/a", "video"],
 		["https://player.twitch.tv/?channel=a", "video"],
@@ -228,6 +230,12 @@ describe("a player of YouTube", () => {
 			player: { src: `${own}/videoseries?list=PL12` },
 		});
 		expect(list?.cover).toBeUndefined();
+	});
+
+	it("is one without a www too", () => {
+		expect(frame("https://youtube.com/embed/dQw4w9WgXcQ")?.url).toBe(
+			"https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+		);
 	});
 
 	it("begins where the writer said, and goes on with the list", () => {
