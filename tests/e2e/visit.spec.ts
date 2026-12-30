@@ -179,6 +179,35 @@ test.describe("from page to page without loading one", () => {
 		]);
 	});
 
+	test("a long text is all there soon after, and at once for whoever scrolls", async ({ page }) => {
+		await openReady(page, "/posts");
+		const go = (path: string) =>
+			page.evaluate((href) => {
+				const link = document.createElement("a");
+				link.href = href;
+				document.querySelector("main")?.appendChild(link);
+				link.click();
+			}, path);
+		await go(PATH.blocks);
+		await expect(shown(page)).toHaveAttribute("data-visited", "");
+		const hidden = await page
+			.locator(".prose > *")
+			.evaluateAll(
+				(all) => all.filter((one) => getComputedStyle(one).contentVisibility !== "visible").length,
+			);
+		expect(hidden).toBe(0);
+		// A heading is where it says, also with all that is above it put off.
+		await go("/posts");
+		await expect(page.locator("h1")).toHaveText("Writing");
+		const id = await page.evaluate(async (path) => {
+			const answer = await fetch(path);
+			const doc = new DOMParser().parseFromString(await answer.text(), "text/html");
+			return [...doc.querySelectorAll(".prose h2[id]")].at(-1)?.id ?? "";
+		}, PATH.blocks);
+		await go(`${PATH.blocks}#${encodeURIComponent(id)}`);
+		await expect(page.locator(`[id="${id}"]`)).toBeInViewport();
+	});
+
 	test("the ring under the notes stays where it was turned to", async ({ page }) => {
 		await openReady(page, "/");
 		const ring = page.locator("[data-focus]");

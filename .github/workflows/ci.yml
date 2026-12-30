@@ -774,10 +774,9 @@ jobs:
           done
       # A new version starts with an empty cache, and a page that is made anew takes a second.
       - name: Ask for every page once
-        if: vars.SITE_URL != ''
         continue-on-error: true
         env:
-          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://blog.markos.cat' }}
         run: |
           curl -s --fail "$SITE_URL/sitemap.xml" | grep -oE '<loc>[^<]+' | cut -c6- |
             xargs -P 4 -n 1 curl -s -o /dev/null -m 20 -w '%{http_code} %{time_total}s %{url}\n'
