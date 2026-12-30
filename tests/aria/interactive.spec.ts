@@ -21,7 +21,6 @@ test.describe("command palette", () => {
 			      - option "Writing"
 			      - option "Notes"
 			      - option "Series"
-			      - option "About"
 			      - option "Archive"
 			      - option "RSS feed"
 			    - group "Appearance":

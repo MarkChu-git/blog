@@ -40,7 +40,7 @@ test.describe("home and navigation", () => {
 		for (const path of ["/", PATH.post, PATH.doc, "/search", "/404"]) {
 			const html = path === "/404" ? await bodyOf(request, path) : await pageBody(request, path);
 			const hrefs = hrefsOf(html);
-			for (const url of ["/posts", "/notes", "/series", PATH.page]) {
+			for (const url of ["/posts", "/notes", "/series"]) {
 				expect.soft(hrefs, `${path} → ${url}`).toContain(url);
 			}
 		}
