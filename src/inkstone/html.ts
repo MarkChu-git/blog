@@ -291,10 +291,18 @@ function withFootnotes(root: ParentNode, name: string): void {
 	}
 }
 
+/** The box of a list of things to do is called what is beside it: Inkstone writes no label. */
+function nameBoxes(root: ParentNode): void {
+	for (const box of DomUtils.getElementsByTagName("input", root)) {
+		box.attribs["aria-label"] ??= plainText(box.parent ? [box.parent] : []);
+	}
+}
+
 /** The text as a tree: for whoever wants to look into it, or change it, before it is drawn. */
 export function parse(html: string, name = ""): ChildNode[] {
 	const root = parseDocument(html);
 	withFootnotes(root, name);
+	nameBoxes(root);
 	return root.children;
 }
 

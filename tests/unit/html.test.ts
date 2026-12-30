@@ -173,6 +173,18 @@ describe("plainText", () => {
 	});
 });
 
+describe("a list of things to do", () => {
+	it("calls each box what is beside it, for whoever does not see it", () => {
+		const [list] = piecesOf(
+			'<ul class="contains-task-list"><li><input type="checkbox" disabled checked> Water the <em>plants</em></li></ul>',
+		);
+		expect(list).toStrictEqual({
+			kind: "html",
+			html: expect.stringContaining('aria-label="Water the plants"') as string,
+		});
+	});
+});
+
 describe("blocks that take the width of the column", () => {
 	it("frames a table, so that it moves and not the page", () => {
 		expect(only('<table class="a"><tbody><tr><td>1</td></tr></tbody></table>')).toMatchObject({
