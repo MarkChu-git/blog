@@ -22,6 +22,7 @@ beforeAll(async () => {
 		<div class="code-block" id="c"><pre>z</pre><button class="code-copy">Copy</button></div>
 		<div class="prose"><img id="zoomable" src="/small.png" alt="A diagram"></div>
 		<div class="prose"><a href="/x"><img id="linked" src="/l.png" alt="linked"></a></div>
+		<div class="prose"><details><summary><img id="cover" src="/c.png" alt=""></summary></details></div>
 		<img id="outside" src="/o.png" alt="outside">`;
 	await import("../../src/scripts/article");
 });
@@ -94,6 +95,8 @@ describe("image zoom", () => {
 
 	it("ignores images outside .prose / .article-zoom", () => {
 		click("outside");
+		// It opens what is behind it.
+		click("cover");
 		expect(document.querySelector(".zoom-layer")).toBeNull();
 	});
 

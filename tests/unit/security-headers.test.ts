@@ -4,6 +4,7 @@ import {
 	HSTS,
 	SECURITY_HEADERS,
 	framedBy,
+	strangerPolicy,
 	withSecurityHeaders,
 } from "../../src/utils/security-headers";
 
@@ -94,5 +95,17 @@ describe("framedBy", () => {
 			"frame-ancestors https://ink.test",
 		]);
 		expect(other).toHaveLength(own.length);
+	});
+});
+
+describe("strangerPolicy", () => {
+	it("gives what another site has sent an origin of its own, and one script", () => {
+		const rules = strangerPolicy("https://ink.test", "abc").split("; ");
+		expect(rules).toContain("default-src 'none'");
+		expect(rules).toContain("script-src 'nonce-abc'");
+		expect(rules).toContain("frame-ancestors 'self' https://ink.test");
+		const sandbox = rules.find((rule) => rule.startsWith("sandbox"));
+		expect(sandbox).toContain("allow-scripts");
+		expect(sandbox).not.toContain("allow-same-origin");
 	});
 });

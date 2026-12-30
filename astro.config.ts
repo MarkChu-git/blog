@@ -3,13 +3,13 @@ import { readdirSync } from "node:fs";
 import cloudflare from "@astrojs/cloudflare";
 import { cacheCloudflare } from "@astrojs/cloudflare/cache";
 import react from "@astrojs/react";
-import stylex from "@stylexjs/unplugin";
 import type { AstroIntegration } from "astro";
 import { defineConfig, fontProviders } from "astro/config";
 
 import { astryxCss } from "./config/astryx-css";
 import { chineseFont } from "./config/chinese-font";
 import { routeRules } from "./config/route-cache";
+import { stylexCss } from "./config/stylex";
 import { DEFAULT_LOCALE, LOCALES } from "./src/i18n/locale";
 import { siteConfig } from "./src/site.config";
 
@@ -17,7 +17,7 @@ import { siteConfig } from "./src/site.config";
 const inkstone = new URL(process.env.INKSTONE_URL ?? siteConfig.inkstone);
 
 /** What is there once for the whole site. */
-const IN_NO_LANGUAGE = /^(?:api\/|en\/|robots\.txt|sitemap\.xml)/u;
+const IN_NO_LANGUAGE = /^(?:api\/|embed\/|en\/|robots\.txt|sitemap\.xml)/u;
 
 /**
  * Serves every page of the site again under `/zh`, from the same files; `Astro.currentLocale` tells
@@ -57,7 +57,8 @@ export default defineConfig({
 			{ protocol: "https", hostname: "i.ytimg.com" },
 		],
 		layout: "constrained",
-		responsiveStyles: true,
+		// Every picture is shown by a component with styles of its own, and these would be on all pages.
+		responsiveStyles: false,
 	},
 	integrations: [chinesePages, react()],
 	// The font files come from npm packages, so a build never has to fetch them.
@@ -109,16 +110,7 @@ export default defineConfig({
 				},
 			},
 		},
-		plugins: [
-			astryxCss(),
-			chineseFont(),
-			stylex.vite({
-				// StyleX appends its rules to ONE css asset. By default that is "the first .css asset",
-				// which changes when a lazily loaded chunk imports CSS, and the
-				// masthead then loses its styles until that chunk loads. Pin it to the layout's sheet.
-				cssInjectionTarget: (fileName) => /(^|\/)Base\.[\w-]+\.css$/u.test(fileName),
-			}),
-		],
+		plugins: [astryxCss(), chineseFont(), stylexCss(process.env.NODE_ENV === "development")],
 	},
 	devToolbar: { enabled: false },
 	server: {

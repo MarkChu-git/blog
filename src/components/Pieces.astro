@@ -4,8 +4,11 @@ import type { Piece } from "../inkstone/html";
 import ButtonLink from "./ButtonLink.astro";
 import Callout from "./Callout.astro";
 import CodeBlock from "./CodeBlock.astro";
+import FileCard from "./FileCard.astro";
 import LinkFace from "./LinkFace.astro";
 import Picture from "./Picture.astro";
+import References from "./References.astro";
+import Sound from "./Sound.astro";
 
 export interface Props {
 	pieces: Piece[];
@@ -38,6 +41,14 @@ const { pieces } = Astro.props;
 			return <Picture attributes={piece.attributes} />;
 		case "link":
 			return <LinkFace link={piece.link} />;
+		case "sound":
+			return <Sound src={piece.src} title={piece.title} />;
+		case "file":
+			return (
+				<FileCard href={piece.href} name={piece.name} title={piece.title} about={piece.about} />
+			);
+		case "references":
+			return <References html={piece.html} />;
 		default:
 			// nosemgrep: site.no-set-html-in-astro -- what the owner wrote, cleaned by Inkstone
 			return <Fragment set:html={piece.html} />;

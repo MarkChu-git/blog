@@ -38,7 +38,7 @@ describe("callout fuzz", () => {
 				const { root } = await renderDom(Callout, { props: { tone: "note", title, sign } });
 				const tags = new Set([...root.querySelectorAll("*")].map((el) => el.tagName));
 				expect([...tags].every((tag) => SAFE_TAGS.has(tag))).toBe(true);
-				expect(root.querySelector(".callout-label")?.textContent).toBe(title);
+				expect(root.querySelector(".callout-label")?.textContent ?? "").toBe(title);
 			}),
 			RUN,
 		);

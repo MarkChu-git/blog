@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+import { quietNeighbours } from "../support/neighbours";
 import { PAGES, watchErrors } from "./helpers";
+
+test.beforeEach(async ({ page }) => {
+	await quietNeighbours(page);
+});
 
 // On a phone here, and in other browsers with BROWSERS=all: on a desktop the matrix specs do the same.
 for (const path of PAGES) {

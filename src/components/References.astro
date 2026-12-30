@@ -1,0 +1,15 @@
+---
+/** The works a text names, small and at its end (blocks.css). */
+export interface Props {
+	/** The items of the list. */
+	html: string;
+}
+
+const title = Astro.currentLocale === "zh" ? "参考文献" : "References";
+---
+
+<div class="references" role="group" aria-label={title}>
+	<p aria-hidden="true">{title}</p>
+	{/* nosemgrep: site.no-set-html-in-astro -- made by Inkstone from the writer's list */}
+	<ol set:html={Astro.props.html} />
+</div>

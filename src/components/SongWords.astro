@@ -1,0 +1,75 @@
+---
+/** What the card of some music says: where it is, its name, and whose it is (Song.astro). */
+import { markOf } from "../link/icons";
+import type { Look } from "../link/look";
+import { panel } from "./looks/panel";
+import { song, songLook } from "./looks/song";
+import { x } from "./looks/x";
+
+export interface Props {
+	url: string;
+	site: string;
+	title: string;
+	by?: string;
+	/** The code of Spotify, which has its mark in it. */
+	code?: string;
+	/** How loud the song is, from its beginning to its end. */
+	wave?: string;
+	/** The name is a link, on a card that is none itself. */
+	isLinked?: boolean;
+	look: Look;
+	/** Its name may take two lines. */
+	isTall?: boolean;
+}
+
+const { url, site, title, by, code, wave, isLinked, look, isTall } = Astro.props;
+const mark = markOf(url, false);
+const wears = songLook(look);
+const titleLook = x(
+	panel.title,
+	song.line,
+	song.title,
+	isTall && song.two,
+	wears.title,
+	isLinked && song.link,
+);
+---
+
+{title !== site && !code && (
+	<span class={x(song.soft, song.site, wears.site)}>
+		{mark && (
+			<svg viewBox="0 0 24 24" class={x(song.mark)} aria-hidden="true">
+				<path d={mark} />
+			</svg>
+		)}
+		<span class={x(song.line)}>{site}</span>
+	</span>
+)}
+{isLinked ? (
+	<a href={url} target="_blank" rel="noopener noreferrer" class={titleLook}>
+		{title}
+	</a>
+) : (
+	<span class={titleLook}>{title}</span>
+)}
+{by && <span class={x(panel.about, song.line, song.soft, look === "game" && song.two)}>{by}</span>}
+{code && (
+	<img
+		data-part="scan"
+		src={code}
+		alt=""
+		class:list={["embed-cover", x(wears.scan, song.givesWay, song.goes)]}
+		loading="lazy"
+	/>
+)}
+{wave && (
+	<svg
+		viewBox="0 0 382 140"
+		preserveAspectRatio="none"
+		class={x(wears.wave, song.goes)}
+		aria-hidden="true"
+	>
+		<path d={wave} />
+		<path d={wave} transform="matrix(1 0 0 -.38 0 141)" opacity="0.45" />
+	</svg>
+)}

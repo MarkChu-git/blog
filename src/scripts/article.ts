@@ -37,19 +37,6 @@ async function copy(button: HTMLButtonElement, text: string) {
 	}, 1600);
 }
 
-document.addEventListener("click", (event) => {
-	const target = event.target;
-	if (!(target instanceof Element)) {
-		return;
-	}
-	const button = target.closest<HTMLButtonElement>(".code-copy");
-	if (!button) {
-		return;
-	}
-	const code = button.closest(".code-block")?.querySelector("pre")?.textContent ?? "";
-	void copy(button, code.replace(/\n$/u, ""));
-});
-
 // ---- Images: click to zoom ---------------------------------------------
 
 const ZOOMABLE = ".prose img, .article-zoom img";
@@ -107,15 +94,21 @@ function openZoom(img: HTMLImageElement) {
 	layer.addEventListener("click", closeZoom);
 }
 
-document.addEventListener("click", (event) => {
-	const target = event.target;
-	if (!(target instanceof HTMLImageElement) || !target.matches(ZOOMABLE)) {
+document.addEventListener("click", ({ target }) => {
+	if (!(target instanceof Element)) {
 		return;
 	}
-	if (target.closest("a, button")) {
-		return;
+	const button = target.closest<HTMLButtonElement>(".code-copy");
+	if (button) {
+		const code = button.closest(".code-block")?.querySelector("pre")?.textContent ?? "";
+		void copy(button, code.replace(/\n$/u, ""));
+	} else if (
+		target instanceof HTMLImageElement &&
+		target.matches(ZOOMABLE) &&
+		!target.closest("a, button, summary")
+	) {
+		openZoom(target);
 	}
-	openZoom(target);
 });
 document.addEventListener("keydown", (event) => {
 	if (event.key === "Escape") {
@@ -124,3 +117,6 @@ document.addEventListener("keydown", (event) => {
 });
 
 enhanceCode();
+if (document.querySelector(".prose :is(video, .sound, .song, .embed, .insta)")) {
+	void import("./blocks");
+}

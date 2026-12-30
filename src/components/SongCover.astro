@@ -1,0 +1,85 @@
+---
+/**
+ * The cover of some music, as what its site is known by (src/link/look.ts, looks/song.ts): in the
+ * sleeve of a record or the case of a CD, on a turntable, on the label of a cassette, as a planet.
+ * What can turn turns while it plays, and the light on it stays where the lamp is. Some cards have
+ * the colours of the cover too, out of focus.
+ */
+import { markOf } from "../link/icons";
+import type { Look } from "../link/look";
+import { cover, song, songLook } from "./looks/song";
+import { type Wear, x } from "./looks/x";
+
+export interface Props {
+	url: string;
+	look: Look;
+	picture?: string;
+	/** The player comes over it. */
+	isUnder?: boolean;
+}
+
+/** For a site without a mark. */
+const NOTE = "M20 3v13.5a3.5 3.5 0 1 1-2-3.16V7.4L10 9v9.5a3.5 3.5 0 1 1-2-3.16V5.4L20 3Z";
+
+const { url, look, picture, isUnder } = Astro.props;
+const hasDisc = ["record", "turntable", "cd"].includes(look) || (!picture && look !== "tape");
+const hasSleeve = look !== "turntable" && look !== "tape";
+const wears = songLook(look);
+const picturesLook = (...more: Wear[]) => ["embed-cover", x(cover.picture, more)];
+---
+
+<span class={x(cover.root, wears.cover, isUnder && song.under)} aria-hidden="true">
+	{picture && ["code", "wave"].includes(look) && (
+		<img src={picture} alt="" loading="lazy" class:list={picturesLook(cover.air, wears.air)} />
+	)}
+	{hasDisc && (
+		<span
+			class={x(cover.disc, look === "cd" && cover.cd, look === "turntable" && cover.plate)}
+			data-part="disc"
+		>
+			<span
+				class={x(
+					cover.label,
+					look === "cd" && cover.cdLabel,
+					look === "turntable" && cover.plateLabel,
+				)}
+			>
+				{look !== "cd" && (
+					<svg viewBox="0 0 24 24" class={x(cover.mark)}>
+						<path d={markOf(url, false) ?? NOTE} />
+					</svg>
+				)}
+				{picture && look !== "cd" && (
+					<img src={picture} alt="" loading="lazy" class:list={picturesLook()} />
+				)}
+			</span>
+		</span>
+	)}
+	{look === "turntable" && (
+		<svg viewBox="0 0 48 88" class={x(cover.arm)} data-part="arm">
+			<path d="M38 10v38L17 70" />
+			<path d="m20 64-9 10" class={x(cover.armHead)} />
+			<circle class={x(cover.armFoot)} cx="38" cy="10" r="7" />
+		</svg>
+	)}
+	{look === "tape" && (
+		<span class={x(cover.cassette)}>
+			{picture && (
+				<img src={picture} alt="" loading="lazy" class:list={picturesLook(cover.sticker)} />
+			)}
+			<span class={x(cover.window)} data-part="window">
+				<span class={x(cover.label, cover.reel)} />
+				<span class={x(cover.label, cover.reel)} />
+			</span>
+		</span>
+	)}
+	{picture && hasSleeve && (
+		<img
+			src={picture}
+			alt=""
+			loading="lazy"
+			class:list={picturesLook(cover.sleeve, wears.sleeve)}
+			data-part="sleeve"
+		/>
+	)}
+</span>

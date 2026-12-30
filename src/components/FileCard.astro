@@ -1,0 +1,31 @@
+---
+/** A file of the writer's, to take away (looks/panel.ts). */
+import { panelMark } from "./looks/marks.stylex";
+import { file, panel } from "./looks/panel";
+import { x } from "./looks/x";
+
+export interface Props {
+	href: string;
+	/** What it is called once it is taken. */
+	name?: string;
+	title: string;
+	about: string;
+}
+
+const { href, name, title, about } = Astro.props;
+---
+
+<a class:list={["piece", x(panelMark, panel.root, file.root)]} href={href} download={name}>
+	<span class={x(panel.key)} aria-hidden="true">
+		<svg viewBox="0 0 24 24" class={x(panel.icon)}>
+			<path d="M13.5 3.5h-6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-10Zm0 0v5h5" />
+		</svg>
+	</span>
+	<span class={x(panel.words)}>
+		<span class={x(panel.title)}>{title}</span>
+		<span class={x(panel.about)}>{about}</span>
+	</span>
+	<svg viewBox="0 0 24 24" class={x(panel.icon, file.take)} aria-hidden="true">
+		<path d="M12 4.5v11m-4.5-4.5 4.5 4.5 4.5-4.5M5 19.5h14" />
+	</svg>
+</a>

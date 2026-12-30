@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+import { quietNeighbours } from "../support/neighbours";
 import { watchErrors } from "./helpers";
 import { CHECKED_ROUTES } from "./routes";
+
+test.beforeEach(async ({ page }) => {
+	await quietNeighbours(page);
+});
 
 // That a page is there without its scripts is in tests/resilience/network.spec.ts, and that every
 // link leads somewhere in http-links.spec.ts.
@@ -14,7 +19,9 @@ for (const path of CHECKED_ROUTES) {
 			const origin = new URL(baseURL ?? "http://localhost:4321").origin;
 			page.on("request", (r) => {
 				const url = r.url();
+				// A player of another site is a page of its own in a frame, and that asks its own site.
 				if (
+					r.frame() === page.mainFrame() &&
 					!url.startsWith("data:") &&
 					!url.startsWith("blob:") &&
 					new URL(url).origin !== origin

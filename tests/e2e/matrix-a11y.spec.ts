@@ -1,7 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { quietNeighbours } from "../support/neighbours";
 import { CHECKED_ROUTES } from "./routes";
+
+test.beforeEach(async ({ page }) => {
+	await quietNeighbours(page);
+});
 
 // Serious and critical WCAG 2 A/AA violations fail, in both colour schemes, on every kind of page.
 for (const path of CHECKED_ROUTES) {

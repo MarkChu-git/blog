@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import LinkFace from "../../src/components/LinkFace.astro";
+import { player as frames } from "../../src/components/looks/link";
+import { x } from "../../src/components/looks/x";
 import type { LinkData } from "../../src/link/types";
 import { renderDom } from "./support/render";
 
@@ -11,68 +13,245 @@ async function show(link: Partial<LinkData>) {
 	const { root } = await renderDom(LinkFace, { props: { link: { ...found, ...link } } });
 	return root;
 }
-const player = { src: "https://player.example.com/1?parent={host}", height: 175 };
+const player = { src: "https://player.example.com/1?parent={host}", height: 175, keeps: true };
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
 
 describe("a link to another site", () => {
+	it("shows a post at Instagram as it is there, from what is known of it", async () => {
+		vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(new Error("too slow")));
+		const post: Partial<LinkData> = {
+			kind: "post",
+			site: "Instagram",
+			url: "https://www.instagram.com/reel/Cu-X/",
+			said: '1 likes, 29 comments - some.one on September 29, 2021: "Hello @other". ',
+			text: "Hello @other",
+			cover: "https://elsewhere.test/a.jpg",
+			player: { src: "https://www.instagram.com/reel/Cu-X/embed/captioned/", grows: true },
+		};
+		const root = await show(post);
+		expect(root.querySelector("iframe, [data-post]")).toBeNull();
+		const words = [...root.querySelectorAll(".insta-words > :not(a)")].map((part) =>
+			part.textContent.replaceAll(/\s+/gu, " ").trim(),
+		);
+		expect(words).toStrictEqual([
+			"1 like",
+			"some.one Hello @other",
+			"View all 29 comments",
+			"September 29, 2021",
+		]);
+		expect(root.querySelector("[aria-label^='Play']")?.getAttribute("href")).toBe(post.url);
+		// One picture has nothing to be turned.
+		expect(root.querySelector("button")).toBeNull();
+		// With too little to show it, there is what Instagram has for this.
+		const bare = await show({ ...post, said: undefined });
+		expect(bare.querySelector(".insta")).toBeNull();
+		expect(bare.querySelector("[data-post], blockquote")).not.toBeNull();
+	});
+
+	it("asks nobody for a post that only says it is of Instagram", async () => {
+		const asked = vi.fn<typeof fetch>().mockRejectedValue(new Error("too slow"));
+		vi.stubGlobal("fetch", asked);
+		await show({
+			kind: "post",
+			site: "Instagram",
+			url: "https://elsewhere.test/@some.one/123",
+			text: "Hello",
+			player: { src: "", here: true, grows: true },
+		});
+		expect(asked).not.toHaveBeenCalled();
+	});
+
 	it("is one link for a page, with the title as text", async () => {
 		const root = await show({ text: "About it" });
 		const links = [...root.querySelectorAll("a")];
 		expect(links).toHaveLength(1);
 		expect(links[0]?.getAttribute("href")).toBe(url);
 		expect(links[0]?.getAttribute("rel")).toContain("noopener");
-		expect(root.querySelector(".embed-title")?.textContent).toBe("A <b>title</b>");
+		expect(links[0]?.textContent).toMatch(/Example\s*A <b>title<\/b>\s*About it/u);
 		expect(root.querySelector("iframe, details")).toBeNull();
 	});
 
-	it("keeps a player closed, lazy and in a sandbox until it is asked for", async () => {
+	it("shows a player as its site made it, lazy and in a sandbox", async () => {
 		const root = await show({ kind: "sound", author: "Somebody", player });
-		expect(root.querySelector("details")?.hasAttribute("open")).toBe(false);
-		const frame = root.querySelector("details > iframe");
+		expect(root.querySelector("figure")?.className).toMatch(/\bembed embed-own\b/u);
+		const frame = root.querySelector("figure > iframe");
 		expect(frame?.getAttribute("loading")).toBe("lazy");
 		expect(frame?.getAttribute("sandbox")).not.toContain("allow-top-navigation");
-		expect(frame?.getAttribute("title")).toContain("Example");
+		expect(frame?.getAttribute("title")).toBe("A <b>title</b> (Example)");
 		expect(frame?.getAttribute("src")).not.toContain("{host}");
-		expect(root.querySelector("summary")?.textContent).toMatch(
-			/Play\s+A <b>title<\/b>\s*Somebody/u,
-		);
-		expect(root.querySelector(".embed-out")?.getAttribute("aria-label")).toBe("Open in Example");
+		expect(root.querySelector("figcaption")).toBeNull();
 	});
 
-	it("is a stage with a picture and one line without", async () => {
+	it("has a card in the place of a player from the start, which goes when that is there", async () => {
+		const root = await show({ kind: "sound", player, cover: "https://elsewhere.test/a.jpg" });
+		const card = root.querySelector<HTMLElement>(".embed-wait");
+		expect(card?.getAttribute("href")).toBe(url);
+		expect(card?.textContent).toMatch(/Example\s*A <b>title<\/b>/u);
+		expect(card?.querySelector("img")?.getAttribute("src")).toMatch(/^\/og\/link\.webp/u);
+		const frame = card?.nextElementSibling;
+		expect(frame?.tagName).toBe("IFRAME");
+		expect(frame?.getAttribute("fetchpriority")).toBe("low");
+		expect(frame?.getAttribute("onload")).toBe("this.previousElementSibling.hidden = true");
+	});
+
+	it("keeps the player of a song for when it is asked for, and says where else it is", async () => {
+		const root = await show({
+			kind: "sound",
+			url: "https://www.deezer.com/track/1",
+			site: "Deezer",
+			author: "Somebody",
+			player: { src: "https://player.example.com/1?a", starts: "autoplay=true", height: 152 },
+		});
+		const card = root.querySelector("details");
+		expect(card?.className).toMatch(/\bsong-heart\b/u);
+		expect(card?.hasAttribute("open")).toBe(false);
+		expect(card?.querySelector("summary")?.textContent).toMatch(/Play\s*Deezer\s*A <b>title<\/b>/u);
+		const frame = card?.querySelector("iframe");
+		expect(frame?.getAttribute("loading")).toBe("lazy");
+		expect(frame?.getAttribute("src")).toBe("https://player.example.com/1?a&autoplay=true");
+		expect(frame?.previousElementSibling?.getAttribute("href")).toBe(
+			"https://www.deezer.com/track/1",
+		);
+	});
+
+	it("shows music and games as what their site is known by", async () => {
+		const cover = "https://elsewhere.test/a.jpg";
+		const looks: [string, string][] = [
+			["https://music.163.com/album?id=1", "[data-part=arm]"],
+			["https://open.spotify.com/track/1", "[data-part=scan]"],
+			["https://y.qq.com/n/ryqq/songDetail/1", ".song-cd [data-part=disc]"],
+			["https://www.mixcloud.com/a/b/", ".song-tape [data-part=window]"],
+			["https://www.xiaoyuzhoufm.com/episode/1", ".song-planet [data-part=sleeve]"],
+			["https://some.bandcamp.com/album/a", ".song-record [data-part=disc]"],
+			// What has a shape of its own is on no card.
+			["https://some.bandcamp.com/album/a", ".song-thing"],
+			["https://open.spotify.com/track/1", ".song:not(.song-thing)"],
+		];
+		for (const [address, part] of looks) {
+			// oxlint-disable-next-line no-await-in-loop -- one after the other, to say which it was
+			const root = await show({ kind: "sound", url: address, cover, author: "Somebody" });
+			expect(root.querySelector(part), address).not.toBeNull();
+		}
+		const game = await show({
+			kind: "game",
+			url: "https://store.steampowered.com/app/1/",
+			title: "Game on Steam",
+			text: "What it is about",
+			cover,
+		});
+		expect(game.querySelector("[data-part=disc]")).toBeNull();
+		expect(game.querySelector("a")?.textContent).toMatch(/Example\s*Game\s*What it is about/u);
+	});
+
+	it("has a card of its own for a song at NetEase, which fetches nothing until it is played", async () => {
+		const song = { kind: "sound", site: "网易云音乐", author: "Somebody" } as const;
+		const file = { src: "https://music.163.com/1.mp3", file: true };
+		const root = await show({ ...song, url: "https://music.163.com/song?id=1", player: file });
+		expect(root.querySelector("iframe")).toBeNull();
+		expect(root.querySelector("audio")?.getAttribute("preload")).toBe("none");
+		expect(root.querySelector("a:not([data-elsewhere])")?.textContent).toContain("A <b>title</b>");
+		// A list is nothing to play: the card is one link.
+		const list = await show({ ...song, url: "https://music.163.com/playlist?id=1" });
+		expect(list.querySelector("audio, iframe, button")).toBeNull();
+		expect(list.querySelectorAll("a")).toHaveLength(1);
+	});
+
+	it("keeps a film behind its picture, and begins when that is pressed", async () => {
 		const video = {
 			kind: "video",
-			player: { src: "https://player.example.com/1", ratio: 0.5625 },
+			player: { src: "https://player.example.com/1", starts: "autoplay=1", ratio: 0.5625 },
 		} as const;
-		const plain = await show(video);
-		expect(plain.querySelector("figure")?.className).toContain("embed-row");
 		const stage = await show({ ...video, cover: "/media/a.jpg" });
-		expect(stage.querySelector("figure")?.className).toMatch(/embed-stage embed-tall/u);
+		expect(stage.querySelector("figure")?.className).toMatch(/\bembed-stage\b/u);
+		expect(stage.querySelector("details")?.hasAttribute("open")).toBe(false);
+		expect(stage.querySelector("details > iframe")?.getAttribute("src")).toBe(
+			"https://player.example.com/1?autoplay=1",
+		);
+		expect(stage.querySelector("summary")?.textContent).toMatch(/Play\s+A <b>title<\/b>/u);
 		expect(stage.querySelector("figcaption")?.textContent).toContain("A <b>title</b>");
+		expect(stage.querySelector("figcaption a")?.getAttribute("aria-label")).toBe("Open in Example");
+		const plain = await show(video);
+		expect(plain.querySelector("figure > iframe")?.getAttribute("src")).toBe(video.player.src);
 	});
 
-	it("shows a picture of Inkstone, and asks no other site for one", async () => {
+	it("shows the picture of another site through this one", async () => {
 		const own = await show({ cover: "https://ink.test/media/a.jpg" });
 		expect(own.querySelector("img")?.getAttribute("src")).toMatch(/\S/u);
 		const other = await show({ cover: "https://elsewhere.test/a.jpg" });
-		expect(other.querySelector("img")).toBeNull();
+		expect(other.querySelector("img")?.getAttribute("src")).toMatch(/^\/og\/link\.webp\?/u);
+		expect(other.querySelector("img")?.getAttribute("srcset")).not.toMatch(/(?:^|, )https?:/u);
+	});
+
+	it("finds a cover that lies at Inkstone also for a song and a post at Instagram", async () => {
+		vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(new Error("too slow")));
+		const cover = "/media/a.webp";
+		const covers = async (link: Partial<LinkData>) => {
+			const root = await show({ ...link, cover });
+			return [...root.querySelectorAll("img.embed-cover")].map((img) =>
+				new URL(img.getAttribute("src") ?? "", url).searchParams.get("src"),
+			);
+		};
+		const song = await covers({ kind: "sound", url: "https://some.bandcamp.com/album/a" });
+		const post = await covers({
+			kind: "post",
+			site: "Instagram",
+			url: "https://www.instagram.com/p/Cu-X/",
+			said: '1 likes, 29 comments - some.one on September 29, 2021: "Hello". ',
+			text: "Hello",
+			player: { src: "https://www.instagram.com/p/Cu-X/embed/captioned/", grows: true },
+		});
+		expect(song).not.toHaveLength(0);
+		expect(post).not.toHaveLength(0);
+		expect(new Set([...song, ...post])).toStrictEqual(new Set(["https://ink.test/media/a.webp"]));
 	});
 
 	it("is a card for a song that cannot be played here", async () => {
-		const root = await show({ kind: "sound", player: undefined });
-		expect(root.querySelector("figure")?.className).toBe("embed embed-page");
+		const root = await show({ kind: "sound", player: undefined, author: "Somebody" });
+		expect(root.querySelector("iframe, audio, details")).toBeNull();
+		expect(root.querySelector("a.song")?.getAttribute("href")).toBe(url);
 	});
 
 	it("plays a file with the browser's own player", async () => {
 		const file = { src: "https://example.com/a.mp3", file: true };
 		const root = await show({ kind: "sound", player: file });
 		expect(root.querySelector("iframe")).toBeNull();
-		expect(root.querySelector("audio")?.getAttribute("preload")).toBe("none");
+		expect(root.querySelector("audio")?.getAttribute("src")).toBe(file.src);
 	});
 
 	it("quotes a post, and says who, and where it is from", async () => {
 		const root = await show({ kind: "post", author: "Somebody", text: "Hello" });
 		expect(root.querySelector("blockquote")?.textContent).toBe("Hello");
 		expect(root.querySelector("blockquote")?.getAttribute("cite")).toBe(url);
-		expect(root.querySelector("figcaption")?.textContent).toMatch(/Somebody\s*Example/u);
+		expect(root.querySelector("blockquote ~ p")?.textContent).toMatch(/Somebody\s*Example/u);
+	});
+
+	it("has nothing white behind the corners of a post at X, which names no scheme", async () => {
+		const light = x(frames.light);
+		const post = { kind: "post", player: { src: "https://post.test/1", grows: true } } as const;
+		const atX = await show({ ...post, site: "X" });
+		expect(atX.querySelector("figure")?.dataset.postClass?.split(" ")).toContain(light);
+		const other = await show({ ...post, site: "Telegram" });
+		expect(other.querySelector("figure")?.dataset.postClass?.split(" ")).not.toContain(light);
+	});
+
+	it("quotes it until the real one has come, which a script asks for", async () => {
+		const src = "https://post.example.com/1/embed";
+		const root = await show({
+			kind: "post",
+			text: "Hello",
+			player: { src, grows: true },
+		});
+		expect(root.querySelector("blockquote")?.textContent).toBe("Hello");
+		expect(root.querySelector("iframe")).toBeNull();
+		expect(root.querySelector("figure")?.dataset.post).toBe(src);
+		// One that is white on a dark page too stays a quotation, unless it has no words.
+		const light = { kind: "post", player: { src, grows: true, light: true } } as const;
+		const quoted = await show({ ...light, text: "Hello" });
+		expect(quoted.querySelector("figure")?.dataset.post).toBeUndefined();
+		const wordless = await show(light);
+		expect(wordless.querySelector("figure")?.dataset.post).toBe(src);
 	});
 });

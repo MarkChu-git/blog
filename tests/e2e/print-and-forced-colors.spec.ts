@@ -104,4 +104,20 @@ test.describe("forced colors (Windows High Contrast)", () => {
 		expect(edge.style).toBe("solid");
 		expect(edge.width).toBeGreaterThanOrEqual(1);
 	});
+
+	test("the box of a task has an edge in a text without any other block", async ({ page }) => {
+		await load(page, PATH.post);
+		await expect(page.locator('link[href*="blocks"]')).toHaveCount(0);
+		const width = await page.locator(".prose").evaluate((prose) => {
+			const task = document.createElement("li");
+			task.className = "task-list-item";
+			const box = document.createElement("input");
+			box.type = "checkbox";
+			box.disabled = true;
+			task.appendChild(box);
+			prose.appendChild(task);
+			return getComputedStyle(box).borderTopWidth;
+		});
+		expect(width).toBe("1px");
+	});
 });

@@ -177,11 +177,9 @@ test.describe("table of contents", () => {
 				await page.waitForTimeout(1100);
 				if (isSection) {
 					await expect(button, heading.label).toHaveAttribute("aria-expanded", "true");
-					await expect(toc(page).locator("[aria-current='true']"), heading.label).toHaveCount(0);
-				} else {
-					await expect(button, heading.label).toHaveAttribute("aria-current", "true");
-					await expect(toc(page).locator("[aria-current='true']"), heading.label).toHaveCount(1);
 				}
+				await expect(button, heading.label).toHaveAttribute("aria-current", "true");
+				await expect(toc(page).locator("[aria-current='true']"), heading.label).toHaveCount(1);
 			}
 			expect(await page.evaluate(() => history.length), "no history entries were added").toBe(
 				historyBefore,
@@ -218,7 +216,6 @@ test.describe("table of contents", () => {
 				const button = toc(page).getByRole("button", { name: heading.label, exact: true });
 				if (heading.level === 2 && hasKids.has(heading.label)) {
 					await expect(button, label).toHaveAttribute("aria-expanded", "true");
-					await expect(toc(page).locator("[aria-current='true']"), label).toHaveCount(0);
 					// The marker rides next to the active section header.
 					await expect
 						.poll(
@@ -232,10 +229,9 @@ test.describe("table of contents", () => {
 							{ message: `marker beside ${label}` },
 						)
 						.toBeLessThan(3);
-				} else {
-					await expect(button, label).toHaveAttribute("aria-current", "true");
-					await expect(toc(page).locator("[aria-current='true']"), label).toHaveCount(1);
 				}
+				await expect(button, label).toHaveAttribute("aria-current", "true");
+				await expect(toc(page).locator("[aria-current='true']"), label).toHaveCount(1);
 			}
 			expect(checked, `${post.slug}: most headings can be scrolled to`).toBeGreaterThanOrEqual(
 				Math.ceil(post.headings.length / 2),
@@ -469,6 +465,31 @@ test("every callout renders its icon, label and text under its own variant", asy
 		);
 		await expect(box.locator(".callout-body"), callout.path).toHaveText(callout.body);
 	}
+});
+
+test.describe("words and formulas", () => {
+	test("a marked passage has the site's colour, not the yellow of a browser", async ({ page }) => {
+		await open(page, PATH.blocks);
+		const mark = page.locator(".prose mark");
+		await expect(mark).toHaveText("marked passage");
+		await expect(mark).not.toHaveCSS("background-color", "rgb(255, 255, 0)");
+		const around = await mark.evaluate((el) => getComputedStyle(el.parentElement ?? el).color);
+		await expect(mark).toHaveCSS("color", around);
+	});
+
+	test("the number of a formula stands beside it, at the end of the line", async ({ page }) => {
+		await open(page, PATH.blocks);
+		const line = await page.locator(".prose div.math").boundingBox();
+		const formula = await page.locator(".math-box").boundingBox();
+		const number = await page.locator(".math-number").boundingBox();
+		if (!line || !formula || !number) {
+			throw new Error("The demo post has no formula with a number");
+		}
+		expect(number.x).toBeGreaterThanOrEqual(formula.x + formula.width);
+		expect(number.x + number.width).toBeCloseTo(line.x + line.width, 0);
+		const [low, high] = [number, formula].map(({ y, height }) => y + height / 2);
+		expect(low).toBeCloseTo(high, 0);
+	});
 });
 
 test.describe("moving between posts", () => {

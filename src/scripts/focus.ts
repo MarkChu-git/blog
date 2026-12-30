@@ -46,6 +46,8 @@ export function setupFocus(view: HTMLElement) {
 			view.style.setProperty("--p", (view.scrollLeft / step()).toFixed(3));
 		}
 		const i = nearest(view.scrollLeft);
+		// What is in it from another site may come now (global.css).
+		texts[i]?.toggleAttribute("data-seen", true);
 		if (i !== now) {
 			now = i;
 			slider.setAttribute("aria-valuenow", String(i + 1));

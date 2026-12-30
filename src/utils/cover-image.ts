@@ -20,7 +20,7 @@ export const HERO = [704, 1200, 1800, 2400];
 const TEXT = [480, 680, 1360];
 
 /** What the lists show of a picture, and the cards of series. */
-export const LANDSCAPE = 3 / 2;
+const LANDSCAPE = 3 / 2;
 export const WIDE = 2;
 
 async function resized(

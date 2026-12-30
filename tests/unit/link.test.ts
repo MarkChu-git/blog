@@ -25,13 +25,83 @@ describe("players that follow from the address", () => {
 		["https://vimeo.com/76979871", "player.vimeo.com/video/76979871"],
 		["https://music.apple.com/us/album/a/1?i=2", "embed.music.apple.com/us/album/a/1?i=2"],
 		["https://open.spotify.com/intl-de/track/11dFgh", "open.spotify.com/embed/track/11dFgh"],
+		["https://soundcloud.com/a/b-c?si=1", "url=https%3A%2F%2Fsoundcloud.com%2Fa%2Fb-c&"],
+		["https://www.deezer.com/en/album/12", "widget.deezer.com/widget/dark/album/12"],
 		["https://music.163.com/#/song?id=186016", "id=186016"],
 		["https://www.figma.com/design/abc/Name", "figma.com"],
 		["https://www.google.com/maps/place/West+Lake/@30.24,120.13,14z", "ll=30.24%2C120.13&z=14"],
+		["https://x.com/jack/status/20", "platform.twitter.com/embed/Tweet.html?id=20"],
+		["https://twitter.com/jack/status/20?s=1", "platform.twitter.com/embed/Tweet.html?id=20"],
+		["https://www.threads.net/@a.b/post/Cu-X", "www.threads.com/@a.b/post/Cu-X/embed"],
+		["https://www.instagram.com/a/reel/Cu-X/", "instagram.com/reel/Cu-X/embed/captioned/"],
+		["https://t.me/telegram/83", "t.me/telegram/83?embed=1"],
+		["https://www.reddit.com/r/a/comments/z1c9z/b_c/", "embed.reddit.com/r/a/comments/z1c9z/b_c/?"],
+		[
+			"https://www.reddit.com/r/a/comments/z1c9z/b_c/d3f/?context=3",
+			"embed.reddit.com/r/a/comments/z1c9z/b_c/d3f/?",
+		],
+		// The words between the two may be missing.
+		[
+			"https://www.reddit.com/r/a/comments/z1c9z//d3f/",
+			"embed.reddit.com/r/a/comments/z1c9z//d3f/?",
+		],
+		["https://www.reddit.com/r/a/comments/z1c9z/", "embed.reddit.com/r/a/comments/z1c9z/?"],
+		[
+			"https://sketchfab.com/3d-models/a-b-0123456789abcdef0123456789abcdef",
+			"0123456789abcdef/embed",
+		],
+		["https://www.desmos.com/calculator/pxdn", "desmos.com/calculator/pxdn?embed"],
+		["https://www.loom.com/share/e5b8", "loom.com/embed/e5b8"],
+		["https://www.ted.com/talks/some_body", "embed.ted.com/talks/some_body"],
+		["https://streamable.com/moo", "streamable.com/e/moo"],
+		["https://www.nicovideo.jp/watch/sm9", "embed.nicovideo.jp/watch/sm9"],
+		["https://www.mixcloud.com/a/b-c/", "feed=%2Fa%2Fb-c%2F"],
 	])("%s", (address, part) => {
 		const src = playerOf(address);
 		expect(src).toContain(part);
 		expect(src).toMatch(/^https:\/\//u);
+	});
+
+	it("draws a post itself where a package can", () => {
+		for (const address of [
+			"https://social.example/@a@b.example/12",
+			"https://bsky.app/profile/bsky.app/post/3l6oveex3ii2l",
+		]) {
+			const url = readUrl(address);
+			expect(url && knownSite(url), address).toMatchObject({
+				kind: "post",
+				player: { here: true, grows: true },
+			});
+		}
+	});
+
+	it("begins only where a key of ours has been pressed", () => {
+		for (const address of [
+			"https://youtu.be/dQw4w9WgXcQ",
+			"https://www.bilibili.com/video/BV1GJ411x7h7",
+			"https://vimeo.com/76979871",
+			"https://soundcloud.com/forss/flickermood",
+			"https://music.163.com/#/song?id=186016",
+			"https://www.twitch.tv/videos/12",
+		]) {
+			expect(playerOf(address), address).not.toMatch(/auto_?play=(?:1|true)|auto=1/u);
+		}
+	});
+
+	it("has none for the front page of a site, somebody's profile, or QQ Music", () => {
+		for (const address of [
+			"https://x.com/jack",
+			"https://t.me/telegram",
+			"https://www.instagram.com/somebody/",
+			"https://mastodon.example/@somebody",
+			"https://www.mixcloud.com/somebody/uploads/",
+			"https://store.steampowered.com/",
+			"https://soundcloud.com/somebody",
+			// The one it has is empty, and would play nothing.
+			"https://y.qq.com/n/ryqq/songDetail/0039MnYb0qxYhV",
+		]) {
+			expect(playerOf(address), address).toBeUndefined();
+		}
 	});
 
 	it("has none for a page, and none for what is not a web address", () => {
@@ -73,6 +143,7 @@ describe("a card of Inkstone", () => {
 			site: "Example",
 			title: "A & B",
 			text: "About",
+			said: "About",
 			author: "Ann",
 			cover: "/media/a.webp",
 			player: undefined,
@@ -86,6 +157,24 @@ describe("a card of Inkstone", () => {
 			title: "Song",
 		});
 		expect(card("https://youtu.be/dQw4w9WgXcQ", { title: "Film" })?.kind).toBe("video");
+	});
+
+	it("of a game is a game, which nobody plays on a page", () => {
+		expect(card("https://store.steampowered.com/app/730/")).toMatchObject({
+			kind: "game",
+			site: "Steam",
+			player: undefined,
+		});
+	});
+
+	it("says whose a post is, and what they wrote without what was counted", () => {
+		const post = "https://www.instagram.com/p/Cu-X/";
+		const description =
+			'6,764 likes, 29 comments - someone on September 29, 2021: "One: "two"\nand three". ';
+		expect(card(post, { title: 'Some One on Instagram: "One', description })).toMatchObject({
+			author: "Some One",
+			text: 'One: "two"\nand three',
+		});
 	});
 
 	it("quotes a post only when it knows what it says", () => {
@@ -133,6 +222,32 @@ describe("a frame", () => {
 			kind: "sound",
 			site: "Apple Music",
 		});
+	});
+
+	it.each([
+		["open.spotify.com/embed/album/1a?si=2", "https://open.spotify.com/album/1a?si=2"],
+		["widget.deezer.com/widget/auto/track/12?a=b", "https://www.deezer.com/track/12"],
+		["embed.tidal.com/tracks/12", "https://tidal.com/track/12"],
+		["store.steampowered.com/widget/730/12/", "https://store.steampowered.com/app/730/"],
+		["player-widget.mixcloud.com/widget/iframe/?feed=%2Fa%2Fb%2F", "https://www.mixcloud.com/a/b/"],
+	])("of %s is what its page is about", (src, page) => {
+		expect(frame(`src="https://${src}"`)?.url).toBe(page);
+	});
+
+	it.each(["//", "https://", "javascript:alert(1)", "//elsewhere.test/a"])(
+		"of Mixcloud that names no page of its own (%s) is about itself",
+		(feed) => {
+			const src = `https://player-widget.mixcloud.com/widget/iframe/?feed=${encodeURIComponent(feed)}`;
+			expect(frame(`src="${src}"`)?.url).toBe(src);
+		},
+	);
+
+	it("of SoundCloud plays what it played", () => {
+		const track = encodeURIComponent("https://api.soundcloud.com/tracks/293");
+		const link = frame(`src="https://w.soundcloud.com/player/?url=${track}&visual=true"`);
+		expect(link).toMatchObject({ kind: "sound", site: "SoundCloud" });
+		expect(link?.player?.src).toContain(`url=${track}&`);
+		expect(link?.player?.src).not.toContain("visual");
 	});
 
 	it("of any other site is as large as it says, and named by its caption", () => {

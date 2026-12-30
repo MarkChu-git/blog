@@ -50,12 +50,23 @@ const core = inkstone({
 const ink = connect({ url: core.origin, key: core.key("demo", "publish") });
 const secrets = await setUp(ink, SITE);
 
-/** The address of a picture in the library. */
+const TYPES: Record<string, string> = {
+	csv: "text/csv",
+	mp3: "audio/mpeg",
+	webp: "image/webp",
+};
+
+/** The address of a picture, a sound or another file in the library. */
 async function upload(name: string): Promise<string> {
-	const file = await Bun.file(`${ROOT}/pictures/${name}`).bytes();
-	const { address } = await ink.add_file({ data: file.toBase64(), type: "image/webp" });
+	const type = TYPES[name.split(".").at(-1) ?? ""];
+	const folder = type === TYPES.webp ? "pictures" : "files";
+	const file = await Bun.file(`${ROOT}/${folder}/${name}`).bytes();
+	const { address } = await ink.add_file({ data: file.toBase64(), type });
 	return address;
 }
+
+/** A picture, or a file, is written with its name alone: `](a.webp)`, `src="a.mp3"`. */
+const FILES = /(?<=\]\(|src=")[\w-]+\.(?:csv|mp3|webp)/gu;
 
 const names = YAML.parse(await Bun.file(`${ROOT}/tags.yaml`).text()) as Record<
 	string,
@@ -76,23 +87,19 @@ const FOLDERS = [
 ] as const;
 
 for (const { folder, space, visibility } of FOLDERS) {
-	const files = [...new Glob("*.en.md").scanSync(`${ROOT}/${folder}`)].toSorted();
-	for (const file of files) {
+	const texts = [...new Glob("*.en.md").scanSync(`${ROOT}/${folder}`)].toSorted();
+	for (const file of texts) {
 		const slug = file.replace(".en.md", "");
 		// oxlint-disable no-await-in-loop -- one library, which writes one thing after the other
 		const { front, markdown } = await readText(`${ROOT}/${folder}/${file}`);
-		// A picture in a text is written with the name of its file.
-		const pictures = new Map<string, string>();
-		for (const [, name] of markdown.matchAll(/\]\(([\w-]+\.webp)/gu)) {
-			pictures.set(name, await upload(name));
+		const files = new Map<string, string>();
+		for (const [name] of markdown.matchAll(FILES)) {
+			files.set(name, await upload(name));
 		}
 		const { id } = await ink.create_post({
 			space,
 			slug,
-			markdown: markdown.replaceAll(
-				/(?<=\]\()[\w-]+\.webp/gu,
-				(name) => pictures.get(name) ?? name,
-			),
+			markdown: markdown.replaceAll(FILES, (name) => files.get(name) ?? name),
 			// A note has none on the site, and Inkstone wants a name to call it by.
 			title: front.title ?? slug,
 			excerpt: front.excerpt,

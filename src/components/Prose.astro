@@ -5,9 +5,11 @@
  */
 import type { ChildNode } from "domhandler";
 
-import { piecesOf } from "../inkstone/html";
+import { htmlOf, piecesOf } from "../inkstone/html";
 import { INKSTONE } from "../inkstone/source";
 import Pieces from "./Pieces.astro";
+
+import blocks from "./blocks.css?url";
 
 interface Props {
 	/** The text, or its tree, for a text that is not shown as it is written. */
@@ -16,6 +18,12 @@ interface Props {
 
 const { text } = Astro.props;
 const pieces = piecesOf(text);
+/** What only some texts have brings its styles along. */
+const html = typeof text === "string" ? text : htmlOf(text);
+const hasBlocks =
+	/class="[^"]*(?:kg-(?!card|bookmark|embed|audio|file|code|button|btn)|ink-|math|references)|<(?:svg|video|figure(?! class="kg-card))/u.test(
+		html,
+	);
 /** Scripts that make more of such a block than it is by itself, only where there is one. */
 const scripts = (
 	[
@@ -25,6 +33,7 @@ const scripts = (
 ).filter(([sign]) => typeof text === "string" && text.includes(sign));
 ---
 
+{hasBlocks && <link rel="stylesheet" href={blocks} />}
 <div class="prose">
 	<Pieces pieces={pieces} />
 </div>
@@ -39,6 +48,16 @@ const scripts = (
 	.prose {
 		line-height: 1.7;
 		color: var(--color-text-primary);
+	}
+
+	/* The first line stands level with what is beside the text. */
+	.prose > :global(:nth-child(1 of :not(style, link, script))) {
+		margin-block-start: 0;
+	}
+
+	/* What has a look of its own here (Pieces.astro). The rest of it is StyleX, in looks/. */
+	.prose :global(.piece) {
+		margin-block: 2em;
 	}
 
 	.prose :global(p),
@@ -138,6 +157,10 @@ const scripts = (
 	.prose :global(li) {
 		margin-bottom: 0.4em;
 	}
+	/* A list in a list is as far from its line as its lines are from each other. */
+	.prose :global(li > :is(ul, ol)) {
+		margin-block: 0.4em 0;
+	}
 	.prose :global(li)::marker {
 		color: var(--color-text-disabled);
 		font-variant-numeric: tabular-nums;
@@ -174,70 +197,6 @@ const scripts = (
 		background-color: var(--color-accent-muted);
 	}
 
-	/* Blocks of Inkstone that need no component of their own. */
-	.prose :global(.kg-card) {
-		margin: 2em 0;
-	}
-	.prose :global(.kg-card :is(img, video)) {
-		display: block;
-		margin: 0;
-	}
-	.prose :global(figcaption) {
-		margin-top: var(--spacing-2);
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--color-text-secondary);
-		text-align: center;
-		text-wrap: balance;
-	}
-	.prose :global(:is(video, audio, .kg-embed-card iframe)) {
-		width: 100%;
-		border-radius: var(--radius-container);
-	}
-	.prose :global(.kg-gallery-container),
-	.prose :global(.kg-gallery-row) {
-		display: grid;
-		gap: var(--spacing-2);
-	}
-	.prose :global(.kg-gallery-row) {
-		grid-auto-flow: column;
-		grid-auto-columns: minmax(0, 1fr);
-	}
-	.prose :global(.kg-gallery-image img) {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.prose :global(.kg-audio-title) {
-		margin-bottom: var(--spacing-2);
-		font-weight: var(--font-weight-medium);
-	}
-	.prose :global(.kg-toggle-card) {
-		padding: var(--spacing-3) var(--spacing-4);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-container);
-	}
-	.prose :global(.kg-toggle-heading) {
-		font-weight: var(--font-weight-semibold);
-		cursor: pointer;
-	}
-	.prose :global(.kg-toggle-content) {
-		margin-top: var(--spacing-3);
-	}
-	.prose :global(.kg-toggle-content > :last-child) {
-		margin-bottom: 0;
-	}
-	.prose :global(.kg-file-card-container) {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--spacing-4);
-		padding: var(--spacing-3) var(--spacing-4);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-container);
-		text-decoration: none;
-	}
-
 	.prose :global(:is(li, .task-list-item > div) > p) {
 		margin: 0;
 	}
@@ -247,26 +206,92 @@ const scripts = (
 	}
 	.prose :global(.task-list-item) {
 		display: flex;
-		align-items: baseline;
-		gap: var(--spacing-2);
+		gap: 0.625rem;
 	}
 
-	/* A table wider than the column moves by itself, not the page. */
-	.prose :global(table) {
-		display: block;
+	/* Boxes to look at, not to press: small keys, a pink one for what is done. */
+	.prose :global(.task-list-item > input) {
+		flex: none;
+		appearance: none;
+		display: grid;
+		place-items: center;
+		align-self: start;
+		inline-size: 1.125rem;
+		block-size: 1.125rem;
+		/* In the middle of the first line. */
+		margin: calc((1.75 * 1.0625rem - 1.125rem) / 2) 0 0;
+		border-radius: 0.3125rem;
+		background: var(--color-background-card);
+		box-shadow: inset 0 0 0 1px var(--color-border-emphasized);
+	}
+	.prose :global(.task-list-item > input:checked) {
+		background: var(--color-accent);
+		box-shadow: none;
+	}
+	.prose :global(.task-list-item > input:checked)::before {
+		content: "";
+		inline-size: 0.3125rem;
+		block-size: 0.5625rem;
+		margin-block-start: -0.125rem;
+		border: solid var(--color-on-accent);
+		border-width: 0 0.125rem 0.125rem 0;
+		rotate: 45deg;
+	}
+	/* Shadows are left out there, and the edge of a box is one. */
+	@media (forced-colors: active) {
+		.prose :global(.task-list-item > input) {
+			border: 1px solid;
+		}
+	}
+
+	/* A Chinese character that is slanted by a machine falls over. Dots under it are how it is said. */
+	.prose:lang(zh) :global(em:not(:lang(en), .references em)) {
+		font-style: normal;
+		text-emphasis: dot var(--color-text-secondary);
+		text-emphasis-position: under right;
+	}
+
+	/* A marked passage: the site's own colour, as a pen would do it, with the letters as they were. */
+	.prose :global(mark) {
+		padding: 0.1em 0.2em;
+		border-radius: var(--radius-inner);
+		background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+		color: inherit;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+
+	.prose :global(.table-frame) {
 		margin: 2em 0;
 		overflow-x: auto;
-		border-spacing: 0;
+	}
+	.prose :global(table) {
+		inline-size: 100%;
+		border-collapse: collapse;
 		font-size: 0.9375rem;
+		line-height: 1.6;
+	}
+	.prose :global(caption) {
+		padding-block-end: var(--spacing-3);
+		color: var(--color-text-secondary);
+		font-size: 0.875rem;
+		text-align: start;
 	}
 	.prose :global(:is(td, th)) {
-		padding: var(--spacing-2) var(--spacing-4) var(--spacing-2) 0;
-		border-bottom: 1px solid var(--color-border);
+		padding: 0.625rem var(--spacing-5) 0.625rem 0;
+		border-block-end: 1px solid var(--color-border);
 		text-align: start;
 		vertical-align: top;
+		font-variant-numeric: tabular-nums;
+	}
+	.prose :global(:is(td, th):last-child) {
+		padding-inline-end: 0;
 	}
 	.prose :global(th) {
-		font-weight: var(--font-weight-semibold);
+		border-block-end-color: var(--color-border-emphasized);
+		color: var(--color-text-secondary);
+		font-size: 0.875rem;
+		font-weight: var(--font-weight-medium);
 	}
 
 	.prose :global(sup) {

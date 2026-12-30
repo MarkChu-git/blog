@@ -1,34 +1,68 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import Callout from "../../src/components/Callout.astro";
-import type { Tone } from "../../src/inkstone/html";
+import { TONES, type Tone } from "../../src/inkstone/html";
 import { normalise, render, renderDom } from "./support/render";
 
-const TONES: [Tone, string, string][] = [
-	["note", "Note", "i"],
-	["tip", "Tip", "✓"],
-	["warning", "Warning", "!"],
-	["danger", "Danger", "!"],
-];
+const LABELS: Record<Tone, string> = {
+	note: "Note",
+	info: "Good to know",
+	summary: "In short",
+	todo: "To do",
+	tip: "Tip",
+	success: "Done",
+	important: "Important",
+	example: "Example",
+	question: "Question",
+	warning: "Warning",
+	danger: "Danger",
+};
 
 const show = (props: { tone: Tone; sign?: string; title?: string }, text = "<p>text</p>") =>
 	renderDom(Callout, { props, slots: { default: text } });
 
 describe("callout", () => {
-	it.each(TONES)("%s: class, default label and icon", async (tone, label, glyph) => {
+	it.each(TONES)("%s: class, default label and icon", async (tone) => {
 		const { root } = await show({ tone });
 		expect(root.children).toHaveLength(1);
-		expect(root.querySelector("aside")?.className).toBe(`callout callout--${tone}`);
-		expect(root.querySelector(".callout-label")?.textContent).toBe(label);
+		expect([...(root.querySelector("aside")?.classList ?? [])]).toContain(`callout--${tone}`);
+		expect(root.querySelector(".callout-label")?.textContent).toBe(LABELS[tone]);
 		const icon = root.querySelector(".callout-icon");
-		expect(icon?.textContent.trim()).toBe(glyph);
+		expect(icon?.querySelector("path")?.getAttribute("d")).toMatch(/^M[\d.]/u);
 		expect(icon?.getAttribute("aria-hidden")).toBe("true");
+	});
+
+	it("has an icon of its own for every tone, so that colour is not all there is", async () => {
+		const icons = await Promise.all(
+			TONES.map(async (tone) => {
+				const { root } = await show({ tone });
+				return root.querySelector("path")?.getAttribute("d");
+			}),
+		);
+		expect(new Set(icons).size).toBe(TONES.length);
+	});
+
+	it("has a shape of its own for every tone, too", async () => {
+		const looks = await Promise.all(
+			TONES.map(async (tone) => {
+				const { root } = await show({ tone });
+				const { className = "" } = root.querySelector("aside") ?? {};
+				return className.replace(`callout--${tone}`, "");
+			}),
+		);
+		expect(new Set(looks).size).toBe(TONES.length);
 	});
 
 	it("has the writer's title and sign in place of its own", async () => {
 		const { root } = await show({ tone: "warning", title: "Heads up", sign: "🐈" });
 		expect(root.querySelector(".callout-label")?.textContent).toBe("Heads up");
-		expect(root.querySelector(".callout-sign")?.textContent.trim()).toBe("🐈");
+		expect(root.querySelector(".callout-icon")?.textContent.trim()).toBe("🐈");
+		expect(root.querySelector("svg")).toBeNull();
+	});
+
+	it("says nothing over a sign of the writer's without a title", async () => {
+		const { root } = await show({ tone: "note", sign: "🐈" });
+		expect(root.querySelector(".callout-label")).toBeNull();
 	});
 
 	it("holds whatever is in it", async () => {

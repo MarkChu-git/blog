@@ -1,0 +1,193 @@
+/* What comes from Inkstone as HTML, and that only some texts have (Prose.astro links this from those).
+   Our own pieces are StyleX, in looks/. Everything starts and ends at
+   the edges of the column, and a caption starts where its picture does. */
+.prose :is(.kg-card, figure:not([class])) {
+	margin: 2em 0;
+}
+.prose .kg-card :is(img, video) {
+	display: block;
+	margin: 0;
+}
+.prose figcaption {
+	margin-block-start: 0.75rem;
+	color: var(--color-text-secondary);
+	font-size: 0.875rem;
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+.prose :is(video, .kg-embed-card iframe) {
+	inline-size: 100%;
+	border-radius: var(--radius-container);
+}
+.prose :is(.kg-gallery-container, .kg-gallery-row) {
+	display: grid;
+	gap: var(--spacing-2);
+}
+.prose .kg-gallery-row {
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+}
+.prose .kg-gallery-image img {
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+/* What is in a callout (looks/callout.ts). */
+.prose .callout-body > * {
+	margin-block: var(--spacing-3) 0;
+}
+.prose .callout-body > :first-child {
+	margin-block-start: 0;
+}
+.prose .callout--important:not(.callout--signed) :is(strong, code, a) {
+	color: inherit;
+}
+.prose .callout--important:not(.callout--signed) code {
+	background: var(--color-accent-muted);
+	box-shadow: none;
+}
+
+/* What is behind a line. */
+.prose .kg-toggle-card {
+	border-radius: 0.875rem;
+	background: var(--color-background-card);
+	box-shadow:
+		inset 0 0 0 1px var(--color-border),
+		var(--shadow-low);
+}
+.prose .kg-toggle-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--spacing-4);
+	padding: 0.875rem 1.25rem;
+	border-radius: inherit;
+	font-size: 1.0625rem;
+	font-weight: var(--font-weight-medium);
+	line-height: 1.5;
+	list-style: none;
+	cursor: pointer;
+}
+.prose .kg-toggle-heading::-webkit-details-marker {
+	display: none;
+}
+.prose .kg-toggle-heading::after {
+	content: "";
+	flex: none;
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	margin: -0.25rem 0.25rem 0 0;
+	border: solid var(--color-text-disabled);
+	border-width: 0 1.5px 1.5px 0;
+	rotate: 45deg;
+	transition: rotate 200ms var(--ease-out);
+}
+.prose .kg-toggle-card[open] > .kg-toggle-heading::after {
+	margin-block-start: 0.25rem;
+	rotate: 225deg;
+}
+.prose .kg-toggle-content {
+	padding: 0 1.25rem 1rem;
+}
+.prose .kg-toggle-content > :last-child {
+	margin-block-end: 0;
+}
+
+/* A formula in the middle of its line, and its number at the end of the same line. */
+.prose div.math {
+	display: flex;
+	align-items: center;
+	column-gap: 1em;
+	margin: 2em 0;
+}
+.prose .math-box {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: auto hidden;
+}
+.prose .math-number {
+	color: var(--color-text-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+/* A drawing the writer has put in as it is. */
+.prose > svg {
+	display: block;
+	max-inline-size: 100%;
+	margin: 2em 0;
+}
+
+/* The conversation of Inkstone: from edge to edge, in the pink of this site. */
+.prose .ink-block.ink-conversation > .ink-in .conversation-conv-thread {
+	--conv-edge: 0px;
+	--conv-accent: color-mix(in srgb, var(--color-accent) 24%, transparent);
+	--conv-react-fill: var(--color-background-popover);
+	--conv-react-fg: var(--color-text-primary);
+	--conv-react-shadow: 0 0 0 1px var(--color-border-emphasized), var(--shadow-low);
+}
+
+/* The poem of Inkstone: no box, no mark. It stands in the middle by its longest line. */
+.prose .ink-block.ink-poem > .ink-in .poem-poem.poem-poem {
+	inline-size: fit-content;
+	max-inline-size: 100%;
+	margin: 3em auto;
+	padding: 0;
+	overflow: visible;
+	border-radius: 0;
+	background: none;
+	font-family: inherit;
+	font-style: normal;
+}
+.prose .ink-block.ink-poem > .ink-in .poem-poem.poem-poem::before {
+	content: none;
+}
+.prose .ink-block.ink-poem > .ink-in .poem-poem.poem-poem p {
+	font-size: 1.1875rem;
+	letter-spacing: calc(var(--tracking) * -0.01em);
+	line-height: 1.8;
+}
+.prose .ink-block.ink-poem > .ink-in .poem-poem.poem-poem :is(.poem-poem__title, .poem-poem__by) {
+	color: var(--color-text-secondary);
+	font-size: 0.9375rem;
+	letter-spacing: normal;
+}
+.prose .ink-block.ink-poem > .ink-in .poem-poem.poem-poem .poem-poem__title {
+	font-weight: var(--font-weight-medium);
+}
+
+/* The works a text names. */
+.prose .references {
+	margin-block-start: 3.5em;
+	padding-block-start: var(--spacing-5);
+	border-block-start: 1px solid var(--color-border);
+	color: var(--color-text-secondary);
+}
+.prose .references p {
+	margin: 0 0 var(--spacing-3);
+	color: var(--color-text-primary);
+	font-size: 0.875rem;
+	font-weight: var(--font-weight-medium);
+}
+.prose .references ol {
+	margin: 0;
+}
+.prose .references li {
+	font-size: 0.875rem;
+	line-height: 1.65;
+	overflow-wrap: anywhere;
+}
+.prose .references a {
+	text-decoration-thickness: 1px;
+}
+
+@media (forced-colors: active) {
+	.prose .kg-toggle-card {
+		border: 1px solid;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.prose .kg-toggle-heading::after {
+		transition: none;
+	}
+}

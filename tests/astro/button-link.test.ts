@@ -5,7 +5,7 @@ import { normalise, render, renderDom } from "./support/render";
 
 async function link(href: string, label = "Go") {
 	const { root } = await renderDom(ButtonLink, { props: { href, label } });
-	return root.querySelector("p.button-block > a.button-link");
+	return root.querySelector("p > a");
 }
 
 describe("buttonLink", () => {

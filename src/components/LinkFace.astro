@@ -1,16 +1,27 @@
 ---
 /**
- * Any link, as what it is: a record to put on, a film or a tool behind its picture, a post as a
- * quotation, a page as a card. Everything here is this site's own, the picture too: another site is
- * only asked when somebody presses play. A closed `<details>` does not load a lazy frame, so that
- * takes no script. The styles are a file of their own, for the few pages with a link like this.
+ * Any link, as what it is. What another site has for this, a player or a post, is shown as that
+ * site made it. A player is loaded by the browser when somebody comes near, after everything else,
+ * and a card made here is in its place from the start. A film with a picture waits behind it: a
+ * closed `<details>` does not load a lazy frame, so that takes no script. A post is a quotation in
+ * this site's letters until the real one has come (src/scripts/posts.ts), which for some readers it
+ * never does. Everything else is a card.
  */
 import { INKSTONE } from "../inkstone/source";
 import { markOf } from "../link/icons";
+import { instagramPost } from "../link/instagram";
+import { linkPicture } from "../link/picture";
+import { postAddress } from "../link/post";
 import type { LinkData } from "../link/types";
-import { coverImage, LANDSCAPE } from "../utils/cover-image";
-
-import styles from "./link-card.css?url";
+import { coverImage } from "../utils/cover-image";
+import Instagram from "./Instagram.astro";
+import LinkCard from "./LinkCard.astro";
+import { link as styles, player as players, post, stage } from "./looks/link";
+import { linkMark } from "./looks/marks.stylex";
+import { panel } from "./looks/panel";
+import { x } from "./looks/x";
+import Song from "./Song.astro";
+import Sound from "./Sound.astro";
 
 export interface Props {
 	link: LinkData;
@@ -21,162 +32,203 @@ const WORDS = {
 	zh: { play: "播放", open: "在这里打开", at: "打开" },
 };
 
+/** What a player may do. */
+const ALLOW = "autoplay *; encrypted-media *; fullscreen *; clipboard-write; picture-in-picture";
+const SANDBOX =
+	"allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-presentation allow-storage-access-by-user-activation";
+
 /** Whose pictures the image service may fetch (astro.config.ts). */
 const MAY_ASK = new Set([new URL(INKSTONE).host, "i.ytimg.com"]);
+/** The shape every site draws its picture for links in. */
+const OPEN_GRAPH = 1200 / 630;
 
-const { link } = Astro.props;
-const zh = Astro.currentLocale === "zh";
-const words = zh ? WORDS.zh : WORDS.en;
+const { link: given } = Astro.props;
+/** A picture that lies at Inkstone may be written without its host. */
+const link = { ...given, cover: given.cover && new URL(given.cover, INKSTONE).href };
+const words = Astro.currentLocale === "zh" ? WORDS.zh : WORDS.en;
 const { url, site, title, author, text, player } = link;
-// A song or a film that cannot be played here is a page like any other.
-const kind = player || link.kind === "post" ? link.kind : "page";
-const mark = markOf(url, kind === "post");
-// Pictures come through this site: whoever only reads is not seen by another one.
-const cover =
-	link.cover && MAY_ASK.has(new URL(link.cover, INKSTONE).host)
-		? { src: new URL(link.cover, INKSTONE).href, alt: "" }
-		: undefined;
-// Without a picture there is no stage to set: it is one line until it is opened.
-const isStage = !!cover && (kind === "video" || kind === "frame");
-const by = author ?? site;
-const src = player?.src.replace("{host}", Astro.url.hostname);
+const cover = link.cover ? { src: link.cover, alt: "" } : undefined;
+const src = player?.here
+	? await postAddress(url)
+	: player?.src.replace("{host}", Astro.url.hostname);
 const ratio = player?.ratio ?? 16 / 9;
-const size =
-	kind !== "sound" || !player?.height
-		? `--ratio: ${String(Number(ratio.toFixed(4)))}`
-		: `--height: ${String(player.height)}px`;
-const picture = isStage
-	? await coverImage(cover, ratio, [680, 1360])
-	: player
-		? await coverImage(cover, 1, [72, 144])
-		: await coverImage(cover, LANDSCAPE, kind === "post" ? [680, 1360] : [200, 400]);
+/**
+ * Its frame is an old one, and white on every page (Instagram.astro). The name of a site may be
+ * what somebody wrote on the card, so only the player says whose post it is.
+ */
+const instagram = player?.src.startsWith("https://www.instagram.com/")
+	? await instagramPost(link)
+	: undefined;
+const isPost = link.kind === "post";
+/** A film or a tool with a shape and a picture. What has only a height is a card by itself. */
+const isStage = !!cover && !!player?.ratio && link.kind !== "sound";
+const isFrame = !isStage && !!player && !player.file && !player.grows;
+/** Music is a record here (Song.astro), unless its site has a better card. */
+const isRecord =
+	link.kind === "game" ||
+	(link.kind === "sound" &&
+		!player?.keeps &&
+		(!player?.file || new URL(url).hostname.endsWith("music.163.com")));
+/** A real post that is white on a dark page is no better than its words in our letters. */
+const comes = player?.grows && !(player.light && text) ? src : undefined;
+/** What has no name on it gets one under it. */
+const isNamed = isStage || (isFrame && !player.height && link.kind !== "sound");
+const mark = markOf(url, isPost);
+const by = author ?? site;
+const isTall = isNamed && ratio < 1;
+
+function pictureOf(at: { src: string; alt: string }) {
+	if (!MAY_ASK.has(new URL(at.src).host)) {
+		return linkPicture(at.src);
+	}
+	return isStage
+		? coverImage(at, ratio, [680, 1360])
+		: coverImage(at, OPEN_GRAPH, [400, 800, 1360]);
+}
+const picture = cover ? await pictureOf(cover) : undefined;
 const out = { href: url, target: "_blank", rel: "noopener noreferrer" };
+const frame = {
+	title: `${title} (${site})`,
+	loading: "lazy",
+	allow: ALLOW,
+	sandbox: SANDBOX,
+	referrerpolicy: "strict-origin-when-cross-origin",
+} as const;
+const isWords = isPost && !!text && !isStage && !isFrame;
+const isPage = !isStage && !isFrame && !player?.file;
+const inFrame = [players.root, player?.light && players.light, player?.turns && players.turned];
+/** The same address, for one that is to begin when somebody has pressed the key. */
+const begun =
+	src && player?.starts ? `${src}${src.includes("?") ? "&" : "?"}${player.starts}` : src;
 ---
 
-<figure
-	class:list={[
-		"embed",
-		`embed-${kind}`,
-		player && (isStage ? "embed-stage" : "embed-row"),
-		kind !== "sound" && ratio < 1 && "embed-tall",
-	]}
-	style={size}
->
-	<link rel="stylesheet" href={styles} />
-	{player && src ? (
-		<>
-			<details>
-				<summary>
+{instagram ? (
+	<Instagram url={url} post={instagram} />
+) : isRecord ? (
+	<Song link={link} frame={{ ...frame, src: begun }} />
+) : player?.file && link.kind === "sound" ? (
+	<Sound src={player.src} title={title} />
+) : (
+	<figure
+		class:list={[
+			"piece",
+			"embed",
+			isStage && "embed-stage",
+			isFrame && "embed-own",
+			x(
+				linkMark,
+				styles.root,
+				isFrame && players.place,
+				isPage && post.ground,
+				(isWords || !!comes) && post.narrow,
+			),
+		]}
+		style={
+			player?.height
+				? `--height: ${String(player.height)}px`
+				: `--ratio: ${String(Number(ratio.toFixed(4)))}`
+		}
+		data-site={isPost && site}
+		data-post={comes}
+		data-post-title={comes && frame.title}
+		data-post-class={
+			comes && x(inFrame, site === "X" && players.light, players.alone, players.post)
+		}
+	>
+		{isStage ? (
+			<details class={x(linkMark, stage.details, isTall && stage.tall)}>
+				<summary class={x(styles.way, stage.summary)}>
 					{picture && (
 						<img
 							src={picture.src}
 							srcset={picture.srcSet}
-							sizes={isStage ? "680px" : "72px"}
+							sizes="(max-width: 720px) 100vw, 680px"
 							alt=""
-							class="embed-cover"
+							class:list={["embed-cover", x(styles.cover, stage.cover)]}
 							loading="lazy"
 						/>
 					)}
-					<span class="embed-key" aria-hidden="true">
-						<svg viewBox="0 0 24 24">
-							{kind === "frame" ? (
-								<path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6" />
+					<span class={x(stage.key)} aria-hidden="true">
+						<svg viewBox="0 0 24 24" class={x(styles.icon)}>
+							{link.kind === "frame" ? (
+								<path class={x(stage.line)} d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6" />
 							) : (
-								<path
-									class="embed-solid"
-									d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z"
-								/>
+								<path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.2-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z" />
 							)}
 						</svg>
 					</span>
-					<span class="embed-hidden">{kind === "frame" ? words.open : words.play} </span>
-					<span class="embed-words">
-						<span class="embed-title">{title}</span>
-						{!isStage && <span class="embed-by">{by}</span>}
+					<span class={x(panel.hidden)}>
+						{link.kind === "frame" ? words.open : words.play} {title}
 					</span>
 				</summary>
-				{player.file ? (
-					kind === "video" ? (
-						<video class="embed-player" src={src} controls preload="none" />
-					) : (
-						<audio class="embed-player" src={src} controls preload="none" />
-					)
-				) : (
-					<iframe
-						class="embed-player"
-						src={src}
-						title={`${title} (${site})`}
+				<iframe {...frame} class={x(inFrame, players.alone, isTall && stage.tall)} src={begun} />
+			</details>
+		) : isFrame ? (
+			<>
+				<LinkCard link={link} picture={picture} isWaiting />
+				<iframe
+					{...frame}
+					class={x(inFrame, players.inPlace, isTall && stage.tall)}
+					src={src}
+					fetchpriority="low"
+					onload="this.previousElementSibling.hidden = true"
+				/>
+			</>
+		) : player?.file ? (
+			<video class={x(inFrame, players.alone)} src={src} controls preload="metadata" />
+		) : isPost && text ? (
+			<div class={x(post.quote, site === "Threads" && post.threaded, post.until)}>
+				<blockquote cite={url} class={x(post.words)}>
+					{text}
+				</blockquote>
+				{picture && (
+					<img
+						src={picture.src}
+						srcset={picture.srcSet}
+						sizes="(max-width: 720px) 100vw, 640px"
+						alt=""
+						class:list={["embed-cover", x(styles.cover, post.cover)]}
 						loading="lazy"
-						allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write; picture-in-picture"
-						sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-presentation allow-storage-access-by-user-activation"
-						referrerpolicy="strict-origin-when-cross-origin"
 					/>
 				)}
-			</details>
-			<a {...out} class="embed-out" aria-label={`${words.at} ${site}`}>
-				{(mark ?? !isStage) && (
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<path class:list={[!mark && "embed-line"]} d={mark ?? "M7 17 17 7M9 7h8v8"} />
-					</svg>
-				)}
-				<span class="embed-site">{site}</span>
-			</a>
-			{isStage && (
-				<figcaption>
+				<p class={x(styles.under)}>
+					<span>{author}</span>
+					<a {...out} class={x(styles.way, styles.site, styles.out)}>
+						{mark && (
+							<svg
+								viewBox="0 0 24 24"
+								class={x(styles.icon, site === "Threads" && post.threadedIcon)}
+								aria-hidden="true"
+							>
+								<path d={mark} />
+							</svg>
+						)}
+						{site}
+					</a>
+				</p>
+			</div>
+		) : (
+			<LinkCard link={link} picture={picture} />
+		)}
+		{isNamed && (
+			<figcaption class={x(styles.under)}>
+				<span>
 					{title}
-					{by !== site && !title.includes(by) && <span class="embed-by">{by}</span>}
-				</figcaption>
-			)}
-		</>
-	) : kind === "post" ? (
-		<>
-			<blockquote cite={url}>{text}</blockquote>
-			{picture && (
-				<img
-					src={picture.src}
-					srcset={picture.srcSet}
-					sizes="680px"
-					alt=""
-					class="embed-cover"
-					loading="lazy"
-				/>
-			)}
-			<figcaption>
-				<span class="embed-title">{author}</span>
-				<a {...out}>
+					{by !== site && !title.includes(by) && <span class={x(styles.by)}> {by}</span>}
+				</span>
+				<a
+					{...out}
+					class={x(styles.way, styles.site, styles.out)}
+					aria-label={`${words.at} ${site}`}
+				>
 					{mark && (
-						<svg viewBox="0 0 24 24" aria-hidden="true">
+						<svg viewBox="0 0 24 24" class={x(styles.icon)} aria-hidden="true">
 							<path d={mark} />
 						</svg>
 					)}
 					{site}
 				</a>
 			</figcaption>
-		</>
-	) : (
-		<a {...out} class="embed-card">
-			<span class="embed-words">
-				<span class="embed-site">
-					{mark && (
-						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d={mark} />
-						</svg>
-					)}
-					{site}
-				</span>
-				<span class="embed-title">{title}</span>
-				{(text || author) && <span class="embed-by">{text || author}</span>}
-			</span>
-			{picture && (
-				<img
-					src={picture.src}
-					srcset={picture.srcSet}
-					sizes="200px"
-					alt=""
-					class="embed-cover"
-					loading="lazy"
-				/>
-			)}
-		</a>
-	)}
-</figure>
+		)}
+	</figure>
+)}
