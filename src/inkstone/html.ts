@@ -294,10 +294,15 @@ function withFootnotes(root: ParentNode, name: string): void {
 
 /** The box of a list of things to do is called what is beside it: Inkstone writes no label. */
 function nameBoxes(root: ParentNode): void {
+	const labelled = new Set(
+		DomUtils.getElementsByTagName("label", root).map((label) => label.attribs.for),
+	);
 	for (const box of DomUtils.getElementsByTagName("input", root)) {
-		const { type, "aria-label": name } = box.attribs;
+		const { type, id, "aria-label": name, "aria-labelledby": by } = box.attribs;
 		const { parent } = box;
-		if (type !== "checkbox" || name || !isNamed(parent as ChildNode, "li", "p")) {
+		const item = isNamed(parent as ChildNode, "p") ? parent?.parent : parent;
+		const isNamedAlready = [name, by].some(Boolean) || (id && labelled.has(id));
+		if (type !== "checkbox" || isNamedAlready || !isNamed(item as ChildNode, "li")) {
 			continue;
 		}
 		// What is to be done for it has boxes of its own.

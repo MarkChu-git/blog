@@ -203,6 +203,11 @@ describe("a list of things to do", () => {
 	it("leaves what has a name, and what is no such box", () => {
 		expect(namesIn('<p><input type="submit" value="Send"> Now</p>')).toStrictEqual([undefined]);
 		expect(namesIn('<label><input type="checkbox"> Yes</label>')).toStrictEqual([undefined]);
+		expect(namesIn('<p><input type="checkbox"> No list</p>')).toStrictEqual([undefined]);
+		expect(
+			namesIn('<ul><li><input type="checkbox" id="a"> A <label for="a">Yes</label></li></ul>'),
+		).toStrictEqual([undefined]);
+		expect(namesIn('<ul><li><p><input type="checkbox"> A</p></li></ul>')).toStrictEqual(["A"]);
 		expect(namesIn('<ul><li><input type="checkbox" aria-label="Mine"> A</li></ul>')).toStrictEqual([
 			"Mine",
 		]);
