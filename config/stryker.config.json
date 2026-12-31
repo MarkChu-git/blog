@@ -24,6 +24,7 @@
 		"!src/link/types.ts",
 		"!src/link/icons.ts",
 		"src/features/masthead/way.ts",
+		"src/features/article/reading.ts",
 		"src/features/wall/keys.ts",
 		"src/features/wall/hold.ts",
 		"src/features/share/title.ts"

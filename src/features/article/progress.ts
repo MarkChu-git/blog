@@ -1,53 +1,108 @@
-// How far somebody has read is how far they have scrolled of the whole height, and that grows under
-// them: a post of another site is there and is taller than its quotation, or what was put off is
-// laid out (visit.ts). The bar would jump back while nobody scrolls, so it goes there instead. While
-// the height stays the same it is moved by the style sheet alone (article.css).
+// The reading progress bar. The style sheet moves it by itself (article.css), but only by how much
+// of the whole height is scrolled, so it goes back when the page grows under a reader. Here it goes
+// by reading.ts instead, in every browser alike, also in one without scroll timelines.
 
-import { onPage, still } from "../../scripts/page";
+import { CHANGED, onPage, still } from "../../scripts/page";
+import { relength, shareAt, type Reading } from "./reading";
 
-/** `--ease-in-out` (src/styles/global.css): `--ease-out` would be a jump again. */
-const TIMING = { duration: 600, easing: "cubic-bezier(0.65, 0, 0.35, 1)" };
+/** How long the bar takes for most of its way (ms): a finger's scrolling comes in steps. */
+const FOLLOWS = 60;
+/** Nobody sees less than this: a third of a pixel on a phone. */
+const NEAR = 0.0008;
 
-function steady(page: HTMLElement, bar: HTMLElement, gone: AbortSignal) {
+function measure(page: HTMLElement, bar: HTMLElement, gone: AbortSignal) {
 	const { documentElement: root } = document;
-	/** How far down that was, and of how much, before the height changed. */
-	let top = scrollY;
-	let length = 0;
-	let from = 0;
-	let way: Animation | undefined;
+	// Not `clientHeight`: on a phone that does not know of the browser's own bars.
+	const lengthNow = () => root.scrollHeight - innerHeight;
+	const begin = (): Reading => ({ y: 0, share: 0, length: lengthNow() });
+	let reading = begin();
+	let width = root.clientWidth;
+	let height = root.scrollHeight;
+	let y = scrollY;
+	let shown = shareAt(reading, y);
+	let aim = shown;
+	let frame = 0;
+	let since = 0;
 
-	addEventListener(
-		"scroll",
-		() => {
-			top = scrollY;
-		},
-		{ passive: true, signal: gone },
-	);
-	const measured = new ResizeObserver(() => {
-		const before = length;
-		// Out of the page (visit.ts) it has no height, and what it had says nothing when it is back.
-		length = page.isConnected ? root.scrollHeight - root.clientHeight : 0;
-		if (before <= 0 || length <= 0 || before === length || still.matches) {
+	const put = (share: number) => {
+		shown = share;
+		bar.style.transform = `scaleX(${share.toFixed(5)})`;
+	};
+	const follow = (now: number) => {
+		// The first frame may have begun before the scroll it answers: that is no time to go back.
+		const left = (aim - shown) * Math.exp(Math.min(since - now, 0) / FOLLOWS);
+		since = now;
+		const isThere = Math.abs(left) < NEAR;
+		put(isThere ? aim : aim - left);
+		frame = isThere ? 0 : requestAnimationFrame(follow);
+	};
+	// The page was put where it is, by going back or by a link to a heading: nobody has scrolled.
+	const placed = () => {
+		if (!page.isConnected) {
 			return;
 		}
-		const was = Math.min(top / before, 1);
-		// What is seen: a post says how tall it is more than once, and the bar may be on its way.
-		const done = way?.effect?.getComputedTiming().progress ?? 1;
-		from += (was - from) * done;
-		way?.cancel();
-		// Only a beginning: without an end it goes to where scrolling has the bar by then.
-		way = bar.animate([{ transform: `scaleX(${String(from)})`, offset: 0 }], TIMING);
+		cancelAnimationFrame(frame);
+		frame = 0;
+		width = root.clientWidth;
+		height = root.scrollHeight;
+		reading = begin();
+		y = scrollY;
+		aim = shareAt(reading, y);
+		put(aim);
+	};
+	const remeasure = () => {
+		const length = lengthNow();
+		const at = scrollY;
+		if (root.clientWidth !== width) {
+			// Turned round, the text is another one: where it was says nothing.
+			width = root.clientWidth;
+			reading = begin();
+		} else if (root.scrollHeight !== height) {
+			// How much of the way here was the browser's cannot be told, so none of it is reading.
+			reading = relength(reading, y, length, at);
+		} else if (length !== reading.length) {
+			reading = relength(reading, y, length);
+		}
+		height = root.scrollHeight;
+		y = at;
+	};
+	const look = () => {
+		// Another page is shown (visit.ts), and how far that one is scrolled says nothing here.
+		if (!page.isConnected) {
+			return;
+		}
+		remeasure();
+		aim = shareAt(reading, y);
+		if (still.matches) {
+			put(aim);
+		} else if (!frame) {
+			since = performance.now();
+			frame = requestAnimationFrame(follow);
+		}
+	};
+
+	bar.style.animation = "none";
+	bar.style.willChange = "transform";
+	put(shown);
+	document.addEventListener(CHANGED, placed, { signal: gone });
+	addEventListener("scroll", look, { passive: true, signal: gone });
+	addEventListener("resize", look, { passive: true, signal: gone });
+	// Something in the text has another height. That moves nothing, but the next scroll starts there.
+	const grown = new ResizeObserver(() => {
+		if (page.isConnected) {
+			remeasure();
+		}
 	});
-	measured.observe(page);
+	grown.observe(page);
 	gone.addEventListener("abort", () => {
-		measured.disconnect();
+		grown.disconnect();
+		cancelAnimationFrame(frame);
 	});
 }
 
 onPage((page, gone) => {
 	const bar = page.querySelector<HTMLElement>(".reading-progress");
-	// Without scroll timelines there is no bar to be seen.
-	if (bar && CSS.supports("animation-timeline: scroll()")) {
-		steady(page, bar, gone);
+	if (bar) {
+		measure(page, bar, gone);
 	}
 });

@@ -95,6 +95,7 @@ describe("config/stryker.config.json", () => {
 				"src/features/search/snippet.ts",
 				"src/features/notes/thought.ts",
 				"src/features/masthead/way.ts",
+				"src/features/article/reading.ts",
 				"src/features/share/title.ts",
 				"src/features/wall/hold.ts",
 				"src/features/wall/keys.ts",
