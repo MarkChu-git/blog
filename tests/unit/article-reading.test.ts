@@ -46,6 +46,11 @@ describe("relength", () => {
 		expect(reading).toStrictEqual({ y: 1100, share: 0.5, length: 1600 });
 	});
 
+	it("begins at nothing for whoever is at the top by then", () => {
+		const reading = relength(fresh(2000), 1000, 1000, 0);
+		expect(shareAt(reading, 1)).toBe(0.001);
+	});
+
 	it("goes back from the end step by step when the page is shorter than where they were", () => {
 		for (const to of [500, 1000]) {
 			const reading = relength(fresh(2000), 1000, 500, to);

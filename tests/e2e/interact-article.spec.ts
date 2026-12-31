@@ -56,6 +56,10 @@ async function settle(page: Page, id: string) {
 const headingIds = (page: Page) =>
 	page.locator(".prose h2, .prose h3").evaluateAll((hs) => hs.map((h) => h.id));
 
+/** How far down the page is. */
+const share = (page: Page) =>
+	page.evaluate(() => scrollY / (document.documentElement.scrollHeight - innerHeight));
+
 const scale = (page: Page) =>
 	page.evaluate(() => {
 		const bar = document.querySelector(".reading-progress");
@@ -164,6 +168,21 @@ test.describe("reading progress bar", () => {
 		expect(all.every((width, i) => width >= (all[i - 1] ?? 0))).toBe(true);
 		expect(seen.after.at(-1)).toBeGreaterThan(seen.after[0] ?? 1);
 		expect(seen.end.at(-1)).toBe(1);
+	});
+
+	test("is where the reader is who comes back to a text", async ({ page }) => {
+		await open(page, POSTS[0]?.path ?? "/");
+		await page.evaluate(() => {
+			scrollTo({ top: document.documentElement.scrollHeight / 3, behavior: "instant" });
+		});
+		const before = await share(page);
+		await expect.poll(() => scale(page)).toBeCloseTo(before, 2);
+		// Not `click()`, which scrolls until the folded key can be seen.
+		await page.locator("header a[href='/posts']").first().dispatchEvent("click");
+		await expect(page.locator(".reading-progress")).toHaveCount(0);
+		await page.goBack();
+		await expect.poll(() => share(page)).toBeCloseTo(before, 2);
+		await expect.poll(() => scale(page)).toBeCloseTo(before, 2);
 	});
 });
 

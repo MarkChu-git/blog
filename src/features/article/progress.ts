@@ -2,7 +2,7 @@
 // of the whole height is scrolled, so it goes back when the page grows under a reader. Here it goes
 // by reading.ts instead, in every browser alike, also in one without scroll timelines.
 
-import { onPage, still } from "../../scripts/page";
+import { CHANGED, onPage, still } from "../../scripts/page";
 import { relength, shareAt, type Reading } from "./reading";
 
 /** How long the bar takes for most of its way (ms): a finger's scrolling comes in steps. */
@@ -35,6 +35,20 @@ function measure(page: HTMLElement, bar: HTMLElement, gone: AbortSignal) {
 		const isThere = Math.abs(left) < NEAR;
 		put(isThere ? aim : aim - left);
 		frame = isThere ? 0 : requestAnimationFrame(follow);
+	};
+	// The page was put where it is, by going back or by a link to a heading: nobody has scrolled.
+	const placed = () => {
+		if (!page.isConnected) {
+			return;
+		}
+		cancelAnimationFrame(frame);
+		frame = 0;
+		width = root.clientWidth;
+		height = root.scrollHeight;
+		reading = begin();
+		y = scrollY;
+		aim = shareAt(reading, y);
+		put(aim);
 	};
 	const remeasure = () => {
 		const length = lengthNow();
@@ -70,6 +84,7 @@ function measure(page: HTMLElement, bar: HTMLElement, gone: AbortSignal) {
 	bar.style.animation = "none";
 	bar.style.willChange = "transform";
 	put(shown);
+	document.addEventListener(CHANGED, placed, { signal: gone });
 	addEventListener("scroll", look, { passive: true, signal: gone });
 	addEventListener("resize", look, { passive: true, signal: gone });
 	// Something in the text has another height. That moves nothing, but the next scroll starts there.

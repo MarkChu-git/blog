@@ -33,5 +33,5 @@ export function shareAt({ y: from, share, length }: Reading, y: number): number 
  */
 export function relength(reading: Reading, y: number, length: number, to = y): Reading {
 	const share = shareAt(reading, y);
-	return share < 1 && to < length ? { y: to, share, length } : { y: 0, share: 0, length };
+	return share < 1 && to > 0 && to < length ? { y: to, share, length } : { y: 0, share: 0, length };
 }
