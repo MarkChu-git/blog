@@ -17,6 +17,7 @@ function measure(page: HTMLElement, bar: HTMLElement, gone: AbortSignal) {
 	const begin = (): Reading => ({ y: 0, share: 0, length: lengthNow() });
 	let reading = begin();
 	let width = root.clientWidth;
+	let height = root.scrollHeight;
 	let y = scrollY;
 	let shown = shareAt(reading, y);
 	let aim = shown;
@@ -35,20 +36,28 @@ function measure(page: HTMLElement, bar: HTMLElement, gone: AbortSignal) {
 		put(isThere ? aim : aim - left);
 		frame = isThere ? 0 : requestAnimationFrame(follow);
 	};
+	const remeasure = () => {
+		const length = lengthNow();
+		const at = scrollY;
+		if (root.clientWidth !== width) {
+			// Turned round, the text is another one: where it was says nothing.
+			width = root.clientWidth;
+			reading = begin();
+		} else if (root.scrollHeight !== height) {
+			// How much of the way here was the browser's cannot be told, so none of it is reading.
+			reading = relength(reading, y, length, at);
+		} else if (length !== reading.length) {
+			reading = relength(reading, y, length);
+		}
+		height = root.scrollHeight;
+		y = at;
+	};
 	const look = () => {
 		// Another page is shown (visit.ts), and how far that one is scrolled says nothing here.
 		if (!page.isConnected) {
 			return;
 		}
-		const length = lengthNow();
-		if (root.clientWidth !== width) {
-			// Turned round, the text is another one: where it was says nothing.
-			width = root.clientWidth;
-			reading = begin();
-		} else if (length !== reading.length) {
-			reading = relength(reading, y, length);
-		}
-		y = scrollY;
+		remeasure();
 		aim = shareAt(reading, y);
 		if (still.matches) {
 			put(aim);
@@ -63,7 +72,15 @@ function measure(page: HTMLElement, bar: HTMLElement, gone: AbortSignal) {
 	put(shown);
 	addEventListener("scroll", look, { passive: true, signal: gone });
 	addEventListener("resize", look, { passive: true, signal: gone });
+	// Something in the text has another height. That moves nothing, but the next scroll starts there.
+	const grown = new ResizeObserver(() => {
+		if (page.isConnected) {
+			remeasure();
+		}
+	});
+	grown.observe(page);
 	gone.addEventListener("abort", () => {
+		grown.disconnect();
 		cancelAnimationFrame(frame);
 	});
 }

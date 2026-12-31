@@ -26,10 +26,12 @@ export function shareAt({ y: from, share, length }: Reading, y: number): number 
 }
 
 /**
- * The same place in a page that has another length now. But whoever was at the end is not any more:
- * a full bar with more to read would say what is not so.
+ * The same reader in a page that has another length now. When something grows above them, the
+ * browser may move the page along, so that they still see the same lines: then that place (`to`)
+ * has another number, and they are no further. But whoever is at an end, of the page as it was or
+ * as it is, is measured anew: a full bar with more to read would say what is not so.
  */
-export function relength(reading: Reading, y: number, length: number): Reading {
+export function relength(reading: Reading, y: number, length: number, to = y): Reading {
 	const share = shareAt(reading, y);
-	return share < 1 ? { y, share, length } : { y: 0, share: 0, length };
+	return share < 1 && to < length ? { y: to, share, length } : { y: 0, share: 0, length };
 }

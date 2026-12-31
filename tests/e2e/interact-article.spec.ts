@@ -144,11 +144,21 @@ test.describe("reading progress bar", () => {
 			post.style.blockSize = `${String(document.documentElement.scrollHeight)}px`;
 			document.querySelector(".prose")?.appendChild(post);
 			const resting = await frames(40);
+			// And one above them: some browsers move the page along with their lines.
+			const above = document.createElement("div");
+			document.querySelector("main")?.insertAdjacentElement("afterbegin", above);
+			resting.push(...(await frames(5)));
+			const from = scrollY;
+			above.style.blockSize = "600px";
+			resting.push(...(await frames(40)));
+			const carried = scrollY - from;
 			const after = await frames(40, 20);
 			scrollTo({ top: 1e6, behavior: "instant" });
-			return { before, resting, after, end: await frames(60) };
+			return { before, resting, carried, after, end: await frames(60) };
 		});
 		expect(Math.max(...seen.before)).toBeGreaterThan(0.1);
+		// Or the block above was no test of it.
+		expect(seen.carried).toBe(600);
 		expect(Math.max(...seen.resting) - Math.min(...seen.resting)).toBe(0);
 		const all = [seen.before, seen.resting, seen.after, seen.end].flat();
 		expect(all.every((width, i) => width >= (all[i - 1] ?? 0))).toBe(true);
