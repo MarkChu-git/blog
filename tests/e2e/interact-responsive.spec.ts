@@ -50,6 +50,67 @@ test.describe("article layout at each breakpoint", () => {
 		});
 	}
 
+	test("on a phone pictures go from edge to edge, and none in a row is cut", async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await open(page, "/posts/every-block");
+		const cover = await box(page, ".article-zoom");
+		expect([cover.x, cover.width]).toEqual([0, 390]);
+		const alone = await box(page, ".kg-image-card img");
+		expect([alone.x, alone.width]).toEqual([0, 390]);
+		// The words under it stay with the text.
+		const caption = await page.locator(".kg-image-card figcaption").evaluate((element) => {
+			const words = document.createRange();
+			words.selectNodeContents(element);
+			return words.getBoundingClientRect().left;
+		});
+		const text = await box(page, ".prose > p");
+		expect(caption).toBeCloseTo(text.x, 0);
+		const shapes = await page.locator(".kg-gallery-card img").evaluateAll((images) =>
+			images.map((image) => {
+				const { width, height } = image.getBoundingClientRect();
+				const [w, h] = ["width", "height"].map((name) => Number(image.getAttribute(name)));
+				return { width, cut: Math.abs(width / height - w / h) };
+			}),
+		);
+		expect(shapes).toHaveLength(2);
+		for (const { width, cut } of shapes) {
+			// Two that lie flat would be small beside each other.
+			expect(width).toBeCloseTo(390, 0);
+			expect(cut).toBeLessThan(0.02);
+		}
+		// One narrower than the screen could only reach one edge of it: it stays with the text.
+		await page.locator(".kg-image-card img").evaluate((image) => {
+			image.style.setProperty("--width", "300px");
+			image.style.width = "300px";
+		});
+		const narrow = await box(page, ".kg-image-card img");
+		expect([narrow.x, narrow.width]).toEqual([text.x, 300]);
+	});
+
+	test("lines of Chinese end where the column does", async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await open(page, "/zh/posts/designing-with-constraints");
+		const paragraphs = page.locator(".prose > p");
+		// `pretty` ends every line of a paragraph early in Safari, which this browser does not.
+		await expect(paragraphs.first()).toHaveCSS("text-wrap", "wrap");
+		const short = await paragraphs.evaluateAll((all) =>
+			all.flatMap((p) => {
+				const words = document.createRange();
+				words.selectNodeContents(p);
+				const ends = new Map<number, number>();
+				for (const { bottom, right } of words.getClientRects()) {
+					const line = Math.round(bottom / 8);
+					ends.set(line, Math.max(ends.get(line) ?? 0, right));
+				}
+				const edge = p.getBoundingClientRect().right;
+				return [...ends.values()].slice(0, -1).filter((end) => edge - end > 2);
+			}),
+		);
+		expect(short).toEqual([]);
+		await open(page, "/posts/designing-with-constraints");
+		await expect(paragraphs.first()).toHaveCSS("text-wrap", "pretty");
+	});
+
 	test("the layout follows a live resize: contents appear when the window widens and go when it narrows", async ({
 		page,
 	}) => {

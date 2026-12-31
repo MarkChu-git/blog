@@ -89,7 +89,7 @@ const styles = stylex.create({
 		fontSize: "0.9375rem",
 		lineHeight: 1.6,
 		color: colorVars["--color-text-secondary"],
-		textWrap: "pretty",
+		textWrap: "var(--running-wrap)",
 	},
 	// Without a picture the first line is level with the title of the first row.
 	alone: { paddingBlockStart: spacingVars["--spacing-0-5"] },

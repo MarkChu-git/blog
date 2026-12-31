@@ -6,18 +6,22 @@
  * A key that is only pressed gets it at once too: the next page may be a while, and until it is
  * there nothing else says that the press was heard.
  *
- * It is the mark the server drew (`[data-mark]`), moved by CSS transitions that are given a new end
- * with every move of the pointer (masthead.css). The keys stay links: a tap, the keyboard and a
- * page without scripts know nothing of this.
+ * It is the mark the server drew (`[data-mark]`). While it is held it is put where the pointer is,
+ * with no transition: one that is given a new end with every move begins anew each time, and Safari
+ * runs its `translate` and its `width` by two clocks, so the key trembled under the finger. Let go
+ * of, it goes the rest of the way in one CSS transition (masthead.css). The keys stay links: a tap,
+ * the keyboard and a page without scripts know nothing of this.
  */
 
-import { CHANGED } from "../../scripts/page";
+import { CHANGED, still } from "../../scripts/page";
 import { standMark } from "./mark";
 
 /** Sideways, in pixels: less is a tap with an unsteady hand. */
 const MEANT = 6;
 /** This far above or below the tray it is let go of. */
 const REACH = 90;
+/** How long it takes to come to a pointer that is somewhere else, in milliseconds. */
+const CATCH_UP = 180;
 
 /** A key the mark can stand on. */
 interface Stop {
@@ -34,6 +38,12 @@ interface Slide {
 	/** From the pointer to the middle of the key that was pressed. */
 	grip: number;
 	near: Stop;
+	/** Where the pointer wants it. */
+	at: Stop;
+	/** The pointer is far above or below. */
+	isAway: boolean;
+	/** Where it was when the pointer last leapt, and when that was. */
+	leapt: { middle: number; width: number; since: number };
 }
 
 /** Not the width on the screen: a pressed key is a little smaller. */
@@ -111,10 +121,37 @@ export function setupSlide(
 		}
 		const from = stops.find((stop) => isCurrent(stop.link)) ?? pressed;
 		// Still on its way from the last press, it goes on from where it is.
-		place(isMoving ? { ...from, middle: left + width / 2, width } : from, from);
+		const at = isMoving ? { ...from, middle: left + width / 2, width } : from;
+		place(at, from);
 		mark.getBoundingClientRect(); // The transitions start from here.
 		dataset.slide = "held";
-		return { stops, from, grip: pressed.middle - x, near: from };
+		const leapt = { middle: at.middle, width: at.width, since: 0 };
+		return { stops, from, grip: pressed.middle - x, near: from, at, isAway: false, leapt };
+	};
+
+	/** What is left of the way to the pointer, as a part of it: fast at first, then slower. */
+	const leftOf = ({ leapt }: Slide) =>
+		still.matches ? 0 : Math.max(0, 1 - (performance.now() - leapt.since) / CATCH_UP) ** 3;
+	/** Always between where it was and where the pointer is now, also when that turns round. */
+	const shown = (held: Slide): Stop => {
+		const { at, leapt } = held;
+		const left = leftOf(held);
+		return {
+			...at,
+			middle: at.middle + (leapt.middle - at.middle) * left,
+			width: at.width + (leapt.width - at.width) * left,
+		};
+	};
+	let frame = 0;
+	const draw = () => {
+		cancelAnimationFrame(frame);
+		if (!slide) {
+			return;
+		}
+		place(shown(slide), slide.from);
+		if (leftOf(slide) > 0) {
+			frame = requestAnimationFrame(draw);
+		}
 	};
 
 	const finish = (isMeant: boolean) => {
@@ -150,6 +187,7 @@ export function setupSlide(
 		if (!press) {
 			return;
 		}
+		const isFirst = !slide;
 		if (!slide) {
 			const across = Math.abs(e.clientX - press.x);
 			if (across < MEANT || across < Math.abs(e.clientY - press.y)) {
@@ -166,8 +204,13 @@ export function setupSlide(
 		const { stops, from, grip } = slide;
 		const isAway = Math.abs(e.clientY - from.top) > REACH;
 		const at = isAway ? from : between(stops, e.clientX + grip);
-		slide.near = stops[links.indexOf(at.link)];
-		place(at, from);
+		// Where the pointer goes on it is followed at once; where it leaps the key comes after it.
+		if (isFirst || isAway !== slide.isAway) {
+			const { middle, width } = shown(slide);
+			slide.leapt = { middle, width, since: performance.now() };
+		}
+		Object.assign(slide, { at, isAway, near: stops[links.indexOf(at.link)] });
+		draw();
 	};
 	tray.addEventListener("pointerdown", take);
 	tray.addEventListener("pointermove", move);

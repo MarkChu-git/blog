@@ -8,6 +8,7 @@ import { pageStrings } from "../../i18n/page";
 import { keepNumbers } from "../../ui/format";
 import { enter, postTitleStyle } from "../../ui/motion";
 import { hangTitle } from "../../ui/optical";
+import { running } from "../../ui/running";
 
 const styles = stylex.create({
 	header: {
@@ -62,9 +63,8 @@ export function ArticleHeader({
 					type="large"
 					weight="normal"
 					color="secondary"
-					textWrap="pretty"
 					data-enter=""
-					style={enter(1)}
+					style={{ ...enter(1), ...running }}
 					xstyle={styles.excerpt}
 				>
 					{excerpt}

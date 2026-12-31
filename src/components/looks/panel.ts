@@ -52,7 +52,7 @@ export const panel = stylex.create({
 		fontSize: "1rem",
 		fontWeight: "var(--font-weight-medium)",
 		lineHeight: 1.4,
-		textWrap: "pretty",
+		textWrap: "var(--running-wrap)",
 		overflowWrap: "anywhere",
 	},
 	about: {

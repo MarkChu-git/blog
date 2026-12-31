@@ -8,9 +8,11 @@ import type { ReactNode } from "react";
 
 import { DEFAULT_LOCALE, localePath, type Locale } from "../../i18n/locale";
 import { pageStrings } from "../../i18n/page";
+import { bleed } from "../../ui/bleed";
 import { Container } from "../../ui/Container";
 import { formatDate } from "../../ui/format";
 import { hangTitle } from "../../ui/optical";
+import { running } from "../../ui/running";
 import type { DocGroup, DocLink } from "./types";
 
 const styles = stylex.create({
@@ -162,7 +164,7 @@ export function DocsPage({
 					))}
 				</aside>
 
-				<article {...stylex.props(styles.main)}>
+				<article {...stylex.props(styles.main, bleed.page)}>
 					<header {...stylex.props(styles.header)}>
 						<div>
 							<Heading
@@ -177,7 +179,7 @@ export function DocsPage({
 						</div>
 						{summary ? (
 							<div>
-								<Text type="large" color="secondary" textWrap="pretty">
+								<Text type="large" color="secondary" style={running}>
 									{summary}
 								</Text>
 							</div>

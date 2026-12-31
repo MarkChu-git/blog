@@ -8,6 +8,7 @@ import { pageStrings } from "../../i18n/page";
 import { Cover, type CoverImage } from "../../ui/Cover";
 import { Glow } from "../../ui/Glow";
 import { seriesCoverStyle } from "../../ui/motion";
+import { running } from "../../ui/running";
 
 /** How many titles a card lists. The rest are on the page of the series. */
 const SHOWN = 4;
@@ -131,7 +132,7 @@ function SeriesCard({
 					</Text>
 				</div>
 				{description ? (
-					<Text color="secondary" textWrap="pretty" xstyle={styles.description}>
+					<Text color="secondary" style={running} xstyle={styles.description}>
 						{description}
 					</Text>
 				) : null}

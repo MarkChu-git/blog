@@ -54,7 +54,7 @@ export const link = stylex.create({
 	title: {
 		color: colorVars["--color-text-primary"],
 		fontWeight: 510,
-		textWrap: "pretty",
+		textWrap: "var(--running-wrap)",
 		overflowWrap: "anywhere",
 	},
 	by: { color: colorVars["--color-text-secondary"], fontSize: "0.875rem" },
@@ -70,7 +70,7 @@ export const link = stylex.create({
 		fontSize: "0.875rem",
 		lineHeight: 1.5,
 		textAlign: "start",
-		textWrap: "pretty",
+		textWrap: "var(--running-wrap)",
 	},
 	out: {
 		flexShrink: 0,

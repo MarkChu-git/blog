@@ -146,6 +146,55 @@ test.describe("sliding the key you are on", () => {
 		await expect(page).toHaveURL("/notes");
 	});
 
+	test("a pointer that turns round at once does not send it past the last key", async ({
+		page,
+	}) => {
+		await open(page, "/series");
+		const tray = page.locator("[data-tray]");
+		// Once before, so that the code for it is there.
+		const from = await press(page, "Series");
+		const to = await middle(page, "Writing");
+		await page.mouse.move(to.x, from.y);
+		await expect(tray).toHaveAttribute("data-slide", "held");
+		await page.keyboard.press("Escape");
+		await page.mouse.up();
+		await expect(tray).not.toHaveAttribute("data-slide");
+		await press(page, "Series");
+		// All of it within the time the key needs to come to a pointer that has leapt.
+		const { farthest, isHeld } = await page
+			.locator("[data-stop]")
+			.filter({ hasText: "Series" })
+			.evaluate(
+				async (link, [start, end, y]) => {
+					const mark = document.querySelector("[data-mark]");
+					const seen: number[] = [];
+					let isHeldThroughout = true;
+					for (const x of [end, start, start, start]) {
+						link.dispatchEvent(
+							new PointerEvent("pointermove", {
+								bubbles: true,
+								pointerId: 1,
+								clientX: x,
+								clientY: y,
+							}),
+						);
+						isHeldThroughout &&= link.closest<HTMLElement>("[data-tray]")?.dataset.slide === "held";
+						const { promise: isDrawn, resolve: drawn } = Promise.withResolvers<number>();
+						requestAnimationFrame(drawn);
+						// oxlint-disable-next-line no-await-in-loop -- one frame after the other
+						await isDrawn;
+						const { left = 0, width = 0 } = mark?.getBoundingClientRect() ?? {};
+						seen.push(left + width / 2);
+					}
+					return { farthest: Math.max(...seen), isHeld: isHeldThroughout };
+				},
+				[from.x, to.x, from.y] as const,
+			);
+		expect(isHeld).toBe(true);
+		expect(farthest).toBeLessThan(from.x + 1);
+		await page.mouse.up();
+	});
+
 	test("goes back where it was: on its own key, far from the tray, and with Escape", async ({
 		page,
 	}) => {
@@ -265,7 +314,7 @@ test.describe("sliding the key you are on", () => {
 		await page.mouse.up();
 	});
 
-	test("a finger slides it to the cat, and up and down it scrolls the page", async ({
+	test("a finger slides it to the cat, right under it, and the page stays where it is", async ({
 		browser,
 		baseURL,
 	}) => {
@@ -277,7 +326,8 @@ test.describe("sliding the key you are on", () => {
 		});
 		const page = await context.newPage();
 		await open(page, "/notes");
-		await expect(page.locator("[data-tray]")).toHaveCSS("touch-action", "pan-y");
+		// Up or down on the tray scrolled the page, and that drew the tray in and out under the finger.
+		await expect(page.locator("[data-tray]")).toHaveCSS("touch-action", "pinch-zoom");
 		const from = await middle(page, "Notes");
 		const cat = await page.locator("[data-stop]").first().boundingBox();
 		const cdp = await context.newCDPSession(page);
@@ -288,9 +338,28 @@ test.describe("sliding the key you are on", () => {
 			});
 		};
 		await touch("touchStart", from.x);
-		for (const part of [0.25, 0.5, 0.75, 1]) {
-			await touch("touchMove", from.x + ((cat?.x ?? 0) + 16 - from.x) * part);
+		const to = (cat?.x ?? 0) + 16;
+		for (const part of [0.25, 0.5, 0.75]) {
+			const x = from.x + (to - from.x) * part;
+			await touch("touchMove", x);
+			if (part === 0.25) {
+				// It comes to the finger first.
+				await expect.poll(async () => Math.abs((await markAt(page)) - x)).toBeLessThan(1);
+				await page.waitForTimeout(200);
+				continue;
+			}
+			// From then on it is there in the next frame, and nothing is on its way after the finger.
+			const { at, running } = await raised(page).evaluate(async (mark) => {
+				const { promise: isDrawn, resolve: drawn } = Promise.withResolvers<number>();
+				requestAnimationFrame(drawn);
+				await isDrawn;
+				const { left, width } = mark.getBoundingClientRect();
+				return { at: left + width / 2, running: mark.getAnimations().length };
+			});
+			expect(Math.abs(at - x)).toBeLessThan(1);
+			expect(running).toBe(0);
 		}
+		await touch("touchMove", to);
 		await touch("touchEnd");
 		await expect(page).toHaveURL("/");
 		await context.close();
