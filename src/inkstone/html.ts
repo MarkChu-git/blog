@@ -16,7 +16,7 @@ import {
 import { escapeText } from "entities";
 import { DomUtils, parseDocument } from "htmlparser2";
 
-import { fromCard, fromFrame } from "../link/read";
+import { fromCard, fromFrame, fromSong } from "../link/read";
 import type { LinkData } from "../link/types";
 import { hasClass, isNamed, within } from "./nodes";
 
@@ -183,7 +183,9 @@ function ownPiece(element: Element): Piece | undefined {
 		? fromCard(element)
 		: hasClass(element, "kg-embed-card")
 			? fromFrame(element)
-			: undefined;
+			: hasClass(element, "ink-music")
+				? fromSong(element)
+				: undefined;
 	return link && { kind: "link", link };
 }
 
@@ -320,11 +322,32 @@ function nameBoxes(root: ParentNode): void {
 	}
 }
 
+/** What opens something in Chinese: its left half is empty. */
+const OPENS = /^\s*[（［｛「『《〈【〔〖]/u;
+
+/**
+ * A message that begins with a bracket seems to stand half a character further in than its second
+ * line. Browsers do not agree on how to be told, so it is marked here and drawn back in
+ * blocks.css.
+ */
+function markOpenings(root: ParentNode): void {
+	const messages = DomUtils.findAll(
+		(element) => hasClass(element, "conversation-conv-bubble"),
+		root.children,
+	);
+	for (const line of messages.flatMap((message) => message.children)) {
+		if (isNamed(line, "p") && OPENS.test(DomUtils.textContent(line))) {
+			line.attribs["data-opens"] = "";
+		}
+	}
+}
+
 /** The text as a tree: for whoever wants to look into it, or change it, before it is drawn. */
 export function parse(html: string, name = ""): ChildNode[] {
 	const root = parseDocument(html);
 	withFootnotes(root, name);
 	nameBoxes(root);
+	markOpenings(root);
 	return root.children;
 }
 

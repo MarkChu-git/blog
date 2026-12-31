@@ -148,8 +148,10 @@ Every answer
 ```conversation
 Finger: Notes, please.
 Browser: One moment, I will ask the server.
++ ⏳
 Finger: You could have guessed.
 + 😶
+Browser: （普通话）各位都好吧？我们都很想念你们，有空请到这儿来玩，再带上一位朋友。
 ```
 
 > [!poem] Prefetch

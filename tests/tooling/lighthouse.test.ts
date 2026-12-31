@@ -192,8 +192,13 @@ describe("config/lighthouserc.json: output and CI", () => {
 			.map((s) => s.run ?? "")
 			.find((r) => r.includes("lhci"));
 		expect(command).toMatch(
-			/^bunx @lhci\/cli@\d+\.\d+\.\d+ autorun --config=config\/lighthouserc\.json$/u,
+			/^bunx @lhci\/cli@\d+\.\d+\.\d+ autorun --config=config\/lighthouserc\.json --collect\.url="\$PAGE_URL"$/u,
 		);
+	});
+
+	it("gives every page of the config a runner of its own, and no other page", () => {
+		const pages = workflow("ci.yml").jobs.lighthouse.strategy?.matrix?.page as { url: string }[];
+		expect(pages.map(({ url }) => url)).toStrictEqual(collect.url);
 	});
 
 	it("uploads the reports from the directory the config writes to", () => {

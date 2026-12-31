@@ -87,6 +87,50 @@ test.describe("article layout at each breakpoint", () => {
 		expect([narrow.x, narrow.width]).toEqual([text.x, 300]);
 	});
 
+	test("a name stays with its message, also under a reaction", async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await open(page, "/posts/every-block");
+		const reacted = ".conversation-conv-name + .conversation-conv-bubble--reacted";
+		const name = await box(
+			page,
+			".conversation-conv-name:has(+ .conversation-conv-bubble--reacted)",
+		);
+		const message = await box(page, reacted);
+		const reaction = await box(page, `${reacted} > .conversation-conv-react`);
+		const under = name.y + name.height;
+		expect(message.y - under).toBeGreaterThan(0);
+		expect(message.y - under).toBeLessThan(10);
+		// It is on the corner of the message, and on no letter of the name.
+		expect(reaction.y).toBeLessThan(message.y);
+		expect(reaction.y).toBeGreaterThan(under - 3);
+	});
+
+	test("a message that begins with a bracket starts where its second line does", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await open(page, "/posts/every-block");
+		const lines = await page.locator(".conversation-conv-bubble > p[data-opens]").evaluate((p) => {
+			const words = document.createRange();
+			const text = p.firstChild as Text;
+			// The first character after the bracket, and the first of the next line.
+			const at = (i: number) => {
+				words.setStart(text, i);
+				words.setEnd(text, i + 1);
+				return words.getBoundingClientRect();
+			};
+			const second = Array.from({ length: text.length }, (_, i) => i).findIndex(
+				(i) => at(i).top > at(1).top + 8,
+			);
+			return {
+				bracket: at(0),
+				next: at(second),
+				size: Number(getComputedStyle(p).fontSize.replace("px", "")),
+			};
+		});
+		expect(lines.bracket.x + lines.size / 2).toBeCloseTo(lines.next.x, 0);
+	});
+
 	test("lines of Chinese end where the column does", async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await open(page, "/zh/posts/designing-with-constraints");

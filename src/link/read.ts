@@ -42,6 +42,29 @@ export function fromCard(card: Element): LinkData | undefined {
 	};
 }
 
+/**
+ * A song by its number at Apple Music, which Inkstone writes as a small link. It has asked for the
+ * name of it, and where it was not told there is only that of the shop: the player knows it
+ * anyway.
+ */
+export function fromSong(block: Element): LinkData | undefined {
+	const named = (name: string) => DomUtils.findOne(({ name: tag }) => tag === name, block.children);
+	const url = readUrl(named("a")?.attribs.href ?? "");
+	const { name, player } = url ? knownSite(url) : {};
+	if (!url || !player || !name) {
+		return undefined;
+	}
+	return {
+		url: url.href,
+		kind: "sound",
+		site: name,
+		title: wordsIn(named("b")) ?? name,
+		author: wordsIn(named("small")),
+		cover: named("img")?.attribs.src,
+		player,
+	};
+}
+
 /** The hosts that only play something, and what that is. */
 const PLAYERS: [RegExp, LinkKind][] = [
 	[/(?:^|\.)(?:spotify|soundcloud|deezer|tidal|mixcloud|music\.163|y\.qq)\.com$/u, "sound"],

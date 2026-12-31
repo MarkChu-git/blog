@@ -1,7 +1,7 @@
 import { DomUtils, parseDocument } from "htmlparser2";
 import { describe, expect, it, test } from "vite-plus/test";
 
-import { fromCard, fromFrame } from "../../src/link/read";
+import { fromCard, fromFrame, fromSong } from "../../src/link/read";
 
 const figure = (inside: string) => {
 	const found = DomUtils.findOne(() => true, parseDocument(`<figure>${inside}</figure>`).children);
@@ -258,3 +258,53 @@ test.each(["notspotify.com", "my-y.qq.com", "notvimeo.com", "nottwitch.tv", "xem
 		expect(frame(`https://${host}/a`)?.kind).toBe("frame");
 	},
 );
+
+const song = (address: string, words = "", picture = "") =>
+	fromSong(
+		figure(
+			`<div class="ink-in"><a class="music-song" href="${address}">${picture}<span>${words}</span></a></div>`,
+		),
+	);
+
+describe("a song by its number at Apple Music", () => {
+	it("is played by Apple's own player, with its name for as long as that is not there", () => {
+		expect(
+			song(
+				"https://music.apple.com/us/album/flowing-water/1?i=2&amp;uo=4",
+				"<b>Flowing Water</b><small>Guan Pinghu</small>",
+				'<img src="https://is1-ssl.mzstatic.com/a.jpg">',
+			),
+		).toStrictEqual({
+			url: "https://music.apple.com/us/album/flowing-water/1?i=2&uo=4",
+			kind: "sound",
+			site: "Apple Music",
+			title: "Flowing Water",
+			author: "Guan Pinghu",
+			cover: "https://is1-ssl.mzstatic.com/a.jpg",
+			player: {
+				src: "https://embed.music.apple.com/us/album/flowing-water/1?i=2&theme={theme}",
+				height: 175,
+				keeps: true,
+			},
+		});
+	});
+
+	it("is played where Inkstone was not told what it is called", () => {
+		expect(song("https://music.apple.com/us/song/2", "<b>Apple Music</b>")).toMatchObject({
+			title: "Apple Music",
+			player: { src: "https://embed.music.apple.com/us/song/2?theme={theme}", height: 175 },
+		});
+		expect(song("https://music.apple.com/us/song/2")).toMatchObject({
+			title: "Apple Music",
+			author: undefined,
+			cover: undefined,
+		});
+	});
+
+	it("stays what Inkstone wrote where nothing plays it", () => {
+		expect(song("https://example.com/song/2", "<b>A song</b>")).toBeUndefined();
+		// A site that is known, and has no player for others.
+		expect(song("https://y.qq.com/n/ryqq/songDetail/2", "<b>A song</b>")).toBeUndefined();
+		expect(fromSong(figure("<p><b>♪</b></p>"))).toBeUndefined();
+	});
+});
