@@ -221,13 +221,13 @@ test.describe("lists, search and detail pages", () => {
 		}
 	});
 
-	test("a category page announces its kind, name and post count", async ({ page }) => {
+	test("a category page announces its kind and name, then lists its posts", async ({ page }) => {
 		await openStable(page, "/category/development", "light");
 		await expect(page.getByRole("main")).toMatchAriaSnapshot(`
 			- main:
 			  - text: Category
 			  - heading "Development" [level=1]
-			  - paragraph: /\\d+ posts/
+			  - list
 		`);
 	});
 
