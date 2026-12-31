@@ -23,7 +23,7 @@ const pieces = piecesOf(text);
 /** What only some texts have brings its styles along. */
 const html = typeof text === "string" ? text : htmlOf(text);
 const hasBlocks =
-	/class="[^"]*(?:kg-(?!card|bookmark|embed|audio|file|code|button|btn)|ink-|math|references)|<(?:svg|video|figure(?! class="kg-card))/u.test(
+	/class="[^"]*(?:hascaption|kg-(?!card|bookmark|embed|audio|file|code|button|btn)|ink-|math|references)|<(?:svg|video|figure(?! class="kg-card))/u.test(
 		html,
 	);
 /** Scripts that make more of such a block than it is by itself, only where there is one. */

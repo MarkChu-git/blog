@@ -102,6 +102,7 @@ describe("config/stryker.config.json", () => {
 				"src/inkstone/entries.ts",
 				"src/inkstone/html.ts",
 				"src/inkstone/intros.ts",
+				"src/inkstone/markdown.ts",
 				"src/inkstone/nodes.ts",
 				"src/inkstone/source.ts",
 				"src/inkstone/terms.ts",

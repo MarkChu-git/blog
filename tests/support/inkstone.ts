@@ -35,6 +35,7 @@ export function postOf(slug: string, { texts, tags = [], ...more }: Said = {}): 
 		canonical: "",
 		shareImage: "",
 		shareImageAlt: "",
+		shareImageCaption: "",
 		authors: [],
 		fields: {},
 		...more,

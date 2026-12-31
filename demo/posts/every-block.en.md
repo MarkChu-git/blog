@@ -5,6 +5,9 @@ date: 2026-01-05
 unlisted: true
 cover: case-for-static.webp
 cover_alt: Laptop and coffee on a wooden table
+cover_caption: Where most of it is [written](https://example.com)
+cover_by: Ada Lovelace
+seo_title: Every block of Inkstone
 tags:
   - tools
 ---
@@ -97,6 +100,7 @@ A sign of the writer's own.
 ## Links to other sites
 
 :::bookmark {url="https://en.wikipedia.org/wiki/Inkstone" title="Inkstone" description="A stone mortar for the grinding and containment of ink." site="Wikipedia"}
+What this site is _written_ on
 :::
 
 :::bookmark {url="https://music.163.com/#/song?id=186016" title="晴天" description="歌曲名《晴天》，由 周杰伦 演唱，收录于《叶惠美》专辑中" site="网易云音乐"}
@@ -133,10 +137,19 @@ All posts
 Two next to each other
 :::
 
+:::gallery
+![Geometric pattern carved into white paper](notes-on-simplicity.webp "Folded")
+![Pencils and design tools on a desk](designing-with-constraints.webp "Sharpened")
+:::
+
 ## Sounds and files
 
 :::audio {src="key.mp3"}
 A key that was never made
+:::
+
+:::audio {src="key.mp3" cover="small-tools.webp"}
+The same with a picture
 :::
 
 :::file {src="answers.csv" name="answers.csv" size="82"}

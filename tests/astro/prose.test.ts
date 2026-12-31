@@ -19,6 +19,12 @@ const styles = async (text: string) => {
 	return shown.querySelectorAll('link[rel="stylesheet"]').length;
 };
 
+const cardWith = (more: string) =>
+	`<figure class="kg-card kg-bookmark-card${more}"><a class="kg-bookmark-container" href="https://example.com/a"></a><figcaption>A</figcaption></figure>`;
+
+const soundWith = (more: string) =>
+	show(`<div class="kg-card kg-audio-card">${more}<audio src="/a.mp3"></audio></div>`);
+
 describe("a text of Inkstone", () => {
 	it("is in the .prose container, as it was written", async () => {
 		const text = '<p>Hello &lt;b&gt; <a href="/a">link</a></p><h2 id="x">X</h2>';
@@ -35,6 +41,32 @@ describe("a text of Inkstone", () => {
 		};
 		await expect(loading(true)).resolves.toStrictEqual(["eager", "lazy"]);
 		await expect(loading(false)).resolves.toStrictEqual(["lazy", "lazy"]);
+	});
+
+	it("says what is written under one picture of a gallery, and under a card", async () => {
+		const root = await show(
+			'<figure class="kg-card kg-gallery-card"><div class="kg-gallery-container"><div class="kg-gallery-row"><div class="kg-gallery-image"><img src="/a.png" alt="" width="30" height="20"><p class="kg-gallery-caption">Folded</p></div></div></div></figure>' +
+				'<figure class="kg-card kg-bookmark-card kg-card-hascaption"><a class="kg-bookmark-container" href="https://example.com/a"><div class="kg-bookmark-title">T</div></a><figcaption>Read <em>this</em></figcaption></figure>',
+		);
+		const picture = root.querySelector(".kg-gallery-image > div");
+		expect(picture?.querySelector("img")?.getAttribute("width")).toBe("30");
+		expect(picture?.getAttribute("style")).toContain("--ratio");
+		expect(picture?.querySelector(".kg-gallery-caption")?.textContent).toBe("Folded");
+		expect(root.querySelector(".prose > figure.captioned > figcaption")?.innerHTML).toBe(
+			"Read <em>this</em>",
+		);
+	});
+
+	it("needs the styles of blocks for a card with something under it, and for nothing plain", async () => {
+		await expect(styles("<p>A</p>")).resolves.toBe(0);
+		await expect(styles(cardWith(" kg-card-hascaption"))).resolves.toBe(1);
+	});
+
+	it("draws the picture of a sound before its key", async () => {
+		const withPicture = await soundWith('<img class="kg-audio-thumbnail" src="/a.png">');
+		expect(withPicture.querySelectorAll(".sound img")).toHaveLength(1);
+		const without = await soundWith("");
+		expect(without.querySelectorAll(".sound img")).toHaveLength(0);
 	});
 
 	it("can be empty", async () => {

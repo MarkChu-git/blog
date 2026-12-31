@@ -68,9 +68,20 @@ export const listOf = (space: Space) => all(space, "brief");
 /** The same with every text. */
 export const textsOf = (space: Space) => all(space, "");
 
+/** With every text as a feed wants it: no styles, no classes, and a link for what needs a script. */
+export const plainTextsOf = (space: Space) => all(space, "plain");
+
+/** With every text as Markdown too, where agents may have that. */
+export const cleanTextsOf = (space: Space) => all(space, "clean");
+
+/** One entry as Markdown for agents, with whose it is and where the original stands; or a 404. */
+export const markdownOf = (space: Space, slug: string, lang: string): Promise<Response> =>
+	inkstone({ url: INKSTONE, key: keyOf(space) }).markdown(slug, lang);
+
 /** One entry with its texts, by its slug or one that it had before. */
 export async function oneOf(space: Space, slug: string): Promise<Post | null> {
-	const answer = await ask<{ post: Post }>(space, `posts/${encodeURIComponent(slug)}`, "");
+	// `clean` says whether there is Markdown of it for agents, which can be switched off in Inkstone.
+	const answer = await ask<{ post: Post }>(space, `posts/${encodeURIComponent(slug)}`, "clean");
 	const post = answer?.post;
 	// The API also knows an entry by its id, which is no address for readers.
 	return post && (post.slug === slug || post.former?.includes(slug)) ? post : null;

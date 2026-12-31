@@ -40,11 +40,21 @@ const { pieces, opening } = Astro.props;
 		case "button":
 			return <ButtonLink href={piece.href} label={piece.label} />;
 		case "image":
-			return <Picture attributes={piece.attributes} isFirst={piece === opening} />;
+			return (
+				<Picture attributes={piece.attributes} words={piece.words} isFirst={piece === opening} />
+			);
 		case "link":
-			return <LinkFace link={piece.link} isFirst={piece === opening} />;
+			return piece.caption ? (
+				<figure class="piece captioned">
+					<LinkFace link={piece.link} isFirst={piece === opening} />
+					{/* nosemgrep: site.no-set-html-in-astro -- what the owner wrote, cleaned by Inkstone */}
+					<figcaption set:html={piece.caption} />
+				</figure>
+			) : (
+				<LinkFace link={piece.link} isFirst={piece === opening} />
+			);
 		case "sound":
-			return <Sound src={piece.src} title={piece.title} />;
+			return <Sound src={piece.src} title={piece.title} cover={piece.cover} />;
 		case "file":
 			return (
 				<FileCard href={piece.href} name={piece.name} title={piece.title} about={piece.about} />

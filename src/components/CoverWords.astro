@@ -1,0 +1,29 @@
+---
+/** What is said under a cover, and whose picture it is. */
+import { toLocale } from "../i18n/locale";
+import { pageStrings } from "../i18n/page";
+import type { Entry } from "../inkstone/entries";
+
+export interface Props {
+	words: NonNullable<Entry["coverWords"]>;
+}
+
+const { html, by } = Astro.props.words;
+const isLinked = !!by && /^https?:/u.test(by.url);
+---
+
+{/* nosemgrep: site.no-set-html-in-astro -- what the owner wrote, cleaned by Inkstone */}
+<Fragment set:html={html} />
+{by && (
+	<>
+		{html && " · "}
+		{pageStrings[toLocale(Astro.currentLocale)].photoBy}
+		{isLinked ? (
+			<a href={by.url} target="_blank" rel="noopener noreferrer">
+				{by.name}
+			</a>
+		) : (
+			by.name
+		)}
+	</>
+)}

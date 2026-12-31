@@ -16,9 +16,11 @@ export interface Props {
 	/** Left out for a page that search engines should not keep. */
 	canonical?: string;
 	isIndexable: boolean;
-	article?: { publishedAt?: Date; updatedAt: Date };
+	article?: { publishedAt?: Date; updatedAt: Date; authors?: { name: string; url: string }[] };
 	/** The page in each language, when it says the same in both. */
 	alternates?: Record<Locale, string>;
+	/** The page as Markdown, for agents. */
+	markdown?: string;
 	releases: string[];
 }
 
@@ -31,11 +33,15 @@ const {
 	isIndexable,
 	article,
 	alternates,
+	markdown,
 	releases,
 } = Astro.props;
 const { origin } = Astro.url;
 const published = article?.publishedAt?.toISOString();
 const updated = article?.updatedAt.toISOString();
+const authors = (article?.authors ?? [])
+	.filter(({ name }) => name)
+	.map(({ name, url }) => ({ "@type": "Person", name, url: url || undefined }));
 const data = article
 	? canonical && {
 			"@context": "https://schema.org",
@@ -47,6 +53,7 @@ const data = article
 			url: canonical,
 			datePublished: published,
 			dateModified: updated,
+			author: authors.length > 0 ? authors : undefined,
 			publisher: { "@type": "Organization", "@id": `${origin}/#organization`, name: siteTitle },
 			mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
 		}
@@ -85,6 +92,7 @@ const structured = data && JSON.stringify(data).replaceAll("<", String.raw`\u003
 	[...LOCALES, "x-default" as const].map((l) => (
 		<link rel="alternate" hreflang={l} href={alternates[l === "x-default" ? DEFAULT_LOCALE : l]} />
 	))}
+{markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
 {releases.map((release) => (
 	<meta name="inkstone-release" content={release} />
 ))}

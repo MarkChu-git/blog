@@ -17,7 +17,7 @@ import { siteConfig } from "./src/site.config";
 const inkstone = new URL(process.env.INKSTONE_URL ?? siteConfig.inkstone);
 
 /** What is there once for the whole site. */
-const IN_NO_LANGUAGE = /^(?:api\/|embed\/|en\/|robots\.txt|sitemap\.xml)/u;
+const IN_NO_LANGUAGE = /^(?:api\/|embed\/|en\/|llms\.txt|robots\.txt|sitemap\.xml)/u;
 
 /**
  * Serves every page of the site again under `/zh`, from the same files; `Astro.currentLocale` tells
@@ -55,6 +55,9 @@ export default defineConfig({
 				port: inkstone.port,
 			},
 			{ protocol: "https", hostname: "i.ytimg.com" },
+			// Only looked at, for their shape (src/utils/cover-image.ts).
+			{ protocol: "https", hostname: "images.unsplash.com" },
+			{ protocol: "https", hostname: "plus.unsplash.com" },
 		],
 		layout: "constrained",
 		// Every picture is shown by a component with styles of its own, and these would be on all pages.

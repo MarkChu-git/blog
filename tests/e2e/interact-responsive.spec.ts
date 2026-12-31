@@ -72,7 +72,20 @@ test.describe("article layout at each breakpoint", () => {
 				return { width, cut: Math.abs(width / height - w / h) };
 			}),
 		);
-		expect(shapes).toHaveLength(2);
+		expect(shapes).toHaveLength(4);
+		// What is said of one of them stands under it, in line with the text.
+		const words = await page
+			.locator(".kg-gallery-caption")
+			.first()
+			.evaluate((element) => {
+				const range = document.createRange();
+				range.selectNodeContents(element);
+				const picture = element.parentElement?.querySelector("img")?.getBoundingClientRect();
+				const { left, top } = range.getBoundingClientRect();
+				return { left, isUnder: top >= (picture?.bottom ?? Infinity) };
+			});
+		expect(words.left).toBeCloseTo(text.x, 0);
+		expect(words.isUnder).toBe(true);
 		for (const { width, cut } of shapes) {
 			// Two that lie flat would be small beside each other.
 			expect(width).toBeCloseTo(390, 0);

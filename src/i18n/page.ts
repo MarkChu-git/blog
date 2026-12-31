@@ -117,6 +117,9 @@ const en = {
 		text: "The page you're looking for doesn't exist.",
 		home: "Go back home",
 	},
+	/** Before the name of whose picture it is. */
+	photoBy: "Photo by ",
+	pages: "Pages",
 	feed: (site: string) => `${site} feed`,
 };
 
@@ -229,6 +232,8 @@ const zh: PageStrings = {
 		text: "你要找的页面不存在。",
 		home: "回到首页",
 	},
+	photoBy: "摄影：",
+	pages: "页面",
 	feed: (site) => `${site} 订阅`,
 };
 
