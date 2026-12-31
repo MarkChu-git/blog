@@ -165,7 +165,10 @@ function pictureWithWords(box: Element): Piece | undefined {
 		: undefined;
 }
 
-/** What leads to another site, and what the writer says under it. */
+/**
+ * What leads to another site, and what the writer says under it. What is under a frame is its title
+ * already (src/link/read.ts).
+ */
 function linkOf(element: Element): Piece | undefined {
 	const read = [
 		{ of: "kg-bookmark-card", from: fromCard },
@@ -173,7 +176,7 @@ function linkOf(element: Element): Piece | undefined {
 		{ of: "ink-music", from: fromSong },
 	].find((kind) => hasClass(element, kind.of));
 	const link = read?.from(element);
-	const caption = childNamed(element, "figcaption");
+	const caption = read?.from === fromCard ? childNamed(element, "figcaption") : undefined;
 	return link && { kind: "link", link, caption: caption && htmlOf(caption.children) };
 }
 

@@ -136,31 +136,31 @@ Be inventive in design, not in plumbing: before writing a helper, look for one i
 
 ## Pages
 
-| Page           | Path                                          | What it shows                                                                     |
-| -------------- | --------------------------------------------- | --------------------------------------------------------------------------------- |
-| Home           | `/`                                           | Site title, one sentence, the wall, writing, series, the notes in a lens          |
-| All posts      | `/posts`                                      | Titles and dates; picture and excerpt of the current row beside them              |
-| Post detail    | `/posts/[slug]`                               | Three-column reading view: meta (date, length, part) / body / TOC gutter          |
-| Series         | `/series`, `/series/[slug]`                   | Every series with its cover and posts, and one series in reading order            |
-| Notes          | `/notes`                                      | Every note, the newest first; what is in the middle is sharp                      |
-| Docs           | `/docs`, `/docs/[slug]`                       | Sectioned docs with sidebar and prev/next                                         |
-| Archive        | `/archive`                                    | All posts by year/month                                                           |
-| Search         | `/search`                                     | Search in every text (SSR GET form, no JS)                                        |
-| Page           | `/pages/[slug]`                               | A page of Inkstone, e.g. About                                                    |
-| Category/Tag   | `/category/[slug]`, `/tag/[slug]`             | Posts with that category or tag                                                   |
-| RSS            | `/rss.xml`                                    | Generated feed, with the whole texts                                              |
-| Share cards    | `/og/site.jpg`, `/og/[collection]/[slug].jpg` | The picture of a shared link                                                      |
-| Link pictures  | `/og/link.webp`                               | The picture of a linked page, small, for its card (signed)                        |
-| Other posts    | `/embed/post`                                 | A post of Bluesky or Mastodon, for a frame in a text (signed)                     |
-| Films          | `/embed/film`                                 | Leads to the file of a film in a post at Telegram (signed, never cached)          |
-| Search results | `/search.json`                                | What the palette asks for, as JSON                                                |
-| Sitemap        | `/sitemap.xml`, `/robots.txt`                 | Every public page, both languages in one file; what may be crawled                |
-| For agents     | `/posts/[slug].md`, …, `/llms.txt`            | A post, a doc or a page as Markdown, and the list of them, both languages         |
-| Drafts         | `/draft/[space]/[key]`                        | An entry as it is being written, for Inkstone to frame                            |
-| From Inkstone  | `/api/inkstone`                               | Where Inkstone says that something was published (POST, signed)                   |
-| Health         | `/api/health`                                 | For a monitor: 200 when every space of Inkstone can be read, or else 503          |
-| Forwarding     | `/en/[...path]`, `/notes/[slug]`              | Addresses Inkstone writes: English without its prefix, a note's place on `/notes` |
-| Not found      | `/404`                                        | Two milk fours and the cat as the zero                                            |
+| Page           | Path                                                                   | What it shows                                                                     |
+| -------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Home           | `/`                                                                    | Site title, one sentence, the wall, writing, series, the notes in a lens          |
+| All posts      | `/posts`                                                               | Titles and dates; picture and excerpt of the current row beside them              |
+| Post detail    | `/posts/[slug]`                                                        | Three-column reading view: meta (date, length, part) / body / TOC gutter          |
+| Series         | `/series`, `/series/[slug]`                                            | Every series with its cover and posts, and one series in reading order            |
+| Notes          | `/notes`                                                               | Every note, the newest first; what is in the middle is sharp                      |
+| Docs           | `/docs`, `/docs/[slug]`                                                | Sectioned docs with sidebar and prev/next                                         |
+| Archive        | `/archive`                                                             | All posts by year/month                                                           |
+| Search         | `/search`                                                              | Search in every text (SSR GET form, no JS)                                        |
+| Page           | `/pages/[slug]`                                                        | A page of Inkstone, e.g. About                                                    |
+| Category/Tag   | `/category/[slug]`, `/tag/[slug]`                                      | Posts with that category or tag                                                   |
+| RSS            | `/rss.xml`                                                             | Generated feed, with the whole texts                                              |
+| Share cards    | `/og/site.jpg`, `/og/[collection]/[slug].jpg`                          | The picture of a shared link                                                      |
+| Link pictures  | `/og/link.webp`                                                        | The picture of a linked page, small, for its card (signed)                        |
+| Other posts    | `/embed/post`                                                          | A post of Bluesky or Mastodon, for a frame in a text (signed)                     |
+| Films          | `/embed/film`                                                          | Leads to the file of a film in a post at Telegram (signed, never cached)          |
+| Search results | `/search.json`                                                         | What the palette asks for, as JSON                                                |
+| Sitemap        | `/sitemap.xml`, `/robots.txt`                                          | Every public page, both languages in one file; what may be crawled                |
+| For agents     | `/llms.txt`, `/posts/[slug].md`, `/docs/[slug].md`, `/pages/[slug].md` | A post, a doc or a page as Markdown, and the list of them, both languages         |
+| Drafts         | `/draft/[space]/[key]`                                                 | An entry as it is being written, for Inkstone to frame                            |
+| From Inkstone  | `/api/inkstone`                                                        | Where Inkstone says that something was published (POST, signed)                   |
+| Health         | `/api/health`                                                          | For a monitor: 200 when every space of Inkstone can be read, or else 503          |
+| Forwarding     | `/en/[...path]`, `/notes/[slug]`                                       | Addresses Inkstone writes: English without its prefix, a note's place on `/notes` |
+| Not found      | `/404`                                                                 | Two milk fours and the cat as the zero                                            |
 
 ## Visual character
 

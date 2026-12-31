@@ -119,7 +119,7 @@ What this site is _written_ on
 :::
 
 :::embed {src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ" title="Big Buck Bunny"}
-Made with free software, all of it
+Big Buck Bunny
 :::
 
 :::button {href="/posts"}

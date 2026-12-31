@@ -190,7 +190,11 @@ describe("everything else with a look of its own", () => {
 		expect(only(bookmarkWith(""))).toMatchObject({ kind: "link", caption: undefined });
 		const film =
 			'<figure class="kg-card kg-embed-card"><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe><figcaption>A film</figcaption></figure>';
-		expect(only(film)).toMatchObject({ kind: "link", caption: "A film" });
+		expect(only(film)).toMatchObject({
+			kind: "link",
+			link: { title: "A film" },
+			caption: undefined,
+		});
 	});
 
 	it("is left as it is when it leads nowhere", () => {
