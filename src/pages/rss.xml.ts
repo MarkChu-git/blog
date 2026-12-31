@@ -4,7 +4,7 @@ import { escapeUTF8 } from "entities";
 import { DATE_LOCALE, localePath, toLocale } from "../i18n/locale";
 import { entryPath } from "../inkstone/addresses";
 import { entriesIn } from "../inkstone/entries";
-import { htmlOf, parse } from "../inkstone/html";
+import { htmlOf, parse, withWholeAddresses } from "../inkstone/html";
 import { plainTextsOf } from "../inkstone/source";
 import { siteConfig } from "../site.config";
 import { homeSentence } from "../utils/page-intro";
@@ -18,13 +18,14 @@ export const GET: APIRoute = async ({ url: { origin }, currentLocale }) => {
 		.slice(0, 20)
 		.map((post) => {
 			const url = `${origin}${entryPath(locale, "posts", post)}`;
+			const text = withWholeAddresses(parse(post.html, `${post.slug}-`), url);
 			return `    <item>
       <title>${escapeUTF8(post.title)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${post.publishedAt.toUTCString()}</pubDate>
       <description>${escapeUTF8(post.excerpt)}</description>
-      <content:encoded>${escapeUTF8(htmlOf(parse(post.html, `${post.slug}-`)))}</content:encoded>
+      <content:encoded>${escapeUTF8(htmlOf(text))}</content:encoded>
     </item>`;
 		})
 		.join("\n");

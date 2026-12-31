@@ -38,25 +38,27 @@ function cutSize(src: string): { width: number; height: number } | undefined {
 		: undefined;
 }
 
+/** The same photograph there in another size, in the shape of its file where no height is said. */
+function inSize(src: string, width: number, height?: number): string {
+	const url = new URL(src);
+	// Either would make it another size than this one.
+	url.searchParams.delete("dpr");
+	url.searchParams.delete("h");
+	url.searchParams.set("w", String(width));
+	if (height) {
+		url.searchParams.set("fit", "crop");
+		url.searchParams.set("h", String(height));
+	}
+	return url.href;
+}
+
 /** Smaller ones of a photograph there whose shape nobody knows: it stays as it is. */
 const narrower = (src: string, widths: number[]) =>
-	widths
-		.map((width) => {
-			const url = new URL(src);
-			url.searchParams.set("w", String(width));
-			return `${url.href} ${width}w`;
-		})
-		.join(", ");
+	widths.map((width) => `${inSize(src, width)} ${width}w`).join(", ");
 
 /** The same shape at every width. Where it is cut, and around what, stays as it was chosen. */
 function atUnsplash({ src, alt }: Cover, width: number, height: number, widths: number[]): Picture {
-	const at = (w: number) => {
-		const url = new URL(src);
-		url.searchParams.set("fit", "crop");
-		url.searchParams.set("w", String(w));
-		url.searchParams.set("h", String(Math.round((w * height) / width)));
-		return url.href;
-	};
+	const at = (w: number) => inSize(src, w, Math.round((w * height) / width));
 	const srcSet = widths.map((w) => `${at(w)} ${w}w`).join(", ");
 	return { src: at(width), alt, srcSet, width, height };
 }

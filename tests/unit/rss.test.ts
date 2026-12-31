@@ -133,6 +133,20 @@ describe("rss.xml: items", () => {
 		expect(new Set(ids).size).toBe(ids.length);
 	});
 
+	it("leads to the same places from a reader's app as from the page", async () => {
+		const html =
+			'<a href="/posts">A</a><a href="https://example.com/b">B</a><a href="#ref-c">C</a><img src="/d.png"><a href="http://[">E</a>';
+		const { xml } = await feed([postOf("one", { texts: { en: { html } } })]);
+		const addresses = [...xml.matchAll(/ (?:href|src)=&quot;(.*?)&quot;/gu)].map(([, at]) => at);
+		expect(addresses).toStrictEqual([
+			"https://blog.example/posts",
+			"https://example.com/b",
+			"#ref-c",
+			"https://blog.example/d.png",
+			"http://[",
+		]);
+	});
+
 	it("uses the slug as a permalink guid", async () => {
 		const { xml } = await feed([post("hello-world")]);
 		expect(xml).toContain('<guid isPermaLink="true">https://blog.example/posts/hello-world</guid>');

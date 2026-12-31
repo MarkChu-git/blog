@@ -119,7 +119,7 @@ export const sound = stylex.create({
 	covered: {
 		gridTemplateColumns: {
 			default: "auto auto minmax(0, 1fr) auto",
-			":not([data-ready])": "auto minmax(0, 1fr)",
+			":not([data-ready])": "auto minmax(0, 1fr) auto",
 		},
 	},
 	cover: {

@@ -385,6 +385,18 @@ export function parse(html: string, name = ""): ChildNode[] {
 	return root.children;
 }
 
+/** Says of every address where it leads from anywhere, but for a place in the same text. */
+export function withWholeAddresses(nodes: ChildNode[], page: string): ChildNode[] {
+	for (const { attribs } of DomUtils.findAll(() => true, nodes)) {
+		for (const name of ["href", "src"]) {
+			if (attribs[name] && !attribs[name].startsWith("#")) {
+				attribs[name] = URL.parse(attribs[name], page)?.href ?? attribs[name];
+			}
+		}
+	}
+	return nodes;
+}
+
 export const piecesOf = (text: string | ChildNode[]): Piece[] =>
 	cut(typeof text === "string" ? parse(text) : text);
 

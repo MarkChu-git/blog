@@ -150,6 +150,17 @@ describe("a photograph of Unsplash", () => {
 		]);
 	});
 
+	it("is as wide as it says, whatever its address asked for before", async () => {
+		const src = `${PHOTO_THERE}&fit=crop&h=1000&dpr=2`.replace("w=2000&", "");
+		const known = await coverImage({ src, alt: "" }, WIDE, [352]);
+		service.inferRemoteSize.mockRejectedValue(new Error("gone"));
+		const unknown = await wholeImage({ src, alt: "" }, [480]);
+		expect(known?.srcSet).not.toContain("dpr");
+		expect(unknown.srcSet).not.toContain("dpr");
+		expect(sizesIn(known?.srcSet)).toStrictEqual([["352w", "352", "176", "crop", "entropy"]]);
+		expect(sizesIn(unknown.srcSet)).toStrictEqual([["480w", "480", null, "crop", "entropy"]]);
+	});
+
 	it("is not looked at when it was cut and says how large it is", async () => {
 		const src = `${PHOTO_THERE}&fit=crop&h=1000`;
 		await expect(wholeImage({ src, alt: "" })).resolves.toMatchObject({
