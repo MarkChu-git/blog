@@ -138,6 +138,18 @@ describe("a photograph of Unsplash", () => {
 		]);
 	});
 
+	it("comes smaller too when its file did not answer, in whatever shape it has", async () => {
+		service.inferRemoteSize.mockRejectedValue(new Error("gone"));
+		const picture = await wholeImage({ src: PHOTO_THERE, alt: "A" });
+		expect(picture).toMatchObject({ src: PHOTO_THERE, alt: "A" });
+		expect(picture.width).toBeUndefined();
+		expect(sizesIn(picture.srcSet)).toStrictEqual([
+			["480w", "480", null, null, "entropy"],
+			["680w", "680", null, null, "entropy"],
+			["1360w", "1360", null, null, "entropy"],
+		]);
+	});
+
 	it("is not looked at when it was cut and says how large it is", async () => {
 		const src = `${PHOTO_THERE}&fit=crop&h=1000`;
 		await expect(wholeImage({ src, alt: "" })).resolves.toMatchObject({

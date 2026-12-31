@@ -38,6 +38,16 @@ function cutSize(src: string): { width: number; height: number } | undefined {
 		: undefined;
 }
 
+/** Smaller ones of a photograph there whose shape nobody knows: it stays as it is. */
+const narrower = (src: string, widths: number[]) =>
+	widths
+		.map((width) => {
+			const url = new URL(src);
+			url.searchParams.set("w", String(width));
+			return `${url.href} ${width}w`;
+		})
+		.join(", ");
+
 /** The same shape at every width. Where it is cut, and around what, stays as it was chosen. */
 function atUnsplash({ src, alt }: Cover, width: number, height: number, widths: number[]): Picture {
 	const at = (w: number) => {
@@ -98,7 +108,9 @@ export async function wholeImage(
 		return { ...(await resized(cover, width, height, sizes)), width, height };
 	} catch {
 		// Gone, or no picture Astro knows: the browser may still.
-		return { ...cover, ...known };
+		return isUnsplash(cover.src)
+			? { ...cover, srcSet: narrower(cover.src, widths) }
+			: { ...cover, ...known };
 	}
 }
 
