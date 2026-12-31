@@ -1,5 +1,5 @@
+import { getRssString } from "@astrojs/rss";
 import type { APIRoute } from "astro";
-import { escapeUTF8 } from "entities";
 
 import { DATE_LOCALE, localePath, toLocale } from "../i18n/locale";
 import { entryPath } from "../inkstone/addresses";
@@ -9,41 +9,47 @@ import { plainTextsOf } from "../inkstone/source";
 import { siteConfig } from "../site.config";
 import { homeSentence } from "../utils/page-intro";
 
+/**
+ * What XML cannot say, such as the colours of a terminal pasted into a text: one of them and no
+ * reader's app opens the feed. @astrojs/rss leaves them in, and the packages for it take emoji away
+ * too (xml-sanitizer) or only the first one (sanitize-xml-string).
+ */
+const NOT_XML = /[^\P{Cc}\t\n\r]|[\uFFFE\uFFFF]/gu;
+
 export const GET: APIRoute = async ({ url: { origin }, currentLocale }) => {
 	const locale = toLocale(currentLocale);
 	const [posts, sentence] = await Promise.all([plainTextsOf("blog"), homeSentence(locale)]);
 
-	const home = localePath(locale, "/");
-	const items = entriesIn(posts, locale)
-		.slice(0, 20)
-		.map((post) => {
-			const url = `${origin}${entryPath(locale, "posts", post)}`;
-			const text = withWholeAddresses(parse(post.html, `${post.slug}-`), url);
-			return `    <item>
-      <title>${escapeUTF8(post.title)}</title>
-      <link>${url}</link>
-      <guid isPermaLink="true">${url}</guid>
-      <pubDate>${post.publishedAt.toUTCString()}</pubDate>
-      <description>${escapeUTF8(post.excerpt)}</description>
-      <content:encoded>${escapeUTF8(htmlOf(text))}</content:encoded>
-    </item>`;
-		})
-		.join("\n");
+	const rss = await getRssString({
+		title: siteConfig.title,
+		description: sentence.text,
+		site: `${origin}${localePath(locale, "/")}`,
+		trailingSlash: false,
+		xmlns: {
+			atom: "http://www.w3.org/2005/Atom",
+			// Said by @astrojs/rss itself, but not where every text is empty.
+			content: "http://purl.org/rss/1.0/modules/content/",
+		},
+		customData: [
+			`<atom:link href="${origin}${localePath(locale, "/rss.xml")}" rel="self" type="application/rss+xml"/>`,
+			`<language>${DATE_LOCALE[locale].toLowerCase()}</language>`,
+			`<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
+		].join(""),
+		items: entriesIn(posts, locale)
+			.slice(0, 20)
+			.map((post) => {
+				const link = `${origin}${entryPath(locale, "posts", post)}`;
+				return {
+					title: post.title,
+					link,
+					pubDate: post.publishedAt,
+					description: post.excerpt,
+					content: htmlOf(withWholeAddresses(parse(post.html, `${post.slug}-`), link)),
+				};
+			}),
+	});
 
-	const rss = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
-  <channel>
-    <title>${escapeUTF8(siteConfig.title)}</title>
-    <description>${escapeUTF8(sentence.text)}</description>
-    <link>${origin}${home === "/" ? "" : home}</link>
-    <atom:link href="${origin}${localePath(locale, "/rss.xml")}" rel="self" type="application/rss+xml"/>
-    <language>${DATE_LOCALE[locale].toLowerCase()}</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-${items}
-  </channel>
-</rss>`;
-
-	return new Response(rss, {
+	return new Response(rss.replaceAll(NOT_XML, ""), {
 		headers: {
 			"Content-Type": "application/rss+xml; charset=utf-8",
 			"Cache-Control": "public, max-age=3600",

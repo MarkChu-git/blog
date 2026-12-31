@@ -106,10 +106,10 @@ describe("notFound and TermPage", () => {
 		expect(screen.getByRole("link", { name: "Go back home" }).getAttribute("href")).toBe("/");
 	});
 
-	it("termPage shows the kind, the label and a pluralised count", () => {
+	it("termPage shows the kind and the label, and does not count what is under them", () => {
 		render(<TermPage taxonomy="tag" label="astro" posts={[post]} />);
 		expect(screen.getByText("Tag")).toBeInstanceOf(HTMLElement);
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("astro");
-		expect(screen.getByText("1 post")).toBeInstanceOf(HTMLElement);
+		expect(screen.queryByText("1 post")).toBeNull();
 	});
 });

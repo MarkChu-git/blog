@@ -1,6 +1,5 @@
 - main:
   - heading "归档" [level=1]
-  - paragraph: 共 6 篇文章。
   - heading /\d+/ [level=2]
   - heading "十一月" [level=3]
   - list:

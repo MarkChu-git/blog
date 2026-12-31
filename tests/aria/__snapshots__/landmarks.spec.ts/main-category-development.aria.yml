@@ -1,7 +1,6 @@
 - main:
   - text: Category
   - heading "Development" [level=1]
-  - paragraph: 7 posts
   - list:
     - listitem:
       - 'heading "Inkstone from Scratch, Part 3: Deploying to the Edge" [level=2]':

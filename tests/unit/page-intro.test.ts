@@ -26,7 +26,7 @@ describe("pageIntro", () => {
 	it("shows no introduction when the page has none, and still tells search engines what it is", async () => {
 		pretendInkstone({ blog: [page("series", "Everything", "")] });
 		const intro = await pageIntro("series", "en");
-		expect(intro).toMatchObject({ title: "Everything", description: "" });
+		expect(intro).toMatchObject({ title: "Everything", description: undefined });
 		expect(intro.meta).not.toBe("");
 	});
 
@@ -44,15 +44,14 @@ describe("pageIntro", () => {
 		const intro = await pageIntro(name, locale);
 		expect(intro).toMatchObject({ title, releases: [] });
 		expect(intro.meta).not.toBe("");
-		// Only the list of posts goes without an introduction.
-		expect(Boolean(intro.description)).toBe(name !== "posts");
+		expect(intro.description).toBeUndefined();
 	});
 
 	it("does not show the words of the other language, or a post that has the name", async () => {
 		pretendInkstone({ blog: [page("series", "English title", "<p>English words.</p>")] });
 		await expect(pageIntro("series", "zh")).resolves.toMatchObject({
 			title: "专题",
-			description: "有些话题一篇写不完。同一个主题的文章收在一起，每个专题自成一页。",
+			description: undefined,
 		});
 		pretendInkstone({ blog: [postOf("notes", { texts: { en: "A post" } })] });
 		await expect(pageIntro("notes", "en")).resolves.toMatchObject({ title: "Notes" });

@@ -1,7 +1,6 @@
 - main:
   - text: Category
   - heading "Design" [level=1]
-  - paragraph: 1 post
   - list:
     - listitem:
       - heading "Designing with Constraints" [level=2]:

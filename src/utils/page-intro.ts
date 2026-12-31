@@ -15,7 +15,7 @@ const WORDS = {
 	docs: ({ docs }) => docs,
 } satisfies Record<
 	Exclude<IntroPage, "home">,
-	(t: (typeof pageStrings)[Locale]) => { title: string; description?: string; meta: string }
+	(t: (typeof pageStrings)[Locale]) => { title: string; meta: string }
 >;
 
 /**
@@ -31,6 +31,7 @@ async function introOf(page: IntroPage, locale: Locale) {
 
 export interface PageIntro {
 	title: string;
+	/** Only what is written in Inkstone: a title needs no explanation of ours. */
 	description?: string;
 	/** For search engines, which want a sentence in any case. */
 	meta: string;
@@ -38,18 +39,16 @@ export interface PageIntro {
 	releases: string[];
 }
 
-/** Title and introduction of a list: what Inkstone says, or else the words that come with the site. */
+/** Title and introduction of a list: what Inkstone says, or else the title that comes with the site. */
 export async function pageIntro(
 	page: Exclude<IntroPage, "home">,
 	locale: Locale,
 ): Promise<PageIntro> {
 	const { own, text } = await introOf(page, locale);
-	const words: { title: string; description?: string; meta: string } = WORDS[page](
-		pageStrings[locale],
-	);
+	const words = WORDS[page](pageStrings[locale]);
 	return {
 		title: own?.title ?? words.title,
-		description: own ? text : words.description,
+		description: text || undefined,
 		meta: text || words.meta,
 		releases: own ? [own.release] : [],
 	};

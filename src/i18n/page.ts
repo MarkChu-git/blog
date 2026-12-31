@@ -58,8 +58,6 @@ const en = {
 		list: {
 			title: "Series",
 			meta: "Posts that belong together, collected by subject",
-			description:
-				"Some subjects need more than one post. These belong together, and each set has its own page.",
 			empty: "No series yet.",
 		},
 	},
@@ -79,21 +77,16 @@ const en = {
 	archive: {
 		title: "Archive",
 		description: "Every post, by year and month",
-		total: (n: number) => `${n} ${n === 1 ? "post" : "posts"} total.`,
 		empty: "No posts yet.",
 	},
 	notes: {
 		title: "Notes",
 		meta: "Short notes, half-formed thoughts, and things worth writing down",
-		description:
-			"Shorter than posts, rougher too. Thoughts that haven't earned a full article yet — some of them never will, and that's fine.",
 		empty: "No notes yet.",
 	},
 	docs: {
 		title: "Docs",
 		meta: "Guides and reference documentation",
-		description:
-			"Guides and reference material. Longer-lived than posts, kept up to date as things change.",
 		empty: "No docs yet.",
 		other: "Other",
 		more: "More docs",
@@ -175,7 +168,6 @@ const zh: PageStrings = {
 		list: {
 			title: "专题",
 			meta: "按主题收在一起的文章",
-			description: "有些话题一篇写不完。同一个主题的文章收在一起，每个专题自成一页。",
 			empty: "还没有专题。",
 		},
 	},
@@ -195,20 +187,16 @@ const zh: PageStrings = {
 	archive: {
 		title: "归档",
 		description: "按年月排列的所有文章",
-		total: (n) => `共 ${n} 篇文章。`,
 		empty: "还没有文章。",
 	},
 	notes: {
 		title: "随想",
 		meta: "没想完的念头，和值得记下来的一句话",
-		description:
-			"比文章短，也更粗糙。都是还不够写成一篇文章的想法，有些永远也不会写成，那也没关系。",
 		empty: "还没有随想。",
 	},
 	docs: {
 		title: "文档",
 		meta: "指南和参考文档，情况有变就会更新",
-		description: "指南和参考资料。比文章更长久，情况有变就会更新。",
 		empty: "还没有文档。",
 		other: "其他",
 		more: "更多文档",

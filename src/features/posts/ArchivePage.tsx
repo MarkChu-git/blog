@@ -85,18 +85,16 @@ export interface ArchiveYear {
 
 /** Every post grouped by year and month. */
 export function ArchivePage({
-	total,
 	years,
 	locale = DEFAULT_LOCALE,
 }: {
-	total: number;
 	years: ArchiveYear[];
 	locale?: Locale;
 }) {
 	const t = pageStrings[locale].archive;
 	return (
 		<Container>
-			<PageHeader title={t.title} description={t.total(total)} />
+			<PageHeader title={t.title} />
 			{years.length === 0 ? (
 				<Text color="secondary">{t.empty}</Text>
 			) : (

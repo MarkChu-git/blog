@@ -140,7 +140,7 @@ describe("archivePage", () => {
 	];
 
 	it("groups posts by year and month with zero-padded days", () => {
-		render(<ArchivePage total={2} years={years} />);
+		render(<ArchivePage years={years} />);
 		expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toStrictEqual([
 			"2026",
 			"2025",
