@@ -120,45 +120,40 @@ test.describe("reading progress bar", () => {
 		await expect.poll(() => scale(page)).toBeGreaterThan(0.98);
 	});
 
-	test("goes to its new place, without a jump, when the text grows under a reader", async ({
+	test("stands still while nobody scrolls, whatever comes into the text, and never goes back", async ({
 		page,
 	}) => {
 		await open(page, POSTS[0]?.path ?? "/");
-		await page.evaluate(() => {
-			window.scrollTo({ top: 1e6, behavior: "instant" });
-		});
-		await expect.poll(() => scale(page)).toBeGreaterThan(0.98);
-		// A post of another site that says twice how tall it is, the second time on the way.
 		const seen = await page.evaluate(async () => {
 			const bar = document.querySelector(".reading-progress") ?? document.body;
-			const grown = document.createElement("div");
-			document.querySelector(".prose")?.appendChild(grown);
-			const { scrollHeight, clientHeight } = document.documentElement;
-			const widths: number[] = [];
-			const begun = performance.now();
-			const grow = (to: number) => {
-				grown.style.blockSize = `${String((scrollHeight - clientHeight) * to)}px`;
-			};
-			grow(0.5);
-			let isTwice = false;
-			while (performance.now() - begun < 1600) {
-				const { promise, resolve } = Promise.withResolvers();
-				requestAnimationFrame(resolve);
-				await promise;
-				if (!isTwice && performance.now() - begun > 300) {
-					isTwice = true;
-					grow(1);
+			const frames = async (count: number, by = 0) => {
+				const widths: number[] = [];
+				for (let i = 0; i < count; i++) {
+					scrollBy({ top: by, behavior: "instant" });
+					const { promise, resolve } = Promise.withResolvers();
+					requestAnimationFrame(resolve);
+					await promise;
+					widths.push(new DOMMatrix(getComputedStyle(bar).transform).a);
 				}
-				widths.push(new DOMMatrix(getComputedStyle(bar).transform).a);
-			}
-			return widths;
+				return widths;
+			};
+			const before = await frames(40, 20);
+			await frames(40);
+			// A post of another site that is as tall as all the rest.
+			const post = document.createElement("div");
+			post.style.blockSize = `${String(document.documentElement.scrollHeight)}px`;
+			document.querySelector(".prose")?.appendChild(post);
+			const resting = await frames(40);
+			const after = await frames(40, 20);
+			scrollTo({ top: 1e6, behavior: "instant" });
+			return { before, resting, after, end: await frames(60) };
 		});
-		// By itself it would be at two thirds with the next frame, and then at a half.
-		const steps = seen.map((width, i) => (seen[i - 1] ?? 1) - width);
-		expect(seen.filter((width) => width > 0.7 && width < 0.95).length).toBeGreaterThan(2);
-		expect(Math.max(...steps)).toBeLessThan(0.15);
-		expect(Math.min(...steps)).toBeGreaterThan(-0.001);
-		expect(seen.at(-1)).toBeCloseTo(0.5, 1);
+		expect(Math.max(...seen.before)).toBeGreaterThan(0.1);
+		expect(Math.max(...seen.resting) - Math.min(...seen.resting)).toBe(0);
+		const all = [seen.before, seen.resting, seen.after, seen.end].flat();
+		expect(all.every((width, i) => width >= (all[i - 1] ?? 0))).toBe(true);
+		expect(seen.after.at(-1)).toBeGreaterThan(seen.after[0] ?? 1);
+		expect(seen.end.at(-1)).toBe(1);
 	});
 });
 
