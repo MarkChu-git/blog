@@ -143,6 +143,26 @@
 	--conv-react-fg: var(--color-text-primary);
 	--conv-react-shadow: 0 0 0 1px var(--color-border-emphasized), var(--shadow-low);
 }
+/* It begins with a bracket (markOpenings in src/inkstone/html.ts): ink on the edge, as below it. */
+.prose .ink-conversation .conversation-conv-bubble > p[data-opens] {
+	text-indent: -0.5em;
+	text-spacing-trim: space-first;
+}
+/* A message steps down to make room for the reaction on its corner, and right under a name that
+   tore the two apart. There the reaction sits lower on the message, and keeps clear of the name. */
+.prose
+	.ink-conversation
+	.conversation-conv-name:not(.conversation-conv-name--sr)
+	+ .conversation-conv-bubble--reacted {
+	margin-top: 4px;
+}
+.prose
+	.ink-conversation
+	.conversation-conv-name:not(.conversation-conv-name--sr)
+	+ .conversation-conv-bubble--reacted
+	> .conversation-conv-react {
+	top: calc(var(--conv-react-size) * -0.42);
+}
 
 /* The poem of Inkstone: no box, no mark. It stands in the middle by its longest line. */
 .prose .ink-block.ink-poem > .ink-in .poem-poem.poem-poem {

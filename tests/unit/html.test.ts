@@ -142,6 +142,9 @@ describe("callouts", () => {
 	});
 });
 
+const song = (address: string) =>
+	`<div class="ink-block ink-music" data-block="music"><div class="ink-in"><a class="music-song" href="${address}"><span class="music-words"><b>Flowing Water</b></span></a></div></div>`;
+
 describe("everything else with a look of its own", () => {
 	it("is a button, a picture, a card", () => {
 		expect(
@@ -168,6 +171,15 @@ describe("everything else with a look of its own", () => {
 			link: { kind: "video", site: "Vimeo" },
 		});
 		expect(only(`<p>${frame}</p>`)).toStrictEqual({ kind: "html", html: `<p>${frame}</p>` });
+	});
+
+	it("is a song that Apple plays, and any other as Inkstone wrote it", () => {
+		expect(only(song("https://music.apple.com/us/song/2"))).toMatchObject({
+			kind: "link",
+			link: { kind: "sound", site: "Apple Music", title: "Flowing Water" },
+		});
+		const other = song("https://example.com/song/2");
+		expect(only(other)).toStrictEqual({ kind: "html", html: other });
 	});
 
 	it("is left as it is when it leads nowhere", () => {
@@ -429,5 +441,21 @@ describe("blocks that take the width of the column", () => {
 		expect(pieces.map(({ kind }) => kind)).toStrictEqual(["html", "references"]);
 		expect(pieces[0]).toMatchObject({ html: expect.stringContaining("footnotes") as string });
 		expect(pieces[1]).toStrictEqual({ kind: "references", html: "<li>A book</li>" });
+	});
+});
+
+const bubble = (inside: string) =>
+	`<div class="conversation-conv-bubble conversation-conv-bubble--last">${inside}</div>`;
+
+describe("a message in a conversation", () => {
+	it("is marked where it begins with a Chinese bracket, whose left half is empty", () => {
+		expect(html(bubble("<p>（粤语）各位好吗？</p><p>好（吗）</p><p> <b>「好」</b></p>"))).toBe(
+			bubble("<p data-opens>（粤语）各位好吗？</p><p>好（吗）</p><p data-opens> <b>「好」</b></p>"),
+		);
+	});
+
+	it("is the only place for that, and only its lines are", () => {
+		const others = `<p>（粤语）</p>${bubble("<span>（粤语）</span><p>(ok)</p>")}`;
+		expect(html(others)).toBe(others);
 	});
 });
