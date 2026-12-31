@@ -28,6 +28,12 @@ const PARTS: [string, () => Promise<unknown>][] = [
 		},
 	],
 	[
+		".reading-progress",
+		async () => {
+			await import("../features/article/progress");
+		},
+	],
+	[
 		"article .prose",
 		async () => {
 			await import("../features/article/quote");
