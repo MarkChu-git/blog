@@ -4,7 +4,7 @@ import Prose from "../components/Prose.astro";
 import { DocsPage } from "../features/docs/DocsPage";
 import { docGroups } from "../features/docs/groups";
 import type { Locale } from "../i18n/locale";
-import { cardPath, entryPath, otherEntry } from "../inkstone/addresses";
+import { cardPath, entryPath, markdownPath, otherEntry } from "../inkstone/addresses";
 import type { Entry } from "../inkstone/entries";
 import type { Post } from "../inkstone/source";
 import Base from "../layouts/Base.astro";
@@ -25,13 +25,14 @@ const at = siblings.findIndex((doc) => doc.href === href);
 ---
 
 <Base
-	title={entry.title}
+	title={entry.seoTitle}
 	description={entry.description}
 	card={cardPath(locale, "docs", entry)}
 	canonical={entry.canonical}
 	noindex={entry.noindex || isDraft}
 	article={{ updatedAt: entry.updatedAt }}
 	other={otherEntry(locale, "docs", entry)}
+	markdown={entry.hasMarkdown ? markdownPath(entryPath(locale, "docs", entry)) : undefined}
 	releases={[entry.release]}
 	isDraft={isDraft}
 >

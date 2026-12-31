@@ -34,6 +34,26 @@ const EXEMPT: Record<string, { reason: string; coveredBy: string; mention: RegEx
 		coveredBy: "tests/e2e/http-feeds.spec.ts",
 		mention: /\/sitemap\.xml/u,
 	},
+	"/posts/[slug].md": {
+		reason: "the same entry as Markdown, for agents",
+		coveredBy: "tests/e2e/http-markdown.spec.ts",
+		mention: /\/posts\/\[slug\]\.md/u,
+	},
+	"/docs/[slug].md": {
+		reason: "the same entry as Markdown, for agents",
+		coveredBy: "tests/e2e/http-markdown.spec.ts",
+		mention: /\/docs\/\[slug\]\.md/u,
+	},
+	"/pages/[slug].md": {
+		reason: "the same entry as Markdown, for agents",
+		coveredBy: "tests/e2e/http-markdown.spec.ts",
+		mention: /\/pages\/\[slug\]\.md/u,
+	},
+	"/llms.txt": {
+		reason: "a list for agents, not a page",
+		coveredBy: "tests/e2e/http-markdown.spec.ts",
+		mention: /\/llms\.txt/u,
+	},
 	"/robots.txt": {
 		reason: "text for search engines, not a page",
 		coveredBy: "tests/e2e/http-feeds.spec.ts",

@@ -3,7 +3,7 @@
 import Prose from "../components/Prose.astro";
 import { PageArticle } from "../features/article/PageArticle";
 import type { Locale } from "../i18n/locale";
-import { cardPath, otherEntry } from "../inkstone/addresses";
+import { cardPath, entryPath, markdownPath, otherEntry } from "../inkstone/addresses";
 import type { Entry } from "../inkstone/entries";
 import Base from "../layouts/Base.astro";
 
@@ -17,12 +17,13 @@ const { entry, locale, isDraft } = Astro.props;
 ---
 
 <Base
-	title={entry.title}
+	title={entry.seoTitle}
 	description={entry.description}
 	card={cardPath(locale, "pages", entry)}
 	canonical={entry.canonical}
 	noindex={entry.noindex || isDraft}
 	other={otherEntry(locale, "pages", entry)}
+	markdown={entry.hasMarkdown ? markdownPath(entryPath(locale, "pages", entry)) : undefined}
 	releases={[entry.release]}
 	isDraft={isDraft}
 >

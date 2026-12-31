@@ -67,6 +67,12 @@
 	max-block-size: min(52vh, 34rem);
 	object-fit: cover;
 }
+/* Links in the line under a cover, which comes from Inkstone as HTML. */
+[data-cover-words] a {
+	color: inherit;
+	text-decoration: underline var(--color-accent) 0.1em;
+	text-underline-offset: 0.2em;
+}
 .zoom-layer {
 	position: fixed;
 	inset: 0;

@@ -29,6 +29,9 @@ interface Front {
 	tags?: string[];
 	cover?: string;
 	cover_alt?: string;
+	cover_caption?: string;
+	cover_by?: string;
+	seo_title?: string;
 	order?: number;
 	draft?: boolean;
 	unlisted?: boolean;
@@ -66,7 +69,7 @@ async function upload(name: string): Promise<string> {
 }
 
 /** A picture, or a file, is written with its name alone: `](a.webp)`, `src="a.mp3"`. */
-const FILES = /(?<=\]\(|src=")[\w-]+\.(?:csv|mp3|webp)/gu;
+const FILES = /(?<=\]\(|src="|cover=")[\w-]+\.(?:csv|mp3|webp)/gu;
 
 const names = YAML.parse(await Bun.file(`${ROOT}/tags.yaml`).text()) as Record<
 	string,
@@ -109,6 +112,11 @@ for (const { folder, space, visibility } of FOLDERS) {
 			order: front.order,
 			share_image: front.cover && (await upload(front.cover)),
 			share_image_alt: front.cover_alt,
+			share_image_caption: front.cover_caption,
+			share_image_by: front.cover_by
+				? { name: front.cover_by, url: "https://example.com" }
+				: undefined,
+			seo_title: front.seo_title,
 			fields: space === "Blog" ? { series: front.series, category: front.category } : undefined,
 		});
 		const translation = `${ROOT}/${folder}/${slug}.zh.md`;

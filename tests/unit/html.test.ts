@@ -182,9 +182,56 @@ describe("everything else with a look of its own", () => {
 		expect(only(other)).toStrictEqual({ kind: "html", html: other });
 	});
 
+	it("keeps what is written under a card, and has nothing under it otherwise", () => {
+		expect(only(bookmarkWith("<figcaption>Read <em>this</em></figcaption>"))).toMatchObject({
+			kind: "link",
+			caption: "Read <em>this</em>",
+		});
+		expect(only(bookmarkWith(""))).toMatchObject({ kind: "link", caption: undefined });
+		const film =
+			'<figure class="kg-card kg-embed-card"><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe><figcaption>A film</figcaption></figure>';
+		expect(only(film)).toMatchObject({ kind: "link", caption: "A film" });
+	});
+
 	it("is left as it is when it leads nowhere", () => {
 		const card = '<figure class="kg-card kg-bookmark-card"><a href="x">T</a></figure>';
 		expect(only(card)).toStrictEqual({ kind: "html", html: card });
+	});
+});
+
+const galleryWith = (more = "") =>
+	`<div class="kg-gallery-image"><img src="/a.webp" alt="A">${more}</div>`;
+
+const bookmarkWith = (more: string) =>
+	`<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://example.com/a"></a>${more}</figure>`;
+
+describe("a picture of a gallery", () => {
+	it("is one thing with the words under it", () => {
+		expect(piecesOf(galleryWith('<p class="kg-gallery-caption"> Folded </p>'))).toStrictEqual([
+			{
+				kind: "element",
+				name: "div",
+				attributes: { class: "kg-gallery-image" },
+				pieces: [{ kind: "image", attributes: { src: "/a.webp", alt: "A" }, words: "Folded" }],
+			},
+		]);
+	});
+
+	it.each(["", '<p class="kg-gallery-caption"> </p>'])(
+		"has none where nothing is said (%j)",
+		(words) => {
+			const [piece] = piecesOf(galleryWith(words));
+			expect(piece).toMatchObject({ kind: "element", name: "div" });
+			expect(piece.kind === "element" && piece.pieces[0]).toStrictEqual({
+				kind: "image",
+				attributes: { src: "/a.webp", alt: "A" },
+			});
+		},
+	);
+
+	it("is left as it is without a picture", () => {
+		const text = '<div class="kg-gallery-image"><p class="kg-gallery-caption">Gone</p></div>';
+		expect(only(text)).toStrictEqual({ kind: "html", html: text });
 	});
 });
 
@@ -407,7 +454,12 @@ describe("blocks that take the width of the column", () => {
 			only(
 				'<div class="kg-card kg-audio-card"><audio src="/media/a.mp3"></audio><div class="kg-audio-title">Key</div></div>',
 			),
-		).toStrictEqual({ kind: "sound", src: "/media/a.mp3", title: "Key" });
+		).toStrictEqual({ kind: "sound", src: "/media/a.mp3", title: "Key", cover: undefined });
+		expect(
+			only(
+				'<div class="kg-card kg-audio-card"><img class="kg-audio-thumbnail" src="/media/a.webp"><audio src="/media/a.mp3"></audio></div>',
+			),
+		).toMatchObject({ kind: "sound", cover: "/media/a.webp" });
 		expect(
 			only(
 				'<div class="kg-card kg-file-card"><a href="/media/a.csv" download="a.csv"><div class="kg-file-card-metadata">CSV</div></a></div>',

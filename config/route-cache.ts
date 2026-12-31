@@ -16,6 +16,9 @@ const PAGES: Record<string, string[]> = {
 	// The introductions of lists are pages of the blog.
 	"/notes": ["notes", "blog"],
 	"/notes/[slug]": ["notes"],
+	"/posts/[slug].md": ["blog"],
+	"/pages/[slug].md": ["blog"],
+	"/docs/[slug].md": ["docs"],
 	"/docs": ["docs", "blog"],
 	"/docs/[slug]": ["docs"],
 	"/pages/[slug]": ["blog"],
@@ -32,6 +35,7 @@ const POST = "/embed/post";
 const FOR_BOTH = {
 	[POST]: ["blog", "notes", "docs"],
 	"/sitemap.xml": ["blog", "docs"],
+	"/llms.txt": ["blog", "docs"],
 };
 
 const HOUR = 3600;

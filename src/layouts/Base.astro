@@ -41,12 +41,14 @@ interface Props {
 	/** Not for search engines. */
 	noindex?: boolean;
 	/** Set for writing with a date of its own. */
-	article?: { publishedAt?: Date; updatedAt: Date };
+	article?: { publishedAt?: Date; updatedAt: Date; authors?: { name: string; url: string }[] };
 	/**
 	 * This page in the other language, or the nearest thing to it. Left out, the page exists in both
 	 * languages at the same address (the lists).
 	 */
 	other?: OtherVersion;
+	/** Where the same is as Markdown, for agents. */
+	markdown?: string;
 	/** Which versions of what Inkstone published are on the page, for those it looks for here. */
 	releases?: string[];
 	/** The page is shown inside Inkstone, beside what is being written. */
@@ -60,6 +62,7 @@ const {
 	canonical,
 	noindex = false,
 	article,
+	markdown,
 	releases = [],
 	isDraft = false,
 	other: givenOther,
@@ -166,6 +169,7 @@ const hasChinese = /\p{Script=Han}/u.test(`${siteTitle}${JSON.stringify(menu)}${
 			canonical={noindex ? undefined : canonical || new URL(path, origin).href}
 			article={article}
 			alternates={noindex ? undefined : alternates}
+			markdown={markdown && new URL(markdown, origin).href}
 			releases={releases}
 		/>
 		<link

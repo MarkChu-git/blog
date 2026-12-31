@@ -1,5 +1,6 @@
 ---
 /** A post on its page, and in Inkstone while it is written (src/pages/draft). */
+import CoverWords from "../components/CoverWords.astro";
 import Prose from "../components/Prose.astro";
 import { ArticleFigure } from "../features/article/ArticleFigure";
 import { ArticleTags, PrevNext, SeriesNav } from "../features/article/ArticleFooter";
@@ -8,7 +9,7 @@ import { ArticleLayout } from "../features/article/ArticleLayout";
 import ArticleOutline from "../features/article/ArticleOutline";
 import type { Locale } from "../i18n/locale";
 import { shellStrings } from "../i18n/shell";
-import { cardPath, entryPath, groupPath, otherEntry } from "../inkstone/addresses";
+import { cardPath, entryPath, groupPath, markdownPath, otherEntry } from "../inkstone/addresses";
 import { entriesIn, inOrder, readingTime, type Entry } from "../inkstone/entries";
 import type { Post } from "../inkstone/source";
 import { groupsIn } from "../inkstone/terms";
@@ -66,13 +67,14 @@ const meta = {
 ---
 
 <Base
-	title={entry.title}
+	title={entry.seoTitle}
 	description={entry.description}
 	card={cardPath(locale, "posts", entry)}
 	canonical={entry.canonical}
 	noindex={entry.noindex || isDraft}
 	article={entry}
 	other={otherEntry(locale, "posts", entry)}
+	markdown={entry.hasMarkdown ? markdownPath(entryPath(locale, "posts", entry)) : undefined}
 	releases={[entry.release]}
 	isDraft={isDraft}
 >
@@ -87,7 +89,14 @@ const meta = {
 				dateTime={meta.dateTime}
 				readingTime={meta.readingTime}
 			/>
-			{image && <ArticleFigure slug={entry.slug} image={image} />}
+			{image &&
+				(entry.coverWords ? (
+					<ArticleFigure slug={entry.slug} image={image}>
+						<CoverWords words={entry.coverWords} />
+					</ArticleFigure>
+				) : (
+					<ArticleFigure slug={entry.slug} image={image} />
+				))}
 		</Fragment>
 		<div slot="toc">
 			<ArticleOutline client:media="(min-width: 1100px)" label={shellStrings[locale].onThisPage} />

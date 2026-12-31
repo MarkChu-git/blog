@@ -52,6 +52,47 @@ describe("an entry in one language", () => {
 		expect(read(postOf("a"), "en")?.cover).toBeUndefined();
 	});
 
+	it("has another title for search engines where it was given one", () => {
+		const post = postOf("a", {
+			texts: { en: { title: "A", seo: { title: "All about A" } }, zh: "甲" },
+		});
+		expect(read(post, "en")).toMatchObject({ title: "A", seoTitle: "All about A" });
+		expect(read(post, "zh")).toMatchObject({ title: "甲", seoTitle: "甲" });
+	});
+
+	it("is there as Markdown only where agents may have that", () => {
+		expect(read(postOf("a"), "en")?.hasMarkdown).toBe(false);
+		expect(read(postOf("a", { texts: { en: { clean: "" } } }), "en")?.hasMarkdown).toBe(true);
+	});
+
+	describe("the words under its cover", () => {
+		const shareImage = "https://ink.test/a.webp";
+		const by = { name: "Ada", url: "https://example.com/ada" };
+		const under = (more: Parameters<typeof postOf>[1]) =>
+			read(postOf("a", { shareImage, ...more }), "en")?.coverWords;
+
+		it("are what the writer says, and whose picture it is", () => {
+			expect(under({ shareImageCaptionHtml: "A <em>desk</em>", shareImageBy: by })).toStrictEqual({
+				html: "A <em>desk</em>",
+				by,
+			});
+			expect(under({ shareImageBy: by })).toStrictEqual({ html: "", by });
+		});
+
+		it("are not taken for HTML where Inkstone gives them as they were typed", () => {
+			expect(under({ shareImageCaption: "a < b" })).toStrictEqual({
+				html: "a &lt; b",
+				by: undefined,
+			});
+		});
+
+		it("are none where nothing is said, by somebody without a name, or without a picture", () => {
+			expect(under({})).toBeUndefined();
+			expect(under({ shareImageBy: { name: "", url: by.url } })).toBeUndefined();
+			expect(under({ shareImage: "", shareImageCaption: "A", shareImageBy: by })).toBeUndefined();
+		});
+	});
+
 	it("keeps search engines out when somebody said so, or when it is in no list", () => {
 		expect(read(postOf("a"), "en")?.noindex).toBe(false);
 		expect(read(postOf("a", { noindex: true }), "en")?.noindex).toBe(true);

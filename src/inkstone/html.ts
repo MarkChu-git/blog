@@ -43,10 +43,12 @@ export type Piece =
 	| { kind: "code"; code: string; language?: string; filename?: string }
 	| { kind: "callout"; tone: Tone; sign?: string; title?: string; pieces: Piece[] }
 	| { kind: "button"; href: string; label: string }
-	| { kind: "image"; attributes: Record<string, string> }
-	| { kind: "link"; link: LinkData }
-	/** A sound of the writer's own, with its title. */
-	| { kind: "sound"; src: string; title: string }
+	/** `words` stand under one picture of a gallery. */
+	| { kind: "image"; attributes: Record<string, string>; words?: string }
+	/** `caption` is what was written under its card, as HTML. */
+	| { kind: "link"; link: LinkData; caption?: string }
+	/** A sound of the writer's own, with its title and maybe a picture. */
+	| { kind: "sound"; src: string; title: string; cover?: string }
 	/** A file to take away: its title, and what it is ("CSV · 1.4 KB"). */
 	| { kind: "file"; href: string; name?: string; title: string; about: string }
 	/** The works a text names, as a list. */
@@ -115,7 +117,14 @@ const textOf = (card: Element, name: string) => {
 
 function soundOf(card: Element): Piece | undefined {
 	const audio = DomUtils.getElementsByTagName("audio", card).at(0);
-	return audio && { kind: "sound", src: audio.attribs.src, title: textOf(card, "kg-audio-title") };
+	return (
+		audio && {
+			kind: "sound",
+			src: audio.attribs.src,
+			title: textOf(card, "kg-audio-title"),
+			cover: within(card, "kg-audio-thumbnail")?.attribs.src,
+		}
+	);
 }
 
 function fileOf(card: Element): Piece | undefined {
@@ -142,6 +151,32 @@ const tableOf = (table: Element): Piece => ({
 	],
 });
 
+/** A picture of a gallery that has words of its own, which belong under it and not beside it. */
+function pictureWithWords(box: Element): Piece | undefined {
+	const image = childNamed(box, "img");
+	const words = textOf(box, "kg-gallery-caption");
+	return image && words
+		? {
+				kind: "element",
+				name: "div",
+				attributes: { class: "kg-gallery-image" },
+				pieces: [{ kind: "image", attributes: image.attribs, words }],
+			}
+		: undefined;
+}
+
+/** What leads to another site, and what the writer says under it. */
+function linkOf(element: Element): Piece | undefined {
+	const read = [
+		{ of: "kg-bookmark-card", from: fromCard },
+		{ of: "kg-embed-card", from: fromFrame },
+		{ of: "ink-music", from: fromSong },
+	].find((kind) => hasClass(element, kind.of));
+	const link = read?.from(element);
+	const caption = childNamed(element, "figcaption");
+	return link && { kind: "link", link, caption: caption && htmlOf(caption.children) };
+}
+
 const isInBlock = (element: Element): boolean =>
 	hasClass(element, "ink-block") ||
 	(element.parent !== null && isTag(element.parent) && isInBlock(element.parent));
@@ -154,6 +189,9 @@ function ownPiece(element: Element): Piece | undefined {
 	}
 	if (hasClass(element, "references")) {
 		return { kind: "references", html: htmlOf(element.children) };
+	}
+	if (hasClass(element, "kg-gallery-image")) {
+		return pictureWithWords(element);
 	}
 	if (hasClass(element, "kg-audio-card")) {
 		return soundOf(element);
@@ -179,14 +217,7 @@ function ownPiece(element: Element): Piece | undefined {
 		const link = childNamed(element, "a");
 		return link && { kind: "button", href: link.attribs.href, label: DomUtils.textContent(link) };
 	}
-	const link = hasClass(element, "kg-bookmark-card")
-		? fromCard(element)
-		: hasClass(element, "kg-embed-card")
-			? fromFrame(element)
-			: hasClass(element, "ink-music")
-				? fromSong(element)
-				: undefined;
-	return link && { kind: "link", link };
+	return linkOf(element);
 }
 
 /** Written with the letters as they are, not `&#x4e2d;`. */

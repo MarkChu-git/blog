@@ -16,7 +16,7 @@ const UNCACHED = new Set([
 ]);
 
 /** The same for a reader of either language. */
-const ONE_FOR_BOTH = new Set(["/sitemap.xml", "/embed/post"]);
+const ONE_FOR_BOTH = new Set(["/sitemap.xml", "/llms.txt", "/embed/post"]);
 
 const pages = readdirSync("src/pages", { recursive: true, encoding: "utf8" })
 	.filter((file) => /\.(?:astro|ts)$/u.test(file))

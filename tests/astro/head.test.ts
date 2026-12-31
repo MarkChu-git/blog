@@ -30,6 +30,16 @@ async function show(more: Partial<Parameters<typeof renderDom>[1] & object> | ob
 	};
 }
 
+const authorOf = async (authors: { name: string; url: string }[]) => {
+	const { data } = await show({ article: { ...article, authors } });
+	return data()?.author;
+};
+
+const markdownOf = async (more: object) => {
+	const { root } = await show(more);
+	return root.querySelector('link[type="text/markdown"]')?.getAttribute("href");
+};
+
 describe("what a page says of itself", () => {
 	it("is its title, its sentence and its card", async () => {
 		const { root, meta } = await show();
@@ -53,6 +63,27 @@ describe("what a page says of itself", () => {
 			headline: "Hello",
 			datePublished: "2026-01-01T00:00:00.000Z",
 		});
+	});
+
+	it("says who wrote it, and where they are found if they say so", async () => {
+		const url = "https://example.com/";
+		await expect(
+			authorOf([
+				{ name: "Ada", url },
+				{ name: "Bo", url: "" },
+				{ name: "", url },
+			]),
+		).resolves.toStrictEqual([
+			{ "@type": "Person", name: "Ada", url },
+			{ "@type": "Person", name: "Bo" },
+		]);
+		await expect(authorOf([])).resolves.toBeUndefined();
+	});
+
+	it("tells agents where it is as Markdown, if it is", async () => {
+		const markdown = `${page.canonical}.md`;
+		await expect(markdownOf({ markdown })).resolves.toBe(markdown);
+		await expect(markdownOf({})).resolves.toBeUndefined();
 	});
 
 	it("keeps search engines away when it should, and then names no address", async () => {

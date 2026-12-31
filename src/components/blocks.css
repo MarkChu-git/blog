@@ -8,7 +8,7 @@
 	display: block;
 	margin: 0;
 }
-.prose figcaption {
+.prose :is(figcaption, .kg-gallery-caption) {
 	margin-block-start: 0.75rem;
 	color: var(--color-text-secondary);
 	font-size: 0.875rem;
@@ -32,11 +32,17 @@
 .prose .kg-gallery-image {
 	display: contents;
 }
-.prose .kg-gallery-image img {
+.prose .kg-gallery-image > :is(img, .with-words) {
 	/* Grown by less than 1, one upright picture alone would not fill its row. */
 	flex: calc(var(--ratio, 1.5) * 100) 1 calc(var(--ratio, 1.5) * 10rem);
 	align-self: start;
 	min-inline-size: 0;
+}
+.prose .with-words img {
+	inline-size: 100%;
+}
+.prose .kg-gallery-caption {
+	margin-block: 0.5rem 0;
 }
 @media (max-width: 639px) {
 	.prose :is(.kg-gallery-container, .kg-gallery-row) {
@@ -48,6 +54,20 @@
 	.prose > .kg-gallery-card img {
 		border-radius: 0;
 	}
+	.prose > .kg-gallery-card .kg-gallery-caption {
+		padding-inline: var(--bleed, 0px);
+		margin-block-end: 0.5rem;
+	}
+}
+
+/* A card with something written under it. */
+.prose .captioned > .piece {
+	margin-block: 0;
+}
+
+/* The player of a text that is read out stays in sight, under the tray and not behind it. */
+.prose .ink-speech[data-upgraded] {
+	inset-block-start: 4.25rem;
 }
 
 /* What is in a callout (looks/callout.ts). */

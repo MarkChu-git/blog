@@ -115,6 +115,20 @@ export const sound = stylex.create({
 			":not([data-ready])": "0.875rem 1.25rem",
 		},
 	},
+	// With a picture before the key.
+	covered: {
+		gridTemplateColumns: {
+			default: "auto auto minmax(0, 1fr) auto",
+			":not([data-ready])": "auto minmax(0, 1fr)",
+		},
+	},
+	cover: {
+		inlineSize: "3.5rem",
+		blockSize: "3.5rem",
+		margin: 0,
+		borderRadius: "0.5rem",
+		objectFit: "cover",
+	},
 	key: {
 		display: {
 			default: "grid",

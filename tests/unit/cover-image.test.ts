@@ -105,6 +105,64 @@ describe("a picture that is shown whole", () => {
 	});
 });
 
+const sizesIn = (srcSet = "") =>
+	srcSet.split(", ").map((one) => {
+		const [address, width] = one.split(" ");
+		const { searchParams: said } = new URL(address);
+		return [width, said.get("w"), said.get("h"), said.get("fit"), said.get("crop")];
+	});
+
+describe("a photograph of Unsplash", () => {
+	const PHOTO_THERE = "https://images.unsplash.com/photo-1?crop=entropy&w=2000&q=80";
+
+	it.each(["images", "plus"])("is made smaller by %s.unsplash.com, not here", async (host) => {
+		const src = PHOTO_THERE.replace("images", host);
+		const picture = await coverImage({ src, alt: "A" }, WIDE, [352, 704]);
+		expect(service.getImage).not.toHaveBeenCalled();
+		expect(picture).toMatchObject({ alt: "A", width: 704, height: 352 });
+		expect(picture?.src).toContain(`https://${host}.unsplash.com/photo-1?`);
+		expect(sizesIn(picture?.srcSet)).toStrictEqual([
+			["352w", "352", "176", "crop", "entropy"],
+			["704w", "704", "352", "crop", "entropy"],
+		]);
+	});
+
+	it("is shown whole in the shape its file has", async () => {
+		const picture = await wholeImage({ src: PHOTO_THERE, alt: "A" });
+		expect(service.inferRemoteSize).toHaveBeenCalledExactlyOnceWith(PHOTO_THERE);
+		expect(picture).toMatchObject({ width: 3000, height: 2000 });
+		expect(sizesIn(picture.srcSet).map(([width, , height]) => [width, height])).toStrictEqual([
+			["480w", "320"],
+			["680w", "453"],
+			["1360w", "907"],
+		]);
+	});
+
+	it("is not looked at when it was cut and says how large it is", async () => {
+		const src = `${PHOTO_THERE}&fit=crop&h=1000`;
+		await expect(wholeImage({ src, alt: "" })).resolves.toMatchObject({
+			width: 2000,
+			height: 1000,
+		});
+		expect(service.inferRemoteSize).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		`${PHOTO_THERE}&h=1000`,
+		`${PHOTO_THERE}&fit=max&h=1000`,
+		`${PHOTO_THERE}&fit=crop`,
+		"https://images.unsplash.com/photo-1?fit=crop&h=9",
+		"https://ink.test/a.jpg?fit=crop&w=20&h=10",
+		"https://evil.test/https://images.unsplash.com/a?fit=crop&w=20&h=10",
+	])("is looked at when its address does not say: %s", async (src) => {
+		await expect(wholeImage({ src, alt: "" })).resolves.toMatchObject({
+			width: 3000,
+			height: 2000,
+		});
+		expect(service.inferRemoteSize).toHaveBeenCalledExactlyOnceWith(src);
+	});
+});
+
 describe("when a picture is fetched", () => {
 	it("is at once for the first on a page, and for every other one when it is near", () => {
 		const near = { loading: "lazy", decoding: "async" };

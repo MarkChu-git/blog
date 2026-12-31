@@ -4,6 +4,8 @@ import { loadingOf, wholeImage } from "../utils/cover-image";
 
 export interface Props {
 	attributes: Record<string, string>;
+	/** What stands under it, for one of a gallery. */
+	words?: string;
 	/** It is on the screen from the start (openingOf in src/inkstone/html.ts). */
 	isFirst?: boolean;
 }
@@ -26,16 +28,23 @@ const image = await wholeImage(
 	undefined,
 	known,
 );
+const { words, isFirst } = Astro.props;
+const picture = {
+	src: image.src,
+	srcset: image.srcSet,
+	sizes: image.srcSet && "(min-width: 730px) 680px, 100vw",
+	width: image.width,
+	height: image.height,
+	class: name,
+	...loadingOf(isFirst),
+};
 ---
 
-<img
-	src={image.src}
-	srcset={image.srcSet}
-	sizes={image.srcSet && "(min-width: 730px) 680px, 100vw"}
-	alt={image.alt}
-	width={image.width}
-	height={image.height}
-	class={name}
-	style={shape(image)}
-	{...loadingOf(Astro.props.isFirst)}
-/>
+{words ? (
+	<div class="with-words" style={shape(image)}>
+		<img {...picture} alt={image.alt} />
+		<div class="kg-gallery-caption">{words}</div>
+	</div>
+) : (
+	<img {...picture} alt={image.alt} style={shape(image)} />
+)}

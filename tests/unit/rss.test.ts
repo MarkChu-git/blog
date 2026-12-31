@@ -72,7 +72,9 @@ describe("rss.xml: response", () => {
 	it("starts with an XML declaration and declares the atom namespace", async () => {
 		const { xml } = await feed([post("a")]);
 		expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBeTruthy();
-		expect(xml).toContain('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">');
+		expect(xml).toContain(
+			'<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">',
+		);
 		expect(xml.trimEnd().endsWith("</rss>")).toBeTruthy();
 	});
 
@@ -111,6 +113,24 @@ describe("rss.xml: items", () => {
 		const { xml } = await feed([]);
 		expect(xml).not.toContain("<item>");
 		expect(xml).toContain("</channel>");
+	});
+
+	it("has the whole text after its excerpt, as a feed wants it, with footnotes of its own", async () => {
+		const asked = pretendInkstone({
+			blog: ["one", "two"].map((slug) =>
+				postOf(slug, {
+					texts: { en: { excerpt: "Short", html: "<p>A &amp; b[^1]</p><p>[^1]: So</p>" } },
+				}),
+			),
+		});
+		const res = await answer({ url: new URL("https://blog.example/rss.xml") } as never);
+		const xml = await res.text();
+		expect(asked[0]?.query.has("plain")).toBeTruthy();
+		expect(xml.match(/<description>Short<\/description>/gu)).toHaveLength(2);
+		expect(xml).toContain("<content:encoded>&lt;p&gt;A &amp;amp; b");
+		const ids = [...xml.matchAll(/ id=&quot;(.+?)&quot;/gu)].map(([, id]) => id);
+		expect(ids.length).toBeGreaterThan(2);
+		expect(new Set(ids).size).toBe(ids.length);
 	});
 
 	it("uses the slug as a permalink guid", async () => {

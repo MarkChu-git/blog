@@ -32,7 +32,8 @@ describe("a question to Inkstone", () => {
 		await oneOf("blog", "a");
 		await draftOf("blog", "k");
 		expect(asked.map(({ query }) => query.toString())).toStrictEqual(
-			Array.from({ length: 3 }, () => "draws=cards%2Cfilm"),
+			// One entry also says whether agents may have it as Markdown.
+			["draws=cards%2Cfilm", "draws=cards%2Cfilm&clean=", "draws=cards%2Cfilm"],
 		);
 	});
 

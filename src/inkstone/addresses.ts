@@ -4,7 +4,7 @@ import { listOf, oneOf, type Post, type Space } from "./source";
 import { groupIn, type Kind } from "./terms";
 
 /** What has a page of its own for each entry: the space it is in, and the list of all of them. */
-const COLLECTIONS = {
+export const COLLECTIONS = {
 	posts: { space: "blog", list: "/posts" },
 	pages: { space: "blog", list: "/" },
 	docs: { space: "docs", list: "/docs" },
@@ -21,6 +21,9 @@ export const entryPath = (
 	collection: Collection,
 	{ slug }: Pick<Entry, "slug">,
 ): string => localePath(locale, `/${collection}/${encodeURIComponent(slug)}`);
+
+/** The same as Markdown (src/inkstone/markdown.ts). */
+export const markdownPath = (path: string): string => `${path}.md`;
 
 /** Notes share one page, so a note is a place on it. */
 export const notePath = (locale: Locale, { slug }: Pick<Entry, "slug">, query = ""): string =>
