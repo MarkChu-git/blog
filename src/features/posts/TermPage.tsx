@@ -20,11 +20,7 @@ export function TermPage({
 	const t = pageStrings[locale];
 	return (
 		<Container>
-			<PageHeader
-				kicker={t[taxonomy].kicker}
-				title={label}
-				description={t.postCount(posts.length)}
-			/>
+			<PageHeader kicker={t[taxonomy].kicker} title={label} />
 			{posts.length === 0 ? (
 				<Text color="secondary">{t[taxonomy].empty}</Text>
 			) : (

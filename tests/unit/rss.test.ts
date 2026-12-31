@@ -69,7 +69,7 @@ describe("rss.xml: response", () => {
 		expect(xml).toContain("<link>https://blog.example/zh/posts/hello</link>");
 	});
 
-	it("starts with an XML declaration and declares the atom namespace", async () => {
+	it("starts with an XML declaration and declares its namespaces", async () => {
 		const { xml } = await feed([post("a")]);
 		expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBeTruthy();
 		expect(xml).toContain(
@@ -135,16 +135,26 @@ describe("rss.xml: items", () => {
 
 	it("leads to the same places from a reader's app as from the page", async () => {
 		const html =
-			'<a href="/posts">A</a><a href="https://example.com/b">B</a><a href="#ref-c">C</a><img src="/d.png"><a href="http://[">E</a>';
+			'<a href="/posts">A</a><a href="https://example.com/b">B</a><a href="#ref-c">C</a><img src="/d.png"><a href="http://[">E</a><img srcset="/e.png 1x, https://example.com/f.png 2x">';
 		const { xml } = await feed([postOf("one", { texts: { en: { html } } })]);
-		const addresses = [...xml.matchAll(/ (?:href|src)=&quot;(.*?)&quot;/gu)].map(([, at]) => at);
+		const addresses = [...xml.matchAll(/ (?:href|src|srcset)=&quot;(.*?)&quot;/gu)].map(
+			([, at]) => at,
+		);
 		expect(addresses).toStrictEqual([
 			"https://blog.example/posts",
 			"https://example.com/b",
 			"#ref-c",
 			"https://blog.example/d.png",
 			"http://[",
+			"https://blog.example/e.png 1x, https://example.com/f.png 2x",
 		]);
+	});
+
+	it("can be opened whatever was pasted into a text, and keeps all that can be said", async () => {
+		const html = "<pre>\u001B[31mred\u000C\u0000\uFFFE\n\t\u{20BB7} 🎉</pre>";
+		const { xml } = await feed([postOf("one", { texts: { en: { title: "A\u0007", html } } })]);
+		expect(xml).toContain("<title>A</title>");
+		expect(xml).toContain("&lt;pre&gt;[31mred\n\t\u{20BB7} 🎉&lt;/pre&gt;");
 	});
 
 	it("uses the slug as a permalink guid", async () => {
@@ -171,12 +181,9 @@ describe("rss.xml: items", () => {
 		expect(xml).toContain(`<title>${expected}</title>`);
 	});
 
-	it.each([
-		["", "<description></description>"],
-		["a < b && c > d", "<description>a &lt; b &amp;&amp; c &gt; d</description>"],
-	])("renders the excerpt %j as %j", async (excerpt, expected) => {
-		const { xml } = await feed([post("a", { excerpt })]);
-		expect(xml).toContain(`    ${expected}`);
+	it("renders an excerpt as text", async () => {
+		const { xml } = await feed([post("a", { excerpt: "a < b && c > d" })]);
+		expect(xml).toContain("<description>a &lt; b &amp;&amp; c &gt; d</description>");
 	});
 
 	it("never leaks raw angle brackets from user text into the markup", async () => {

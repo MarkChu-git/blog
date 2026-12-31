@@ -15,6 +15,7 @@ import {
 } from "domhandler";
 import { escapeText } from "entities";
 import { DomUtils, parseDocument } from "htmlparser2";
+import { parseSrcset, stringifySrcset } from "srcset";
 
 import { fromCard, fromFrame, fromSong } from "../link/read";
 import type { LinkData } from "../link/types";
@@ -387,11 +388,17 @@ export function parse(html: string, name = ""): ChildNode[] {
 
 /** Says of every address where it leads from anywhere, but for a place in the same text. */
 export function withWholeAddresses(nodes: ChildNode[], page: string): ChildNode[] {
+	const whole = (url: string) => (url.startsWith("#") ? url : (URL.parse(url, page)?.href ?? url));
 	for (const { attribs } of DomUtils.findAll(() => true, nodes)) {
 		for (const name of ["href", "src"]) {
-			if (attribs[name] && !attribs[name].startsWith("#")) {
-				attribs[name] = URL.parse(attribs[name], page)?.href ?? attribs[name];
+			if (attribs[name]) {
+				attribs[name] = whole(attribs[name]);
 			}
+		}
+		if (attribs.srcset) {
+			attribs.srcset = stringifySrcset(
+				parseSrcset(attribs.srcset).map((one) => Object.assign(one, { url: whole(one.url) })),
+			);
 		}
 	}
 	return nodes;

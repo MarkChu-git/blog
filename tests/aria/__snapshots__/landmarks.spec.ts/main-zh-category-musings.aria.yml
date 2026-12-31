@@ -1,7 +1,6 @@
 - main:
   - text: 分类
   - heading "随笔" [level=1]
-  - paragraph: 1 篇文章
   - list:
     - listitem:
       - heading "关于简单的笔记" [level=2]:

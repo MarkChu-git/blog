@@ -1,7 +1,6 @@
 - main:
   - text: Tag
   - heading "Web Development" [level=1]
-  - paragraph: 4 posts
   - list:
     - listitem:
       - 'heading "Inkstone from Scratch, Part 3: Deploying to the Edge" [level=2]':

@@ -1,7 +1,6 @@
 - main:
   - text: Tag
   - heading "Creativity" [level=1]
-  - paragraph: 2 posts
   - list:
     - listitem:
       - heading "A Weekend with a Side Project" [level=2]:
