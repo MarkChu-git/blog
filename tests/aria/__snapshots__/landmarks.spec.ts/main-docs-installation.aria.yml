@@ -28,7 +28,7 @@
       - text: This starts a small Inkstone with the texts of the demo folder in it. In a second terminal,
       - code: bun run dev
       - text: shows the site. Change one of the files, start the demo again, and reload the page.
-    - time: /Last updated December \d+, \d+/
+    - time: /Last updated \w+ \d+, \d+/
     - separator
     - navigation "More docs":
       - 'link "Next: Configuration"':
