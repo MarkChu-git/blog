@@ -9,8 +9,13 @@ import { run } from "./helpers/spawn";
 import { loadWorkflows } from "./helpers/workflows";
 
 const TRACKED = run("git", ["ls-files"], { cwd: fromRoot() }).stdout.split("\n").filter(Boolean);
+/** The rules for agents: one for everything, and one for each part that has its own. */
+const AGENT_FILES = TRACKED.filter((file) => path.basename(file) === "AGENTS.md");
 /** What is in `demo/` are texts for the site and not documentation of it. */
-const MARKDOWN = TRACKED.filter((file) => file.endsWith(".md") && !/^(?:src|demo)\//u.test(file));
+const MARKDOWN = TRACKED.filter(
+	(file) =>
+		file.endsWith(".md") && (!/^(?:src|demo)\//u.test(file) || path.basename(file) === "AGENTS.md"),
+);
 const AGENTS = readFileSync(fromRoot("AGENTS.md"), "utf8");
 const SCRIPTS = Object.keys(PKG.scripts);
 
@@ -27,9 +32,20 @@ function firstColumn(text: string): string[] {
 }
 
 describe("documentation entry points", () => {
-	it("keeps CLAUDE.md as a symlink to AGENTS.md so every agent reads the same rules", () => {
-		expect(lstatSync(fromRoot("CLAUDE.md")).isSymbolicLink()).toBe(true);
-		expect(readlinkSync(fromRoot("CLAUDE.md"))).toBe("AGENTS.md");
+	it.each(AGENT_FILES.map((file) => [file] as const))(
+		"has a CLAUDE.md beside %s that is a symlink to it, so every agent reads the same rules",
+		(file) => {
+			const link = fromRoot(path.dirname(file), "CLAUDE.md");
+			expect(lstatSync(link).isSymbolicLink()).toBe(true);
+			expect(readlinkSync(link)).toBe("AGENTS.md");
+		},
+	);
+
+	it("names in the root AGENTS.md every other one, and none that is not there", () => {
+		const index = AGENTS.split("## Where the rest is")[1]?.split("\n## ")[0] ?? "";
+		const named = [...index.matchAll(/`([^`]+\/AGENTS\.md)`/gu)].map((m) => m[1]);
+		const others = AGENT_FILES.filter((file) => file !== "AGENTS.md");
+		expect(named.toSorted()).toStrictEqual(others.toSorted());
 	});
 
 	it("has the standard project documents", () => {
@@ -108,9 +124,9 @@ describe("the AGENTS.md page table", () => {
 	});
 });
 
-describe("the AGENTS.md CI table", () => {
+describe("the CI table in .github/AGENTS.md", () => {
 	const workflows = loadWorkflows();
-	const rows = firstColumn(AGENTS.split("| Workflow / job")[1] ?? "");
+	const rows = firstColumn(read(".github/AGENTS.md").split("| Workflow / job")[1] ?? "");
 
 	it("documents every workflow file", () => {
 		for (const wf of workflows) {

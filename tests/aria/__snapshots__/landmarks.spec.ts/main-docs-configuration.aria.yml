@@ -30,7 +30,7 @@
       - text: instead and run
       - code: bun run theme:build
       - text: ": what you write into the generated file is gone the next time somebody does."
-    - time: /Last updated December \d+, \d+/
+    - time: /Last updated \w+ \d+, \d+/
     - separator
     - navigation "More docs":
       - 'link "Previous: Installation"':
