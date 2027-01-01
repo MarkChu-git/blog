@@ -127,6 +127,7 @@ Dev note: StyleX CSS is linked from `/virtual:stylex.css` in dev (see `Base.astr
 - All content pages must be server-rendered (`output: "server"`). No `getStaticPaths()` for CMS content.
 - What may be shown of an entry is what `read()` gives; a page never looks into a post of Inkstone itself.
 - A new page gets a rule in `config/route-cache.ts`, with the name of every space that something on it comes from.
+- Any new list of posts uses `PostIndex`, so that its titles and covers morph into the page (`src/scripts/AGENTS.md`, "Page transitions").
 - Shared helpers (`formatDate`, image normalisers) live in `src/ui` and `src/utils`; don't copy them into pages.
 - Response headers: `src/worker.ts` adds them to everything, from `src/utils/security-headers.ts`: a CSP (`base-uri`, `object-src`, `form-action`, `frame-ancestors`), nosniff, referrer and permissions policy and, over https, HSTS. `script-src` is not restricted yet (each inline script would need a hash). Only a draft has a policy of its own, because Inkstone frames it. Don't add a header in a page; change that module and its tests.
 

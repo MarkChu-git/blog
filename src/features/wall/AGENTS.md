@@ -1,5 +1,7 @@
 # The wall of keys
 
+The walls behind the share cards are stills of this one: after changing the keys, their colours or their light, run `bun scripts/share-walls.ts` and commit them (`src/features/share/AGENTS.md`).
+
 ## What it looks like
 
 - **Keys:** the site's one piece of illustration, on the home page and the 404: caps with a lit upper edge in a bed, in four tones named after the painting (fur, slate, milk, nose; milk is the contrasting one in either theme). Their colours are in `wall.css`, "Keys", for the CSS wall and the rendered one.
