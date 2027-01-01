@@ -1,0 +1,4 @@
+# Series
+
+- **A series** is a field of the post in Inkstone, and a page there with its slug says what it is: title, excerpt and share image are the name, the words and the cover on its page and its card. One picture does for both languages, and without one there is none. Its card (`series/SeriesCards.tsx`) is the cover over a small table of contents, with no lines between the titles and without the name of the series in them (`partTitle`). Posts are in order of date, oldest first (`src/inkstone/terms.ts`).
+- **Covers of series** are printed on keycaps (`[data-keycap]`, `src/features/series/keycap/`): only light is laid over the picture, never a change to it. It has a rounded edge and a window that slides over the clear coat with the mouse, and on a touch screen with the page. Without a graphics card the edge is lit in CSS; with reduced motion the light stands still.

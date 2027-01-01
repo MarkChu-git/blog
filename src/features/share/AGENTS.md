@@ -1,0 +1,3 @@
+# Share cards
+
+- **Share cards** (`og:image`): a close-up of the wall with the title on the largest key, and beside it the entry's cover on a key of its own, or the cat. Always daylight. `Head.astro` writes the tags; `src/features/share/draw.ts` draws the picture with Takumi, in the site's own fonts, from `ShareCard` (inline styles only: no StyleX there). A new page needs nothing; a new collection with pages passes `card={cardPath(...)}` to `Base`. The walls are stills (a Worker has no graphics card): after changing the keys, their light or `places.ts`, run `bun scripts/share-walls.ts` and commit them.
